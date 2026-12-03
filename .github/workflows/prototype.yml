@@ -1,4 +1,4 @@
-name: Offline 2D prototype
+name: Offline reincarnation prototype
 on:
   push:
     branches: [arena/af0fa675-game]
@@ -38,7 +38,7 @@ jobs:
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           failed=0
-          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls test_refuge_3d; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi

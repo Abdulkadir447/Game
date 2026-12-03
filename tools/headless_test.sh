@@ -51,4 +51,5 @@ run_godot "13. Pixel effect lifecycle / pause / cleanup" --headless --path . --s
 run_godot "14. Deterministic life rules / save / debt" --headless --path . --script res://tests/test_life_run.gd
 run_godot "15. Life courtyard touch / judgment / reincarnation" --headless --path . --script res://tests/test_life_courtyard.gd
 run_godot "16. PC mouse / keyboard / scaled viewport" --headless --path . --script res://tests/test_desktop_controls.gd
+run_godot "17. 3D refuge / controls / combat / reincarnation" --headless --path . --script res://tests/test_refuge_3d.gd
 echo "HEADLESS TEST SUITE PASSED"

@@ -10,10 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Ash & Echo — 2D Prototype"
-config/description="An offline 2D systems prototype: choices, death, deterministic judgment, Faith spending, reincarnation and a world that remembers."
+config/name="Ash & Echo — 3D Prototype"
+config/description="An offline low-poly 3D refuge: choices, combat, death, judgment and reincarnation in a world that remembers."
 run/max_fps=60
-run/main_scene="res://scenes/LifeCourtyard.tscn"
+run/main_scene="res://scenes/Refuge3D.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 

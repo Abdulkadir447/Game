@@ -38,7 +38,7 @@ class CourtyardAssetTests(unittest.TestCase):
         self.assertEqual(rules, {'share': 3, 'steal': -4, 'study': 2, 'beacon': 5, 'guard': 1, 'empty_life': -2})
         costs = ast.literal_eval(re.search(r'const BODIES: Dictionary = (\{[^\n]+\})', model).group(1))
         self.assertEqual(costs, {'wanderer': 0, 'artisan': 3, 'noble': 7})
-        self.assertIn('run/main_scene="res://scenes/LifeCourtyard.tscn"', (ROOT / 'project.godot').read_text())
+        self.assertIn('run/main_scene="res://scenes/Refuge3D.tscn"', (ROOT / 'project.godot').read_text())
         for name in ['life_run', 'life_courtyard', 'life_hud']:
             source = (ROOT / 'scripts' / (name + '.gd')).read_text()
             self.assertNotIn('HTTPRequest.new', source)

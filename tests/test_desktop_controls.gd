@@ -45,8 +45,14 @@ func key(code: Key, down: bool) -> void:
 	Input.flush_buffered_events()
 
 
+func window_point(item: CanvasItem, local: Vector2) -> Vector2:
+	# Input.parse_input_event enters in physical window pixels. get_screen_transform
+	# omits viewport stretch when subwindows are embedded (including headless).
+	return root.get_final_transform() * item.get_global_transform_with_canvas() * local
+
+
 func touch_center(button: TouchScreenButton) -> Vector2:
-	return button.get_screen_transform() * (button.texture_normal.get_size() / 2.0)
+	return window_point(button, button.texture_normal.get_size() / 2.0)
 
 
 func _run() -> void:
@@ -64,9 +70,9 @@ func _run() -> void:
 	await frames(4)
 	check(Input.is_emulating_touch_from_mouse(), "PC mouse-to-touch path is enabled")
 	check(room.hud.menu_exit.visible, "Begin is pinned outside the scroll area")
-	var begin: Vector2 = room.hud.menu_exit.get_screen_transform() * (room.hud.menu_exit.size / 2.0)
+	var begin: Vector2 = window_point(room.hud.menu_exit, room.hud.menu_exit.size / 2.0)
 	check(Rect2(Vector2.ZERO, Vector2(root.size)).has_point(begin), "Begin center is inside desktop window")
-	print("Desktop geometry: window=", root.size, " visible=", root.get_visible_rect(), " Begin=", begin, " player=", room.player.get_screen_transform().origin)
+	print("Desktop geometry: window=", root.size, " visible=", root.get_visible_rect(), " Begin=", begin, " player=", window_point(room.player, Vector2.ZERO))
 	mouse(begin, true)
 	await frames(2)
 	mouse(begin, false)
@@ -76,7 +82,7 @@ func _run() -> void:
 	if room.paused:
 		room.hud.chosen.emit("close")
 	await frames(15)
-	var player_screen: Vector2 = room.player.get_screen_transform().origin
+	var player_screen: Vector2 = window_point(room.player, Vector2.ZERO)
 	check(Rect2(Vector2.ZERO, Vector2(root.size)).has_point(player_screen), "hero is projected inside desktop window")
 	check(root.get_camera_2d() != null and root.get_camera_2d().is_current(), "courtyard camera is active")
 	var before: float = room.player.position.x
@@ -103,7 +109,7 @@ func _run() -> void:
 	await frames(2)
 	check(room.run.armed and room.player.weapon_sprite.visible, "mouse Use really equips the blade")
 	check(room.paused, "equipment feedback menu opens")
-	var back: Vector2 = room.hud.menu_exit.get_screen_transform() * (room.hud.menu_exit.size / 2.0)
+	var back: Vector2 = window_point(room.hud.menu_exit, room.hud.menu_exit.size / 2.0)
 	mouse(back, true)
 	await frames(2)
 	mouse(back, false)

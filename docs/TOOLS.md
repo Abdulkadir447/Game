@@ -53,6 +53,16 @@ a 4.6 binary will not load in 4.3.
 | **Material Maker** | `RodZill4/material-maker` (858MB) | Standalone Godot *app* for procedural textures, not an addon. Download separately when texturing 3D (see `docs/EXTENDING_3D.md`). |
 | **The Forge** | `ConfettiFX/The-Forge` (2.4GB) | Cross-platform **custom engine framework** — replaces Godot entirely. Incompatible with a Godot project. |
 
+## Local compatibility patch
+
+`Dialogic` alpha-16's `Modules/Text/node_name_label.gd` now declares the `_set`
+hook's `bool` signature and returns `false` for unhandled properties. This fixes
+the missing return path reported by the user on Godot 4.7.2 without adopting
+newer engine APIs. Dialogic remains disabled/deferred. This is a local patch to
+the vendored addon, not a new upstream release or proof of engine compatibility.
+See [Windows import recovery](WINDOWS_EDITOR_RECOVERY.md) for the separate WAV
+and UID-only autoload errors from that log.
+
 ## Version policy
 
 This project is pinned to **Godot 4.3**. Addon versions above were

@@ -15,7 +15,7 @@ func _ready() -> void:
 	text = ""
 
 
-func _set(property, what):
+func _set(property: StringName, what: Variant) -> bool:
 	if property == 'text' and typeof(what) == TYPE_STRING:
 		text = what
 		if hide_when_empty:
@@ -23,3 +23,5 @@ func _set(property, what):
 		else:
 			name_label_root.show()
 		return true
+	# Let Godot handle every property this hook does not intercept.
+	return false

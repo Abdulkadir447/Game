@@ -46,6 +46,18 @@ class SliceSettingsTests(unittest.TestCase):
         self.assertIn('run/main_scene="res://scenes/CombatRoom.tscn"', config)
         self.assertTrue((ROOT / 'scenes/Main.tscn').exists(), 'original platformer retained')
 
+    def test_game_autoloads_use_existing_paths_not_cache_only_uids(self):
+        config = (ROOT / 'project.godot').read_text()
+        section = config.split('[autoload]', 1)[1].split('[', 1)[0]
+        entries = dict(re.findall(r'^(\w+)="\*?(res://[^"\n]+)"', section, re.MULTILINE))
+        self.assertEqual(entries, {
+            'GameState': 'res://autoload/game_state.gd',
+            'AudioManager': 'res://autoload/audio_manager.gd',
+        })
+        self.assertNotIn('uid://', section)
+        for target in entries.values():
+            self.assertTrue((ROOT / target.removeprefix('res://')).is_file())
+
     def test_authored_fragment_ids_unique_and_positive_weights(self):
         ids = []
         for path in (ROOT / 'assets/narrative').glob('*.tres'):

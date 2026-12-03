@@ -10,10 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Kano Dash — Godot Starter"
+config/name="Ash & Echo — 2D Prototype"
 config/description="A complete zero-budget Godot 4 starter platformer. Original pixel-art sprites, tile terrain, layered scenery and synthesized audio included. Run, jump, stomp, collect coins and reach the flag."
 run/max_fps=60
-run/main_scene="res://scenes/CombatRoom.tscn"
+run/main_scene="res://scenes/LifeCourtyard.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 

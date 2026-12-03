@@ -1,0 +1,55 @@
+name: Offline 2D prototype
+on:
+  push:
+    branches: [arena/af0fa675-game]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python asset/data/package tests
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Install exact Godot 4.3
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Build clean gameplay package (no editor addons)
+        run: |
+          python3 tools/package_android_project.py
+          python3 -m zipfile -e exports/KanoDash-Prototype.zip "$RUNNER_TEMP/game"
+          cp -r tests "$RUNNER_TEMP/game/KanoDash-Prototype/tests"
+      - name: Headless import and integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          GODOT=Godot_v4.3-stable_linux.x86_64
+          "$GODOT" --headless --version
+          # Fresh-import diagnostics are retained; compilation is checked after import.
+          "$GODOT" --headless --path . --editor --import > import.log 2>&1
+          cat import.log
+          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect; do
+            timeout 50 "$GODOT" --headless --path . --script "res://tests/$script.gd" > "$script.log" 2>&1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then exit 1; fi
+          done
+          timeout 20 "$GODOT" --headless --path . --quit-after 180 > smoke.log 2>&1
+          cat smoke.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then exit 1; fi
+      - name: Upload logs and phone-import project
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot43-prototype-and-logs
+          path: |
+            ${{ runner.temp }}/game/KanoDash-Prototype/*.log
+            exports/KanoDash-Prototype.zip

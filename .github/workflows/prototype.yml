@@ -38,12 +38,12 @@ jobs:
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           failed=0
-          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls test_refuge_3d; do
+          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
-          timeout 20 "$GODOT" --headless --path . --script res://tests/smoke_default.gd > smoke.log 2>&1
+          timeout 20 "$GODOT" --headless --path . --quit-after 180 res://scenes/LifeCourtyard.tscn > smoke.log 2>&1
           cat smoke.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
           exit "$failed"
@@ -55,10 +55,15 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/game/KanoDash-Prototype"
-          status=0
-          timeout 40 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_refuge_3d.gd > render.log 2>&1 || status=$?
-          cat render.log
-          if [[ "$status" -ne 0 ]] || grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' render.log; then exit 1; fi
+          failed=0
+          # 3D runs against the real production renderer, not Godot 4.3's
+          # incomplete dummy mesh storage (which can emit null-RID errors).
+          for script in test_refuge_3d smoke_default capture_refuge_3d; do
+            timeout 50 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
+          done
+          exit "$failed"
       - name: Publish engine diagnostics as check annotations
         if: always()
         run: |
@@ -76,6 +81,18 @@ jobs:
                   text = path.name + ': ' + ' | '.join(lines[i:i+5])
                   text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                   print('::error::' + text[:4000])
+          preview = root / 'refuge-3d.png'
+          if preview.exists():
+              from PIL import Image
+              from io import BytesIO
+              import base64
+              image = Image.open(preview).convert('RGB')
+              image.thumbnail((960, 540))
+              buffer = BytesIO()
+              image.save(buffer, format='JPEG', quality=78)
+              encoded = base64.b64encode(buffer.getvalue()).decode()
+              for i in range(0, len(encoded), 48000):
+                  print('::notice title=3D frame preview %d::%s' % (i // 48000, encoded[i:i+48000]))
           PYLOG
       - name: Upload logs and phone-import project
         if: always()

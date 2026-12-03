@@ -1,7 +1,6 @@
 extends SceneTree
-## Load the configured main scene, then release its meshes before server teardown.
-## Godot 4.3's dummy renderer can log null mesh errors when --quit-after tears
-## down a populated 3D scene directly. Do not filter those errors from logs.
+## Load the configured main scene with the real renderer and clean up normally.
+## Run under a display / Xvfb, not Godot 4.3's incomplete dummy mesh backend.
 
 
 func _initialize() -> void:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Engine integration: real 3D physics, desktop input and the persistent life loop.
-## Headless checks are not a rendered screenshot or physical-device acceptance test.
+## Run with Compatibility OpenGL under a display / Xvfb. Not a device test.
 var passed: int = 0
 var failed: int = 0
 

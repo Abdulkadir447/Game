@@ -90,6 +90,10 @@ existing domain/2D tests remain enabled. `tests/capture_refuge_3d.gd` renders a
 real gameplay frame under software OpenGL/Xvfb, rejects a flat world-area image,
 and saves `refuge-3d.png` in CI artifacts for visual inspection.
 
+The 3D suites run with Compatibility OpenGL under Xvfb: the 4.3 dummy
+headless backend can emit null-mesh errors and is not the production renderer.
+All engine error logs remain strict failures.
+
 These checks do not prove physical PC/GPU/phone compatibility or that the game
 is fun. This is a bounded playable 3D prototype, not the full emergent RPG:
 no open world, multiplayer, 500 NPCs, player-created abilities, AI dialogue,

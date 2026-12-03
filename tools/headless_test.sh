@@ -46,10 +46,11 @@ run_godot "8. Controller test" --headless --path . --script res://tests/test_cha
 run_godot "9. Main scene smoke test" --headless --path . --quit-after 180 res://scenes/Main.tscn
 run_godot "10. Combat room / Director / multitouch" --headless --path . --script res://tests/test_combat_room.gd
 run_godot "11. Pickup / interaction / completion / migration" --headless --path . --script res://tests/test_prototype_loop.gd
-run_godot "12. Default scene smoke test" --headless --path . --script res://tests/smoke_default.gd
+run_godot "12. Preserved 2D courtyard smoke test" --headless --path . --quit-after 180 res://scenes/LifeCourtyard.tscn
 run_godot "13. Pixel effect lifecycle / pause / cleanup" --headless --path . --script res://tests/test_pixel_effect.gd
 run_godot "14. Deterministic life rules / save / debt" --headless --path . --script res://tests/test_life_run.gd
 run_godot "15. Life courtyard touch / judgment / reincarnation" --headless --path . --script res://tests/test_life_courtyard.gd
 run_godot "16. PC mouse / keyboard / scaled viewport" --headless --path . --script res://tests/test_desktop_controls.gd
-run_godot "17. 3D refuge / controls / combat / reincarnation" --headless --path . --script res://tests/test_refuge_3d.gd
-echo "HEADLESS TEST SUITE PASSED"
+run_godot "17. 3D refuge / controls / combat / reincarnation (requires display)" --path . --script res://tests/test_refuge_3d.gd
+run_godot "18. Default 3D scene smoke test" --path . --script res://tests/smoke_default.gd
+echo "TEST SUITE PASSED"

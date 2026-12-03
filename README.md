@@ -61,7 +61,8 @@ Local Python checks (Pillow required):
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-For engine suites with a local Godot 4.3 installation:
+For engine suites with a local Godot 4.3 installation and graphical session
+(or wrap the command with `xvfb-run -a` on a Linux software-rendering host):
 
 ```sh
 GODOT=/path/to/godot ./tools/headless_test.sh

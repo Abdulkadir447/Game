@@ -62,7 +62,7 @@ semantics, scope boundaries and validation notes:
 | Move | Hold < / > | A/D or arrows |
 | Jump | Jump | Space/W/up |
 | Talk / examine / equip | Use | E |
-| Sword | Hit | J |
+| Sword | Sword | J |
 | Echo Pulse | Pulse | K |
 | Pause / save / new world | Menu | Esc/P |
 | Rules and world memory | Notes | Click Notes |
@@ -142,3 +142,23 @@ assets/vfx/pixelfx/        Pinned MIT effect sheets and notices
   [installed-source manifest](skills/SKILLS_MANIFEST.md), [tools history](docs/TOOLS.md).
   Skills target 4.7; the game uses 4.3 APIs. 3D/Blender documentation is historical,
   not the current implementation direction.
+
+## PC input / blank-screen troubleshooting
+
+Gameplay buttons now accept **mouse clicks** as well as touch; this explicitly
+uses Godot's mouse-to-touch emulation. Hold a movement button to move, release
+to stop. **Begin / Return / Cancel** are pinned outside scrolling story text.
+Sword requires the rack pickup; unavailable Sword, Use and Pulse actions now
+show an explanation instead of silently doing nothing.
+
+If the PC shows **only blue with no HUD or menu**, that is not a confirmed
+rendering fix: send a screenshot and the **first red Debugger error**, plus the
+Godot version. Use **Run Project (F5)**, not Run Current Scene (F6) on the bare
+Player scene. The default must be `LifeCourtyard.tscn`. If your local project has
+old plugin/UID changes, test the addon-free ZIP in a fresh folder without
+overwriting your local work. The verified engine target remains **4.3**.
+
+The new desktop regression test dispatches actual mouse and J-key events at a
+1280×720 window size, checks the hero's projected position and activates UI via
+clicks. These checks still do **not** constitute rendered PC screenshots or a
+reproduction of an unidentified local startup error.

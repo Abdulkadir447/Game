@@ -103,7 +103,7 @@ the final reincarnation economy or personality review has been decided.
 | Move | Hold < / > | A/D or arrows |
 | Jump | Jump | Space/W/up |
 | Talk / examine / pick up | Use | E |
-| Sword | Hit | J |
+| Sword | Sword | J |
 | Echo Pulse | Pulse | K |
 | Pause / save / new world | Menu | Esc/P |
 | Memory and full rules | Notes | Click Notes |
@@ -196,3 +196,14 @@ voice cloning, 500 NPCs, an open world, procedural history, NPC-generated era
 advancement, character-definition review, arbitrary user-created skills, a full
 cheat database, multiplayer and monetization. No API key is requested or stored.
 A future optional dialogue service must not gain score/world mutation authority.
+
+## Desktop controls follow-up
+
+PC mouse clicks are explicitly converted to touch for the six gameplay buttons.
+The Begin/Return/Cancel action remains visible outside the scrolling story.
+Unarmed attacks and unavailable Use/Pulse actions now explain the prerequisite.
+`test_desktop_controls.gd` adds actual mouse/key dispatch and camera-projection
+checks at 1280×720 (the earlier tests forced 320×180). A blue-only display without
+any HUD still needs the local screenshot/first error; projection checks alone
+cannot establish the cause of that report. Run the project with F5, not the bare
+Player scene, and retain the 4.3 target until a version migration is approved.

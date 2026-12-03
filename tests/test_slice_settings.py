@@ -29,6 +29,10 @@ class SliceSettingsTests(unittest.TestCase):
             self.assertEqual(scale, expected)
             self.assertEqual((320 * scale, 180 * scale), (width, height))
 
+    def test_desktop_mouse_can_drive_touch_actions(self):
+        config = (ROOT / 'project.godot').read_text()
+        self.assertIn('pointing/emulate_touch_from_mouse=true', config)
+
     def test_local_tier_one_gate(self):
         active = (ROOT / 'skills/SKILLS_ACTIVE.md').read_text()
         tier = active.split('## 2. Tier 1 —')[1].split('## 3.')[0]

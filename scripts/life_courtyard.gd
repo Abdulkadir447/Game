@@ -65,7 +65,7 @@ func _ready() -> void:
 			_show_completion()
 	else:
 		set_modal(true)
-		hud.show_menu("ASH & ECHO  /  2D prototype", "You are a stranger in humanity's first refuge.\n\nThree people. One food cache. One beacon that can change the era. Death is a doorway, not a reset.\n\nWalk with arrows/A-D or touch. Use/E talks and examines. Hit/J needs a blade. Pulse/K spends a charge.\n\nStart at Orin's academy, or walk away. Menus scroll: swipe or use the mouse wheel. Everything is offline.", [opt("close", "Begin this life")])
+		hud.show_menu("ASH & ECHO  /  2D prototype", "You are a stranger in humanity's first refuge.\n\nThree people. One food cache. One beacon that can change the era. Death is a doorway, not a reset.\n\nWalk with arrows/A-D or touch. Use/E talks and examines. Sword/J needs a blade. Pulse/K spends a charge.\n\nStart at Orin's academy, or walk away. Menus scroll: swipe or use the mouse wheel. Everything is offline.", [opt("close", "Begin this life")])
 	_refresh()
 
 
@@ -226,7 +226,7 @@ func use_nearest() -> bool:
 				player.equip_weapon(WEAPON)
 				PixelEffect.spawn(_effects, &"pickup", Vector2(330, 146))
 				AudioManager.play("coin")
-			hud.show_menu("Rust Blade", "Equipped. Hit/J strikes in the direction you face.\n\nA blue slash is a swing; a bright impact means damage landed. The wardens only arrive after the beacon is lit.", [opt("close", "Return")])
+			hud.show_menu("Rust Blade", "Equipped. Sword/J strikes in the direction you face.\n\nA blue slash is a swing; a bright impact means damage landed. The wardens only arrive after the beacon is lit.", [opt("close", "Return")])
 		"beacon":
 			if run.legacy_beacon:
 				hud.show_menu("The beacon endures", "Its flame survived the previous life. The world did not reset. The refuge remembers its founder.", [opt("close", "Return")])
@@ -242,7 +242,7 @@ func attack() -> bool:
 	if paused or run.phase != "alive":
 		return false
 	if not run.armed:
-		_notice("No blade: walk east to the rack and Use / E to equip it.")
+		_notice("No blade: find the rack and Use / E to equip it.")
 		return false
 	if _attack_cooldown > 0.0:
 		return false

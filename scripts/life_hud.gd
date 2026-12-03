@@ -142,7 +142,7 @@ func show_menu(title: String, text: String, options: Array[Dictionary]) -> void:
 		button.custom_minimum_size.y = 27
 		button.add_theme_font_size_override("font_size", 11)
 		button.disabled = not bool(option.get("enabled", true))
-		button.pressed.connect(func() -> void: chosen.emit(str(option["id"])))
+		button.pressed.connect(_choose.bind(str(option["id"])))
 		options_box.add_child(button)
 	scroll.scroll_vertical = 0
 	panel.show()
@@ -170,3 +170,7 @@ func release_actions() -> void:
 
 func _exit_tree() -> void:
 	release_actions()
+
+
+func _choose(id: String) -> void:
+	chosen.emit(id)

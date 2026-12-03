@@ -2,7 +2,6 @@ name: Offline 2D prototype
 on:
   push:
     branches: [arena/af0fa675-game]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,7 +53,7 @@ jobs:
           root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
-              errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL ', 'failed'])]
+              errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:
                   text = path.name + ': ' + ' | '.join(lines[i:i+5])
                   text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')

@@ -36,7 +36,7 @@ func _run() -> void:
 		quit(1))
 	root.size = Vector2i(320, 180)
 	var packed: PackedScene = load("res://scenes/LifeCourtyard.tscn") as PackedScene
-	var room: LifeCourtyard = packed.instantiate() as LifeCourtyard
+	var room = packed.instantiate()
 	room.persistence = false
 	root.add_child(room)
 	check(room.paused and room.hud.panel.visible, "onboarding is paused and tappable")
@@ -104,7 +104,7 @@ func _run() -> void:
 	check(room.run.save_to(TEMP) == OK, "actual completed run saves")
 	room.queue_free()
 	await process_frame
-	var loaded: LifeCourtyard = packed.instantiate() as LifeCourtyard
+	var loaded = packed.instantiate()
 	loaded.save_path = TEMP
 	root.add_child(loaded)
 	check(loaded.run.life == 2 and loaded.run.completed and loaded.paused, "reload restores result and persistent world")

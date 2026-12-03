@@ -25,10 +25,8 @@ var _autosave: float = 0.0
 var _facing: int = 1
 var _attack_cooldown: float = 0.0
 var _notice_time: float = 0.0
-var _last_npc: String = ""
 var _intro: bool = true
 var _save_error: String = ""
-var _marks: Dictionary = {}
 var _effects: Node2D
 var _camera: Camera2D
 
@@ -204,7 +202,6 @@ func use_nearest() -> bool:
 	set_modal(true)
 	match id:
 		"mira", "tavi", "orin":
-			_last_npc = id
 			if not run.apply("talk:" + id):
 				_notice("Conversation limit reached this life.")
 			var options: Array[Dictionary] = []
@@ -364,6 +361,7 @@ func _on_choice(id: String) -> void:
 			show_pause()
 			return
 		persistence = true
+		_save_error = ""
 		run = LifeRun.new()
 		_sync_life()
 		_close()

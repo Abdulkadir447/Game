@@ -48,7 +48,7 @@ func _run() -> void:
 	check(version.major == 4 and version.minor == 3, "exact Godot 4.3 runtime")
 	root.size = Vector2i(320, 180)
 	var packed: PackedScene = load("res://scenes/CombatRoom.tscn") as PackedScene
-	var room: CombatRoom = packed.instantiate() as CombatRoom
+	var room = packed.instantiate()
 	room.persist_progress = false
 	root.add_child(room)
 	room.enemy.set_physics_process(false)
@@ -149,7 +149,7 @@ func _run() -> void:
 	check(room.hud.touch_buttons[0].visible, "aftermath permits walking to exit")
 	room.queue_free()
 	await process_frame
-	var lost: CombatRoom = packed.instantiate() as CombatRoom
+	var lost = packed.instantiate()
 	lost.persist_progress = false
 	root.add_child(lost)
 	lost.player.position = Vector2(96, 132)

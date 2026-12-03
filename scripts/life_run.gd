@@ -25,6 +25,7 @@ var studied: bool = false
 var beacon_lit: bool = false
 var legacy_beacon: bool = false
 var cache_used: bool = false
+var cache_legacy: String = ""
 var research_eras: Array[int] = []
 var guards: int = 0
 var debt: int = 0
@@ -84,6 +85,7 @@ func _apply_event(event: String) -> bool:
 				return false
 			supply_choice = event
 			cache_used = true
+			cache_legacy = event
 		"study":
 			if studied or era in research_eras:
 				return false
@@ -139,7 +141,7 @@ func judgment_lines() -> Array[String]:
 
 
 func _die(reason: String) -> void:
-	health = maxi(0, health)
+	health = 0
 	death_reason = reason
 	score = 0
 	if not supply_choice.is_empty():
@@ -167,7 +169,9 @@ func pending_debt() -> int:
 
 func _reincarnate(chosen: String) -> void:
 	previous = {"life": life, "body": body, "choice": supply_choice,
-		"study": studied, "beacon": beacon_lit, "era": era, "score": score}
+		"study": studied, "beacon": beacon_lit, "era": era, "score": score,
+		"purchases": spent, "body_cost": int(BODIES[chosen]),
+		"expired": balance() - int(BODIES[chosen])}
 	if beacon_lit:
 		era += 1
 	debt = pending_debt()
@@ -194,18 +198,18 @@ func _reincarnate(chosen: String) -> void:
 func npc_line(who: String) -> String:
 	var returning: bool = int(conversations.get(who, 0)) > 1
 	if life > 1:
-		var deed: String = str(previous.get("choice", ""))
+		var deed: String = cache_legacy
 		match who:
 			"mira":
 				if deed == "share":
 					return "I don't know you, traveller. Someone shared our last food before they died. We still set a bowl aside in their honour."
 				if deed == "steal":
-					return "You're a stranger. The last traveller robbed our food cache. I won't blame you for them, but the store stays locked."
+					return "You're a stranger. A former traveller robbed our food cache. I won't blame you for them, but the store stays locked."
 				return "You're new here. The last traveller is gone. We remember the dead, but you must make your own name."
 			"tavi":
-				return "New face! The last traveller %s. Their story stays; yours starts now." % ("lit the refuge beacon" if bool(previous.get("beacon", false)) else "never lit the beacon")
+				return "New face! The last traveller %s. Their story stays; yours starts now." % ("left a refuge beacon burning" if legacy_beacon else "never lit the beacon")
 			"orin":
-				return "I have never taught you. The previous traveller %s. You may study here, or leave freely." % ("preserved our research" if bool(previous.get("study", false)) else "left no research")
+				return "I have never taught you. The previous traveller %s. You may study here, or leave freely." % ("preserved our research" if not research_eras.is_empty() else "left no research")
 	match who:
 		"mira":
 			if not supply_choice.is_empty():
@@ -232,7 +236,10 @@ func save_to(path: String) -> Error:
 
 func load_from(path: String) -> bool:
 	var data := ConfigFile.new()
-	if data.load(path) != OK or data.get_value("run", "version", null) != SAVE_VERSION:
+	if data.load(path) != OK:
+		return false
+	var schema: Variant = data.get_value("run", "version", null)
+	if not schema is int or schema != SAVE_VERSION:
 		return false
 	var events: Variant = data.get_value("run", "journal", null)
 	var cooldown: Variant = data.get_value("run", "pulse_cooldown", null)
@@ -270,6 +277,7 @@ func _reset_for_load() -> void:
 	beacon_lit = false
 	legacy_beacon = false
 	cache_used = false
+	cache_legacy = ""
 	research_eras.clear()
 	guards = 0
 	debt = 0

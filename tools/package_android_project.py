@@ -31,7 +31,7 @@ def build(output=OUTPUT):
             archive.writestr(info, path.read_bytes())
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
-        archive.writestr(info, (ROOT / 'docs/COMBAT_SLICE.md').read_bytes())
+        archive.writestr(info, (ROOT / 'docs/2D_PROTOTYPE.md').read_bytes())
     return output
 
 

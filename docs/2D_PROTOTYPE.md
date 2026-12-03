@@ -1,83 +1,198 @@
-# 2D first: reincarnation prototype direction
+# Ash & Echo — complete bounded 2D systems prototype
 
-## Confirmed direction
+**Godot 4.3 · GDScript · Compatibility · offline · PG · landscape touch controls**
 
-Stay in **2D** until a coherent playable prototype exists; do not begin a 3D
-conversion. The goal is not merely a better-looking guardian attack demo. The
-zero-budget deterministic systems route (A) is selected. Optional OpenRouter
-NPC dialogue is later work, not a requirement to play or a scoring authority.
-No API integration or secret configuration is included in this change.
-Godot remains pinned to 4.3 pending explicit approval of a version change.
+The new default scene is `scenes/LifeCourtyard.tscn`. This is the authored,
+deterministic option-A prototype, not the eventual open-world/AI game or a
+15–30-minute polished commercial demo. It is a small side-view courtyard with a
+playable life → consequence → death → judgment → spending → reincarnation loop.
+No 3D migration or engine version change has been made. Godot 4.7.2 compatibility
+is not claimed merely because that version is installed on the user's PC.
 
-## What a proper 2D prototype must eventually demonstrate
+## Import on a phone or PC
 
-A compact, legible space with three authored NPCs and repeatable interaction;
-a meaningful recorded action; a functional limited cheat power; death;
-an itemized deterministic judgment (including a negative outcome); immediate
-Faith Point spending; a changed body/background; and persistent consequences
-that NPCs remember without identifying the new body as the same soul.
-Menus, movement, touch input, save/load and retry must form one usable loop.
-No 500-NPC scale, photorealism, 3D, multiplayer or mandatory model service.
+Extract **KanoDash-Prototype.zip** to a new folder. In Godot **4.3**, Import
+Existing Project and select its `KanoDash-Prototype/project.godot`, then Run
+Project. This ZIP contains source, not an APK. It intentionally excludes editor
+addons, generated import caches, keys and training/model dependencies. Allow the
+first resource import to finish before running. For a Git checkout, use branch
+`arena/af0fa675-game`. Never overwrite a locally modified project blindly.
 
-These are **acceptance targets, not a list of shipped features**. The current
-CombatRoom remains the existing equipment/combat experiment. The reincarnation
-loop, three NPCs, scoring rulebook and spending UI have NOT been implemented.
-Faith costs, judgment weights and positive-points/debt policy require an explicit
-prototype rulebook rather than being presented as previously agreed numbers.
+The older `scenes/CombatRoom.tscn` and `scenes/Main.tscn` remain separate
+experiments. The courtyard uses its own save slot; it does not migrate or erase
+their checkpoints. If the editor reports old UID-only autoload errors, see
+`docs/WINDOWS_EDITOR_RECOVERY.md`.
 
-## First foundation change: pixelfx feedback
+## Playthrough: positive route (about 5–10 minutes)
 
-User reference resolved to https://github.com/patch-gg/pixelfx (not `pixlefx`).
-This is a procedural **effects** library, not a full tileset, character or NPC
-art pack. Three baked effects now integrate into CombatRoom:
+1. Read the opening card and tap **Begin this life**. All menus scroll; swipe or
+   use a mouse wheel to reach choices below the story text.
+2. Approach **Orin** at the academy. Tap **Use** / E and **Study beacon craft**.
+   You can instead decline and walk out. Research earns +2 once per era.
+3. Meet **Mira**, then examine the **cache** beside her. Share the food (+3),
+   take it (-4), or leave it. The cache is shared by the whole world, so a new
+   body does not refill it. Speak to Mira again for a same-life memory callback.
+4. Take the **Rust Blade** from the rack. Meet **Tavi**, who explains Echo Pulse.
+5. Walk east to the **beacon**, examine it and choose to light it (+5). This
+   requires the blade and academy research. It permanently establishes a refuge.
+   **The era has not advanced yet: the achievement must be followed by death.**
+6. Three successive **wardens** hunt you, with 2, 3 and 4 HP. Their red telegraph
+   lasts 0.65 s before striking; move/jump away or use Pulse to stagger them.
+   Sword hits deal 1 damage with a 0.35 s cooldown. Each defeated warden grants
+   +1 Faith, capped at three. Fighting them is optional: reaching the shrine and
+   accepting death after the achievement also advances the era.
+7. Fall to a warden, or reach the **shrine** at the far right and willingly end
+   the life. The itemized **Judgment** shows all deeds, previous debt and available
+   points. There is no AI grading or hidden personality modifier.
+8. Optionally buy **Echo Pulse** for 2, then commit to an affordable body. Scroll
+   to see all body choices. Positive leftovers expire immediately upon selection.
+9. Enter the new life. Body, health and starting equipment change; the old body
+   is gone. The **Refuge Era** opens only if the former life lit the beacon.
+10. Talk to Mira, Tavi or Orin again. They remember the former person's deeds,
+    but see **you as a stranger**, not as the same soul. Choose **See prototype
+    result** to reach the completion panel. Continue exploring or start another
+    life afterward. Menu → New World requires an explicit erase confirmation.
 
-- `melee/sword-slash`: replaces the rectangular debug swing, mirrored by facing.
-- `pickups/collect-burst`: appears when the Rust Blade is actually collected.
-- `impacts/blunt-hit`: appears on confirmed enemy hits and player damage, not misses.
+## Negative route
 
-The source revision is pinned in `assets/vfx/pixelfx/UPSTREAM.json`. Original
-MIT license/notices are supplied; this directory is explicitly excluded from the
-original-assets CC0 dedication. No Patch font is distributed. Source JS, browser
-runtime, npm dependencies and third-party Godot ports are not installed.
+For a quick negative case, take the food (-4), then return willingly at the
+shrine without other deeds. Judgment offers no unaffordable bodies. Select the
+free Wayfarer: **debt -4 carries forward**, the era stays Primordial, and Mira
+remembers the robbery without identifying you. Even a life with no meaningful
+deed scores -2, preventing idle death from creating free points. Repeated
+empty lives increase debt rather than banking a reward. Talking alone is not a
+scoring deed.
 
-Frames were rendered without stock actors, at seed 447 and 20 fps, then baked at
-half resolution using nearest-neighbor for this room's pixel scale. Runtime
-sprites use native pixel dimensions and integer pivots/positions. Slash and
-impact playback is accelerated to fit the existing combat pacing. Effects have
-no collision, damage authority, RNG or save-state effect. They can overlap,
-freeze with room pause and free themselves when their non-looping clip ends.
-No shaders, time-scale changes, camera shake or screen-wide flash added.
-This first pass does not add a full wind-up/recovery character animation system.
+## Written prototype rulebook (tuning defaults, not final lore)
 
-## Rebuild and verification
+| Recorded deed | Faith | Repeat boundary |
+|---|---:|---|
+| Share the food | +3 | One cache choice per world |
+| Steal the food | -4 | Same cache; mutually exclusive with sharing |
+| Preserve academy research | +2 | Once per era across all bodies |
+| Light the refuge beacon | +5 | Once per world |
+| Defeat a warden | +1 | Three per life; no reward before hunt |
+| No meaningful deeds | -2 | On death if no scoring deed occurred |
 
-Use a clean external checkout of the pinned upstream revision, Node >=18 and
-Python/Pillow, then:
+`available = max(0, life_score + incoming_debt - purchases)`.
+Debt carried is `min(0, life_score + incoming_debt)`. Thus positive deeds repay
+old debt first. On committing to a body, its cost is consumed and **every
+unspent positive point expires**; only debt survives. No positive savings bank.
+The spending screen has no timer, but the world is paused and cannot be resumed
+until a body is chosen (or the world is explicitly erased).
+
+| Reincarnation | Cost | Applied background |
+|---|---:|---|
+| Wayfarer | 0 | Three HP; no starting blade |
+| Artisan's child | 3 | Three HP; starts with Rust Blade |
+| Noble heir | 7 | Four HP; no starting blade |
+| Echo Pulse (buy before body) | 2 | Power retained for the next life only |
+
+First-life Echo Pulse is a **trial grant** so the cheat can be tested without a
+previous life. It deals 2 damage and staggers a warden within 76 world pixels,
+uses one of **three non-recharging charges per life**, and has a **six-second
+cooldown**. Resting cannot refill it. Later bodies only get it when purchased at
+judgment. This is one authored power, not the eventual randomized cheat database.
+The label/body tiers and scores are explicit prototype tuning, not a claim that
+the final reincarnation economy or personality review has been decided.
+
+## Controls / usability
+
+| Action | Phone | Keyboard |
+|---|---|---|
+| Move | Hold < / > | A/D or arrows |
+| Jump | Jump | Space/W/up |
+| Talk / examine / pick up | Use | E |
+| Sword | Hit | J |
+| Echo Pulse | Pulse | K |
+| Pause / save / new world | Menu | Esc/P |
+| Memory and full rules | Notes | Click Notes |
+
+Six native TouchScreenButtons support simultaneous held movement plus another
+action. Regular Buttons/ScrollContainers handle dialogue and spending. Menus,
+judgment and focus loss freeze gameplay and release held actions. No physical
+keyboard is needed. Dim action buttons indicate unavailable equipment/power or
+no nearby target. Rest at the shrine heals to the body's maximum, but is
+unavailable during a hunt. Portrait orientation is not the target.
+
+## Architecture and persistence
+
+- `LifeRun` owns accepted domain events, rulebook, body costs, consequences and
+  state transitions. `LifeCourtyard` owns spatial proximity, combat and visuals.
+  `LifeHUD` emits choices to the parent; it does not change domain scores.
+- Three authored voices: Mira (quiet, kind), Tavi (mischievous, kind), Orin (cold,
+  loyal). Dialogue is selected by explicit facts and past actions, not live models.
+- The world's food state, research and beacon survive across lives. A previous-life
+  summary provides the memory callback; it does not reveal a soul ID to NPCs.
+  One major objective supports one era transition in this slice, not an endless
+  era generator. Completion is available after either a positive or negative life.
+- One save: `user://kano_lives_v1.cfg`. Accepted event strings are replayed into a
+  candidate model; types, count, ordering, body affordability and cooldown bounds
+  are validated before replacing the live model. Scores are recomputed, never
+  loaded as authoritative totals. This is integrity checking, not an anti-cheat
+  security boundary against a person editing their own local save.
+- Saves write a same-directory temporary file and rename it. Failures are shown.
+  On load, spatial position returns to the academy and a surviving warden returns
+  at full health. Accepted deeds, remaining player health, equipment, power charges,
+  cooldown, debt and defeated wardens persist. Partial damage to the active warden
+  is not saved. This conservative checkpoint policy prevents reload healing or
+  power replenishment. Time does not elapse while the game is closed.
+- Invalid saves are not silently overwritten: the run starts unsaved and asks for
+  an explicit New World confirmation before replacing them. Normal autosave is
+  every four active seconds and at accepted choices, damage and menu/focus changes.
+- The journal is capped at 2,000 events; this is a short prototype, not a scalable
+  archival world database. Start a new world after extended testing.
+
+## Art and skills
+
+The existing controller, original hero/terrain/slime/audio and MIT pixelfx sheets
+are reused. New original NPC silhouettes distinguish a hood, scarf and scholar's
+hat, with an academy shelf, cache, weapon rack, beacon and shrine. New source art
+is reproducible with `python3 tools/make_courtyard_art.py` (Pillow authoring only).
+All game assets are included; no tools are needed merely to run them.
+
+`patch-gg/pixelfx` is an effects library, not a character/environment pack. Its
+pinned sprite exports in `assets/vfx/pixelfx/` provide sword slash, collection and
+impact feedback, with upstream MIT LICENSE/NOTICE and provenance. They are NOT
+covered by the original assets' CC0 dedication. No Patch gallery font is shipped.
+`tools/import_pixelfx.py` rebuilds them from a clean external pinned checkout.
+
+Applied canonical guidance: resources as shared immutable equipment data;
+child signals/parent rule ownership; EL4CTEO action-map/touch input; native UI
+Controls/Containers; animation via SpriteFrames; headless runners with watchdogs
+and log scanning. Skills target 4.7; only 4.3 APIs are used here. No shaders,
+VirtualJoystick, typed dictionaries, .uid sidecars or new core plugins. Pending
+save/dialogue discipline skills remain non-blocking; this is a custom bounded
+implementation of the requested loop, not an installed AI narrative framework.
+
+## Acceptance and verification
+
+`tests/test_life_run.gd` tests rulebook totals, positive/negative paths, immediate
+spending, overspend rejection, debt, research/cache/beacon anti-farming, body
+backgrounds, era/death ordering, memory, finite power, save round-trips and invalid
+save rejection without live mutation. `tests/test_life_courtyard.gd` exercises
+actual scene wiring, native Use touch, combat power, judgment UI, spending,
+reincarnation, world-memory dialogue, completion, save reload and reset.
+
+Run after importing, using Godot 4.3 and **--headless**:
 
 ```bash
-python3 tools/import_pixelfx.py /path/to/pixelfx
+godot --headless --path . --script res://tests/test_life_run.gd
+godot --headless --path . --script res://tests/test_life_courtyard.gd
 ```
 
-The importer checks revision and tracked modifications before running upstream's
-renderer. It requires a reviewed external source checkout, does not download
-anything or run npm, and never executes as part of the game. Baked PNG and
-SpriteFrames are included, so the game needs none of these authoring tools.
+`.github/workflows/prototype.yml` installs exact Godot 4.3 on a GitHub runner,
+builds an addon-free gameplay package, imports it and runs compile/integration
+checks. This is distinct from the full checkout's optional editor-addon
+compatibility. CI uploads the phone ZIP and logs. The sandbox cannot download the
+engine release binary itself. Read CI results before claiming engine verification.
+A headless pass does not verify phone comfort, rendering, sound mix, fun, or a
+stranger's ability to explain the loop. Those still require human playtesting.
 
-`tests/test_pixelfx.py` checks hashes, transparency, atlas rectangles, frame counts
-and one-shot metadata. `tests/test_pixel_effect.gd` supplies a headless lifecycle,
-mirroring, pause and cleanup test. The existing package self-containment test
-checks that resource paths and licenses are shipped in the phone source ZIP.
+## Explicitly outside this deliverable
 
-Static checks are not runtime proof. The exported slash contact preview was
-inspected outside Godot, but placement, readability, phone performance and timing
-in the actual scene have not been verified: no Godot binary is available here.
-The prior Windows import errors also still require a clean local import; see
-`docs/WINDOWS_EDITOR_RECOVERY.md`. No claim that this update resolves those errors.
-
-## Next implementation milestone
-
-Build the authored 2D social/death/reincarnation loop above, preserving reusable
-controller/art code but not mistaking the current guardian objective for that
-loop. Establish the deterministic rulebook and world-event/save schema first;
-then connect dialogue, judgment, spending, new body and remembered consequences.
-Do not spend the next milestone adding more combat particles instead of systems.
+3D/first-person conversion, live Qwen/OpenRouter, LoRA training, a model Judge,
+voice cloning, 500 NPCs, an open world, procedural history, NPC-generated era
+advancement, character-definition review, arbitrary user-created skills, a full
+cheat database, multiplayer and monetization. No API key is requested or stored.
+A future optional dialogue service must not gain score/world mutation authority.

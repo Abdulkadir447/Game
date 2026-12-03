@@ -32,9 +32,9 @@ func finger(down: bool) -> void:
 	Input.parse_input_event(event)
 
 
-func spawn_room() -> CombatRoom:
+func spawn_room() -> Node2D:
 	var packed: PackedScene = load("res://scenes/CombatRoom.tscn") as PackedScene
-	var room: CombatRoom = packed.instantiate() as CombatRoom
+	var room = packed.instantiate()
 	room.checkpoint_path = SAVE
 	root.add_child(room)
 	return room
@@ -48,7 +48,7 @@ func _run() -> void:
 		DirAccess.remove_absolute(SAVE)
 	root.size = Vector2i(320, 180)
 	check(InputMap.has_action("interact"), "Interact action exists")
-	var room: CombatRoom = spawn_room()
+	var room = spawn_room()
 	await frames(20)
 	check(room.director.state == RoomDirector.State.PREPARE, "fresh run begins in preparation")
 	check(room.player.equipped_weapon == null, "fresh run starts unequipped")
@@ -109,7 +109,7 @@ func _run() -> void:
 	check(room.director.selected_id == selected, "exit never rerolls authored reaction")
 	room.queue_free()
 	await process_frame
-	var restored: CombatRoom = spawn_room()
+	var restored = spawn_room()
 	check(restored.director.state == RoomDirector.State.COMPLETE, "completion survives relaunch")
 	check(restored.player.equipped_weapon != null, "equipment survives checkpoint restore")
 	check(restored.director.selected_id == selected, "saved fragment restored without reroll")
@@ -123,7 +123,7 @@ func _run() -> void:
 	check(restored.reset_checkpoint() == OK, "replay removes checkpoint")
 	restored.queue_free()
 	await process_frame
-	var fresh: CombatRoom = spawn_room()
+	var fresh = spawn_room()
 	check(fresh.director.state == RoomDirector.State.PREPARE and fresh.health == 3, "replay restores fresh health and objective")
 	check(fresh.player.equipped_weapon == null and fresh.pickup.available, "replay restores pickup and clears equipment")
 	fresh.queue_free()
@@ -138,7 +138,7 @@ func _run() -> void:
 	legacy.set_value("room", "seed", 447)
 	legacy.set_value("room", "fragment", "scarred")
 	legacy.save(SAVE)
-	var migrated: CombatRoom = spawn_room()
+	var migrated = spawn_room()
 	check(migrated.director.state == RoomDirector.State.AFTERMATH, "v1 save migrates")
 	check(migrated.player.equipped_weapon != null and migrated.exit_point.available, "v1 migration grants equipment and usable exit")
 	check(migrated.health == 2, "v1 damage fact restores health")

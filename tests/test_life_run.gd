@@ -46,6 +46,7 @@ func _run() -> void:
 	check(good.apply("body:noble"), "affordable body chosen")
 	check(good.era == 2 and good.life == 2, "death plus achievement advances era")
 	check(good.score == 0 and good.balance() == 0, "positive leftover expires")
+	check(good.previous["body_cost"] == 7 and good.previous["purchases"] == 2 and good.previous["expired"] == 4, "body purchase and exact expired remainder recorded")
 	check(good.body == "noble" and good.health == 4 and good.power_owned, "background and cheat applied")
 	check(good.legacy_beacon and not good.beacon_lit, "world beacon persists, reward not reissued")
 	check(not good.apply("steal"), "new body cannot farm used world cache")

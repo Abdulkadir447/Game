@@ -1,4 +1,8 @@
-# One-room playable prototype
+# Historical one-room combat prototype
+
+> The default project scene is now `LifeCourtyard.tscn`. These instructions
+> describe the preserved `CombatRoom.tscn` experiment, not the new default.
+> See [the current 2D prototype](2D_PROTOTYPE.md).
 
 **Godot 4.3 exactly · GDScript · 2D Compatibility · fully offline.**
 

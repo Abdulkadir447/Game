@@ -9,7 +9,9 @@ including in commercial projects, without attribution.
 CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
 These assets were drawn and synthesized procedurally by
- tools/generate_assets.py; no external artwork or recordings were copied.
+ tools/generate_assets.py, tools/make_blade.py and
+ tools/make_courtyard_art.py. The third-party pixelfx exception below is
+ licensed separately; no external recordings were copied.
 The .tres animation/tile resources in this directory are also included in
 this dedication. This dedication does NOT apply to third-party addons or
 skill libraries elsewhere in the repository; their own licenses apply.

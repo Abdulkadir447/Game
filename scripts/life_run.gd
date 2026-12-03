@@ -197,6 +197,10 @@ func _reincarnate(chosen: String) -> void:
 
 func npc_line(who: String) -> String:
 	var returning: bool = int(conversations.get(who, 0)) > 1
+	if who == "mira" and not supply_choice.is_empty():
+		return "I remember what you did with the food. %s" % ("You have my thanks." if supply_choice == "share" else "Trust takes longer to restore than a meal.")
+	if who == "orin" and studied:
+		return "You already saved the lesson. Knowledge matters only when used."
 	if life > 1:
 		var deed: String = cache_legacy
 		match who:
@@ -212,8 +216,6 @@ func npc_line(who: String) -> String:
 				return "I have never taught you. The previous traveller %s. You may study here, or leave freely." % ("preserved our research" if not research_eras.is_empty() else "left no research")
 	match who:
 		"mira":
-			if not supply_choice.is_empty():
-				return "I remember what you did with the food. %s" % ("You have my thanks." if supply_choice == "share" else "Trust takes longer to restore than a meal.")
 			return "Quiet hands keep people alive. Our cache feeds the weak. Will you share it, or take it for yourself?"
 		"tavi":
 			return "Still you! Good. Echo Pulse is no endless miracle: three charges per life, six seconds between casts." if returning else "Psst! I'm Tavi. Mischief, not cruelty. Try Echo Pulse near a warden; then get out of its way!"

@@ -8,8 +8,10 @@ intended target, confirm that separately before changing the version policy.
 
 - All seven `AudioManager` WAV preloads failed to resolve through Godot's resource
   loader. The repository files are present and pass Python PCM/WAV validation.
-  Missing/incomplete import state is a likely cause, not a proven diagnosis of
-  the user's local files. Do not replace valid preloads merely to hide errors.
+  A subsequent clean GitHub Actions Godot 4.3 import reproduced this bootstrap
+  ordering issue. The audio autoload now keeps file paths and loads WAV streams
+  at runtime, instead of preloading them during the first editor scan. The actual
+  WAVs and sound playback are retained, not removed to hide errors.
 - Two UID-only autoload references could not resolve. The tracked project has
   only the two path-based game autoloads below, so the local project or a plugin
   registration differs. The unknown UIDs do not identify their intended files.
@@ -95,3 +97,6 @@ The Dialogic patch and configuration guards are statically checked here; WAV
 contents were checked with Python's standard `wave` module. No Godot binary is
 available in this sandbox. No import, plugin activation, playback, remote MCP
 connection or behavior on the user's computer has been verified here.
+
+Update: the new default is `LifeCourtyard.tscn`; the old combat room remains
+separately available. See `2D_PROTOTYPE.md` for current play and CI checks.

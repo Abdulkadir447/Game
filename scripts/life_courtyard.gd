@@ -380,7 +380,7 @@ func _on_choice(id: String) -> void:
 	if id.begins_with("body:"):
 		_sync_life()
 		set_modal(true)
-		hud.show_menu("A different body. The same world.", "Life %d / %s\n\n%s\n\nYour former body is dead. Nobody knows your soul. Talk to Mira, Tavi or Orin to see what endured.\n\n%s" % [run.life, LifeRun.BODY_NAMES[run.body], "The era advanced only after death." if bool(run.previous.get("beacon", false)) else "No major achievement: the era did not advance.", "Artisan: starts with a blade." if run.body == "artisan" else ("Noble: four maximum HP." if run.body == "noble" else "Wayfarer: no cost, no starting equipment.")], [opt("close", "Enter the new life")])
+		hud.show_menu("A different body. The same world.", "Life %d / %s\n\n%s\n\nYour former body is dead. Nobody knows your soul. Talk to Mira, Tavi or Orin to see what endured.\n\nBody cost %d; power cost %d; expired %d. Debt %d.\n\n%s" % [run.life, LifeRun.BODY_NAMES[run.body], "The era advanced only after death." if bool(run.previous.get("beacon", false)) else "No major achievement: the era did not advance.", int(run.previous["body_cost"]), int(run.previous["purchases"]), int(run.previous["expired"]), run.debt, "Artisan: starts with a blade." if run.body == "artisan" else ("Noble: four maximum HP." if run.body == "noble" else "Wayfarer: no cost, no starting equipment.")], [opt("close", "Enter the new life")])
 	elif run.phase == "judgment":
 		_show_judgment()
 	elif id == "study":

@@ -88,7 +88,7 @@ func _register_movement() -> void:
 			InputMap.add_action(action)
 			for code: int in KEY_BINDINGS[action]:
 				var event := InputEventKey.new()
-				event.physical_keycode = code
+				event.physical_keycode = code as Key
 				InputMap.action_add_event(action, event)
 	for action: String in ["refuge_sword", "refuge_pulse"]:
 		var mouse := InputEventMouseButton.new()

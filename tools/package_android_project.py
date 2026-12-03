@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a small Godot-source ZIP for Android editor import. This is NOT an APK.
+"""Create a clean Godot-source ZIP (3D default, 2D fallbacks retained). This is NOT an APK.
 
 Uses only Python stdlib. No addons, keys, downloads, caches or Git metadata.
 """
@@ -31,7 +31,7 @@ def build(output=OUTPUT):
             archive.writestr(info, path.read_bytes())
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
-        archive.writestr(info, (ROOT / 'docs/2D_PROTOTYPE.md').read_bytes())
+        archive.writestr(info, (ROOT / 'docs/3D_PROTOTYPE.md').read_bytes())
     return output
 
 

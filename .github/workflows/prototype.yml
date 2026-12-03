@@ -43,10 +43,21 @@ jobs:
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
-          timeout 20 "$GODOT" --headless --path . --quit-after 180 > smoke.log 2>&1
+          timeout 20 "$GODOT" --headless --path . --script res://tests/smoke_default.gd > smoke.log 2>&1
           cat smoke.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
           exit "$failed"
+      - name: Render 3D gameplay with software OpenGL (not headless)
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          status=0
+          timeout 40 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_refuge_3d.gd > render.log 2>&1 || status=$?
+          cat render.log
+          if [[ "$status" -ne 0 ]] || grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' render.log; then exit 1; fi
       - name: Publish engine diagnostics as check annotations
         if: always()
         run: |
@@ -57,7 +68,7 @@ jobs:
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
               for line in lines:
-                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:']):
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:']):
                       print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:
@@ -72,4 +83,5 @@ jobs:
           name: godot43-prototype-and-logs
           path: |
             ${{ runner.temp }}/game/KanoDash-Prototype/*.log
+            ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
             exports/KanoDash-Prototype.zip

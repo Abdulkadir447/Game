@@ -1,164 +1,91 @@
-# Ash & Echo — 2D Reincarnation Prototype
+# Ash & Echo — The First Refuge
 
-A small, offline, PG **Godot 4.3** game about deeds that outlive their author.
+An **offline low-poly 3D reincarnation RPG prototype** in Godot 4.3
+(Compatibility renderer). Make choices, fight wardens, die, face an auditable
+judgment, spend Faith on a new body, and return to a world that remembers the
+dead without recognising your soul.
 
-**Live → make a choice → face the hunt → die → receive judgment → spend Faith
-Points → reincarnate → meet people who remember your old life, but not your soul.**
-
-This is the bounded authored **systems prototype**, not the eventual massive
-open-world RPG. No 3D, live models, paid API, GPU inference or keys are required.
-Optional OpenRouter dialogue is future work and is not installed.
+**3D is now the default**, following the change in direction. The old 2D
+courtyard and combat prototypes remain intact as fallbacks.
 
 ## Play
 
-### Android / source ZIP
+1. Import `project.godot` in **Godot 4.3**, wait for import, then press **F5**.
+2. Click **Begin this life**.
+3. **WASD/arrows** move, **Space** jumps, **E** interacts, **J** swings the sword,
+   **K** uses Echo Pulse, **Esc/P** opens the menu. Mouse/touch buttons are shown.
+4. Speak to **Orin** in the north-west academy, study, equip at the blade rack,
+   then visit the beacon to the north. Sharing or stealing the food is optional.
+5. Die in combat or use the shrine. Spend Faith at judgment, choose a body,
+   then meet an NPC again to see persistent world memory.
 
-1. Extract **KanoDash-Prototype.zip** into a new folder.
-2. In **Godot 4.3 Android**, choose **Import Existing Project** and select the
-   extracted `KanoDash-Prototype/project.godot`.
-3. Let resource import finish, then Run Project in landscape. No keyboard needed.
+For a clean import without optional editor addons:
 
-The ZIP is Godot source, **not an APK**. It excludes all editor addons and caches.
-You can build it with Python only:
-
-```bash
+```sh
 python3 tools/package_android_project.py
 ```
 
-### Git checkout / PC
+Extract `exports/KanoDash-Prototype.zip` into a fresh folder and import its
+`project.godot`. The historical packaging command/filename is retained; this is
+**Godot source, not an APK, EXE or web build**. No API key or network service is
+needed. Newer Godot versions and physical mobile devices are not validated.
 
-Use branch **`arena/af0fa675-game`**, import `project.godot` in Godot **4.3**, then
-Run Project. The default is `scenes/LifeCourtyard.tscn`. Do not assume that opening
-it in the user's installed 4.7.2 constitutes a tested engine migration.
+**[Full 3D controls, route, rules, saving and limitations →](docs/3D_PROTOTYPE.md)**
 
-## What is playable
+## What's playable
 
-- **Three authored NPCs:** Mira (quiet, kind), Tavi (mischievous, kind), Orin
-  (cold, loyal), with different voices and fact-dependent responses.
-- An **optional academy lesson**, one finite food cache to share or steal,
-  a **visible sword pickup**, and a beacon achievement.
-- **Three escalating wardens**, telegraphed attacks, sword combat and a limited
-  **Echo Pulse**: three charges/life, six-second cooldown, real damage and stagger.
-- Death by combat or deliberate return at the shrine, followed by an **itemized,
-  deterministic judgment**. Negative scores and persistent debt are supported.
-- **Immediate Faith spending:** optional power purchase, then Beggar, Artisan
-  or Noble body selection. Different starting equipment/health; positive leftovers
-  expire. Unaffordable options are disabled, and a free body prevents softlocks.
-- **One era transition after achievement AND death**; early death stays in the
-  same era. The food cache, academy research and beacon survive reincarnation.
-- **World memory without soul recognition**, a reachable completion panel,
-  continued exploration, confirmed world reset, and **one local save slot**.
-- Six multitouch actions, scrollable menus, Notes, pause/focus-loss handling and
-  keyboard fallback.
+- True 3D CharacterBody movement, gravity, jump and solid courtyard collisions.
+- Fixed-angle following camera, simple low-poly characters and labelled landmarks.
+- Three authored NPCs, optional academy, food choice, blade pickup, beacon hunt.
+- Directional sword damage and charged/cooldown AoE Echo Pulse.
+- Deterministic Faith accounting, debt, immediate spending and reincarnation.
+- Body benefits, persistent deeds, and achievement-plus-death era advancement.
+- Separate replay-validated local 3D save and confirmed world reset.
 
-Full walkthrough, positive and negative routes, exact prototype rulebook, save
-semantics, scope boundaries and validation notes:
-**[docs/2D_PROTOTYPE.md](docs/2D_PROTOTYPE.md)**.
+World geometry is original procedural placeholder art. Enemy pursuit is basic,
+not navmesh pathfinding. No free-orbit camera, rigged animation, open world,
+multiplayer, runtime AI or arbitrary player-created techniques yet.
 
-## Controls
+## Validation
 
-| Action | Phone | Keyboard |
-|---|---|---|
-| Move | Hold < / > | A/D or arrows |
-| Jump | Jump | Space/W/up |
-| Talk / examine / equip | Use | E |
-| Sword | Sword | J |
-| Echo Pulse | Pulse | K |
-| Pause / save / new world | Menu | Esc/P |
-| Rules and world memory | Notes | Click Notes |
+GitHub Actions imports a **clean addon-free package** with exact Godot 4.3,
+compiles game/test scripts and runs domain, 2D regression and 3D integration
+suites. The 3D suite injects real keyboard/mouse events and checks physics,
+combat, judgment, reincarnation and saves. A separate **non-headless** software
+OpenGL/Xvfb pass captures a gameplay screenshot and checks that the world area
+is not flat. Logs and screenshot are retained as CI artifacts.
 
-**Menus scroll.** Swipe or use the mouse wheel to reach lower dialogue/body
-choices. There is no time limit on judgment spending.
+Local Python checks (Pillow required):
 
-## Art
-
-Original pixel hero, terrain, NPCs, props and synthesized audio are included.
-The courtyard reuses the existing controller/art and three MIT-licensed exports
-from **[patch-gg/pixelfx](https://github.com/patch-gg/pixelfx)** for sword, pickup
-and impact feedback. The effects are baked SpriteFrames—no JS runs in Godot.
-Their LICENSE/NOTICE and pinned source revision are in `assets/vfx/pixelfx/`.
-They are explicitly excluded from the original assets' CC0 dedication.
-
-- [Asset guide and original pack](docs/ASSETS.md)
-- `python3 tools/make_courtyard_art.py` — rebuild original NPC/prop sprites (Pillow).
-- `python3 tools/import_pixelfx.py /path/to/pinned/pixelfx` — rebuild effects
-  (Node + Pillow authoring only; no downloads performed by the script).
-
-The historical [asset gallery](docs/ASSET_PREVIEW.html) depicts the original
-platformer, **not an in-engine screenshot of this prototype**.
-
-## Tests and honest verification
-
-[Offline 2D prototype CI](https://github.com/Abdulkadir447/Game/actions/workflows/prototype.yml)
-installs exact **Godot 4.3** on a GitHub runner, builds a clean addon-free source
-package, imports it and runs compile, rulebook, courtyard, legacy combat and
-pixel-effect integration tests **headlessly**. Each runner counts failures,
-exits nonzero, and is checked for engine error logs. Artifacts contain logs and
-the phone-import ZIP. Consult the current run before relying on a green result.
-
-Local commands after import:
-
-```bash
-godot --headless --path . --script res://tests/test_life_run.gd
-godot --headless --path . --script res://tests/test_life_courtyard.gd
-# Offline Python data/assets/package checks (requires Pillow):
+```sh
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`tools/headless_test.sh` is the broader checkout suite. It additionally visits
-optional vendored editor scripts, whose compatibility is distinct from the clean
-game package. The sandbox cannot itself download the Godot binary. Static/grammar
-checks are not runtime proof, and a headless pass is not a visual/audio/phone or
-human-fun test. No new Android playtest has yet been reported.
+For engine suites with a local Godot 4.3 installation:
 
-## Project layout
-
-```
-scenes/LifeCourtyard.tscn    Default playable life-loop scene
-scripts/life_run.gd         Deterministic events, rules, bodies, memory and save replay
-scripts/life_courtyard.gd   Spatial interactions, combat, menus and world presentation
-scripts/life_hud.gd         Touch actions and scrollable dialogue/spending controls
-scripts/player.gd           Existing shared movement/animation controller
-scripts/room_enemy.gd       Existing telegraph/strike/recovery enemy FSM
-scripts/pixel_effect.gd     Presentation-only one-shot SpriteFrames
-assets/courtyard/          Original NPCs and beacon
-assets/vfx/pixelfx/        Pinned MIT effect sheets and notices
+```sh
+GODOT=/path/to/godot ./tools/headless_test.sh
 ```
 
-## Preserved experiments and tools
+Headless tests and software-rendered CI are not a substitute for actual device
+usability/GPU testing. If startup fails, send the **first red error + filename**,
+Godot version and a screenshot. The default 3D scene does not use Dialogic.
+Optional vendored editor addons are outside gameplay-package compatibility.
 
-- `scenes/CombatRoom.tscn`: previous equip → guardian → exit slice; see
-  [historical instructions](docs/COMBAT_SLICE.md). Its save is separate.
-- `scenes/Main.tscn`: original coin/stomp platformer. Open separately; its old UI
-  has not been adapted to the new small viewport.
-- `addons/`: Phantom Camera, Dialogic, ProtonScatter and **Godot MCP Enhanced
-  0.41.2** are retained but **disabled**. None owns a gameplay system. The MCP
-  companion server is not installed/connected by this project; see
-  [setup and compatibility limits](docs/MCP_ENHANCED.md).
-- [Windows import recovery](docs/WINDOWS_EDITOR_RECOVERY.md) covers old local
-  UID-only autoload and import errors. The audio autoload now loads streams at
-  runtime rather than preloading unimported WAVs while the editor first scans.
-- [Active skills policy v2](skills/SKILLS_ACTIVE.md),
-  [installed-source manifest](skills/SKILLS_MANIFEST.md), [tools history](docs/TOOLS.md).
-  Skills target 4.7; the game uses 4.3 APIs. 3D/Blender documentation is historical,
-  not the current implementation direction.
+## Repository map
 
-## PC input / blank-screen troubleshooting
+```text
+scenes/Refuge3D.tscn       Default 3D game
+scripts/refuge_3d.gd       3D world, player, combat and UI
+scripts/life_run.gd        Shared deterministic rules, journal and save validation
+scenes/LifeCourtyard.tscn  Preserved 2D reincarnation prototype (F6 to run)
+scenes/CombatRoom.tscn     Preserved 2D combat experiment
+scenes/Main.tscn           Original platformer
+assets/vfx/pixelfx/        MIT 2D effect sheets, license and notices
+tests/                    Offline, engine and rendered-capture checks
+```
 
-Gameplay buttons now accept **mouse clicks** as well as touch; this explicitly
-uses Godot's mouse-to-touch emulation. Hold a movement button to move, release
-to stop. **Begin / Return / Cancel** are pinned outside scrolling story text.
-Sword requires the rack pickup; unavailable Sword, Use and Pulse actions now
-show an explanation instead of silently doing nothing.
-
-If the PC shows **only blue with no HUD or menu**, that is not a confirmed
-rendering fix: send a screenshot and the **first red Debugger error**, plus the
-Godot version. Use **Run Project (F5)**, not Run Current Scene (F6) on the bare
-Player scene. The default must be `LifeCourtyard.tscn`. If your local project has
-old plugin/UID changes, test the addon-free ZIP in a fresh folder without
-overwriting your local work. The verified engine target remains **4.3**.
-
-The new desktop regression test dispatches actual mouse and J-key events at a
-1280×720 window size, checks the hero's projected position and activates UI via
-clicks. These checks still do **not** constitute rendered PC screenshots or a
-reproduction of an unidentified local startup error.
+Historical 2D documentation: [2D prototype](docs/2D_PROTOTYPE.md).
+Third-party code retains its original licenses. Pixelfx sheets derive from
+[patch-gg/pixelfx](https://github.com/patch-gg/pixelfx); see their pinned notices.
+These sheets remain in the 2D fallback, not a 3D asset conversion.

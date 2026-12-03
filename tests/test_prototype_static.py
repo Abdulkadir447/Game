@@ -57,6 +57,9 @@ class PrototypeStaticTests(unittest.TestCase):
                 self.assertIn(prefix + 'assets/weapons/rust_blade.tres', names)
                 self.assertIn(prefix + 'assets/sprites/rust_blade.png', names)
                 self.assertIn(prefix + 'README.md', names)
+                self.assertIn(prefix + 'scenes/Refuge3D.tscn', names)
+                self.assertIn(prefix + 'scripts/refuge_3d.gd', names)
+                self.assertIn('3D prototype', archive.read(prefix + 'README.md').decode())
                 for name in names:
                     self.assertTrue(name.startswith(prefix))
                     parts = Path(name).parts

@@ -48,6 +48,7 @@ jobs:
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
           exit "$failed"
       - name: Render 3D gameplay with software OpenGL (not headless)
+        if: always()
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"

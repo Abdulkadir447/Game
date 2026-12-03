@@ -13,6 +13,15 @@ and [animated art/audio preview](docs/ASSET_PREVIEW.html).
 > [`docs/EXTENDING_3D.md`](docs/EXTENDING_3D.md) for the free
 > Blender → Godot 3D workflow.
 
+## Direction: build the 2D game before 3D
+
+The agreed target is now a **2D death → judgment → reincarnation prototype**,
+with authored NPCs and persistent consequences. That systems loop is **not yet
+implemented**; the combat room below is a foundation experiment, not the full
+prototype. See [scope, current progress and pixelfx art direction](docs/2D_PROTOTYPE.md).
+Three MIT-licensed effects from `patch-gg/pixelfx` now provide sword, pickup and
+hit feedback, using baked sprite sheets and no runtime JS or additional plugin.
+
 ## Current milestone: playable one-room prototype
 
 The default **CombatRoom.tscn** now has a complete bounded loop:

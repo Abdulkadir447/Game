@@ -1,0 +1,104 @@
+[gd_resource type="SpriteFrames" load_steps=21 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/pixelfx/impact.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame1"]
+atlas = ExtResource("1")
+region = Rect2(64, 0, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame2"]
+atlas = ExtResource("1")
+region = Rect2(128, 0, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame3"]
+atlas = ExtResource("1")
+region = Rect2(192, 0, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame4"]
+atlas = ExtResource("1")
+region = Rect2(0, 44, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame5"]
+atlas = ExtResource("1")
+region = Rect2(64, 44, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame6"]
+atlas = ExtResource("1")
+region = Rect2(128, 44, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame7"]
+atlas = ExtResource("1")
+region = Rect2(192, 44, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame8"]
+atlas = ExtResource("1")
+region = Rect2(0, 88, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame9"]
+atlas = ExtResource("1")
+region = Rect2(64, 88, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame10"]
+atlas = ExtResource("1")
+region = Rect2(128, 88, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame11"]
+atlas = ExtResource("1")
+region = Rect2(192, 88, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame12"]
+atlas = ExtResource("1")
+region = Rect2(0, 132, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame13"]
+atlas = ExtResource("1")
+region = Rect2(64, 132, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame14"]
+atlas = ExtResource("1")
+region = Rect2(128, 132, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame15"]
+atlas = ExtResource("1")
+region = Rect2(192, 132, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame16"]
+atlas = ExtResource("1")
+region = Rect2(0, 176, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame17"]
+atlas = ExtResource("1")
+region = Rect2(64, 176, 64, 44)
+
+[sub_resource type="AtlasTexture" id="Frame18"]
+atlas = ExtResource("1")
+region = Rect2(128, 176, 64, 44)
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("Frame0")},
+{"duration": 1.0, "texture": SubResource("Frame1")},
+{"duration": 1.0, "texture": SubResource("Frame2")},
+{"duration": 1.0, "texture": SubResource("Frame3")},
+{"duration": 1.0, "texture": SubResource("Frame4")},
+{"duration": 1.0, "texture": SubResource("Frame5")},
+{"duration": 1.0, "texture": SubResource("Frame6")},
+{"duration": 1.0, "texture": SubResource("Frame7")},
+{"duration": 1.0, "texture": SubResource("Frame8")},
+{"duration": 1.0, "texture": SubResource("Frame9")},
+{"duration": 1.0, "texture": SubResource("Frame10")},
+{"duration": 1.0, "texture": SubResource("Frame11")},
+{"duration": 1.0, "texture": SubResource("Frame12")},
+{"duration": 1.0, "texture": SubResource("Frame13")},
+{"duration": 1.0, "texture": SubResource("Frame14")},
+{"duration": 1.0, "texture": SubResource("Frame15")},
+{"duration": 1.0, "texture": SubResource("Frame16")},
+{"duration": 1.0, "texture": SubResource("Frame17")},
+{"duration": 1.0, "texture": SubResource("Frame18")}
+], "loop": false, "name": &"play", "speed": 40.0
+}]

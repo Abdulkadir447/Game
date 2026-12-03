@@ -98,3 +98,11 @@ The original art and audio in `assets/` are dedicated to the public domain under
 CC0 (see `assets/LICENSE.txt`). Third-party skills and addons retain their
 respective upstream licenses. No third-party artwork or recordings were copied
 into this asset pack.
+
+## Third-party pixel effects
+
+`assets/vfx/pixelfx/` contains three baked MIT-licensed effects from
+[patch-gg/pixelfx](https://github.com/patch-gg/pixelfx), not original CC0 assets.
+See its LICENSE, NOTICE.md and UPSTREAM.json, and
+[the 2D prototype direction](2D_PROTOTYPE.md) for integration and rebuild details.
+No stock actor art or gallery fonts are included.

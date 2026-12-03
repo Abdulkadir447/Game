@@ -1,0 +1,58 @@
+{
+  "repository": "https://github.com/patch-gg/pixelfx",
+  "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+  "license": "MIT; see LICENSE and NOTICE.md, not covered by assets/LICENSE.txt",
+  "render": {
+    "seed": 447,
+    "fps": 20,
+    "actor": false,
+    "resize": "half, nearest"
+  },
+  "effects": {
+    "slash": {
+      "effect": "melee/sword-slash",
+      "frame_count": 16,
+      "frame_size": [
+        68,
+        52
+      ],
+      "pivot": [
+        22,
+        46
+      ],
+      "source_fps": 20,
+      "playback_fps": 50,
+      "png_sha256": "725f4240549011390180ab19d7d8c2e7177480a6ae39ce532e24e70009663afe"
+    },
+    "pickup": {
+      "effect": "pickups/collect-burst",
+      "frame_count": 28,
+      "frame_size": [
+        56,
+        54
+      ],
+      "pivot": [
+        28,
+        47
+      ],
+      "source_fps": 20,
+      "playback_fps": 20,
+      "png_sha256": "9c5f23ff5bcadc538e52ecfa76269d28b517fa50cca1fd14100114b6edf6ad64"
+    },
+    "impact": {
+      "effect": "impacts/blunt-hit",
+      "frame_count": 19,
+      "frame_size": [
+        64,
+        44
+      ],
+      "pivot": [
+        32,
+        36
+      ],
+      "source_fps": 20,
+      "playback_fps": 40,
+      "png_sha256": "79c44bb64fffdb5df37dc290ccb71aa89304b850e0ed96f41f3f40ae42691054"
+    }
+  }
+}

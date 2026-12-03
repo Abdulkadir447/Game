@@ -13,3 +13,7 @@ These assets were drawn and synthesized procedurally by
 The .tres animation/tile resources in this directory are also included in
 this dedication. This dedication does NOT apply to third-party addons or
 skill libraries elsewhere in the repository; their own licenses apply.
+
+EXCEPTION: assets/vfx/pixelfx/ contains third-party MIT-licensed effect
+sheets and derived SpriteFrames. It is NOT covered by this CC0 dedication.
+See that directory's LICENSE, NOTICE.md and UPSTREAM.json.

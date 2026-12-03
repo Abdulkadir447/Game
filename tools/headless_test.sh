@@ -47,4 +47,5 @@ run_godot "9. Main scene smoke test" --headless --path . --quit-after 180 res://
 run_godot "10. Combat room / Director / multitouch" --headless --path . --script res://tests/test_combat_room.gd
 run_godot "11. Pickup / interaction / completion / migration" --headless --path . --script res://tests/test_prototype_loop.gd
 run_godot "12. Default combat room smoke test" --headless --path . --quit-after 180
+run_godot "13. Pixel effect lifecycle / pause / cleanup" --headless --path . --script res://tests/test_pixel_effect.gd
 echo "HEADLESS TEST SUITE PASSED"

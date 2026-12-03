@@ -9,13 +9,12 @@ const CHECKPOINT: String = "user://kano_room_checkpoint.cfg"
 
 var health: int = 3
 var paused: bool = false
-var _slash_time: float = 0.0
-var _slash_direction: int = 1
 var _notice: String = ""
 var _notice_time: float = 0.0
 var _story: String = "The guardian waits. Take the blade from the rack."
 var _tint: Color = Color(0.10, 0.16, 0.22)
 var _points: Array[RoomInteractable] = []
+var _effects: Node2D
 
 @onready var player: Player = $Player
 @onready var enemy: RoomEnemy = $Enemy
@@ -28,6 +27,9 @@ var _points: Array[RoomInteractable] = []
 
 
 func _ready() -> void:
+	_effects = Node2D.new()
+	_effects.name = "Effects"
+	add_child(_effects)
 	var terrain := TileMapLayer.new()
 	terrain.name = "Terrain"
 	terrain.tile_set = preload("res://assets/tiles/world_tileset.tres")
@@ -66,7 +68,6 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if not paused:
-		_slash_time = maxf(0.0, _slash_time - delta)
 		_notice_time = maxf(0.0, _notice_time - delta)
 	_refresh_hud()
 	queue_redraw()
@@ -87,6 +88,7 @@ func _sync_controls() -> void:
 	var active: bool = not paused and not _is_terminal()
 	player.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
 	enemy.process_mode = player.process_mode
+	_effects.process_mode = player.process_mode
 	player.set_physics_process(active)
 	player.combat_enabled = director.state == RoomDirector.State.FIGHT
 	enemy.set_physics_process(not paused and director.state == RoomDirector.State.FIGHT)
@@ -146,6 +148,7 @@ func _on_point_used(kind: StringName) -> void:
 			if not director.begin_fight():
 				return
 			player.equip_weapon(pickup.weapon)
+			PixelEffect.spawn(_effects, &"pickup", pickup.position + Vector2(0, 12))
 			_story = "Blade equipped. Defeat the guardian!\nRed flash: dodge or jump away."
 			AudioManager.play("coin")
 			_sync_controls()
@@ -172,12 +175,12 @@ func _on_dodge() -> void:
 func _on_attack(direction: int) -> void:
 	if director.state != RoomDirector.State.FIGHT or player.equipped_weapon == null:
 		return
-	_slash_time = 0.12
-	_slash_direction = direction
+	PixelEffect.spawn(_effects, &"slash", player.position + Vector2(0, 12), direction)
 	AudioManager.play("stomp")
 	var offset: Vector2 = enemy.position - player.position
 	var weapon: RoomWeapon = player.equipped_weapon
 	if offset.x * float(direction) >= -6.0 and absf(offset.x) <= weapon.reach and absf(offset.y) <= 22.0:
+		PixelEffect.spawn(_effects, &"impact", enemy.position + Vector2(0, 8))
 		enemy.take_hit(weapon.damage)
 
 
@@ -193,6 +196,7 @@ func _on_hurt() -> void:
 		return
 	director.hits += 1
 	health -= 1
+	PixelEffect.spawn(_effects, &"impact", player.position + Vector2(0, 12))
 	AudioManager.play("hurt")
 	if health <= 0:
 		director.state = RoomDirector.State.FAILED
@@ -271,6 +275,3 @@ func _draw() -> void:
 	var opened: bool = director.state in [RoomDirector.State.AFTERMATH, RoomDirector.State.COMPLETE]
 	var gate_color: Color = Color(0.94, 0.65, 0.25) if opened else Color(0.42, 0.30, 0.24)
 	draw_rect(Rect2(284, 80, 8, 64), gate_color, not opened, 2.0)
-	if _slash_time > 0.0:
-		var origin: Vector2 = player.position.round() + Vector2(8 if _slash_direction > 0 else -38, -12)
-		draw_rect(Rect2(origin, Vector2(30, 24)), Color(1.0, 0.86, 0.40, 0.7))

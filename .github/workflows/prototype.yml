@@ -45,6 +45,21 @@ jobs:
           timeout 20 "$GODOT" --headless --path . --quit-after 180 > smoke.log 2>&1
           cat smoke.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then exit 1; fi
+      - name: Publish engine diagnostics as check annotations
+        if: always()
+        run: |
+          python3 - <<'PYLOG'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          for path in root.glob('*.log'):
+              lines = path.read_text(errors='replace').splitlines()
+              errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL ', 'failed'])]
+              for i in errors[:15]:
+                  text = path.name + ': ' + ' | '.join(lines[i:i+5])
+                  text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error::' + text[:4000])
+          PYLOG
       - name: Upload logs and phone-import project
         if: always()
         uses: actions/upload-artifact@v4

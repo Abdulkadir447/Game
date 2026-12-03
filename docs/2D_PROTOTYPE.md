@@ -57,7 +57,7 @@ their checkpoints. If the editor reports old UID-only autoload errors, see
 
 For a quick negative case, take the food (-4), then return willingly at the
 shrine without other deeds. Judgment offers no unaffordable bodies. Select the
-free Wayfarer: **debt -4 carries forward**, the era stays Primordial, and Mira
+free Beggar: **debt -4 carries forward**, the era stays Primordial, and Mira
 remembers the robbery without identifying you. Even a life with no meaningful
 deed scores -2, preventing idle death from creating free points. Repeated
 empty lives increase debt rather than banking a reward. Talking alone is not a
@@ -83,7 +83,7 @@ until a body is chosen (or the world is explicitly erased).
 
 | Reincarnation | Cost | Applied background |
 |---|---:|---|
-| Wayfarer | 0 | Three HP; no starting blade |
+| Beggar | 0 | Three HP; no starting blade |
 | Artisan's child | 3 | Three HP; starts with Rust Blade |
 | Noble heir | 7 | Four HP; no starting blade |
 | Echo Pulse (buy before body) | 2 | Power retained for the next life only |

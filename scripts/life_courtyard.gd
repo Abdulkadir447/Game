@@ -324,6 +324,7 @@ func _show_judgment() -> void:
 	var text: String = "%s\n\n" % run.death_reason
 	text += "\n".join(run.judgment_lines())
 	text += "\n\nThis life: %+d\nPrevious debt: %d\nAvailable: %d | Debt carried: %d\n\nSpend now. Positive leftovers expire when you choose a body. No points or memory are stored in an AI model." % [run.score, run.debt, run.balance(), run.pending_debt()]
+	text += "\n\nEcho for next life: " + ("PURCHASED" if run.purchased_power else "not purchased")
 	if run.beacon_lit:
 		text += "\n\nAchievement recorded: death now opens the Refuge Era."
 	var options: Array[Dictionary] = [opt("buy_power", "Buy Echo Pulse for next life / 2", run.balance() >= 2 and not run.purchased_power)]
@@ -380,7 +381,7 @@ func _on_choice(id: String) -> void:
 	if id.begins_with("body:"):
 		_sync_life()
 		set_modal(true)
-		hud.show_menu("A different body. The same world.", "Life %d / %s\n\n%s\n\nYour former body is dead. Nobody knows your soul. Talk to Mira, Tavi or Orin to see what endured.\n\nBody cost %d; power cost %d; expired %d. Debt %d.\n\n%s" % [run.life, LifeRun.BODY_NAMES[run.body], "The era advanced only after death." if bool(run.previous.get("beacon", false)) else "No major achievement: the era did not advance.", int(run.previous["body_cost"]), int(run.previous["purchases"]), int(run.previous["expired"]), run.debt, "Artisan: starts with a blade." if run.body == "artisan" else ("Noble: four maximum HP." if run.body == "noble" else "Wayfarer: no cost, no starting equipment.")], [opt("close", "Enter the new life")])
+		hud.show_menu("A different body. The same world.", "Life %d / %s\n\n%s\n\nYour former body is dead. Nobody knows your soul. Talk to Mira, Tavi or Orin to see what endured.\n\nBody cost %d; power cost %d; expired %d. Debt %d.\n\n%s" % [run.life, LifeRun.BODY_NAMES[run.body], "The era advanced only after death." if bool(run.previous.get("beacon", false)) else "No major achievement: the era did not advance.", int(run.previous["body_cost"]), int(run.previous["purchases"]), int(run.previous["expired"]), run.debt, "Artisan: starts with a blade." if run.body == "artisan" else ("Noble: four maximum HP." if run.body == "noble" else "Beggar: no cost, no starting equipment.")], [opt("close", "Enter the new life")])
 	elif run.phase == "judgment":
 		_show_judgment()
 	elif id == "study":
@@ -411,7 +412,7 @@ func show_notes() -> void:
 		_show_judgment()
 		return
 	set_modal(true)
-	var text: String = "GOAL: talk, choose, die, spend, return, meet someone again.\n\nMajor objective (optional): study with Orin, equip the blade, light the beacon, survive the hunt. Death AFTER the achievement advances one era.\n\nWRITTEN RULES\nShare +3; steal -4; study +2 once per era; beacon +5 once per world; each warden +1, capped at 3 per life. Empty life -2. Debt carries; positive leftovers expire.\n\nBODIES\nWayfarer 0; artisan 3 (blade); noble 7 (4 HP). Echo Pulse 2: buy before choosing a body. First life gets a trial power.\n\nPOWER\nPulse/K: 2 damage and stagger within 76 px, 3 charges per life, 6-second cooldown. No recharge by resting.\n\nWORLD MEMORY\nLife %d; era %d; food cache used: %s; refuge beacon: %s.\n\nNPC souls never identify you across bodies. Their memories concern your previous character's actions, not your identity." % [run.life, run.era, str(run.cache_used), str(run.legacy_beacon)]
+	var text: String = "GOAL: talk, choose, die, spend, return, meet someone again.\n\nMajor objective (optional): study with Orin, equip the blade, light the beacon, survive the hunt. Death AFTER the achievement advances one era.\n\nWRITTEN RULES\nShare +3; steal -4; study +2 once per era; beacon +5 once per world; each warden +1, capped at 3 per life. Empty life -2. Debt carries; positive leftovers expire.\n\nBODIES\nBeggar 0; artisan 3 (blade); noble 7 (4 HP). Echo Pulse 2: buy before choosing a body. First life gets a trial power.\n\nPOWER\nPulse/K: 2 damage and stagger within 76 px, 3 charges per life, 6-second cooldown. No recharge by resting.\n\nWORLD MEMORY\nLife %d; era %d; food cache used: %s; refuge beacon: %s.\n\nNPC souls never identify you across bodies. Their memories concern your previous character's actions, not your identity." % [run.life, run.era, str(run.cache_used), str(run.legacy_beacon)]
 	hud.show_menu("WORLD JOURNAL / scroll", text, [opt("close", "Return")])
 
 

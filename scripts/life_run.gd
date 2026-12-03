@@ -6,7 +6,7 @@ extends RefCounted
 const SAVE_VERSION: int = 1
 const MAX_EVENTS: int = 2000
 const BODIES: Dictionary = {"wanderer": 0, "artisan": 3, "noble": 7}
-const BODY_NAMES: Dictionary = {"wanderer": "Wayfarer", "artisan": "Artisan's child", "noble": "Noble heir"}
+const BODY_NAMES: Dictionary = {"wanderer": "Beggar", "artisan": "Artisan's child", "noble": "Noble heir"}
 const NPCS: Array[String] = ["mira", "tavi", "orin"]
 const RULES: Dictionary = {"share": 3, "steal": -4, "study": 2, "beacon": 5, "guard": 1, "empty_life": -2}
 

@@ -41,7 +41,7 @@ it in the user's installed 4.7.2 constitutes a tested engine migration.
   **Echo Pulse**: three charges/life, six-second cooldown, real damage and stagger.
 - Death by combat or deliberate return at the shrine, followed by an **itemized,
   deterministic judgment**. Negative scores and persistent debt are supported.
-- **Immediate Faith spending:** optional power purchase, then Wayfarer, Artisan
+- **Immediate Faith spending:** optional power purchase, then Beggar, Artisan
   or Noble body selection. Different starting equipment/health; positive leftovers
   expire. Unaffordable options are disabled, and a free body prevents softlocks.
 - **One era transition after achievement AND death**; early death stays in the

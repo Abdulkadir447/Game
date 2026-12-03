@@ -113,10 +113,20 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install pinned Blender Python module
-        run: python -m pip install bpy==4.3.0
+        run: python -m pip install bpy==4.3.0 numpy==1.26.4
       - name: Generate and validate original prop kit
         run: |
-          python tools/blender/build_refuge_kit.py -- --out exports/blender
+          status=0
+          python -u -X faulthandler tools/blender/build_refuge_kit.py -- --out exports/blender > blender.log 2>&1 || status=$?
+          cat blender.log
+          if [[ "$status" -ne 0 ]]; then
+            python - <<'PYFAIL'
+          from pathlib import Path
+          lines = Path('blender.log').read_text(errors='replace').splitlines()
+          print('::error::' + ' | '.join(lines[-35:]).replace('%', '%25')[:12000])
+          PYFAIL
+            exit "$status"
+          fi
           python - <<'PYBLEND'
           from pathlib import Path
           import json
@@ -130,4 +140,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: blender-refuge-prop-kit
+          if-no-files-found: error
           path: exports/blender/

@@ -167,12 +167,12 @@ def run(out, overwrite=False):
             assert triangles < 10000, (stem, triangles)
             target = out / (stem + '.glb')
             result = bpy.ops.export_scene.gltf(filepath=str(target), export_format='GLB',
-                                              use_selection=True, export_yup=True,
+                                              use_selection=True, use_active_scene=True, export_yup=True,
                                               export_animations=False, export_cameras=False,
                                               export_lights=False)
             assert result == {'FINISHED'}, result
             gltf = read_glb(target)
-            assert gltf.get('meshes') and target.stat().st_size > 100
+            assert len(gltf.get('meshes', [])) == len(meshes) and target.stat().st_size > 100
             report['assets'][stem] = {'triangles': triangles, 'objects': len(meshes),
                                       'dimensions_m': [round(v, 4) for v in upper - lower],
                                       'bytes': target.stat().st_size, 'file': target.name}

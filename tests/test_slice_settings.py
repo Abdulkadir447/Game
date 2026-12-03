@@ -37,7 +37,9 @@ class SliceSettingsTests(unittest.TestCase):
         active = (ROOT / 'skills/SKILLS_ACTIVE.md').read_text()
         tier = active.split('## 2. Tier 1 —')[1].split('## 3.')[0]
         paths = re.findall(r'^- (skills/\S+)', tier, re.MULTILINE)
-        self.assertEqual(len(paths), 23)
+        self.assertEqual(len(paths), 8)
+        self.assertIn('skills/awesome-godot/godot-3d-essentials/', paths)
+        self.assertIn('skills/el4cteo-godot/godot-input/', paths)
         for name in paths:
             path = ROOT / name
             if path.suffix != '.md':

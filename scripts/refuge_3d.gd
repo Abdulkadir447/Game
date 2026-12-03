@@ -41,7 +41,7 @@ var _save_error: String = ""
 func _ready() -> void:
 	# Keep the old pixel-art scenes at their original 320x180 project setting.
 	# This scene uses a native, readable 1280x720 UI and full-resolution 3D.
-	get_window().auto_accept_quit = false
+	get_tree().auto_accept_quit = false
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	_register_movement()

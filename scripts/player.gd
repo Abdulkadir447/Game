@@ -11,6 +11,8 @@ extends CharacterBody2D
 signal hurt
 signal landed
 signal jumped
+signal attacked(direction: int)
+signal dodged
 
 @export var speed: float = 260.0
 @export var acceleration: float = 1800.0
@@ -19,6 +21,13 @@ signal jumped
 @export var jump_velocity: float = -520.0
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
+
+@export var combat_enabled: bool = false
+
+var attack_cooldown: float = 0.0
+var dodge_cooldown: float = 0.0
+var dodge_remaining: float = 0.0
+var _dodge_direction: int = 1
 
 var _coyote_timer: float = 0.0
 var _buffer_timer: float = 0.0
@@ -51,6 +60,14 @@ func _physics_process(delta: float) -> void:
 	_buffer_timer = maxf(0.0, _buffer_timer - delta)
 	_invincible_timer = maxf(0.0, _invincible_timer - delta)
 	_update_flash()
+	if combat_enabled:
+		attack_cooldown = maxf(0.0, attack_cooldown - delta)
+		dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+		dodge_remaining = maxf(0.0, dodge_remaining - delta)
+		if Input.is_action_just_pressed("dodge"):
+			try_dodge()
+		if Input.is_action_just_pressed("attack"):
+			try_attack()
 
 	# Gravity (skill pattern: get_gravity(), never a hardcoded value).
 	if not is_on_floor():
@@ -83,6 +100,9 @@ func _physics_process(delta: float) -> void:
 		var decel: float = friction if is_on_floor() else air_acceleration * 0.5
 		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
 
+
+	if combat_enabled and dodge_remaining > 0.0:
+		velocity.x = float(_dodge_direction) * 240.0
 
 	# The ONE move_and_slide() call; all results below read after it.
 	move_and_slide()
@@ -143,3 +163,22 @@ func _update_animation() -> void:
 	if sprite.animation != target:
 		sprite.play(target)
 	sprite.flip_h = _facing < 0
+
+
+func try_attack() -> bool:
+	if not combat_enabled or attack_cooldown > 0.0 or dodge_remaining > 0.0:
+		return false
+	attack_cooldown = 0.35
+	attacked.emit(_facing)
+	return true
+
+
+func try_dodge() -> bool:
+	if not combat_enabled or dodge_cooldown > 0.0:
+		return false
+	_dodge_direction = _facing
+	dodge_remaining = 0.18
+	dodge_cooldown = 0.75
+	_invincible_timer = maxf(_invincible_timer, dodge_remaining)
+	dodged.emit()
+	return true

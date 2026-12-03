@@ -34,11 +34,16 @@ echo "No game-file checker issues (upstream addon findings filtered)."
 
 echo "== 2. Offline asset integrity (Python/Pillow) =="
 python3 -m unittest discover -s tests -p 'test_*.py'
-run_godot "3. Version" --version
+run_godot "3. Version" --headless --version
+if ! grep -qE '^4\.3\.' "$LOG_DIR/godot.log"; then
+  echo "Godot 4.3 exactly is required."; exit 1
+fi
 run_godot "4. Import" --headless --path . --import
 run_godot "5. Compile check" --headless --path . --script res://tests/check_scripts_compile.gd
 run_godot "6. Project tests" --headless --path . --script res://tests/test_runner.gd
 run_godot "7. Asset/terrain/audio integration" --headless --path . --script res://tests/test_assets.gd
 run_godot "8. Controller test" --headless --path . --script res://tests/test_character_controller.gd -- res://scenes/Player.tscn
 run_godot "9. Main scene smoke test" --headless --path . --quit-after 180 res://scenes/Main.tscn
+run_godot "10. Combat room / Director / multitouch" --headless --path . --script res://tests/test_combat_room.gd
+run_godot "11. Default combat room smoke test" --headless --path . --quit-after 180
 echo "HEADLESS TEST SUITE PASSED"

@@ -13,7 +13,7 @@ config_version=5
 config/name="Kano Dash — Godot Starter"
 config/description="A complete zero-budget Godot 4 starter platformer. Original pixel-art sprites, tile terrain, layered scenery and synthesized audio included. Run, jump, stomp, collect coins and reach the flag."
 run/max_fps=60
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/CombatRoom.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -31,10 +31,11 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
+window/handheld/orientation=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg", "res://addons/dialogic/plugin.cfg", "res://addons/proton_scatter/plugin.cfg")
+enabled=PackedStringArray()
 
 [input]
 
@@ -69,6 +70,15 @@ restart_game={
 ]
 }
 
+attack={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":74)]
+}
+dodge={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":75)]
+}
+
 [layer_names]
 
 2d_physics/layer_1="World"
@@ -82,6 +92,8 @@ common/physics_interpolation=true
 2d/default_gravity=1200.0
 
 [rendering]
+
+2d/snap/snap_2d_transforms_to_pixel=true
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"

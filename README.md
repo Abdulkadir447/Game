@@ -13,6 +13,16 @@ and [animated art/audio preview](docs/ASSET_PREVIEW.html).
 > [`docs/EXTENDING_3D.md`](docs/EXTENDING_3D.md) for the free
 > Blender → Godot 3D workflow.
 
+## Current milestone: one reactive combat room
+
+The default scene is now **CombatRoom.tscn**: the existing character/controller
+with attack and dodge, one FSM slime, a phone-operable HUD, and a deterministic
+post-fight authored reaction. Touch controls mean no external keyboard is needed.
+The original platformer remains at `scenes/Main.tscn` (open it separately with F6).
+See **[combat slice instructions and validation limits](docs/COMBAT_SLICE.md)**.
+The active policy is now committed at **[skills/SKILLS_ACTIVE.md](skills/SKILLS_ACTIVE.md)**.
+Godot runtime and Android device verification are still pending.
+
 ## ▶️ Run it (on your PC)
 
 1. Install **Godot 4.3** (the pinned target) (free, from [godotengine.org](https://godotengine.org/download)).
@@ -128,7 +138,8 @@ explains jump-reach limits (max height ≈112px, max gap ≈200px).
 ## 🧩 Addons installed (`addons/`)
 
 Phantom Camera (smooth camera), Dialogic (dialogue), ProtonScatter
-(3D prop scattering) — enabled in `project.godot`. Full status for
+(3D prop scattering) — retained on disk but **disabled** in `project.godot`
+under the active v2 policy. None owns a core system. Full historical status for
 all 15 researched tools (LimboAI, Terrain3D, Voxel, Effekseer,
 GodotSteam + built-in equivalents like Jolt/Recast/FastNoiseLite)
 is in [`docs/TOOLS.md`](docs/TOOLS.md).

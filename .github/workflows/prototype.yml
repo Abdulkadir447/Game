@@ -37,14 +37,16 @@ jobs:
           "$GODOT" --headless --path . --editor --import > import.log 2>&1
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
+          failed=0
           for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect; do
-            timeout 50 "$GODOT" --headless --path . --script "res://tests/$script.gd" > "$script.log" 2>&1
+            timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
-            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then exit 1; fi
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
           timeout 20 "$GODOT" --headless --path . --quit-after 180 > smoke.log 2>&1
           cat smoke.log
-          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then exit 1; fi
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
+          exit "$failed"
       - name: Publish engine diagnostics as check annotations
         if: always()
         run: |
@@ -54,6 +56,9 @@ jobs:
           root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
+              for line in lines:
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:']):
+                      print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:
                   text = path.name + ': ' + ' | '.join(lines[i:i+5])

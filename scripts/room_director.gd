@@ -83,6 +83,9 @@ func load_checkpoint(path: String) -> bool:
 	var data := ConfigFile.new()
 	if data.load(path) != OK:
 		return false
+	for key: String in ["version", "state", "hits", "dodges", "seed", "fragment"]:
+		if not data.has_section_key("room", key):
+			return false
 	# Validate into locals before changing live state. v1 clears migrate to an
 	# equipped aftermath so earlier Android saves do not strand the player.
 	var schema: Variant = data.get_value("room", "version", null)
@@ -92,6 +95,8 @@ func load_checkpoint(path: String) -> bool:
 	if schema not in [1, 2] or saved_state not in [State.AFTERMATH, State.COMPLETE]:
 		return false
 	if schema == 1 and saved_state != State.AFTERMATH:
+		return false
+	if schema == 2 and not data.has_section_key("room", "weapon_collected"):
 		return false
 	var saved_weapon: Variant = true if schema == 1 else data.get_value("room", "weapon_collected", null)
 	var saved_hits: Variant = data.get_value("room", "hits", null)

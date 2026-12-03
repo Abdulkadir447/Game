@@ -238,6 +238,9 @@ func load_from(path: String) -> bool:
 	var data := ConfigFile.new()
 	if data.load(path) != OK:
 		return false
+	for key: String in ["version", "journal", "pulse_cooldown"]:
+		if not data.has_section_key("run", key):
+			return false
 	var schema: Variant = data.get_value("run", "version", null)
 	if not schema is int or schema != SAVE_VERSION:
 		return false

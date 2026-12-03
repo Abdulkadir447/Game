@@ -87,12 +87,12 @@ jobs:
               from io import BytesIO
               import base64
               image = Image.open(preview).convert('RGB')
-              image.thumbnail((960, 540))
+              image.thumbnail((640, 360))
               buffer = BytesIO()
               image.save(buffer, format='JPEG', quality=78)
               encoded = base64.b64encode(buffer.getvalue()).decode()
-              for i in range(0, len(encoded), 48000):
-                  print('::notice title=3D frame preview %d::%s' % (i // 48000, encoded[i:i+48000]))
+              for i in range(0, len(encoded), 4096):
+                  print('::notice::3D_FRAME_%03d:%s' % (i // 4096, encoded[i:i+4096]))
           PYLOG
       - name: Upload logs and phone-import project
         if: always()

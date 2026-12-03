@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run on a PC with Godot 4.3, Python 3 and Pillow installed.
+# Usage: GODOT=/path/to/Godot ./tools/headless_test.sh
+set -euo pipefail
+GODOT="${GODOT:-godot}"
+cd "$(dirname "$0")/.."
+LOG_DIR="$(mktemp -d)"
+trap 'rm -rf "$LOG_DIR"' EXIT
+
+# Godot may return zero after a script error: scan EVERY engine invocation.
+run_godot() {
+  local label="$1"; shift
+  local status=0
+  echo "== $label =="
+  "$GODOT" "$@" > "$LOG_DIR/godot.log" 2>&1 || status=$?
+  cat "$LOG_DIR/godot.log"
+  if [[ "$status" -ne 0 ]] || grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$LOG_DIR/godot.log"; then
+    echo "FAILED: $label (exit $status)"; exit 1
+  fi
+}
+
+echo "== 1. Project checker (no Godot needed) =="
+# Known upstream addon findings are not game-file failures. Unexpected checker
+# exceptions and invocation failures must still fail the suite.
+status=0
+python3 skills/awesome-godot/godot-nodes-scenes/scripts/check_godot_project.py . --max-issues 0 > "$LOG_DIR/checker.log" 2>&1 || status=$?
+if [[ "$status" -gt 1 ]] || ! grep -q '^Summary:' "$LOG_DIR/checker.log"; then
+  cat "$LOG_DIR/checker.log"; exit 1
+fi
+if grep -E '^(ERROR|WARNING)' "$LOG_DIR/checker.log" | grep -v 'addons/' > "$LOG_DIR/game-issues.log"; then
+  cat "$LOG_DIR/game-issues.log"; exit 1
+fi
+echo "No game-file checker issues (upstream addon findings filtered)."
+
+echo "== 2. Offline asset integrity (Python/Pillow) =="
+python3 -m unittest discover -s tests -p 'test_*.py'
+run_godot "3. Version" --version
+run_godot "4. Import" --headless --path . --import
+run_godot "5. Compile check" --headless --path . --script res://tests/check_scripts_compile.gd
+run_godot "6. Project tests" --headless --path . --script res://tests/test_runner.gd
+run_godot "7. Asset/terrain/audio integration" --headless --path . --script res://tests/test_assets.gd
+run_godot "8. Controller test" --headless --path . --script res://tests/test_character_controller.gd -- res://scenes/Player.tscn
+run_godot "9. Main scene smoke test" --headless --path . --quit-after 180 res://scenes/Main.tscn
+echo "HEADLESS TEST SUITE PASSED"

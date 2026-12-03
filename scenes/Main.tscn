@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/level_builder.gd" id="3_level"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="LevelBuilder" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("3_level")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+process_mode = 1
+position = Vector2(100, 520)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")

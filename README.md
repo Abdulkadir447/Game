@@ -148,7 +148,10 @@ explains jump-reach limits (max height ≈112px, max gap ≈200px).
 
 Phantom Camera (smooth camera), Dialogic (dialogue), ProtonScatter
 (3D prop scattering) — retained on disk but **disabled** in `project.godot`
-under the active v2 policy. None owns a core system. Full historical status for
+under the active v2 policy. None owns a core system.
+**Godot MCP Enhanced 0.41.2** is also installed in
+`addons/godot_mcp_server/`, disabled because Godot 4.3 compatibility is unverified.
+See [provenance and setup limits](docs/MCP_ENHANCED.md). Full historical status for
 all 15 researched tools (LimboAI, Terrain3D, Voxel, Effekseer,
 GodotSteam + built-in equivalents like Jolt/Recast/FastNoiseLite)
 is in [`docs/TOOLS.md`](docs/TOOLS.md).

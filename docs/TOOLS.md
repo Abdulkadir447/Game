@@ -7,13 +7,14 @@ under `[editor_plugins]`. GDExtension addons ship as **release zips**
 containing prebuilt binaries — download those on your PC (the Arena
 sandbox blocks release-asset downloads, same as the Godot binary).
 
-## ✅ Installed into this repo (`addons/`, enabled)
+## Installed into this repo (`addons/`, disabled under v2)
 
 | Addon | Version installed | Godot req. | For this game |
 |---|---|---|---|
 | **Phantom Camera** (`ramokz/phantom-camera`) | v0.8.2.3 | 4.2+ ✅ (current v0.12 needs 4.4+) | Smooth follow/zoom camera for 2D+3D. **Use it:** replace/augment the `Camera2D` in `Player.tscn` with a `PhantomCamera2D`. |
 | **Dialogic** (`dialogic-godot/dialogic`) | 2.0-alpha-16 | 4.2+ ✅ (current needs 4.5+) | Visual dialogue / visual novels / RPG conversations. Add a `Dialogic` node + timeline when you want NPC talk. |
 | **ProtonScatter** (`HungryProton/scatter`) | 4.2.0 (main) | Godot 4 ✅ | Procedural prop scattering. **3D only** — for the 3D extension, not the current 2D level. |
+| **Godot MCP Enhanced** (`wgt19861219/godot-mcp-enhanced`) | 0.41.2, pinned `a0801fd91876` | **4.3 unverified**; upstream advertises 4.5–4.7 tests | Editor MCP bridge, installed on request and left disabled. Companion server not installed. See [setup/status](MCP_ENHANCED.md). |
 
 > ⚠️ Checker note: `check_godot_project.py` reports 8 errors inside
 > `addons/proton_scatter/.../load_preset.tscn` (upstream bug: signal

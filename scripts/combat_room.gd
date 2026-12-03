@@ -274,4 +274,7 @@ func _draw() -> void:
 		return
 	var opened: bool = director.state in [RoomDirector.State.AFTERMATH, RoomDirector.State.COMPLETE]
 	var gate_color: Color = Color(0.94, 0.65, 0.25) if opened else Color(0.42, 0.30, 0.24)
-	draw_rect(Rect2(284, 80, 8, 64), gate_color, not opened, 2.0)
+	if opened:
+		draw_rect(Rect2(284, 80, 8, 64), gate_color, false, 2.0)
+	else:
+		draw_rect(Rect2(284, 80, 8, 64), gate_color)

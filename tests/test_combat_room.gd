@@ -65,11 +65,13 @@ func _run() -> void:
 	# Real multitouch events, not direct calls to the HUD's pressed callbacks.
 	touch(0, true, Vector2(55, 160))
 	touch(1, true, Vector2(95, 160))
-	await process_frame
+	Input.flush_buffered_events()
+	await frames(2)
 	check(Input.is_action_pressed("move_right") and Input.is_action_pressed("jump"), "hold right and jump simultaneously")
 	touch(0, false, Vector2(55, 160))
 	touch(1, false, Vector2(95, 160))
-	await process_frame
+	Input.flush_buffered_events()
+	await frames(2)
 	check(not Input.is_action_pressed("move_right") and not Input.is_action_pressed("jump"), "both fingers release actions")
 
 	check(room.player.try_dodge(), "dodge starts")

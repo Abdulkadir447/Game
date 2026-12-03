@@ -33,9 +33,10 @@ jobs:
           cd "$RUNNER_TEMP/game/KanoDash-Prototype"
           GODOT=Godot_v4.3-stable_linux.x86_64
           "$GODOT" --headless --version
-          # Fresh-import diagnostics are retained; compilation is checked after import.
+          # Fresh import must not produce script/autoload errors.
           "$GODOT" --headless --path . --editor --import > import.log 2>&1
           cat import.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect; do
             timeout 50 "$GODOT" --headless --path . --script "res://tests/$script.gd" > "$script.log" 2>&1
             cat "$script.log"

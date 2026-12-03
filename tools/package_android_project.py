@@ -13,6 +13,7 @@ OUTPUT = ROOT / 'exports/KanoDash-Prototype.zip'
 def runtime_files():
     files = [ROOT / name for name in [
         'project.godot', 'default_bus_layout.tres', 'icon.svg',
+        'tools/blender/build_refuge_kit.py', 'docs/BLENDER_PIPELINE.md',
     ]]
     for folder in ['assets', 'autoload', 'scenes', 'scripts']:
         files.extend(p for p in (ROOT / folder).rglob('*')

@@ -103,3 +103,31 @@ jobs:
             ${{ runner.temp }}/game/KanoDash-Prototype/*.log
             ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
             exports/KanoDash-Prototype.zip
+
+  blender43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Blender Python module
+        run: python -m pip install bpy==4.3.0
+      - name: Generate and validate original prop kit
+        run: |
+          python tools/blender/build_refuge_kit.py -- --out exports/blender
+          python - <<'PYBLEND'
+          from pathlib import Path
+          import json
+          root = Path('exports/blender')
+          report = json.loads((root / 'report.json').read_text())
+          assert len(report['assets']) == 5
+          assert (root / 'AshEcho_PropKit.blend').stat().st_size > 100
+          for name, entry in report['assets'].items():
+              print('::notice::Blender prop %s: %d triangles, %d bytes' % (name, entry['triangles'], entry['bytes']))
+          PYBLEND
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-refuge-prop-kit
+          path: exports/blender/

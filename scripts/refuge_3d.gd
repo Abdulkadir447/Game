@@ -13,8 +13,7 @@ const INK: Color = Color("15262e")
 var run: LifeRun = LifeRun.new()
 var persistence: bool = true
 var player: CharacterBody3D
-var avatar: Node3D
-var blade: MeshInstance3D
+var blade: Node3D
 var camera: Camera3D
 var beacon_flame: MeshInstance3D
 var hunter: Node3D
@@ -30,11 +29,33 @@ var prompt: Label
 var notice: Label
 var panel: PanelContainer
 var title: Label
+var story_scroll: ScrollContainer
 var story: Label
 var options: VBoxContainer
-const TOUCH_DIRECTIONS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
-var move_buttons: Array[Button] = []
-var action_buttons: Array[Button] = []
+const SETTINGS_PATH: String = "user://ash_echo_pc_settings_v1.cfg"
+const KEY_BINDINGS: Dictionary = {
+	"refuge_forward": [KEY_W, KEY_UP], "refuge_back": [KEY_S, KEY_DOWN],
+	"refuge_left": [KEY_A, KEY_LEFT], "refuge_right": [KEY_D, KEY_RIGHT],
+	"refuge_jump": [KEY_SPACE], "refuge_sword": [KEY_J],
+	"refuge_pulse": [KEY_K], "refuge_use": [KEY_E]
+}
+const ACTION_NAMES: Dictionary = {
+	"refuge_forward": "Move forward", "refuge_back": "Move backward",
+	"refuge_left": "Strafe left", "refuge_right": "Strafe right",
+	"refuge_jump": "Jump", "refuge_sword": "Sword attack",
+	"refuge_pulse": "Echo Pulse", "refuge_use": "Interact / talk / equip",
+	"pause_game": "Pause / release mouse"
+}
+var look_pitch: float = 0.0
+var mouse_sensitivity: float = 0.002
+var invert_y: bool = false
+var field_of_view: float = 78.0
+var crosshair: Label
+var menu_page: String = "dialogue"
+var settings_notice: String = ""
+var sensitivity_slider: HSlider
+var fov_slider: HSlider
+var invert_checkbox: CheckBox
 var _save_error: String = ""
 
 
@@ -45,6 +66,7 @@ func _ready() -> void:
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	_register_movement()
+	_load_preferences()
 	_build_world()
 	_build_player()
 	_build_ui()
@@ -55,18 +77,24 @@ func _ready() -> void:
 	if run.phase == "judgment":
 		judgment()
 	else:
-		show_menu("ASH & ECHO", "THE FIRST REFUGE / 3D PROTOTYPE\n\nA new body is not a new world. Speak to three strangers, choose what to do with the food, and decide whether the beacon deserves a flame.\n\nWASD / arrows: move   Space: jump\nJ / Sword: attack   K / Pulse: power   E / Use: interact\nEsc: menu. On-screen controls also work with mouse or touch.\n\nStudy with Orin, collect a blade, light the beacon. Or refuse, and visit the shrine. Death leads to judgment—not a reset.", [{"id": "close", "text": "Begin this life"}])
+		show_menu("ASH & ECHO", "THE FIRST REFUGE / 3D PROTOTYPE\n\nA new body is not a new world. Speak to three strangers, choose what to do with the food, and decide whether the beacon deserves a flame.\n\nWASD / arrows: move   Mouse: look   Space: jump\nLeft mouse / J: sword   Right mouse / K: Pulse   E: interact\nEsc: pause and release mouse. Settings > Controls lists all bindings.\n\nStudy with Orin, collect a blade, light the beacon. Or refuse, and visit the shrine. Death leads to judgment—not a reset.", [{"id": "close", "text": "Begin this life"}, {"id": "settings", "text": "Settings"}])
 	_update_hud()
 
 
 func _register_movement() -> void:
-	for action: String in ["refuge_forward", "refuge_back"]:
+	# Dedicated PC actions leave the preserved 2D controls unchanged.
+	for action: String in KEY_BINDINGS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
-			for code: Key in ([KEY_W, KEY_UP] if action == "refuge_forward" else [KEY_S, KEY_DOWN]):
+			for code: int in KEY_BINDINGS[action]:
 				var event := InputEventKey.new()
 				event.physical_keycode = code
 				InputMap.action_add_event(action, event)
+	for action: String in ["refuge_sword", "refuge_pulse"]:
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_LEFT if action == "refuge_sword" else MOUSE_BUTTON_RIGHT
+		if not InputMap.action_has_event(action, mouse):
+			InputMap.action_add_event(action, mouse)
 
 
 func material(color: Color, glow: bool = false) -> StandardMaterial3D:
@@ -189,21 +217,28 @@ func _build_player() -> void:
 	collider.shape = capsule
 	collider.position.y = 0.9
 	player.add_child(collider)
-	avatar = person(player, Vector3.ZERO, Color("d4b575"))
-	blade = block(avatar, Vector3(0.65, 1.15, -0.5), Vector3(0.12, 0.12, 1.2), Color("dce7e2"))
-	block(avatar, Vector3(0.65, 1.15, 0), Vector3(0.45, 0.12, 0.12), GOLD)
 	camera = Camera3D.new()
-	add_child(camera)
+	camera.name = "FirstPersonCamera"
+	player.add_child(camera)
+	camera.position = Vector3(0, 1.62, 0)
 	camera.current = true
-	camera.fov = 58
+	camera.fov = field_of_view
+	camera.near = 0.05
 	camera.far = 150
-	_camera_update(1.0)
+	# A camera-local viewmodel, not a third-person body around the camera.
+	blade = Node3D.new()
+	blade.name = "FirstPersonSword"
+	camera.add_child(blade)
+	blade.position = Vector3(0.38, -0.37, -0.65)
+	block(blade, Vector3(0, 0.36, 0), Vector3(0.075, 0.72, 0.045), Color("dce7e2"))
+	block(blade, Vector3.ZERO, Vector3(0.3, 0.07, 0.1), GOLD)
+	block(blade, Vector3(0, -0.12, 0), Vector3(0.07, 0.22, 0.07), INK)
 
 
-func _camera_update(weight: float) -> void:
-	var target: Vector3 = player.position + Vector3(0, 1, 0)
-	camera.position = camera.position.lerp(target + Vector3(0, 15, 16), weight)
-	camera.look_at(target)
+func _camera_update(_weight: float = 1.0) -> void:
+	# Parenting provides exact head tracking; no lag through walls on movement.
+	camera.rotation.x = look_pitch
+	facing = -player.transform.basis.z
 
 
 func _build_ui() -> void:
@@ -220,10 +255,14 @@ func _build_ui() -> void:
 	status = Label.new()
 	status.add_theme_font_size_override("font_size", 21)
 	top.add_child(status)
-	var menu := make_button("Menu / Esc", func() -> void: pause_menu())
-	menu.position = Vector2(1080, 20)
-	menu.size = Vector2(175, 48)
-	root.add_child(menu)
+	crosshair = Label.new()
+	crosshair.name = "Crosshair"
+	crosshair.text = "+"
+	crosshair.position = Vector2(630, 343)
+	crosshair.size = Vector2(20, 34)
+	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(crosshair)
 	prompt = Label.new()
 	prompt.position = Vector2(280, 566)
 	prompt.size = Vector2(720, 40)
@@ -236,24 +275,6 @@ func _build_ui() -> void:
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(notice)
-	var names: Array[String] = ["A / <", "D / >", "W / ^", "S / v"]
-	for i in range(4):
-		var button := Button.new()
-		button.text = names[i]
-		button.position = Vector2(24 + (i % 2) * 92, 590 + (i / 2) * 56)
-		button.size = Vector2(86, 50)
-		button.focus_mode = Control.FOCUS_NONE
-		root.add_child(button)
-		move_buttons.append(button)
-	var actions: Array[Dictionary] = [
-		{"name": "Jump", "call": jump}, {"name": "Sword / J", "call": attack},
-		{"name": "Pulse / K", "call": pulse}, {"name": "Use / E", "call": use_nearest}]
-	for i in range(actions.size()):
-		var button := make_button(actions[i]["name"], actions[i]["call"])
-		button.position = Vector2(570 + i * 170, 635)
-		button.size = Vector2(160, 56)
-		root.add_child(button)
-		action_buttons.append(button)
 	panel = PanelContainer.new()
 	panel.position = Vector2(310, 125)
 	panel.size = Vector2(660, 425)
@@ -268,7 +289,8 @@ func _build_ui() -> void:
 	title = Label.new()
 	title.add_theme_font_size_override("font_size", 28)
 	stack.add_child(title)
-	var scroll := ScrollContainer.new()
+	story_scroll = ScrollContainer.new()
+	var scroll: ScrollContainer = story_scroll
 	scroll.custom_minimum_size = Vector2(610, 205)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -287,21 +309,20 @@ func make_button(text: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size.y = 38
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	button.pressed.connect(callback)
 	return button
 
 
-func show_menu(heading: String, text: String, choices: Array) -> void:
+func show_menu(heading: String, text: String, choices: Array, page: String = "dialogue") -> void:
 	paused = true
-	for button: Button in move_buttons:
-		button.set_pressed_no_signal(false)
-		button.disabled = true
-	for button: Button in action_buttons:
-		button.disabled = true
+	menu_page = page
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	crosshair.hide()
 	panel.show()
 	title.text = heading
 	story.text = text
+	story_scroll.custom_minimum_size.y = 205
 	for child in options.get_children():
 		options.remove_child(child)
 		child.queue_free()
@@ -310,6 +331,8 @@ func show_menu(heading: String, text: String, choices: Array) -> void:
 		var button := make_button(choice["text"], func() -> void: choose(id))
 		button.disabled = not bool(choice.get("enabled", true))
 		options.add_child(button)
+	if options.get_child_count() > 0:
+		options.get_child(0).grab_focus.call_deferred()
 
 
 func close_menu() -> void:
@@ -317,36 +340,47 @@ func close_menu() -> void:
 		return
 	panel.hide()
 	paused = false
-	for button: Button in move_buttons:
-		button.disabled = false
-	for button: Button in action_buttons:
-		button.disabled = false
+	menu_page = "gameplay"
+	crosshair.show()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.is_action_pressed("pause_game"):
-			if panel.visible and run.phase == "alive":
-				close_menu()
-			else:
-				pause_menu()
-		elif not paused:
-			if event.is_action_pressed("interact"):
-				use_nearest()
-			elif event.is_action_pressed("attack"):
-				attack()
-			elif event.is_action_pressed("dodge"):
-				pulse()
-			elif event.physical_keycode == KEY_SPACE:
-				jump()
+func _input(event: InputEvent) -> void:
+	# Pause remains available even when a settings widget owns keyboard focus.
+	if event.is_action_pressed("pause_game") and not event.is_echo():
+		if menu_page == "controls":
+			show_settings()
+		elif menu_page == "settings":
+			pause_menu()
+		elif panel.visible and run.phase == "alive":
+			close_menu()
+		else:
+			pause_menu()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if paused:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		player.rotation.y = wrapf(player.rotation.y - event.relative.x * mouse_sensitivity, -PI, PI)
+		var direction: float = 1.0 if invert_y else -1.0
+		look_pitch = clampf(look_pitch + event.relative.y * mouse_sensitivity * direction, deg_to_rad(-85), deg_to_rad(85))
+		_camera_update()
+		get_viewport().set_input_as_handled()
+	elif not event.is_echo():
+		if event.is_action_pressed("refuge_use"):
+			use_nearest()
+		elif event.is_action_pressed("refuge_sword"):
+			attack()
+		elif event.is_action_pressed("refuge_pulse"):
+			pulse()
+		elif event.is_action_pressed("refuge_jump"):
+			jump()
 
 
 func movement() -> Vector2:
-	var direction: Vector2 = Input.get_vector("move_left", "move_right", "refuge_forward", "refuge_back")
-	for i in range(move_buttons.size()):
-		if move_buttons[i].button_pressed:
-			direction += TOUCH_DIRECTIONS[i]
-	return direction.limit_length()
+	return Input.get_vector("refuge_left", "refuge_right", "refuge_forward", "refuge_back")
 
 
 func _physics_process(delta: float) -> void:
@@ -364,12 +398,9 @@ func _physics_process(delta: float) -> void:
 	swing_time = maxf(0, swing_time - delta)
 	blade.rotation.y = sin(swing_time * 22) * 1.3
 	var input: Vector2 = movement()
-	var direction := Vector3(input.x, 0, input.y)
+	var direction: Vector3 = player.transform.basis * Vector3(input.x, 0, input.y)
 	player.velocity.x = direction.x * 5.5
 	player.velocity.z = direction.z * 5.5
-	if direction.length() > 0.1:
-		facing = direction.normalized()
-		avatar.rotation.y = atan2(-facing.x, -facing.z)
 	if not player.is_on_floor():
 		player.velocity.y -= 22 * delta
 	player.move_and_slide()
@@ -425,7 +456,7 @@ func use_nearest() -> void:
 		"rack":
 			run.apply("equip")
 			blade.visible = true
-			show_menu("Rust blade equipped", "J / Sword strikes nearby enemies in the direction you face. Wardens arrive only after you light the beacon.", [back])
+			show_menu("Rust blade equipped", "Left mouse / J strikes nearby enemies in the direction you look. Wardens arrive only after you light the beacon.", [back])
 		"beacon":
 			show_menu("The refuge beacon", "Light the beacon: +5 Faith and three escalating wardens. Requires Orin's research and a blade. The era changes only after achievement AND death.\n\n" + ("A former life lit this flame. It still endures." if run.legacy_beacon else "The brazier is dark."), [{"id": "beacon", "text": "Light the beacon", "enabled": run.armed and run.era in run.research_eras and not run.legacy_beacon}, back])
 		"shrine":
@@ -520,9 +551,9 @@ func _damage_hunter(amount: int) -> void:
 func _sync_body() -> void:
 	player.position = Vector3(0, 0.1, 6)
 	player.velocity = Vector3.ZERO
+	player.rotation = Vector3.ZERO
+	look_pitch = 0.0
 	facing = Vector3.FORWARD
-	avatar.rotation = Vector3.ZERO
-	avatar.scale = Vector3.ONE * (1.1 if run.body == "noble" else 1.0)
 	blade.visible = run.armed
 	beacon_flame.visible = run.legacy_beacon
 	attack_cooldown = 0
@@ -546,6 +577,15 @@ func judgment() -> void:
 
 
 func choose(id: String) -> void:
+	if id == "settings":
+		show_settings()
+		return
+	if id == "controls":
+		show_controls()
+		return
+	if id == "pause":
+		pause_menu()
+		return
 	if id == "close":
 		close_menu()
 		return
@@ -587,7 +627,105 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE WORLD REMEMBERS", "Offline 3D systems prototype. One local 3D save, separate from the 2D prototype.\n\nShare +3 / steal -4. Study +2 once per era. Beacon +5 once per world. Warden +1 (three maximum). Empty life -2. Debt carries; unused positive Faith expires. Echo costs 2 for the next life.\n\nWorld memory: food %s; beacon %s; research eras %s.\n\n%s" % [run.cache_legacy if not run.cache_legacy.is_empty() else "untouched", "lit" if run.legacy_beacon else "dark", str(run.research_eras), _save_error], [{"id": "close", "text": "Resume"}, {"id": "reset_confirm", "text": "New world..."}])
+	show_menu("THE WORLD REMEMBERS", "Offline 3D systems prototype. One local 3D save, separate from the 2D prototype.\n\nShare +3 / steal -4. Study +2 once per era. Beacon +5 once per world. Warden +1 (three maximum). Empty life -2. Debt carries; unused positive Faith expires. Echo costs 2 for the next life.\n\nWorld memory: food %s; beacon %s; research eras %s.\n\n%s" % [run.cache_legacy if not run.cache_legacy.is_empty() else "untouched", "lit" if run.legacy_beacon else "dark", str(run.research_eras), _save_error], [{"id": "close", "text": "Resume"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "New world..."}], "pause")
+
+
+func controls_text() -> String:
+	var lines: Array[String] = ["Mouse movement — Look around", ""]
+	for action: String in ACTION_NAMES:
+		var bindings: Array[String] = []
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				bindings.append(OS.get_keycode_string(event.physical_keycode if event.physical_keycode != 0 else event.keycode))
+			elif event is InputEventMouseButton:
+				bindings.append("Left mouse" if event.button_index == MOUSE_BUTTON_LEFT else "Right mouse")
+		lines.append(ACTION_NAMES[action] + " — " + " / ".join(bindings))
+	lines.append("\nBindings are view-only in this prototype. Strafe does not change your aim.")
+	return "\n".join(lines)
+
+
+func show_controls() -> void:
+	show_menu("SETTINGS / CONTROLS", controls_text(), [{"id": "settings", "text": "Back to Settings"}], "controls")
+
+
+func show_settings() -> void:
+	show_menu("SETTINGS", "PC first-person controls. Changes apply immediately and are saved locally.\n" + settings_notice, [{"id": "controls", "text": "View keyboard & mouse controls"}, {"id": "pause", "text": "Back to pause menu"}], "settings")
+	story_scroll.custom_minimum_size.y = 65
+	var sensitivity_label := Label.new()
+	sensitivity_label.text = "Mouse sensitivity: %.2f" % (mouse_sensitivity * 1000)
+	options.add_child(sensitivity_label)
+	options.move_child(sensitivity_label, 0)
+	sensitivity_slider = HSlider.new()
+	sensitivity_slider.name = "MouseSensitivity"
+	sensitivity_slider.min_value = 0.5
+	sensitivity_slider.max_value = 5.0
+	sensitivity_slider.step = 0.1
+	sensitivity_slider.value = mouse_sensitivity * 1000
+	sensitivity_slider.custom_minimum_size.y = 26
+	sensitivity_slider.value_changed.connect(func(value: float) -> void:
+		mouse_sensitivity = value / 1000
+		sensitivity_label.text = "Mouse sensitivity: %.2f" % value
+		_preferences_changed())
+	options.add_child(sensitivity_slider)
+	options.move_child(sensitivity_slider, 1)
+	var fov_label := Label.new()
+	fov_label.text = "Field of view: %d degrees" % int(field_of_view)
+	options.add_child(fov_label)
+	options.move_child(fov_label, 2)
+	fov_slider = HSlider.new()
+	fov_slider.name = "FieldOfView"
+	fov_slider.min_value = 60
+	fov_slider.max_value = 100
+	fov_slider.step = 1
+	fov_slider.value = field_of_view
+	fov_slider.custom_minimum_size.y = 26
+	fov_slider.value_changed.connect(func(value: float) -> void:
+		field_of_view = value
+		camera.fov = value
+		fov_label.text = "Field of view: %d degrees" % int(value)
+		_preferences_changed())
+	options.add_child(fov_slider)
+	options.move_child(fov_slider, 3)
+	invert_checkbox = CheckBox.new()
+	invert_checkbox.name = "InvertMouseY"
+	invert_checkbox.text = "Invert vertical mouse look"
+	invert_checkbox.button_pressed = invert_y
+	invert_checkbox.toggled.connect(func(value: bool) -> void:
+		invert_y = value
+		_preferences_changed())
+	options.add_child(invert_checkbox)
+	options.move_child(invert_checkbox, 4)
+
+
+func _preferences_changed() -> void:
+	if persistence and save_preferences() != OK:
+		settings_notice = "Could not save settings. Changes apply for this session only."
+		story.text = settings_notice
+
+
+func save_preferences(path: String = SETTINGS_PATH) -> Error:
+	var config := ConfigFile.new()
+	config.set_value("pc", "mouse_sensitivity", mouse_sensitivity)
+	config.set_value("pc", "fov", field_of_view)
+	config.set_value("pc", "invert_y", invert_y)
+	return config.save(path)
+
+
+func _load_preferences(path: String = SETTINGS_PATH) -> void:
+	if not persistence:
+		return
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return
+	var sensitivity: Variant = config.get_value("pc", "mouse_sensitivity", 0.002)
+	var fov: Variant = config.get_value("pc", "fov", 78.0)
+	var invert: Variant = config.get_value("pc", "invert_y", false)
+	if (sensitivity is float or sensitivity is int) and is_finite(float(sensitivity)):
+		mouse_sensitivity = clampf(float(sensitivity), 0.0005, 0.005)
+	if (fov is float or fov is int) and is_finite(float(fov)):
+		field_of_view = clampf(float(fov), 60, 100)
+	if invert is bool:
+		invert_y = invert
 
 
 func _save() -> void:
@@ -598,6 +736,10 @@ func _save() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(panel) and not paused:
+		pause_menu()
+	if what == NOTIFICATION_EXIT_TREE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(player):
 		_save()
 		# Release 3D resources while the rendering server is still available.

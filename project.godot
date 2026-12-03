@@ -84,6 +84,10 @@ interact={
 "events": [Object(InputEventKey,"physical_keycode":69)]
 }
 
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
 [layer_names]
 
 2d_physics/layer_1="World"

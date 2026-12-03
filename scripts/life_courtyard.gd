@@ -41,7 +41,10 @@ func _ready() -> void:
 	_camera = Camera2D.new()
 	_camera.position = Vector2(160, 90)
 	_camera.position_smoothing_enabled = false
+	_camera.enabled = true
 	add_child(_camera)
+	_camera.make_current()
+	_camera.force_update_scroll()
 	_build_world()
 	player.combat_enabled = false
 	player.hurt.connect(_on_hurt)
@@ -198,6 +201,7 @@ func use_nearest() -> bool:
 		return false
 	var id: String = nearest()
 	if id.is_empty():
+		_notice("Move near a person, rack or shrine, then Use / E.")
 		return false
 	set_modal(true)
 	match id:
@@ -235,7 +239,12 @@ func use_nearest() -> bool:
 
 
 func attack() -> bool:
-	if paused or run.phase != "alive" or not run.armed or _attack_cooldown > 0.0:
+	if paused or run.phase != "alive":
+		return false
+	if not run.armed:
+		_notice("No blade: walk east to the rack and Use / E to equip it.")
+		return false
+	if _attack_cooldown > 0.0:
 		return false
 	_attack_cooldown = 0.35
 	PixelEffect.spawn(_effects, &"slash", player.position + Vector2(0, 12), _facing)
@@ -249,7 +258,18 @@ func attack() -> bool:
 
 
 func pulse() -> bool:
-	if paused or run.phase != "alive" or run.pulse_cooldown > 0.0 or not run.apply("pulse"):
+	if paused or run.phase != "alive":
+		return false
+	if not run.power_owned:
+		_notice("No Echo power this life. Buy it at your next judgment.")
+		return false
+	if run.energy <= 0:
+		_notice("No Echo charges left this life. Sword / J still works with a blade.")
+		return false
+	if run.pulse_cooldown > 0.0:
+		_notice("Echo recharging: %.1f seconds." % run.pulse_cooldown)
+		return false
+	if not run.apply("pulse"):
 		return false
 	run.pulse_cooldown = 6.0
 	PixelEffect.spawn(_effects, &"pickup", player.position + Vector2(0, 12))

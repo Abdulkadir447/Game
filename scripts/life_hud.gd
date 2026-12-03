@@ -18,6 +18,8 @@ var menu_title: Label
 var menu_body: Label
 var options_box: VBoxContainer
 var scroll: ScrollContainer
+var menu_exit: Button
+var _exit_id: String = "close"
 var _touch_root: Node2D
 var _root: Control
 
@@ -41,7 +43,7 @@ func _ready() -> void:
 	pause.pressed.connect(func() -> void: pause_requested.emit())
 	_touch_root = Node2D.new()
 	add_child(_touch_root)
-	var names: Array[String] = ["<", ">", "Jump", "Hit", "Pulse", "Use"]
+	var names: Array[String] = ["<", ">", "Jump", "Sword", "Pulse", "Use"]
 	var widths: Array[int] = [34, 34, 44, 46, 58, 66]
 	var x: int = 5
 	for i in range(ACTIONS.size()):
@@ -122,6 +124,12 @@ func _build_panel() -> void:
 	options_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_box.add_theme_constant_override("separation", 5)
 	scroll.add_child(options_box)
+	# Begin/Return/Cancel must remain reachable without discovering scrolling.
+	menu_exit = Button.new()
+	menu_exit.custom_minimum_size.y = 27
+	menu_exit.add_theme_font_size_override("font_size", 11)
+	menu_exit.pressed.connect(_exit_pressed)
+	box.add_child(menu_exit)
 	panel.hide()
 
 
@@ -136,7 +144,14 @@ func show_menu(title: String, text: String, options: Array[Dictionary]) -> void:
 	menu_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_body.custom_minimum_size.x = 264
 	options_box.add_child(menu_body)
+	menu_exit.hide()
 	for option: Dictionary in options:
+		if str(option["id"]) in ["close", "cancel"]:
+			_exit_id = str(option["id"])
+			menu_exit.text = str(option["label"])
+			menu_exit.disabled = not bool(option.get("enabled", true))
+			menu_exit.show()
+			continue
 		var button := Button.new()
 		button.text = str(option["label"])
 		button.custom_minimum_size.y = 27
@@ -174,3 +189,7 @@ func _exit_tree() -> void:
 
 func _choose(id: String) -> void:
 	chosen.emit(id)
+
+
+func _exit_pressed() -> void:
+	chosen.emit(_exit_id)

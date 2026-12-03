@@ -50,4 +50,5 @@ run_godot "12. Default life courtyard smoke test" --headless --path . --quit-aft
 run_godot "13. Pixel effect lifecycle / pause / cleanup" --headless --path . --script res://tests/test_pixel_effect.gd
 run_godot "14. Deterministic life rules / save / debt" --headless --path . --script res://tests/test_life_run.gd
 run_godot "15. Life courtyard touch / judgment / reincarnation" --headless --path . --script res://tests/test_life_courtyard.gd
+run_godot "16. PC mouse / keyboard / scaled viewport" --headless --path . --script res://tests/test_desktop_controls.gd
 echo "HEADLESS TEST SUITE PASSED"

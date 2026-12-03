@@ -70,3 +70,14 @@ func play_music() -> void:
 
 func stop_music() -> void:
 	_music_player.stop()
+
+
+func stop_all() -> void:
+	for player: AudioStreamPlayer in _players.values():
+		player.stop()
+	if is_instance_valid(_music_player):
+		_music_player.stop()
+
+
+func _exit_tree() -> void:
+	stop_all()

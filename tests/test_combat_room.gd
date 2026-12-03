@@ -166,5 +166,8 @@ func _run() -> void:
 	check(not lost.player.is_physics_processing(), "failure freezes the player")
 	lost.queue_free()
 	await process_frame
+	# Drain the final hurt playback before engine teardown (Godot 4.3 audio mix).
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.3).timeout
 	print("Combat room: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

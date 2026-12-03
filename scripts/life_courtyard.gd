@@ -434,7 +434,7 @@ func _refresh() -> void:
 	if run.life > 1:
 		hud.objective.text = "Meet an old witness in your new body" if not run.remembered else "Loop complete / Menu for New World"
 	elif run.beacon_lit:
-		hud.objective.text = "Hunt %d/3 survived / death opens next era" % run.guards
+		hud.objective.text = "Hunt %d/3 survived / death opens next era" % run.guards if run.guards < 3 else "Hunt survived! Use the shrine to the east >"
 	else:
 		hud.objective.text = "Talk / choose / study / equip / light beacon >"
 	if _notice_time <= 0.0:

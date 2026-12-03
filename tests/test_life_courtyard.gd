@@ -22,9 +22,9 @@ func frames(count: int) -> void:
 		await physics_frame
 
 
-func finger(pressed: bool, at: Vector2) -> void:
+func finger(pressed: bool, at: Vector2, index: int = 0) -> void:
 	var event := InputEventScreenTouch.new()
-	event.index = 0
+	event.index = index
 	event.pressed = pressed
 	event.position = at
 	Input.parse_input_event(event)
@@ -45,6 +45,15 @@ func _run() -> void:
 	check(room.player.is_on_floor(), "player collides with ground")
 	check(room.hud.buttons.size() == 6, "six multitouch controls")
 	check(not room.attack(), "unarmed attacks rejected")
+	finger(true, Vector2(55, 160), 0)
+	finger(true, Vector2(95, 160), 1)
+	Input.flush_buffered_events()
+	await frames(2)
+	check(Input.is_action_pressed("move_right") and Input.is_action_pressed("jump"), "courtyard supports two fingers simultaneously")
+	finger(false, Vector2(55, 160), 0)
+	finger(false, Vector2(95, 160), 1)
+	Input.flush_buffered_events()
+	await frames(40)
 	room.player.position = Vector2(110, 134)
 	check(room.use_nearest(), "academy proximity interaction")
 	check(room.paused and room.hud.menu_body.text.contains("Orin"), "authored NPC menu")

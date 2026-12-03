@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Ash & Echo — 2D Prototype"
-config/description="A complete zero-budget Godot 4 starter platformer. Original pixel-art sprites, tile terrain, layered scenery and synthesized audio included. Run, jump, stomp, collect coins and reach the flag."
+config/description="An offline 2D systems prototype: choices, death, deterministic judgment, Faith spending, reincarnation and a world that remembers."
 run/max_fps=60
 run/main_scene="res://scenes/LifeCourtyard.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")

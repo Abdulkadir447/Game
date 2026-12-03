@@ -1,0 +1,144 @@
+name: Offline reincarnation prototype
+on:
+  push:
+    branches: [arena/af0fa675-game]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python asset/data/package tests
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Install exact Godot 4.3
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Build clean gameplay package (no editor addons)
+        run: |
+          python3 tools/package_android_project.py
+          python3 -m zipfile -e exports/KanoDash-Prototype.zip "$RUNNER_TEMP/game"
+          cp -r tests "$RUNNER_TEMP/game/KanoDash-Prototype/tests"
+      - name: Headless import and integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          GODOT=Godot_v4.3-stable_linux.x86_64
+          "$GODOT" --headless --version
+          # Fresh import must not produce script/autoload errors.
+          "$GODOT" --headless --path . --editor --import > import.log 2>&1
+          cat import.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
+          failed=0
+          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+            timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
+          done
+          timeout 20 "$GODOT" --headless --path . --quit-after 180 res://scenes/LifeCourtyard.tscn > smoke.log 2>&1
+          cat smoke.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
+          exit "$failed"
+      - name: Render 3D gameplay with software OpenGL (not headless)
+        if: always()
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          failed=0
+          # 3D runs against the real production renderer, not Godot 4.3's
+          # incomplete dummy mesh storage (which can emit null-RID errors).
+          for script in test_refuge_3d smoke_default capture_refuge_3d; do
+            timeout 50 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
+          done
+          exit "$failed"
+      - name: Publish engine diagnostics as check annotations
+        if: always()
+        run: |
+          python3 - <<'PYLOG'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          for path in root.glob('*.log'):
+              lines = path.read_text(errors='replace').splitlines()
+              for line in lines:
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:']):
+                      print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
+              errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
+              for i in errors[:15]:
+                  text = path.name + ': ' + ' | '.join(lines[i:i+5])
+                  text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error::' + text[:4000])
+          preview = root / 'refuge-3d.png'
+          if preview.exists():
+              from PIL import Image
+              from io import BytesIO
+              import base64
+              image = Image.open(preview).convert('RGB')
+              image.thumbnail((640, 360))
+              buffer = BytesIO()
+              image.save(buffer, format='JPEG', quality=78)
+              encoded = base64.b64encode(buffer.getvalue()).decode()
+              for i in range(0, len(encoded), 4096):
+                  print('::notice::3D_FRAME_%03d:%s' % (i // 4096, encoded[i:i+4096]))
+          PYLOG
+      - name: Upload logs and phone-import project
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot43-prototype-and-logs
+          path: |
+            ${{ runner.temp }}/game/KanoDash-Prototype/*.log
+            ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
+            exports/KanoDash-Prototype.zip
+
+  blender43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Blender Python module
+        run: python -m pip install bpy==4.3.0 numpy==1.26.4
+      - name: Generate and validate original prop kit
+        run: |
+          status=0
+          python -u -X faulthandler tools/blender/build_refuge_kit.py -- --out exports/blender > blender.log 2>&1 || status=$?
+          cat blender.log
+          if [[ "$status" -ne 0 ]]; then
+            python - <<'PYFAIL'
+          from pathlib import Path
+          lines = Path('blender.log').read_text(errors='replace').splitlines()
+          print('::error::' + ' | '.join(lines[-35:]).replace('%', '%25')[:12000])
+          PYFAIL
+            exit "$status"
+          fi
+          python - <<'PYBLEND'
+          from pathlib import Path
+          import json
+          root = Path('exports/blender')
+          report = json.loads((root / 'report.json').read_text())
+          assert len(report['assets']) == 5
+          assert (root / 'AshEcho_PropKit.blend').stat().st_size > 100
+          for name, entry in report['assets'].items():
+              print('::notice::Blender prop %s: %d triangles, %d bytes' % (name, entry['triangles'], entry['bytes']))
+          PYBLEND
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-refuge-prop-kit
+          if-no-files-found: error
+          path: exports/blender/

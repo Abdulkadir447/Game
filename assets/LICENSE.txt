@@ -1,0 +1,21 @@
+Kano Dash original art and audio — CC0 1.0 Universal
+
+To the extent possible under law, the creators of the original PNG artwork
+and WAV audio in this assets/ directory waive all copyright and related or
+neighboring rights to those assets under CC0 1.0 Universal. The assets are
+provided without warranty. You may use, modify and redistribute them,
+including in commercial projects, without attribution.
+
+CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+These assets were drawn and synthesized procedurally by
+ tools/generate_assets.py, tools/make_blade.py and
+ tools/make_courtyard_art.py. The third-party pixelfx exception below is
+ licensed separately; no external recordings were copied.
+The .tres animation/tile resources in this directory are also included in
+this dedication. This dedication does NOT apply to third-party addons or
+skill libraries elsewhere in the repository; their own licenses apply.
+
+EXCEPTION: assets/vfx/pixelfx/ contains third-party MIT-licensed effect
+sheets and derived SpriteFrames. It is NOT covered by this CC0 dedication.
+See that directory's LICENSE, NOTICE.md and UPSTREAM.json.

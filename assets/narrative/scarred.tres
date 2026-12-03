@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RoomFragment" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/room_fragment.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "scarred"
+text = "The room exhales. You paid in bruises.\nThe sealed arch opens."
+weight = 1
+requires_no_damage = false
+requires_dodge = false
+room_tint = Color(0.24, 0.16, 0.18, 1)

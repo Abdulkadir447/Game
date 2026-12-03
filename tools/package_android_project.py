@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Create a clean Godot-source ZIP (3D default, 2D fallbacks retained). This is NOT an APK.
+
+Uses only Python stdlib. No addons, keys, downloads, caches or Git metadata.
+"""
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'exports/KanoDash-Prototype.zip'
+
+
+def runtime_files():
+    files = [ROOT / name for name in [
+        'project.godot', 'default_bus_layout.tres', 'icon.svg',
+        'tools/blender/build_refuge_kit.py', 'docs/BLENDER_PIPELINE.md',
+    ]]
+    for folder in ['assets', 'autoload', 'scenes', 'scripts']:
+        files.extend(p for p in (ROOT / folder).rglob('*')
+                     if p.is_file() and p.suffix not in ['.import', '.pyc']
+                     and '__pycache__' not in p.parts)
+    return sorted(files)
+
+
+def build(output=OUTPUT):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(output, 'w', compression=ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in runtime_files():
+            info = ZipInfo('KanoDash-Prototype/' + path.relative_to(ROOT).as_posix(),
+                           date_time=(2026, 12, 3, 0, 0, 0))
+            info.compress_type = ZIP_DEFLATED
+            archive.writestr(info, path.read_bytes())
+        info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
+        info.compress_type = ZIP_DEFLATED
+        archive.writestr(info, (ROOT / 'docs/3D_PROTOTYPE.md').read_bytes())
+    return output
+
+
+if __name__ == '__main__':
+    path = build()
+    print(f'{path.relative_to(ROOT)}: {path.stat().st_size:,} bytes (Godot source, not APK)')

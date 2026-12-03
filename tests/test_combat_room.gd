@@ -35,6 +35,7 @@ func touch(index: int, pressed: bool, at: Vector2) -> void:
 func new_director(source: RoomDirector) -> RoomDirector:
 	var copy := RoomDirector.new()
 	copy.fragments = source.fragments
+	copy.begin_fight()
 	return copy
 
 
@@ -54,8 +55,12 @@ func _run() -> void:
 	await frames(30)
 	check(room.player.is_on_floor(), "reused player lands on room tiles")
 	check(room.enemy.target == room.player, "parent wires enemy target")
-	check(room.hud.touch_buttons.size() == 5, "five visible gameplay touch buttons")
+	check(room.hud.touch_buttons.size() == 6, "six visible gameplay touch buttons")
 	check(not room.player.get_node("Camera2D").get("enabled"), "room has no scrolling camera")
+
+	room.player.position = Vector2(96, 132)
+	check(room.interact(), "equip the blade before combat")
+	room.enemy.set_physics_process(false)
 
 	# Real multitouch events, not direct calls to the HUD's pressed callbacks.
 	touch(0, true, Vector2(55, 160))
@@ -80,6 +85,7 @@ func _run() -> void:
 	check(not room.enemy.can_process(), "pause freezes FSM")
 	check(not room.hud.touch_buttons[0].visible, "pause hides action controls")
 	room.toggle_pause()
+	room.enemy.set_physics_process(false)
 	await frames(70)
 
 	# Both actors still use move_and_slide; the test positions them for isolated checks.
@@ -140,12 +146,14 @@ func _run() -> void:
 	check(room.director.state == RoomDirector.State.AFTERMATH, "fight resolves Director once")
 	check(room.gate.disabled, "aftermath opens the sealed arch")
 	check(room.director.selected_fragment() != null, "authored reaction selected")
-	check(not room.hud.touch_buttons[0].visible, "aftermath releases combat controls")
+	check(room.hud.touch_buttons[0].visible, "aftermath permits walking to exit")
 	room.queue_free()
 	await process_frame
 	var lost: CombatRoom = packed.instantiate() as CombatRoom
 	lost.persist_progress = false
 	root.add_child(lost)
+	lost.player.position = Vector2(96, 132)
+	lost.interact()
 	lost.enemy.set_physics_process(false)
 	for i in range(3):
 		lost.player.take_damage(lost.enemy.position)

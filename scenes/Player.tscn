@@ -27,6 +27,9 @@ sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 position = Vector2(0, -6)
 
+[node name="Weapon" type="Sprite2D" parent="Visual/Squash"]
+visible = false
+
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

@@ -130,6 +130,12 @@ def draw_flag():
     return img
 
 
+def draw_blade():
+    """Shared source with the standalone stdlib-only generator."""
+    from make_blade import rgba_pixels
+    return Image.frombytes("RGBA", (16, 24), rgba_pixels())
+
+
 def draw_tiles():
     """128x128 atlas, 4x4 tiles of 32px. Used tiles: (0,0) grass, (1,0) dirt,
     (2,0) wood, (3,0) stone. Rest transparent."""
@@ -296,6 +302,7 @@ def main():
         coin.paste(draw_coin_frame(w), (i * 16, 0))
     save(coin, "sprites", "coin.png")
     save(draw_flag(), "sprites", "flag.png")
+    save(draw_blade(), "sprites", "rust_blade.png")
 
     print("Tiles + background:")
     save(draw_tiles(), "tiles", "tiles.png")

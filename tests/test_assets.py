@@ -14,6 +14,7 @@ class AssetTests(unittest.TestCase):
         expected = {
             'sprites/player_idle.png': (64, 48), 'sprites/player_run.png': (128, 48),
             'sprites/player_jump.png': (32, 48), 'sprites/slime.png': (64, 32),
+            'sprites/rust_blade.png': (16, 24),
             'sprites/coin.png': (64, 16), 'sprites/flag.png': (32, 64),
             'tiles/tiles.png': (128, 128), 'background/sky.png': (1152, 648),
             'background/hills.png': (1600, 300), 'background/clouds.png': (1200, 200),

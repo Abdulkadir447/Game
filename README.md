@@ -13,15 +13,21 @@ and [animated art/audio preview](docs/ASSET_PREVIEW.html).
 > [`docs/EXTENDING_3D.md`](docs/EXTENDING_3D.md) for the free
 > Blender → Godot 3D workflow.
 
-## Current milestone: one reactive combat room
+## Current milestone: playable one-room prototype
 
-The default scene is now **CombatRoom.tscn**: the existing character/controller
-with attack and dodge, one FSM slime, a phone-operable HUD, and a deterministic
-post-fight authored reaction. Touch controls mean no external keyboard is needed.
-The original platformer remains at `scenes/Main.tscn` (open it separately with F6).
-See **[combat slice instructions and validation limits](docs/COMBAT_SLICE.md)**.
-The active policy is now committed at **[skills/SKILLS_ACTIVE.md](skills/SKILLS_ACTIVE.md)**.
-Godot runtime and Android device verification are still pending.
+The default **CombatRoom.tscn** now has a complete bounded loop:
+**pick up the Rust Blade → fight the guardian → inspect the aftermath → use the
+open arch → completion screen → Play Again**. Phone controls include **Use**;
+no external keyboard is needed. Equipment and contextual prompts are visible.
+The original platformer remains separately available at `scenes/Main.tscn`.
+
+**Phone import:** extract `KanoDash-Prototype.zip` into a new folder, import its
+`project.godot` in **Godot 4.3 Android**, and Run Project. This is source, not an APK.
+Create that ZIP locally with `python3 tools/package_android_project.py`.
+See **[prototype instructions, saves and validation limits](docs/COMBAT_SLICE.md)**.
+The active policy is **[skills/SKILLS_ACTIVE.md](skills/SKILLS_ACTIVE.md)** v2.
+The user tested the earlier attack room on Android; the new interaction loop
+still needs Godot/runtime/device verification.
 
 ## ▶️ Run it (on your PC)
 
@@ -36,10 +42,12 @@ Godot runtime and Android device verification are still pending.
 |---|---|
 | Run | `A` / `D` or `←` / `→` |
 | Jump (hold for higher) | `Space` / `W` / `↑` |
+| Interact / pick up / leave | `E` or touch **Use** |
+| Sword attack / dodge | `J` / `K` or touch **Hit** / **Dodge** |
 | Pause | `Esc` / `P` |
 | Restart | `R` |
 
-Stomp slimes from above (+25), grab coins (+10), reach the flag.
+**Original platformer only** (`Main.tscn`): stomp slimes from above (+25), grab coins (+10), reach the flag.
 3 lives — falling in a pit or touching a slime from the side costs one.
 Best score/time is saved automatically.
 
@@ -61,7 +69,8 @@ in the sandbox — **no game-file issues**; upstream addon findings filtered),
 asset integrity checks (requires Pillow), import,
 `check_scripts_compile.gd`, `test_runner.gd`,
 `test_assets.gd` (animations, audio, tile physics, pause),
-`test_character_controller.gd`, and a 180-frame run with log scan.
+`test_character_controller.gd`, `test_combat_room.gd`, the new
+`test_prototype_loop.gd`, and scene smoke runs with log scans.
 Godot runtime tests still need to be run locally.
 Paste any failure back into Arena and it gets fixed.
 

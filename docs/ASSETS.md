@@ -19,6 +19,7 @@ verification in Godot on your PC.
 | Hero jump | 1 frame, 32×48 | Airborne pose, squash/stretch on takeoff/landing |
 | Slime | 2 frames, 32×32 | `Enemy.tscn`, crawl + patrol |
 | Coin | 4 frames, 16×16 | `Coin.tscn`, spinning sheet + independent bob |
+| Rust Blade | Original 16×24 RGBA sprite | Rack pickup and equipped sword, `rust_blade.tres`; reproduce with `python3 tools/make_blade.py` |
 | Finish flag | 32×64 | `Goal.tscn`, gentle wave |
 | Terrain atlas | 128×128; four occupied 32×32 cells | Grass, dirt, timber, stone; all have World collision |
 | Sky | 1152×648 | Full-viewport background texture |

@@ -45,5 +45,6 @@ run_godot "7. Asset/terrain/audio integration" --headless --path . --script res:
 run_godot "8. Controller test" --headless --path . --script res://tests/test_character_controller.gd -- res://scenes/Player.tscn
 run_godot "9. Main scene smoke test" --headless --path . --quit-after 180 res://scenes/Main.tscn
 run_godot "10. Combat room / Director / multitouch" --headless --path . --script res://tests/test_combat_room.gd
-run_godot "11. Default combat room smoke test" --headless --path . --quit-after 180
+run_godot "11. Pickup / interaction / completion / migration" --headless --path . --script res://tests/test_prototype_loop.gd
+run_godot "12. Default combat room smoke test" --headless --path . --quit-after 180
 echo "HEADLESS TEST SUITE PASSED"

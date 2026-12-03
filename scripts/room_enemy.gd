@@ -46,10 +46,10 @@ func _physics_process(delta: float) -> void:
 	sprite.modulate = Color(1.0, 0.35, 0.25) if state == State.TELEGRAPH else Color.WHITE
 
 
-func take_hit() -> void:
-	if state == State.DEAD:
+func take_hit(damage: int = 1) -> void:
+	if state == State.DEAD or damage <= 0:
 		return
-	health -= 1
+	health = maxi(0, health - damage)
 	if health <= 0:
 		state = State.DEAD
 		velocity = Vector2.ZERO

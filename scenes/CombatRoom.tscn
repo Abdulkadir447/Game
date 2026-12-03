@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat_room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2"]
@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://assets/narrative/untouched.tres" id="8"]
 [ext_resource type="Resource" path="res://assets/narrative/dancer.tres" id="9"]
 [ext_resource type="Script" path="res://scripts/room_fragment.gd" id="10"]
+
+[ext_resource type="Script" path="res://scripts/room_interactable.gd" id="11"]
+[ext_resource type="Resource" path="res://assets/weapons/rust_blade.tres" id="12"]
 
 [sub_resource type="RectangleShape2D" id="HeroShape"]
 size = Vector2(12, 24)
@@ -34,6 +37,7 @@ position = Vector2(64, 128)
 speed = 90.0
 jump_velocity = -300.0
 combat_enabled = true
+requires_weapon = true
 
 [node name="CollisionShape2D" parent="Player" index="0"]
 shape = SubResource("HeroShape")
@@ -51,7 +55,7 @@ scale_amount_min = 1.0
 scale_amount_max = 2.0
 
 [node name="Enemy" type="CharacterBody2D" parent="."]
-position = Vector2(224, 128)
+position = Vector2(224, 136)
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("3")
@@ -91,6 +95,25 @@ shape = SubResource("GateShape")
 [node name="Director" type="Node" parent="."]
 script = ExtResource("5")
 fragments = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="BladePickup" type="Node2D" parent="."]
+position = Vector2(96, 132)
+script = ExtResource("11")
+weapon = ExtResource("12")
+
+[node name="Inscription" type="Node2D" parent="."]
+position = Vector2(160, 132)
+script = ExtResource("11")
+kind = "inscription"
+prompt = "Read the inscription"
+one_shot = false
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(296, 132)
+script = ExtResource("11")
+kind = "exit"
+prompt = "Leave through the arch"
+radius = 26.0
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10

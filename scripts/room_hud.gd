@@ -6,12 +6,19 @@ extends CanvasLayer
 signal pause_requested
 signal retry_requested
 
-const ACTIONS: Array[String] = ["move_left", "move_right", "jump", "attack", "dodge"]
+const ACTIONS: Array[String] = ["move_left", "move_right", "jump", "attack", "dodge", "interact"]
 
 var touch_buttons: Array[TouchScreenButton] = []
 var _touch_layer: Node2D
 var _status: Label
 var _story: Label
+var _equipment: Label
+var _objective: Label
+var _interaction: Label
+var _result: PanelContainer
+var _result_title: Label
+var _result_summary: Label
+var _save_error: Label
 var _pause_button: Button
 var _playable: bool = true
 var _paused: bool = false
@@ -26,7 +33,10 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_status = _label(root, Vector2(8, 4), Vector2(208, 18), "", 10)
-	_story = _label(root, Vector2(12, 30), Vector2(296, 54), "Defeat the guardian. Red means: dodge!", 11)
+	_equipment = _label(root, Vector2(8, 20), Vector2(304, 14), "Weapon: None", 10)
+	_objective = _label(root, Vector2(12, 36), Vector2(296, 14), "", 10)
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_story = _label(root, Vector2(12, 53), Vector2(296, 32), "", 10)
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pause_button = _menu_button(root, "Pause", Vector2(220, 2), Vector2(44, 24))
@@ -38,8 +48,15 @@ func _ready() -> void:
 	_touch_button("move_left", "<", Vector2(8, 150), 32)
 	_touch_button("move_right", ">", Vector2(44, 150), 32)
 	_touch_button("jump", "Jump", Vector2(80, 150), 40)
+	_touch_button("interact", "Use", Vector2(144, 150), 64)
 	_touch_button("attack", "Hit", Vector2(216, 150), 44)
 	_touch_button("dodge", "Dodge", Vector2(264, 150), 48)
+	_interaction = _label(root, Vector2(12, 128), Vector2(296, 16), "", 10)
+	_interaction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interaction.add_theme_color_override("font_color", Color(1.0, 0.86, 0.40))
+	_save_error = _label(root, Vector2(12, 88), Vector2(296, 32), "", 9)
+	_save_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_build_result(root)
 
 
 func _label(parent: Node, at: Vector2, extent: Vector2, text: String, font_size: int) -> Label:
@@ -48,6 +65,8 @@ func _label(parent: Node, at: Vector2, extent: Vector2, text: String, font_size:
 	label.size = extent
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.05, 0.08))
+	label.add_theme_constant_override("outline_size", 2)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label
@@ -126,3 +145,70 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	release_actions()
+
+
+func show_equipment(caption: String) -> void:
+	_equipment.text = "Weapon: " + caption
+
+
+func show_objective(caption: String) -> void:
+	_objective.text = caption
+
+
+func show_interaction(caption: String, usable: bool) -> void:
+	_interaction.text = "Use: " + caption if usable else ""
+	for button: TouchScreenButton in touch_buttons:
+		if button.action == "interact":
+			button.modulate.a = 1.0 if usable else 0.4
+
+
+func set_combat_enabled(value: bool) -> void:
+	for button: TouchScreenButton in touch_buttons:
+		if button.action in ["attack", "dodge"]:
+			button.modulate.a = 1.0 if value else 0.4
+
+
+func set_terminal(value: bool) -> void:
+	_pause_button.disabled = value
+
+
+func show_save_error(message: String) -> void:
+	_save_error.text = message
+
+
+func _build_result(root: Control) -> void:
+	_result = PanelContainer.new()
+	_result.name = "Result"
+	_result.position = Vector2(24, 36)
+	_result.size = Vector2(272, 100)
+	root.add_child(_result)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	_result.add_child(box)
+	_result_title = Label.new()
+	_result_title.add_theme_font_size_override("font_size", 18)
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_result_title)
+	_result_summary = Label.new()
+	_result_summary.add_theme_font_size_override("font_size", 10)
+	_result_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_result_summary)
+	var button := Button.new()
+	button.text = "Play Again"
+	button.custom_minimum_size = Vector2(120, 26)
+	button.add_theme_font_size_override("font_size", 12)
+	button.pressed.connect(func() -> void: retry_requested.emit())
+	box.add_child(button)
+	_result.visible = false
+
+
+func show_result(title: String, summary: String) -> void:
+	_result_title.text = title
+	_result_summary.text = summary
+	_result.visible = true
+	_save_error.position = Vector2(12, 146)
+	_equipment.visible = false
+	_objective.visible = false
+	_story.visible = false
+	_interaction.visible = false
+	set_playable(false)

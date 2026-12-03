@@ -23,6 +23,10 @@ signal dodged
 @export var jump_buffer_time: float = 0.12
 
 @export var combat_enabled: bool = false
+@export var requires_weapon: bool = false
+
+var equipped_weapon: RoomWeapon
+var _attack_pose: float = 0.0
 
 var attack_cooldown: float = 0.0
 var dodge_cooldown: float = 0.0
@@ -38,6 +42,7 @@ var _facing: int = 1
 @onready var visual: Node2D = $Visual
 @onready var squash: Node2D = $Visual/Squash
 @onready var sprite: AnimatedSprite2D = %Sprite
+@onready var weapon_sprite: Sprite2D = $Visual/Squash/Weapon
 @onready var particles: CPUParticles2D = $JumpParticles
 
 var _squash_tween: Tween
@@ -59,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 	_buffer_timer = maxf(0.0, _buffer_timer - delta)
 	_invincible_timer = maxf(0.0, _invincible_timer - delta)
+	_attack_pose = maxf(0.0, _attack_pose - delta)
 	_update_flash()
 	if combat_enabled:
 		attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -163,12 +169,18 @@ func _update_animation() -> void:
 	if sprite.animation != target:
 		sprite.play(target)
 	sprite.flip_h = _facing < 0
+	weapon_sprite.position = Vector2(10 * _facing, 0)
+	weapon_sprite.flip_h = _facing < 0
+	weapon_sprite.rotation = float(_facing) * 0.9 if _attack_pose > 0.0 else 0.0
 
 
 func try_attack() -> bool:
 	if not combat_enabled or attack_cooldown > 0.0 or dodge_remaining > 0.0:
 		return false
-	attack_cooldown = 0.35
+	if requires_weapon and equipped_weapon == null:
+		return false
+	attack_cooldown = equipped_weapon.cooldown if equipped_weapon != null else 0.35
+	_attack_pose = 0.12
 	attacked.emit(_facing)
 	return true
 
@@ -182,3 +194,9 @@ func try_dodge() -> bool:
 	_invincible_timer = maxf(_invincible_timer, dodge_remaining)
 	dodged.emit()
 	return true
+
+
+func equip_weapon(data: RoomWeapon) -> void:
+	equipped_weapon = data
+	weapon_sprite.texture = data.texture if data != null else null
+	weapon_sprite.visible = data != null

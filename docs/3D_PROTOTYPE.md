@@ -1,6 +1,6 @@
 # Ash & Echo — The First Refuge (3D prototype)
 
-A small **offline, deterministic, low-poly 3D** reincarnation RPG prototype.
+A small **PC first-person, offline, deterministic, low-poly 3D** reincarnation RPG prototype.
 The default scene is now `scenes/Refuge3D.tscn`. The original 2D courtyard and
 combat experiments remain available, but they are not the default game.
 
@@ -10,24 +10,34 @@ combat experiments remain available, but they are not the default game.
    checkout containing Dialogic/editor addons. The clean ZIP excludes addons.
 2. Import `project.godot` with **Godot 4.3**, Compatibility renderer.
 3. Let the first import finish, then press **F5 / Run Project**.
-4. Click **Begin this life**. The camera is fixed-angle third-person and follows
-   the player; no mouse capture or free camera is needed.
+4. Click **Begin this life**. The mouse is captured for first-person look.
+   Press **Esc** to pause and release it. Losing window focus also pauses.
 
 This is Godot source, **not an EXE, APK or web build**. Newer engine versions and
 physical mobile devices have not been validated. No API key is needed.
 
-| Action | PC | On screen |
-|---|---|---|
-| Move on the ground | WASD or arrows | Hold A/D/W/S buttons |
-| Jump | Space | Jump |
-| Sword | J | Sword |
-| Echo Pulse | K | Pulse |
-| Talk / examine / equip | E | Use |
-| Pause, save, memory, reset | Esc or P | Menu |
+| Action | PC binding |
+|---|---|
+| Move / strafe | WASD or arrows, relative to your view |
+| Look | Mouse movement |
+| Jump | Space |
+| Sword | Left mouse or J |
+| Echo Pulse | Right mouse or K |
+| Talk / examine / equip | E |
+| Pause, save, memory, reset | Esc or P |
 
-Movement follows the screen's ground-plane axes. W is forward into the courtyard,
-not jump. Face an enemy by moving toward it before attacking. The on-screen
-movement pad supports touch; actual phone layout and multitouch are unverified.
+There are **no on-screen gameplay buttons**. The HUD contains status, crosshair,
+context prompt and notices only. Press **Esc → Settings → View keyboard & mouse
+controls** for bindings, generated from the actual InputMap. Bindings are
+view-only, not rebindable yet. Menus support clicking and Tab/Enter navigation.
+Esc from Controls returns to Settings; Esc from Settings returns to pause.
+Resume captures the cursor again. Mouse movement/clicks in menus do not attack.
+
+Settings also offers mouse sensitivity (0.5–5), invert vertical look, and FOV
+(60–100 degrees). Changes apply immediately and are saved independently at
+`user://ash_echo_pc_settings_v1.cfg`; New World does not reset these preferences.
+Your aim follows the mouse, not movement: A/D strafe without turning your view.
+W is forward, not jump. Sword hits use your horizontal viewing direction.
 
 ## A complete short route
 
@@ -102,3 +112,10 @@ free-orbit camera, sophisticated enemy navigation or animation system yet.
 If startup fails, report the **first red error, filename, Godot version**, and a
 screenshot. The new 3D game does not depend on Dialogic. Keep a fresh addon-free
 copy when investigating failures from an older full repository checkout.
+
+## Blender script
+
+The source ZIP includes `tools/blender/build_refuge_kit.py` and
+`docs/BLENDER_PIPELINE.md`. Run the script in Blender 4.3+ to produce an editable
+.blend and five original GLB props. It is a separate asset kit, **not** a live
+Blender connection or automatic replacement of the current Godot blockout.

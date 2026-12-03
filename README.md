@@ -1,6 +1,6 @@
 # Ash & Echo — The First Refuge
 
-An **offline low-poly 3D reincarnation RPG prototype** in Godot 4.3
+An **offline PC first-person 3D reincarnation RPG prototype** in Godot 4.3
 (Compatibility renderer). Make choices, fight wardens, die, face an auditable
 judgment, spend Faith on a new body, and return to a world that remembers the
 dead without recognising your soul.
@@ -12,8 +12,11 @@ courtyard and combat prototypes remain intact as fallbacks.
 
 1. Import `project.godot` in **Godot 4.3**, wait for import, then press **F5**.
 2. Click **Begin this life**.
-3. **WASD/arrows** move, **Space** jumps, **E** interacts, **J** swings the sword,
-   **K** uses Echo Pulse, **Esc/P** opens the menu. Mouse/touch buttons are shown.
+3. **WASD/arrows** move/strafe, **mouse** looks, **Space** jumps, **E** interacts.
+   **Left mouse/J** attacks; **right mouse/K** uses Echo Pulse; **Esc/P** pauses
+   and releases the cursor. There are **no on-screen gameplay buttons**.
+   **Esc → Settings → View keyboard & mouse controls** lists the bindings.
+   Settings also saves sensitivity, invert-Y and field of view.
 4. Speak to **Orin** in the north-west academy, study, equip at the blade rack,
    then visit the beacon to the north. Sharing or stealing the food is optional.
 5. Die in combat or use the shrine. Spend Faith at judgment, choose a body,
@@ -35,7 +38,8 @@ needed. Newer Godot versions and physical mobile devices are not validated.
 ## What's playable
 
 - True 3D CharacterBody movement, gravity, jump and solid courtyard collisions.
-- Fixed-angle following camera, simple low-poly characters and labelled landmarks.
+- Eye-height first-person camera, mouse look, a sword viewmodel and labelled landmarks.
+- PC settings and a controls reference, separate from the world save.
 - Three authored NPCs, optional academy, food choice, blade pickup, beacon hunt.
 - Directional sword damage and charged/cooldown AoE Echo Pulse.
 - Deterministic Faith accounting, debt, immediate spending and reincarnation.
@@ -90,3 +94,12 @@ Historical 2D documentation: [2D prototype](docs/2D_PROTOTYPE.md).
 Third-party code retains its original licenses. Pixelfx sheets derive from
 [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx); see their pinned notices.
 These sheets remain in the 2D fallback, not a 3D asset conversion.
+
+## Blender asset generation
+
+The original `bpy` prop-kit script is included at
+`tools/blender/build_refuge_kit.py`. It creates five GLBs and an editable .blend
+without clearing your scene. See [Blender run instructions](docs/BLENDER_PIPELINE.md).
+These are optional art-kit exports, not automatically installed game replacements.
+
+[Current skill plan](skills/SKILLS_ACTIVE.md) · [Applied guidance / remaining gaps](docs/SKILL_USAGE_PC.md).

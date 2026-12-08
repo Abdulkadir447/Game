@@ -1,5 +1,12 @@
 # Edenvale — systems rulebook and implementation boundary
 
+> **Section A update:** [Product A decisions/status](PRODUCT_A.md) confirms role
+> selection on every new body (including same-era rebirth), required hosted
+> OpenRouter death judgment, and user-supplied future realistic humans. The full
+> loop therefore requires internet. Academy/start metadata and roster selection
+> are now integrated as described there; the new Faith/Judge loop remains opt-in.
+
+
 **Authority:** the user's systems map, followed by the clarifications below.
 This replaces assumptions in the small LifeRun/First Hunt prototypes as a *design*,
 not a claim that all systems are playable today. No missing prices, weights,
@@ -37,7 +44,7 @@ ban high birth or a throne. What the world *expects* is not yet a fixed Judge we
 Player-authored definitions use explicit, judgeable traits and prewritten criteria;
 review must approve them before spawning. Vague definitions must be revised.
 The 1,000-trait catalogue, contradictions between traits, role expectation vs
-individual definition, and role reselection after a same-era death need rules.
+individual definition, and other unapproved trait details need rules. Same-era role reselection is now confirmed.
 **The foundation accepts an approved-definition ID from a trusted future reviewer;
 it does not pretend to perform that review or supply a trait list.**
 

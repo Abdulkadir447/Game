@@ -3,12 +3,14 @@
 An **offline first-person PC demo** in **Godot 4.3 Compatibility**:
 explore **Linden Vale**, meet children, adults and elders, then hunt beginner
 **slimes and orcs in Bramblewood**. Return to the village for a contract reward
-and a clear demo ending.
+without a mandatory final ending.
 
 ## Play
 
 1. Import `project.godot` in Godot **4.3**, let import finish, then **F5**.
-2. Choose **Enter Linden Vale**. Start with your blade already equipped.
+2. Fresh bodies begin at **Linden Academy**. Choose hero/villain/extra, or explore
+   first. Stay/enroll, leave immediately or withdraw later; attendance is optional.
+   Older saved games keep their village entry. Start with your practice blade ready.
 3. Walk north and talk to **Ranger Imani** at the gate with **E**.
 4. Accept the contract, clear the four forest encounters, then return to Imani.
 
@@ -30,7 +32,7 @@ The supplied ZIP is **Godot source, not a standalone EXE/APK or web build**.
 - Supplied trees, rocks and plants; mesh-derived first-person hands.
 - First-person arm/wrist sword arcs with contact timing and recovery, not idle wobble.
 - Four authored beginner encounters, wall-aware hits, finite Echo, safe village.
-- Contract objective → hunt → return → 12-coin/Trailkeeper completion reward.
+- Contract objective → hunt → return → 12-coin/Trailkeeper contract receipt, then continue the same life.
 - Separate validated checkpoint, replay confirmation, optional judgment/rebirth.
 - Existing deterministic Faith/debt/body rules and earlier 2D/3D scenes preserved.
 
@@ -89,3 +91,17 @@ prices, weights, eras and traits remain explicitly unconfigured.
 The village still runs the preserved **legacy prototype** rules; it has not been
 represented as the complete new design. No OpenRouter calls, 500 trained LoRAs,
 voice input, new trait catalogue or destructive save migration are added.
+
+## Section A product definition
+
+[**A1–A12 decisions and implementation status**](docs/PRODUCT_A.md): playable optional
+academy start, per-body roles, non-terminal contract completion, conditional luck
+mechanism and persistent roster/proximity-selection foundation. Only nine authored
+residents exist today; 500/1,500-profile tests are synthetic capacity tests, not
+finished characters. Human models remain stylised placeholders until the user
+supplies realistic replacements.
+
+Ordinary gameplay remains local; the **planned required OpenRouter Judge means
+the full future life loop requires internet**. No provider call is made yet.
+Manual research/spells/pills/crafting, full open world and final powers are not
+implemented. Only Section A was supplied; B–G remain awaiting the user's text.

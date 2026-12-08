@@ -43,7 +43,7 @@ func complete() -> bool:
 
 func objective() -> String:
 	if reported:
-		return "CONTRACT COMPLETE  /  12 coins earned\nExplore the village, or replay from the pause menu."
+		return "CONTRACT COMPLETE  /  12 coins earned\nYour life continues. Explore, train or choose your next direction."
 	if not accepted:
 		return "THE FIRST HUNT\nSpeak to Ranger Imani at the north gate [E]."
 	if complete():

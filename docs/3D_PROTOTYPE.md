@@ -1,5 +1,11 @@
 # Edenvale — The First Hunt (playable 3D demo)
 
+> **Updated start:** fresh bodies begin at Linden Academy with optional role/
+> attendance choices. Old saves retain village entry. Hunt completion is now a
+> contract receipt, not a final ending. See [Section A status](PRODUCT_A.md) for
+> exact implemented/unfinished scope and required hosted-Judge clarification.
+
+
 The earlier 3D prototype has grown into **Linden Vale village + Bramblewood**.
 Default scene: `scenes/VillageDemo.tscn`, Godot **4.3 Compatibility**, first-person
 PC, offline. The old `scenes/Refuge3D.tscn` is preserved; its original walkthrough

@@ -56,4 +56,5 @@ run_godot "18. Default 3D scene smoke test" --path . --script res://tests/smoke_
 run_godot "19. Village / forest / animation / contract / checkpoint (requires display)" --path . --script res://tests/test_village_demo.gd
 run_godot "20. Reference forest data / deterministic clearings and paths" --headless --path . --script res://tests/test_forest_layout.gd
 run_godot "21. Era foundation / death-only Judge contract and permanent identity history" --headless --path . --script res://tests/test_era_foundation.gd
+run_godot "22. Product A / optional academy, luck and persistent population selection" --headless --path . --script res://tests/test_product_a.gd
 echo "TEST SUITE PASSED"

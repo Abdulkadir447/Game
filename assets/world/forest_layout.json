@@ -66,6 +66,14 @@
         -68
       ],
       "radius": 10.0
+    },
+    {
+      "name": "Academy grounds",
+      "center": [
+        0,
+        36
+      ],
+      "radius": 11.0
     }
   ],
   "routes": [

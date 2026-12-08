@@ -113,6 +113,13 @@ func build(parent: Node3D) -> void:
 	house(Vector3(23, 0, 16), PI / 2, Color("d1bd96"), Color("926650"))
 	house(Vector3(-15, 0, 28), 0.15, Color("c8bb97"), Color("80634a"))
 	house(Vector3(14, 0, 29), -0.2, Color("d0c19b"), Color("9a694b"))
+	# Temporary supplied cottage mesh used as the academy's exterior, not a new
+	# realistic campus/interior asset. Reserve its clearing before forest planting.
+	var academy: Node3D = archive_prop(SuppliedArt.COTTAGE_B, Vector3(0, 0, 38), 0.0, Vector3(6.6, 3.5, 6.0))
+	academy.name = "AcademyExterior"
+	academy.scale = Vector3.ONE * 1.45
+	label("LINDEN ACADEMY  /  [E]", Vector3(0, 3.0, 31.0), 30)
+	box(root, Vector3(0, 0.025, 28), Vector3(3.5, 0.035, 15), Color("b7a07a"))
 	well(Vector3(-4.3, 0, 0))
 	market(Vector3(6.8, 0, 0))
 	for x: float in [-5.0, 5.0]:

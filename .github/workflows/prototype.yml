@@ -38,7 +38,7 @@ jobs:
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           failed=0
-          for script in check_scripts_compile test_era_foundation test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+          for script in check_scripts_compile test_era_foundation test_product_a test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
@@ -167,6 +167,29 @@ jobs:
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-%s-%03d::%s' % (name, i // 3000, encoded[i:i+3000]))
           PYCLOSEUP
+      - name: Publish academy screenshot for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-academy.png'
+          assert p.exists(), 'Actual academy capture is missing'
+          image = Image.open(p).convert('RGB')
+          image.thumbnail((640, 360))
+          out = io.BytesIO()
+          image.save(out, format='JPEG', quality=40)
+          encoded = base64.b64encode(out.getvalue()).decode()
+          if len(encoded) > 27000:
+              image.thumbnail((480, 270))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=32)
+              encoded = base64.b64encode(out.getvalue()).decode()
+          assert len(encoded) <= 27000
+          for i in range(0, len(encoded), 3000):
+              print(f'::notice title=demo-academy-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
       - name: Publish overhead forest layout for review
         if: always()
         run: |

@@ -2,8 +2,17 @@
   "schema": 1,
   "version": "edenvale-design-foundation-1",
   "status": "awaiting_user_rulebook_values",
-  "game": {"name": "Edenvale", "engine": "Godot 4.3", "perspective": "first_person", "rating": "PG"},
-  "roles": ["hero", "villain", "extra"],
+  "game": {
+    "name": "Edenvale",
+    "engine": "Godot 4.3",
+    "perspective": "first_person",
+    "rating": "PG"
+  },
+  "roles": [
+    "hero",
+    "villain",
+    "extra"
+  ],
   "confirmed": {
     "ordinary_coins_exist": true,
     "faith_awarded_only_at_death": true,
@@ -16,9 +25,18 @@
     "rebirth_uses_current_world_era": true,
     "era_crossing_requires_death": true,
     "npc_soul_recognition": false,
-    "judge_is_external_observer_not_camera": true
+    "judge_is_external_observer_not_camera": true,
+    "role_selection_every_body": true,
+    "ordinary_gameplay_local": true,
+    "hosted_judge_required_for_full_loop": true
   },
-  "judge": {"provider": "openrouter", "model_id": null, "free_model_requested": true, "network_enabled": false},
+  "judge": {
+    "provider": "openrouter",
+    "model_id": null,
+    "free_model_requested": true,
+    "network_enabled": false,
+    "required_for_full_loop": true
+  },
   "unresolved": {
     "faith_prices": null,
     "cheat_tier_thresholds": null,
@@ -26,7 +44,6 @@
     "role_expectations_vs_traits": null,
     "trait_catalogue": null,
     "era_order": null,
-    "same_era_role_reselection": null,
     "body_and_skill_carry_rules": null,
     "world_advancement_triggers": null,
     "post_achievement_threat_curve": null,
@@ -34,6 +51,7 @@
     "npc_adapter_training_and_masks": null,
     "concurrent_npc_cap": null,
     "final_hardware": null,
-    "localisation": null
+    "localisation": null,
+    "realistic_human_assets": null
   }
 }

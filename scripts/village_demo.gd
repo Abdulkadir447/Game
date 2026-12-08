@@ -8,15 +8,18 @@ const SFX: Dictionary = {
 	"hurt": preload("res://assets/audio/demo/hurt.wav"),
 	"confirm": preload("res://assets/audio/demo/confirm.wav"),
 }
+const ACADEMY_SPAWN := Vector3(0, 0.1, 28.5)
+const ACADEMY_POINT := Vector3(0, 0, 30.5)
+const ACADEMY_CENTER := Vector3(0, 0, 36)
 const DEMO_SAVE: String = "user://ash_echo_first_hunt_v1.cfg"
 const POINTS: Dictionary = {
 	"Imani": Vector3(2.4, 0, -13.8), "Board": Vector3(4.8, 0, -12.8),
-	"Mira": Vector3(5.2, 0, 1.8), "Orin": Vector3(-5.2, 0, 9.6),
+	"Academy": ACADEMY_POINT, "Mira": Vector3(5.2, 0, 1.8), "Orin": Vector3(-5.2, 0, 9.6),
 	"Tavi": Vector3(-6.7, 0, -7), "Shrine": Vector3(-4.5, 0, 17)
 }
 const LINES: Dictionary = {
 	"Mira": "Mira / market keeper\n\nWelcome to Linden Vale. Imani needs a hand clearing the north trail. The slimes look harmless, but wait until they start hopping!\n\nNeed a rest? A warm meal restores health, not Echo charges.",
-	"Orin": "Orin / elder and former teacher\n\nWatch a orc's shoulder. When its club rises, step back. Strike during its recovery.\n\nI've watched generations take that road. We remember what people did here, stranger. Not who their souls might have been.",
+	"Orin": "Orin / elder and former teacher\n\nWatch an orc's shoulder. When its club rises, step back. Strike during its recovery.\n\nI've watched generations take that road. We remember what people did here, stranger. Not who their souls might have been.",
 	"Tavi": "Tavi / woodworker\n\nThe little ones race around the square. They know not to cross the gate.\n\nTake a practice swing at the straw dummy before hunting. A missed swing still needs time to recover.",
 	"Nia": "Nia / child\n\nI'm winning our race! Ben says a slime could beat us. I think he's making that up. We stay inside the village fence.",
 	"Ben": "Ben / child\n\nOne day I'll see the old pass. Not today though. Granny says the village needs explorers who come home, too.",
@@ -25,6 +28,8 @@ const LINES: Dictionary = {
 	"Lale": "Lale / villager\n\nI always stop by the well before the afternoon work. There's no hurry in the square."
 }
 var hunt := FirstHunt.new()
+var academy_start := AcademyStart.new()
+var population := CharacterRoster.new()
 var villagers: Array[DemoActor] = []
 var enemies: Array[DemoActor] = []
 var objective_label: Label
@@ -45,7 +50,7 @@ var demo_save_error: String = ""
 
 func _ready() -> void:
 	# Keep application/config name stable so existing user:// save folders remain reachable.
-	get_window().title = "Edenvale — The First Hunt"
+	get_window().title = "Edenvale — Linden Academy"
 	get_tree().auto_accept_quit = false
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
@@ -61,7 +66,7 @@ func _ready() -> void:
 	if run.phase == "judgment":
 		judgment()
 	else:
-		show_menu("EDENVALE  /  THE FIRST HUNT", "A playable low-poly demo\n\nLinden Vale is alive: meet its villagers, take Imani's contract at the north gate, then hunt two slimes and two orcs in Bramblewood. Return to earn your first 12 coins.\n\nWASD move · mouse look · Space jump · E talk\nLeft mouse / J sword · Right mouse / K Echo\nEsc releases the mouse and opens Settings.\n\nYour blade is ready. The village is safe. This demo uses its own checkpoint; your older refuge save is untouched.", [{"id": "close", "text": "Enter Linden Vale"}, {"id": "settings", "text": "Settings / controls"}])
+		_show_entry_menu()
 	_update_hud()
 
 
@@ -95,6 +100,7 @@ func _add_villager(display: String, kind: String, at: Vector3, color: Color, rou
 	if display == "Imani":
 		actor.rotation.y = PI
 	villagers.append(actor)
+	population.register({"id": display, "name": display, "biography": LINES.get(display, "Imani is Linden Vale's ranger and offers optional trail contracts."), "content_state": "authored", "position": [at.x, at.y, at.z]})
 
 
 func _spawn_encounters() -> void:
@@ -253,9 +259,16 @@ func _physics_process(delta: float) -> void:
 			swing_elapsed = -1
 	for actor: DemoActor in villagers:
 		actor.tick_villager(delta)
+		population.move(actor.actor_name, actor.position)
 	for enemy: DemoActor in enemies:
 		if is_instance_valid(enemy):
 			_tick_enemy(enemy, delta)
+	# Walking away never requires enrollment or a fee. Enrolled students remain
+	# students while exploring; only an explicit withdrawal ends enrollment.
+	if not academy_start.legacy_entry and academy_start.membership == "undecided" and player.position.distance_to(ACADEMY_CENTER) > 18:
+		academy_start.apply("leave")
+		notice.text = "You left the academy grounds freely. The village and trail remain open."
+		_save()
 	_update_hud()
 
 
@@ -432,7 +445,7 @@ func _sound(id: String, volume: float) -> void:
 func nearest() -> String:
 	var result: String = ""
 	var distance: float = 2.7
-	for id: String in ["Board", "Shrine"]:
+	for id: String in ["Board", "Shrine", "Academy"]:
 		var offset: Vector3 = POINTS[id] - player.position
 		offset.y = 0
 		if offset.length() < distance:
@@ -452,9 +465,11 @@ func use_nearest() -> void:
 		return
 	var id: String = nearest()
 	var back: Dictionary = {"id": "close", "text": "Back to the village"}
-	if id in ["Imani", "Board"]:
+	if id == "Academy":
+		_show_academy_menu()
+	elif id in ["Imani", "Board"]:
 		if hunt.reported:
-			show_menu("Imani / the trail is safe", "Twelve coins, honestly earned. You've seen the core of this demo: a living village, readable combat, a hunt, and a return home.\n\nThe old pass stays closed for now. You can keep exploring, or start a fresh demo from the pause menu.", [back])
+			show_menu("Imani / the trail is safe", "The trail is safe, and your twelve-coin payment is recorded. Your life continues; this contract does not decide your role or future.\n\nYou can explore, speak with residents, train or visit the academy. The current map is still bounded; regions beyond the old pass are not built.", [back])
 		elif hunt.complete() and hunt.accepted:
 			show_menu("Imani / welcome home", "Two slimes and two orcs cleared. Not a scratch on the village.\n\nReport your success to receive 12 coins and the Trailkeeper badge. These are demo rewards, not Faith.", [{"id": "report_hunt", "text": "Complete contract / claim reward"}, back])
 		else:
@@ -468,13 +483,27 @@ func use_nearest() -> void:
 		if id in ["Mira", "Tavi", "Orin"]:
 			run.apply("talk:" + id.to_lower())
 		if id == "Orin" and not run.studied and not (run.era in run.research_eras):
-			choices.push_front({"id": "study", "text": "Study with Orin / +2 Faith once per era"})
+			choices.push_front({"id": "study", "text": "Legacy lesson demo / fixed +2 Faith"})
 		show_menu(id, LINES[id], choices)
 	_save()
 
 
 func choose(id: String) -> void:
-	if id == "accept_hunt":
+	var prior_life: int = run.life
+	if id.begins_with("start_role:"):
+		if academy_start.apply("role:" + id.trim_prefix("start_role:")):
+			_show_academy_menu()
+	elif id == "academy_menu":
+		_show_academy_menu()
+	elif id == "academy_enroll":
+		if academy_start.apply("enroll"):
+			close_menu()
+			notice.text = "Enrolled. You may explore freely or withdraw at any time. Practice is manual; no automatic Faith or skills awarded."
+	elif id == "academy_leave":
+		if academy_start.apply("leave"):
+			close_menu()
+			notice.text = "You are free to leave. No fee, penalty or lost hunt reward. Walk north into Linden Vale."
+	elif id == "accept_hunt":
 		hunt.apply("accept")
 		close_menu()
 		notice.text = "Contract tracked. Follow the north trail through the timber gate."
@@ -482,7 +511,7 @@ func choose(id: String) -> void:
 	elif id == "report_hunt":
 		if hunt.apply("report"):
 			_sound("confirm", -10)
-			show_menu("DEMO COMPLETE  /  TRAILKEEPER", "You returned to Linden Vale.\n\n4 encounters cleared · 12 coins earned · Trailkeeper badge\n\nThis is the end of The First Hunt, not the end of your character. Talk to the villagers, visit the shrine, or explore the trail at your own pace.\n\nBeyond the old pass: more lives, more choices, and a world shaped by what people leave behind. Those future areas are not playable in this demo.", [{"id": "close", "text": "Stay in Linden Vale"}, {"id": "reset_confirm", "text": "Replay the demo..."}])
+			show_menu("CONTRACT COMPLETE  /  TRAILKEEPER", "4 encounters cleared · 12 coins earned · Trailkeeper badge\n\nThis is a completed job, not an ending. Your body and world remain active. Explore, practice, talk to residents or choose your next direction.\n\nThe current build contains Linden Vale and its forest, not the full planned open world.", [{"id": "close", "text": "Continue this life"}])
 	elif id == "meal":
 		run.apply("rest")
 		close_menu()
@@ -492,12 +521,15 @@ func choose(id: String) -> void:
 	elif id == "reset":
 		run = LifeRun.new()
 		hunt = FirstHunt.new()
+		academy_start = AcademyStart.new(run.life)
 		demo_save_error = ""
 		_spawn_encounters()
 		_sync_body()
 		close_menu()
 	else:
 		super.choose(id)
+	if run.life != prior_life and run.phase == "alive":
+		_show_entry_menu()
 	_save()
 	_update_hud()
 
@@ -505,11 +537,15 @@ func choose(id: String) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(objective_label):
 		return
-	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life]
+	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d   |   Role: %s" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life, academy_start.role if not academy_start.role.is_empty() else "choose"]
 	objective_label.text = hunt.objective()
+	if academy_start.starts_on_campus() and player.position.distance_to(ACADEMY_CENTER) < 18:
+		objective_label.text = "LINDEN ACADEMY  /  attendance optional\n[E] Academy: stay or leave. Walk north to explore the village."
 	var region: String = "LINDEN VALE\nSafe village" if player.position.z > -21 else "BRAMBLEWOOD\nBeginner hunting grounds"
 	if player.position.z > -21 and not world_builder.layout.in_village(Vector2(player.position.x, player.position.z)):
 		region = "VILLAGE WOODLAND\nSafe outskirts"
+	if player.position.distance_to(ACADEMY_CENTER) < 14:
+		region = "LINDEN ACADEMY\nOptional training grounds"
 	region_label.text = region
 	var id: String = nearest()
 	prompt.text = "[E] " + id if not id.is_empty() else ("Left mouse: sword  ·  Right mouse: Echo  ·  Watch for attack tells" if player.position.z < -21 else "North gate → Imani's contract  ·  Esc: settings / controls")
@@ -518,9 +554,11 @@ func _update_hud() -> void:
 
 
 func _sync_body() -> void:
-	player.position = Vector3(0, 0.1, 15)
+	if academy_start.body_number != run.life:
+		academy_start = AcademyStart.new(run.life)
+	player.position = ACADEMY_SPAWN if academy_start.starts_on_campus() else Vector3(0, 0.1, 15)
 	player.velocity = Vector3.ZERO
-	player.rotation = Vector3.ZERO
+	player.rotation = Vector3(0, PI if academy_start.starts_on_campus() else 0.0, 0)
 	look_pitch = 0
 	facing = Vector3.FORWARD
 	# A starter weapon, not a Faith reward; no change to role affordability.
@@ -544,7 +582,7 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely in the village; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
+	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
 
 
 func _save() -> void:
@@ -555,10 +593,15 @@ func _save() -> void:
 
 
 func write_checkpoint(path: String) -> Error:
+	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
+	config.set_value("demo", "start_body", saved_start.body_number)
+	config.set_value("demo", "start_legacy", saved_start.legacy_entry)
+	config.set_value("demo", "start_events", Array(saved_start.journal))
+	config.set_value("demo", "population", population.snapshot())
 	# Atomic replacement of a small checkpoint. Never touch older save paths.
 	var temporary: String = path + ".tmp"
 	var error: Error = config.save(temporary)
@@ -584,5 +627,47 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 		if not event is String or not life.apply(event):
 			demo_save_error = "Invalid life journal preserved. Use Replay demo to explicitly replace it."
 			return
+	var start: AcademyStart = AcademyStart.new(life.life, true)
+	if config.has_section_key("demo", "start_events") or config.has_section_key("demo", "start_body") or config.has_section_key("demo", "start_legacy"):
+		start = AcademyStart.from_events(config.get_value("demo", "start_body", null), config.get_value("demo", "start_legacy", null), config.get_value("demo", "start_events", null))
+		if start == null or start.body_number != life.life:
+			demo_save_error = "Invalid academy journal preserved. Checkpoint not replaced."
+			return
+	var roster := CharacterRoster.new()
+	if config.has_section_key("demo", "population") and not roster.restore(config.get_value("demo", "population")):
+		demo_save_error = "Invalid character registry preserved. Checkpoint not replaced."
+		return
+	if config.has_section_key("demo", "population"):
+		for actor: DemoActor in villagers:
+			if roster.profile(actor.actor_name).is_empty():
+				demo_save_error = "Character registry is missing a resident. Checkpoint preserved."
+				return
 	hunt = restored
 	run = life
+	academy_start = start
+	if config.has_section_key("demo", "population"):
+		population = roster
+
+
+func _show_entry_menu() -> void:
+	if academy_start.role.is_empty():
+		show_menu("EDENVALE  /  CHOOSE THIS BODY'S ROLE", "Hero, villain or extra: your previous life does not lock this choice. Roles are expectations, not a fixed story or automatic victory.\n\nFresh bodies begin at Linden Academy. Stay, withdraw or walk away immediately. Attendance never gates the village or hunt.\n\nCurrent human models are temporary stylised placeholders pending your realistic assets. Extra luck awaits approved chance/skill data; selecting a role grants no automatic full-strength power.", [{"id": "start_role:hero", "text": "Hero"}, {"id": "start_role:villain", "text": "Villain"}, {"id": "start_role:extra", "text": "Extra"}, {"id": "close", "text": "Explore first / choose later"}])
+	else:
+		show_menu("EDENVALE  /  YOUR LIFE CONTINUES", "Role: %s · Academy: %s\n\nThe academy and trail contract are optional. There is no mandatory ending. The wider open world, manual research/crafting and hosted Judge are not implemented yet." % [academy_start.role, academy_start.membership], [{"id": "close", "text": "Continue"}, {"id": "academy_menu", "text": "Academy choices"}])
+
+
+func _show_academy_menu() -> void:
+	if academy_start.role.is_empty():
+		_show_entry_menu()
+		return
+	var choices: Array = [{"id": "close", "text": "Return to exploration"}]
+	if academy_start.membership == "undecided":
+		choices.push_front({"id": "academy_leave", "text": "Leave immediately / no fee"})
+		choices.push_front({"id": "academy_enroll", "text": "Stay / enroll voluntarily"})
+	elif academy_start.membership == "enrolled":
+		choices.push_front({"id": "academy_leave", "text": "Withdraw / no penalty"})
+	var text: String = "Role: %s · Academy: %s\n\nYou control your path. Staying enrolls you; it does not award Faith, research or techniques. You can explore while enrolled and explicitly withdraw later.\n\nThis prototype offers movement and sword practice. Classes, spell research, pills and crafting are not built yet. The displayed school exterior is a temporary supplied building mesh." % [academy_start.role, academy_start.membership]
+	if academy_start.role == "extra":
+		text += "\n\nExtra luck: awaiting approved chance and prebuilt skill pool. Existing demo Echo is starter test equipment, not the extra's luck draw."
+	text += "\n\nResidents: %d authored / %d initial target. No hosted NPC inference is running." % [population.report()["authored"], CharacterRoster.INITIAL_TARGET]
+	show_menu("LINDEN ACADEMY  /  OPTIONAL", text, choices)

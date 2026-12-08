@@ -18,6 +18,7 @@ func _run() -> void:
 	room.set_physics_process(false)
 	# Freeze action for repeatable camera review; render the actual game world/UI.
 	var shots: Array[Dictionary] = [
+		{"id": "academy", "at": Vector3(0, 0.1, 28.5), "yaw": PI, "pitch": -0.02},
 		{"id": "village", "at": Vector3(0, 0.1, 14), "yaw": 0.0, "pitch": -0.04},
 		{"id": "forest", "at": Vector3(0, 0.1, -26), "yaw": 0.0, "pitch": -0.12},
 		{"id": "goblin", "at": Vector3(-2, 0.1, -54), "yaw": 0.35, "pitch": -0.12},

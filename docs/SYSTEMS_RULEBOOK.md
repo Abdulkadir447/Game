@@ -193,3 +193,7 @@ rubric (including role expectation vs custom definition); approved trait entries
 cheat tier rules; era order/triggers. AI topology/hardware/localisation require
 later decisions, not assumptions hidden in a code default. Business/studio and
 monetisation remain outside the implementation scope.
+
+Validated foundation revision `8a5c38c`: **73 Godot domain checks, 69 Python checks,
+46 GDScripts / 0 broken**, and the retained gameplay regressions passed.
+[Full validation and limitations](validation/era-foundation/README.md).

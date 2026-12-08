@@ -129,7 +129,7 @@ func _build_player() -> void:
 	arm_pivot = Node3D.new()
 	arm_pivot.name = "Arm"
 	blade.add_child(arm_pivot)
-	arm_pivot.position = Vector3(0.43, -0.48, -0.39)
+	arm_pivot.position = Vector3(0.43, -0.35, -0.45)
 	arm_pivot.add_child(SuppliedArt.FOREARM.instantiate())
 	hand_pivot = Node3D.new()
 	hand_pivot.name = "Wrist"
@@ -149,7 +149,7 @@ func _build_player() -> void:
 	var left := Node3D.new()
 	left.name = "LeftHand"
 	blade.add_child(left)
-	left.position = Vector3(-0.32, -0.45, -0.48)
+	left.position = Vector3(-0.32, -0.34, -0.48)
 	var left_arm: Node3D = SuppliedArt.FOREARM.instantiate() as Node3D
 	left_arm.scale.x = -1
 	left_arm.position.z = 0.28
@@ -162,22 +162,22 @@ func _build_player() -> void:
 	var library := AnimationLibrary.new()
 	var reset := Animation.new()
 	reset.length = 0.1
-	_view_track(reset, "Arm:position", [Vector3(0.43, -0.48, -0.39)], [0.0])
+	_view_track(reset, "Arm:position", [Vector3(0.43, -0.35, -0.45)], [0.0])
 	_view_track(reset, "Arm:rotation", [Vector3.ZERO], [0.0])
 	_view_track(reset, "Arm/Wrist:rotation", [Vector3.ZERO], [0.0])
-	_view_track(reset, "LeftHand:position", [Vector3(-0.32, -0.45, -0.48)], [0.0])
+	_view_track(reset, "LeftHand:position", [Vector3(-0.32, -0.34, -0.48)], [0.0])
 	library.add_animation("rest", reset)
 	for clip: String in ["slash", "backhand"]:
 		var animation := Animation.new()
 		animation.length = 0.68
 		var side: float = 1.0 if clip == "slash" else -1.0
 		_view_track(animation, "Arm:rotation", [Vector3.ZERO, Vector3(-0.4, -0.5 * side, 1.1 * side), Vector3(0.35, 0.8 * side, -0.8 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
-		_view_track(animation, "Arm:position", [Vector3(0.43, -0.48, -0.39), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.43, -0.48, -0.39)], [0.0, 0.20, 0.34, 0.68])
+		_view_track(animation, "Arm:position", [Vector3(0.43, -0.35, -0.45), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.43, -0.35, -0.45)], [0.0, 0.20, 0.34, 0.68])
 		_view_track(animation, "Arm/Wrist:rotation", [Vector3.ZERO, Vector3(-0.35, 0, -0.5 * side), Vector3(0.3, 0, 0.6 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
 		library.add_animation(clip, animation)
 	var echo := Animation.new()
 	echo.length = 0.6
-	_view_track(echo, "LeftHand:position", [Vector3(-0.32, -0.45, -0.48), Vector3(-0.20, -0.1, -0.75), Vector3(-0.32, -0.45, -0.48)], [0.0, 0.18, 0.6])
+	_view_track(echo, "LeftHand:position", [Vector3(-0.32, -0.34, -0.48), Vector3(-0.20, -0.1, -0.75), Vector3(-0.32, -0.34, -0.48)], [0.0, 0.18, 0.6])
 	library.add_animation("echo", echo)
 	view_animator.add_animation_library("", library)
 	view_animator.play("rest")

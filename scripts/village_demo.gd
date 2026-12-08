@@ -475,7 +475,7 @@ func use_nearest() -> void:
 		else:
 			show_menu("THE FIRST HUNT", "Ranger Imani\n\nSlimes have spread onto the trail, and two orcs are raiding the herb clearings beyond. Clear the four marked encounters, then return here.\n\nTry the straw dummy first. Sword has wind-up and recovery. Watch enemy tells, keep moving, and use Echo when surrounded. Monsters will not pursue you through the village gate.\n\nReward: 12 coins and a Trailkeeper badge.", [{"id": "accept_hunt", "text": "Accept the beginner contract" if not hunt.accepted else "Continue the hunt"}, back])
 	elif id == "Shrine":
-		show_menu("The village shrine", "An optional glimpse of Edenvale's life loop: the world remembers deeds, not souls. Ending a life leads to judgment. Faith alone determines which body is affordable; unused positive Faith expires and debt carries.\n\nHunt coins do not purchase bodies. Your contract and cleared trail survive this choice.", [{"id": "die", "text": "End this life / face judgment"}, back])
+		show_menu("The village shrine", "Legacy offline judgment preview. The final game requires an OpenRouter Judge; that service and the approved rubric are not connected yet. This preview still uses the old fixed scoring rules. The world remembers deeds, not souls. Faith alone determines which body is affordable; unused positive Faith expires and debt carries.\n\nHunt coins do not purchase bodies. Your contract and cleared trail survive this choice.", [{"id": "die", "text": "End this life / face judgment"}, back])
 	elif LINES.has(id):
 		var choices: Array = [back]
 		if id == "Mira":
@@ -671,3 +671,9 @@ func _show_academy_menu() -> void:
 		text += "\n\nExtra luck: awaiting approved chance and prebuilt skill pool. Existing demo Echo is starter test equipment, not the extra's luck draw."
 	text += "\n\nResidents: %d authored / %d initial target. No hosted NPC inference is running." % [population.report()["authored"], CharacterRoster.INITIAL_TARGET]
 	show_menu("LINDEN ACADEMY  /  OPTIONAL", text, choices)
+
+
+func judgment() -> void:
+	super.judgment()
+	title.text = "LEGACY JUDGMENT PREVIEW"
+	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + story.text

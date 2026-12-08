@@ -173,8 +173,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
-          import base64, io
-          p = Path('exports/KanoDash-Prototype/demo-overview.png')
+          import base64, io, os
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-overview.png'
+          assert p.exists(), 'Actual Godot overhead capture is missing'
           if p.exists():
               image = Image.open(p).convert('RGB')
               image.thumbnail((480, 480))

@@ -22,7 +22,7 @@ const LINES: Dictionary = {
 	"Ben": "Ben / child\n\nOne day I'll see the old pass. Not today though. Granny says the village needs explorers who come home, too.",
 	"Edda": "Edda / elder gardener\n\nThose goblins keep trampling the forest herbs. Give them room when they wind up that club. A step backward is not a defeat.",
 	"Sefu": "Sefu / farmer\n\nThese wheat rows won't harvest themselves. Clear the trail and we can take our goods to the next town again.",
-	"Lale": "Lale / villager\n\nHear the birds? I always stop by the well before the afternoon work. There's no hurry in the square."
+	"Lale": "Lale / villager\n\nI always stop by the well before the afternoon work. There's no hurry in the square."
 }
 var hunt := FirstHunt.new()
 var villagers: Array[DemoActor] = []
@@ -127,7 +127,7 @@ func _build_player() -> void:
 	arm_pivot = Node3D.new()
 	arm_pivot.name = "Arm"
 	blade.add_child(arm_pivot)
-	arm_pivot.position = Vector3(0.35, -0.37, -0.28)
+	arm_pivot.position = Vector3(0.43, -0.48, -0.39)
 	block(arm_pivot, Vector3(0, -0.08, -0.13), Vector3(0.18, 0.18, 0.34), Color("59756c"))
 	hand_pivot = Node3D.new()
 	hand_pivot.name = "Wrist"
@@ -138,8 +138,8 @@ func _build_player() -> void:
 	sword_pivot.name = "Sword"
 	hand_pivot.add_child(sword_pivot)
 	sword_pivot.rotation.x = -0.28
-	block(sword_pivot, Vector3(0, 0.42, 0), Vector3(0.07, 0.79, 0.035), Color("cddbd7"))
-	block(sword_pivot, Vector3(-0.043, 0.43, 0), Vector3(0.015, 0.78, 0.041), Color("f1e9cf"))
+	block(sword_pivot, Vector3(0, 0.36, 0), Vector3(0.07, 0.66, 0.035), Color("cddbd7"))
+	block(sword_pivot, Vector3(-0.043, 0.36, 0), Vector3(0.015, 0.65, 0.041), Color("f1e9cf"))
 	block(sword_pivot, Vector3(0, 0.03, 0), Vector3(0.32, 0.055, 0.09), GOLD)
 	block(sword_pivot, Vector3(0, -0.10, 0), Vector3(0.07, 0.2, 0.07), Color("5e4636"))
 	block(sword_pivot, Vector3(0, -0.22, 0), Vector3(0.11, 0.06, 0.10), GOLD)
@@ -155,7 +155,7 @@ func _build_player() -> void:
 	var library := AnimationLibrary.new()
 	var reset := Animation.new()
 	reset.length = 0.1
-	_view_track(reset, "Arm:position", [Vector3(0.35, -0.37, -0.28)], [0.0])
+	_view_track(reset, "Arm:position", [Vector3(0.43, -0.48, -0.39)], [0.0])
 	_view_track(reset, "Arm:rotation", [Vector3.ZERO], [0.0])
 	_view_track(reset, "Arm/Wrist:rotation", [Vector3.ZERO], [0.0])
 	_view_track(reset, "LeftHand:position", [Vector3(-0.32, -0.45, -0.48)], [0.0])
@@ -165,7 +165,7 @@ func _build_player() -> void:
 		animation.length = 0.68
 		var side: float = 1.0 if clip == "slash" else -1.0
 		_view_track(animation, "Arm:rotation", [Vector3.ZERO, Vector3(-0.4, -0.5 * side, 1.1 * side), Vector3(0.35, 0.8 * side, -0.8 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
-		_view_track(animation, "Arm:position", [Vector3(0.35, -0.37, -0.28), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.35, -0.37, -0.28)], [0.0, 0.20, 0.34, 0.68])
+		_view_track(animation, "Arm:position", [Vector3(0.43, -0.48, -0.39), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.43, -0.48, -0.39)], [0.0, 0.20, 0.34, 0.68])
 		_view_track(animation, "Arm/Wrist:rotation", [Vector3.ZERO, Vector3(-0.35, 0, -0.5 * side), Vector3(0.3, 0, 0.6 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
 		library.add_animation(clip, animation)
 	var echo := Animation.new()

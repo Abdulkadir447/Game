@@ -14,6 +14,17 @@ const ROCK: PackedScene = preload("res://assets/models/edenvale/rock.glb")
 const PEBBLE: PackedScene = preload("res://assets/models/edenvale/pebble.glb")
 const MUSHROOM: PackedScene = preload("res://assets/models/edenvale/mushroom.glb")
 const GRASS: PackedScene = preload("res://assets/models/edenvale/grass.glb")
+# Selected working copies from the user's eight ZIP upload; no full archives ship.
+const COTTAGE_A: PackedScene = preload("res://assets/models/archive/cottage_a.glb")
+const COTTAGE_B: PackedScene = preload("res://assets/models/archive/cottage_b.glb")
+const WELL: PackedScene = preload("res://assets/models/archive/well.glb")
+const MARKET: PackedScene = preload("res://assets/models/archive/market.glb")
+const BENCH: PackedScene = preload("res://assets/models/archive/bench.glb")
+const BARREL: PackedScene = preload("res://assets/models/archive/barrel.glb")
+const CRATE: PackedScene = preload("res://assets/models/archive/crate.glb")
+const CART: PackedScene = preload("res://assets/models/archive/cart.glb")
+const SWORD: PackedScene = preload("res://assets/models/archive/sword.glb")
+
 
 
 static func find_animation(node: Node) -> AnimationPlayer:

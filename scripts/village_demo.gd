@@ -140,11 +140,10 @@ func _build_player() -> void:
 	sword_pivot.name = "Sword"
 	hand_pivot.add_child(sword_pivot)
 	sword_pivot.rotation.x = -0.28
-	block(sword_pivot, Vector3(0, 0.36, 0), Vector3(0.07, 0.66, 0.035), Color("cddbd7"))
-	block(sword_pivot, Vector3(-0.043, 0.36, 0), Vector3(0.015, 0.65, 0.041), Color("f1e9cf"))
-	block(sword_pivot, Vector3(0, 0.03, 0), Vector3(0.32, 0.055, 0.09), GOLD)
-	block(sword_pivot, Vector3(0, -0.10, 0), Vector3(0.07, 0.2, 0.07), Color("5e4636"))
-	block(sword_pivot, Vector3(0, -0.22, 0), Vector3(0.11, 0.06, 0.10), GOLD)
+	# Grip-origin GLB follows the existing wrist animation/contact timeline.
+	var supplied_sword: Node3D = SuppliedArt.SWORD.instantiate() as Node3D
+	supplied_sword.name = "SuppliedSword"
+	sword_pivot.add_child(supplied_sword)
 	# Left hand braces during Echo. No camera shake or forced head bob.
 	var left := Node3D.new()
 	left.name = "LeftHand"

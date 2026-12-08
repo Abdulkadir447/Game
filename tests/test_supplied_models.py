@@ -87,5 +87,5 @@ class SuppliedModelTests(unittest.TestCase):
         spec.loader.exec_module(module)
         files = list(module.runtime_files())
         self.assertFalse(any(p.relative_to(ROOT).parts[0] == 'models' for p in files))
-        self.assertEqual(len([p for p in files if p.suffix == '.glb']), 13)
+        self.assertEqual(len([p for p in files if p.suffix == '.glb']), 22)
         self.assertIn('supplied', (ROOT / 'assets/LICENSE.txt').read_text().lower())

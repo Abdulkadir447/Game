@@ -1,12 +1,13 @@
 class_name DemoWorld
 extends RefCounted
-## Authored layout with selected supplied trees, rocks and vegetation. Original architecture retained.
+## Reference-inspired layout with supplied architecture, props and instanced woodland.
 var root: Node3D
 var palette: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 var layout := ForestLayout.new()
 var forest := DenseForest.new()
 var house_count: int = 0
+var archive_prop_count: int = 0
 const WOOD: Color = Color("68503c")
 const STONE: Color = Color("8b9380")
 
@@ -115,10 +116,12 @@ func build(parent: Node3D) -> void:
 	well(Vector3(-4.3, 0, 0))
 	market(Vector3(6.8, 0, 0))
 	for x: float in [-5.0, 5.0]:
-		box(root, Vector3(x, 0.42, 10), Vector3(2.5, 0.18, 0.65), WOOD, true)
-		for offset: float in [-0.85, 0.85]:
-			box(root, Vector3(x + offset, 0.2, 10), Vector3(0.12, 0.4, 0.5), WOOD)
-		box(root, Vector3(x, 0.9, 10.30), Vector3(2.5, 0.7, 0.12), WOOD)
+		archive_prop(SuppliedArt.BENCH, Vector3(x, 0, 10), 0.0, Vector3(2.5, 0.85, 0.8))
+	archive_prop(SuppliedArt.CART, Vector3(23.5, 0, 25), -0.4, Vector3(1.6, 1.0, 2.5))
+	for at: Vector3 in [Vector3(9, 0, -1.5), Vector3(-18, 0, 11), Vector3(28, 0, -64)]:
+		archive_prop(SuppliedArt.BARREL, at, 0.0, Vector3(0.75, 0.85, 0.75))
+	for at: Vector3 in [Vector3(7.5, 0, -1.5), Vector3(9.3, 0, -2.5), Vector3(39, 0, -64)]:
+		archive_prop(SuppliedArt.CRATE, at, 0.0, Vector3(0.8, 0.75, 0.8))
 	# Low fences and the north gate frame the transition to the forest.
 	for side: float in [-1.0, 1.0]:
 		for i in range(8):
@@ -230,62 +233,43 @@ func _signpost(at: Vector3, text: String, angle: float) -> void:
 	label(text, at + Vector3(0, 1.85, 0), 20)
 
 
-func house(at: Vector3, angle: float, plaster: Color, roof_color: Color) -> Node3D:
+func archive_prop(packed: PackedScene, at: Vector3, angle: float, collision_size: Vector3) -> Node3D:
+	var model: Node3D = packed.instantiate() as Node3D
+	model.position = at
+	model.rotation.y = angle
+	root.add_child(model)
+	archive_prop_count += 1
+	_add_prop_collider(model, collision_size)
+	return model
+
+
+func _add_prop_collider(parent: Node3D, size: Vector3) -> void:
+	# Authored simple collision remains independent of ornamental roof/window geometry.
+	var body := StaticBody3D.new()
+	body.name = "SolidFootprint"
+	parent.add_child(body)
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider.shape = shape
+	collider.position.y = size.y * 0.5
+	body.add_child(collider)
+
+
+func house(at: Vector3, angle: float, _plaster: Color, _roof_color: Color) -> Node3D:
 	house_count += 1
-	var node := Node3D.new()
-	node.position = at
-	node.rotation.y = angle
-	root.add_child(node)
-	box(node, Vector3(0, 0.2, 0), Vector3(7, 0.4, 6.4), STONE, true)
-	box(node, Vector3(0, 1.95, 0), Vector3(6.6, 3.5, 6), plaster, true)
-	for x: float in [-3.3, 0.0, 3.3]:
-		box(node, Vector3(x, 2, -3.03), Vector3(0.16, 3.5, 0.15), WOOD)
-	for y: float in [0.6, 3.5]:
-		box(node, Vector3(0, y, -3.05), Vector3(6.7, 0.15, 0.16), WOOD)
-	# Roof slopes are real surfaces with overhangs, not flat cubes.
-	for side: float in [-1.0, 1.0]:
-		var slope: MeshInstance3D = box(node, Vector3(side * 1.95, 4.35, 0), Vector3(4.6, 0.24, 7.1), roof_color)
-		slope.rotation.z = -side * 0.47
-		for z: float in [-3.35, 3.35]:
-			var trim: MeshInstance3D = box(node, Vector3(side * 1.95, 4.4, z), Vector3(4.65, 0.18, 0.16), WOOD)
-			trim.rotation.z = -side * 0.47
-	box(node, Vector3(0, 5.35, 0), Vector3(0.25, 0.22, 7.2), WOOD)
-	box(node, Vector3(0, 1.2, -3.10), Vector3(1.15, 2.2, 0.15), Color("76553b"))
-	cylinder(node, Vector3(0, 0.16, -3.65), 0.8, 0.3, STONE)
-	for x: float in [-2.0, 2.0]:
-		box(node, Vector3(x, 2.1, -3.1), Vector3(1.05, 1.2, 0.12), WOOD)
-		box(node, Vector3(x, 2.1, -3.18), Vector3(0.84, 0.99, 0.04), Color("adc5bc"))
-		box(node, Vector3(x, 2.1, -3.22), Vector3(0.07, 1, 0.05), WOOD)
-		box(node, Vector3(x, 2.1, -3.22), Vector3(1, 0.07, 0.05), WOOD)
-		box(node, Vector3(x, 1.4, -3.35), Vector3(1.3, 0.25, 0.5), WOOD)
-		for j in range(4):
-			cylinder(node, Vector3(x - 0.4 + j * 0.27, 1.65, -3.35), 0.12, 0.25, Color("8eaa67"), 0.18)
-	box(node, Vector3(2.0, 4.6, 1.4), Vector3(0.9, 2.0, 0.9), Color("8a8775"))
+	var packed: PackedScene = SuppliedArt.COTTAGE_A if house_count % 2 == 1 else SuppliedArt.COTTAGE_B
+	var node: Node3D = archive_prop(packed, at, angle, Vector3(6.6, 3.5, 6.0))
+	node.name = "SuppliedCottage%d" % house_count
 	return node
 
 
 func well(at: Vector3) -> void:
-	for i in range(10):
-		var angle: float = TAU * i / 10
-		var stone: MeshInstance3D = box(root, at + Vector3(cos(angle) * 1.05, 0.55, sin(angle) * 1.05), Vector3(0.65, 1.1, 0.42), STONE, true)
-		stone.rotation.y = -angle + PI * 0.5
-	cylinder(root, at + Vector3(0, 0.35, 0), 0.85, 0.05, Color("739eaa"))
-	for side: float in [-1.0, 1.0]:
-		box(root, at + Vector3(side * 1.2, 1.7, 0), Vector3(0.2, 3.4, 0.2), WOOD)
-	box(root, at + Vector3(0, 3.3, 0), Vector3(3.4, 0.25, 2.4), Color("8f674b"))
-	box(root, at + Vector3(0, 2.0, 0), Vector3(0.04, 1.8, 0.04), WOOD)
-	cylinder(root, at + Vector3(0, 1.2, 0), 0.25, 0.4, Color("8e6d49"))
+	archive_prop(SuppliedArt.WELL, at, 0.0, Vector3(2.2, 0.9, 2.2))
 
 
 func market(at: Vector3) -> void:
-	box(root, at + Vector3(0, 0.8, 0), Vector3(3.2, 0.25, 1.2), WOOD, true)
-	for x: float in [-1.6, 1.6]:
-		box(root, at + Vector3(x, 1.4, 0), Vector3(0.12, 2.8, 0.12), WOOD)
-	for i in range(8):
-		var cloth: MeshInstance3D = box(root, at + Vector3(-1.5 + i * 0.43, 2.6, 0), Vector3(0.44, 0.10, 2.0), Color("b96c4d") if i % 2 == 0 else Color("dfca96"))
-		cloth.rotation.x = -0.14
-	for i in range(9):
-		cylinder(root, at + Vector3(-1.0 + (i % 3) * 0.7, 1.06, -0.4 + (i / 3) * 0.32), 0.17, 0.25, Color("b97d42"), 0.11)
+	archive_prop(SuppliedArt.MARKET, at, 0.0, Vector3(3.2, 0.9, 1.2))
 
 
 func rock(at: Vector3, size: float) -> void:

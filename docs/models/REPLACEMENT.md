@@ -1,5 +1,11 @@
 # Edenvale — supplied art replacement
 
+> **Historical first upload report.** The later `dc667cce` eight-ZIP upload is
+> now accessible and supplies buildings, props and the sword previously missing.
+> See [current archive replacements](ARCHIVE_REPLACEMENT.md). The 13 models below
+> remain active alongside nine new selected GLBs (22 total).
+
+
 The active first-person village/forest demo now uses **13 curated GLB working
 copies** (10,037,700 bytes total) from the user's `Added Models` upload.
 Source revision: `ea84f7591074111546ac52a497e27607aa1cbae1`.

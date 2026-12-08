@@ -1,5 +1,11 @@
 # Edenvale — reference-inspired village and dense woodland
 
+> **Asset update:** after this layout was validated, upload `dc667cce` became
+> accessible. Village/camp cottages, well, market, benches and sword now use the
+> [selected ZIP assets](models/ARCHIVE_REPLACEMENT.md); the forest topology and
+> earlier test evidence below remain applicable to the layout, not the new art.
+
+
 ## Source and intent
 
 The user supplied `1083608360359610053.jpg`: an overhead image of dense woodland

@@ -1,0 +1,121 @@
+{
+  "source_revision": "dc667cce6f146db99720e099975117f581f26fb5",
+  "rights": "User-supplied; no license/credit files found. Permissions must be confirmed before public distribution.",
+  "operation": "Source transforms baked; uniform meter scaling; base centered on ground except sword grip origin; matte material working copies. No new textures invented.",
+  "files": [
+    {
+      "file": "cottage_a.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Fantasy House-BH2XHWUNmF.glb",
+      "source_sha256": "74d4c91022414875ec61ab80835705a9c0e9415aa0dd413fc8e83cbfd861a5c9",
+      "output_sha256": "b819b1e17ded45c4466d34d1a69bf27cfed32cdfb505e2fe40d7c796fd84d0ab",
+      "bytes": 349640,
+      "target_height": 6.1,
+      "max_footprint": [
+        6.6,
+        6.0
+      ]
+    },
+    {
+      "file": "cottage_b.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Fantasy House-dcPho4SUA3.glb",
+      "source_sha256": "39b9d7d4c85e170f64d066a3f762ab88689a614c270e95c52927908fb52fa36a",
+      "output_sha256": "fcb9535c5b0100d2c090313530b3b901ec711d506e9974cfb2735c47d2d490e1",
+      "bytes": 434868,
+      "target_height": 6.1,
+      "max_footprint": [
+        6.6,
+        6.0
+      ]
+    },
+    {
+      "file": "well.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Well.glb",
+      "source_sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
+      "output_sha256": "2e2890a3ec53e8413a414c1549c4f3cd5805b8646b5e2cbe4fe64b6ea58ae895",
+      "bytes": 96016,
+      "target_height": 3.3,
+      "max_footprint": [
+        2.8,
+        2.8
+      ]
+    },
+    {
+      "file": "market.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Market Stand.glb",
+      "source_sha256": "8f3aadd10a1392e5dcc9890d8c331b53cadbb9afc0ebab935256b2905a3e0487",
+      "output_sha256": "8dc42b54e33a3f33b614185ad7eca2af3395ef79132ab93a37bba46c8c96fed3",
+      "bytes": 69352,
+      "target_height": 2.8,
+      "max_footprint": [
+        3.6,
+        2.2
+      ]
+    },
+    {
+      "file": "bench.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Bench.glb",
+      "source_sha256": "9e923fef29388cca35f8eb473e95bc5ef32fea733682e9e54b6b944e3c055204",
+      "output_sha256": "bc0e7962cdf4e0b2716e2fa7ab45a06dd00d390e803eb154e42917e7300db670",
+      "bytes": 23644,
+      "target_height": 1.0,
+      "max_footprint": [
+        2.5,
+        1.0
+      ]
+    },
+    {
+      "file": "barrel.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Barrel.glb",
+      "source_sha256": "acf56e7eb64e37ea4ab2a6b072dbbcfd315ba45a511bee141e5541421e2f2238",
+      "output_sha256": "9645e0b43ca3f668fcbf70a3028576aaa971d45d3f6b23259c82a68247a40044",
+      "bytes": 59196,
+      "target_height": 0.9,
+      "max_footprint": [
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "file": "crate.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Crate.glb",
+      "source_sha256": "57031e1b6102dd9bec3e27e966655588d18c3fdede34232a6b6497ce57030a85",
+      "output_sha256": "13d61b2e12fa97a173dff3ceebd9f24471cf88995739b13c2e887de118d977d9",
+      "bytes": 39688,
+      "target_height": 0.8,
+      "max_footprint": [
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "file": "cart.glb",
+      "archive": "models/Medieval Village Pack-glb.zip",
+      "member": "Cart.glb",
+      "source_sha256": "c98eee1d2a91a1a894bbbe5b54f0b262bfcfc268d4eab17fbbde5b0a40885f53",
+      "output_sha256": "f59530879f9b9abbfb4ba72e58da67d457b8ebace4ea1e386753509627a16c22",
+      "bytes": 123080,
+      "target_height": 1.8,
+      "max_footprint": [
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "file": "sword.glb",
+      "archive": "models/Ultimate RPG Items Bundle-glb.zip",
+      "member": "Sword.glb",
+      "source_sha256": "eca13ae89d844d32ccc639c55e9d5c6077217c885bd5b0b3cf6b96d7ca0470b8",
+      "output_sha256": "bfeb4c89b11530d610e7bcd44d50c2b54a220bcc5819281ef603ffc7a0c82a88",
+      "bytes": 53524,
+      "target_height": 0.92,
+      "max_footprint": null
+    }
+  ]
+}

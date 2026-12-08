@@ -32,3 +32,10 @@ user-supplied GLBs from commit ea84f75. These are NOT covered by this project's
 CC0 dedication. See that directory's PROVENANCE.json. The human source filename
 credits madtrollstudio; asset author/license details have not been supplied.
 Do not invent a license or claim these meshes as originally created here.
+
+EXCEPTION: assets/models/archive/ contains selected working copies from the
+user-supplied eight-ZIP upload dc667cce6f146db99720e099975117f581f26fb5. These
+are NOT project CC0. No license/credit documents were found inside those archives.
+Original authorship/permissions must be confirmed before public distribution.
+See PROVENANCE.json and docs/models/ARCHIVE_REPLACEMENT.md; source meshes are
+retained in the supplied upload, not claimed to be created by this project.

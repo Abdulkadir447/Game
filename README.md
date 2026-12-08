@@ -68,3 +68,11 @@ The supplied overhead reference now guides the playable layout: a clustered
 village clearing surrounded by dense forest, winding connected trails, combat
 glades and a smaller eastern camp clearing. The main camera is still first-person.
 [Layout, performance approach and reference scope](docs/FOREST_REFERENCE.md).
+
+## Eight-ZIP model upload
+
+The now-accessible `dc667cce` (**Added the folders**) upload was audited: eight
+archives, 433 members. Nine selected working copies replace cottage/well/market/
+bench visuals, add edge props and replace the held sword. The current demo uses
+22 curated GLBs; whole packs are not bundled.
+[Exact archive selection and rights caveat](docs/models/ARCHIVE_REPLACEMENT.md).

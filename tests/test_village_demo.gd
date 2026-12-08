@@ -52,6 +52,17 @@ func _run() -> void:
 	check(room.world_builder.forest.tree_count >= 1000, "dense supplied forest is actually instantiated")
 	check(room.world_builder.forest.batch_count < 180, "forest is batched, not one draw node per tree")
 	check(room.world_builder.house_count == 12, "ten village cottages and two camp huts")
+
+	check(room.world_builder.archive_prop_count == 23, "twelve supplied cottages plus eleven supplied village props")
+	check(room.sword_pivot.get_child_count() == 1 and room.sword_pivot.has_node("SuppliedSword"), "supplied sword replaces all old block sword geometry")
+	var sword_bounds: AABB = SuppliedArt.bounds(room.sword_pivot.get_node("SuppliedSword"))
+	check(sword_bounds.size.y > 0.85 and sword_bounds.size.y < 0.96, "held sword is meter-scale, not source centimeters")
+	check(sword_bounds.position.y < 0 and sword_bounds.end.y > 0.65, "sword pivot lies inside the grip, blade points up")
+	var cottage: Node3D = room.get_node("SuppliedCottage1") as Node3D
+	check(cottage != null and cottage.has_node("SolidFootprint"), "supplied cottage keeps simple interior collision")
+	var cottage_bounds: AABB = SuppliedArt.bounds(cottage)
+	check(cottage_bounds.size.y > 4.0 and cottage_bounds.size.y < 6.2, "supplied cottage transform is baked and grounded at usable scale")
+
 	var tree_at: Vector3 = room.world_builder.layout.tree_positions[0]
 	var probe := SphereShape3D.new()
 	probe.radius = 0.22

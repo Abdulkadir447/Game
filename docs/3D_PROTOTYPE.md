@@ -80,3 +80,11 @@ than a straight open strip. Follow signposts for the herb loop, woodcutters' cam
 and outer ridge. The beginner contract still uses the same four encounter glades.
 Ten cottages and two camp huts are scenery; house interiors and a new camp quest
 are not included. See [reference-inspired layout](FOREST_REFERENCE.md).
+
+## Selected archive architecture / sword
+
+The eight-ZIP `Added the folders` upload is now available. Cottages, well, market,
+benches and the held sword use selected supplied models; barrels, crates and a cart
+dress the edges. Combat timings and house interiors are unchanged (interiors remain
+closed). See [archive replacements](models/ARCHIVE_REPLACEMENT.md). The clean source
+ZIP carries only selected assets, not the entire archive library.

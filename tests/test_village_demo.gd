@@ -1,0 +1,163 @@
+extends SceneTree
+## Real-engine tests. Use a real Compatibility renderer/Xvfb, not dummy headless 3D.
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(condition: bool, message: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failed += 1
+		push_error("FAIL " + message)
+
+
+func frames(count: int = 2) -> void:
+	for i in range(count):
+		await physics_frame
+
+
+func _run() -> void:
+	var model := FirstHunt.new()
+	check(not model.apply("report"), "cannot claim an unearned reward")
+	check(model.apply("accept"), "contract accepts")
+	check(not model.apply("accept"), "accept is idempotent")
+	check(not model.apply("defeat:fake"), "unknown encounter rejected")
+	for id: String in FirstHunt.ENCOUNTERS:
+		check(model.apply("defeat:" + id), "unique kill accepted " + id)
+		check(not model.apply("defeat:" + id), "duplicate kill rejected " + id)
+	check(model.complete() and model.apply("report"), "four clearings permit report")
+	check(model.coins == 12 and not model.apply("report"), "reward exactly once")
+	check(FirstHunt.from_events(Array(model.journal)).coins == 12, "hunt replays deterministically")
+	check(FirstHunt.from_events(["report"]) == null, "tampered journal rejected")
+	check(FirstHunt.from_events(123) == null, "invalid journal type rejected")
+	var life := LifeRun.new()
+	life.apply("forest_hit")
+	life.apply("forest_hit")
+	life.apply("forest_hit")
+	check(life.phase == "judgment" and life.death_reason == "Fell in Bramblewood", "forest death reaches truthful judgment")
+	check(life.apply("body:wanderer") and life.life == 2, "zero-cost body remains available")
+	var packed: PackedScene = load("res://scenes/VillageDemo.tscn") as PackedScene
+	var room = packed.instantiate()
+	room.persistence = false
+	root.add_child(room)
+	await frames(5)
+	check(room.paused and room.panel.visible, "demo opens with readable briefing")
+	check(room.villagers.size() == 9, "nine named villagers")
+	var children: int = 0
+	var elders: int = 0
+	for actor: DemoActor in room.villagers:
+		if actor.kind == "child":
+			children += 1
+			check(actor.model.scale.x < 0.8 and actor.route.size() == 4, "child scale and safe play route")
+		if actor.kind == "elder":
+			elders += 1
+		for clip: String in ["idle", "walk", "attack", "hit", "defeat"]:
+			check(actor.animator.has_animation(clip), actor.actor_name + " has joint clip " + clip)
+	check(children == 2 and elders == 2, "children and elders represented")
+	check(room.enemies.size() == 4, "four authored beginner encounters")
+	check(room.run.armed and room.run.score == 0, "starter blade without unearned Faith")
+	check(room.camera.get_parent() == room.player, "first-person camera retained")
+	check(room.view_animator.has_animation("slash") and room.view_animator.has_animation("backhand"), "two full arm/wrist sword clips")
+	room.close_menu()
+	var child: DemoActor = room.villagers[5]
+	var origin: Vector3 = child.position
+	await frames(25)
+	check(child.position.distance_to(origin) > 0.2, "children actually move, not static props")
+	var arm: Node3D = child.joints["ArmL"]
+	child.animator.play("walk")
+	child.animator.seek(0.25, true)
+	var first_rotation: Vector3 = arm.rotation
+	child.animator.seek(0.5, true)
+	check(first_rotation.distance_to(arm.rotation) > 0.1, "walk clip changes articulated arm joint")
+	room.pause_menu()
+	origin = child.position
+	await frames(10)
+	check(child.position == origin, "pause freezes NPC simulation")
+	room.close_menu()
+	room.hunt.apply("accept")
+	var enemy: DemoActor = room.enemies[0]
+	room.player.position = Vector3(-3, 0.1, -28.8)
+	room.player.rotation = Vector3.ZERO
+	room.look_pitch = -0.30
+	room._camera_update()
+	enemy.position = Vector3(-3, 0.1, -31)
+	enemy.home = enemy.position
+	room.attack_cooldown = 0
+	var hp: int = enemy.health
+	check(room.attack(), "sword attack accepted")
+	check(enemy.health == hp, "no damage before contact frame")
+	check(not room.attack(), "recovery prevents attack spam")
+	await frames(20)
+	check(enemy.health == hp - 1, "contact frame deals one hit only")
+	await frames(25)
+	check(enemy.health == hp - 1, "one swing cannot repeatedly damage")
+	# Explicitly resolving a reversed facing must miss.
+	room.player.rotation.y = PI
+	room._camera_update()
+	hp = enemy.health
+	room._resolve_sword()
+	check(enemy.health == hp, "facing away cannot hit")
+	room.player.rotation.y = 0
+	room._camera_update()
+	# A real physics barrier must obstruct melee and Echo sight.
+	var barrier: MeshInstance3D = room.block(room, Vector3(-3, 1, -30), Vector3(3, 2, 0.2), Color.WHITE, true)
+	await frames(3)
+	check(not room._clear_sight(Vector3(-3, 1, -29), Vector3(-3, 1, -31)), "world collision blocks strikes")
+	barrier.queue_free()
+	await frames(3)
+	# Contact rechecks player distance, so stepping back dodges telegraphs.
+	enemy.state = "attack"
+	enemy.state_time = 0.49
+	enemy.attack_resolved = false
+	room.player.position = Vector3(-3, 0.1, -25)
+	hp = room.run.health
+	room._tick_enemy(enemy, 0.03)
+	check(room.run.health == hp, "backstep evades telegraphed hit")
+	room.player.position = Vector3(-3, 0.1, -20)
+	enemy.position = Vector3(-3, 0.1, -21.4)
+	enemy.state = "attack"
+	enemy.state_time = 0.49
+	enemy.attack_resolved = false
+	room._tick_enemy(enemy, 0.03)
+	check(room.run.health == hp, "village is a safe zone")
+	var civilian_hp: int = child.health
+	room.player.position = child.position + Vector3(0, 0, 1.5)
+	room._resolve_sword()
+	check(child.health == civilian_hp, "civilians and children are not attack targets")
+	room.player.position = Vector3(-3, 0.1, -30)
+	room._damage_enemy(enemy, 99)
+	check(enemy.defeated and "slime_1" in room.hunt.defeated, "defeat animation and contract progress")
+	var coins: int = room.hunt.coins
+	room._damage_enemy(enemy, 99)
+	check(room.hunt.defeated.size() == 1 and room.hunt.coins == coins, "corpse cannot farm rewards")
+	for other: DemoActor in room.enemies:
+		if not other.defeated:
+			room._damage_enemy(other, 99)
+	check(room.hunt.complete(), "all four clearings complete")
+	room.choose("report_hunt")
+	check(room.paused and room.title.text.contains("DEMO COMPLETE"), "explicit demo ending")
+	check(room.hunt.coins == 12 and room.run.score == 0, "coins do not become Faith")
+	room.choose("report_hunt")
+	check(room.hunt.coins == 12, "reward cannot repeat via UI")
+	room.close_menu()
+	room.player.position = Vector3(5.1, 0.1, 2)
+	room.run.apply("forest_hit")
+	var charges: int = room.run.energy
+	room.choose("meal")
+	check(room.run.health == room.run.max_health() and room.run.energy == charges, "meal heals but does not refill Echo")
+	room.show_settings()
+	check(room.paused and room.menu_page == "settings", "settings inherited and accessible")
+	room.choose("reset")
+	check(room.hunt.coins == 0 and room.hunt.defeated.is_empty() and room.enemies.size() == 4, "explicit replay resets demo encounters")
+	check(room.run.phase == "alive" and room.run.armed, "replay starts a fresh playable body")
+	room.queue_free()
+	await frames(5)
+	root.get_node("AudioManager").stop_all()
+	await create_timer(0.3).timeout
+	print("Village demo: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed else 0)

@@ -58,8 +58,8 @@ jobs:
           failed=0
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
-          for script in test_refuge_3d smoke_default capture_refuge_3d; do
-            timeout 50 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+          for script in test_refuge_3d test_village_demo smoke_default capture_refuge_3d capture_village_demo; do
+            timeout 120 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
@@ -102,6 +102,7 @@ jobs:
           path: |
             ${{ runner.temp }}/game/KanoDash-Prototype/*.log
             ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
+            ${{ runner.temp }}/game/KanoDash-Prototype/demo-*.png
             exports/KanoDash-Prototype.zip
 
   blender43:
@@ -137,6 +138,40 @@ jobs:
           for name, entry in report['assets'].items():
               print('::notice::Blender prop %s: %d triangles, %d bytes' % (name, entry['triangles'], entry['bytes']))
           PYBLEND
+      - name: Publish village screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-village.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((768, 432))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=78)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(encoded), 9000):
+                  print('::notice title=demo-village-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+          PYPREVIEW
+      - name: Publish forest screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-forest.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((768, 432))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=78)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(encoded), 9000):
+                  print('::notice title=demo-forest-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+          PYPREVIEW
       - uses: actions/upload-artifact@v4
         with:
           name: blender-refuge-prop-kit

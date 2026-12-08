@@ -104,10 +104,10 @@ func _apply_event(event: String) -> bool:
 			if not power_owned or energy < 1:
 				return false
 			energy -= 1
-		"hit":
+		"hit", "forest_hit":
 			health -= 1
 			if health <= 0:
-				_die("Fell to the wardens")
+				_die("Fell in Bramblewood" if event == "forest_hit" else "Fell to the wardens")
 		"rest":
 			if health == max_health() or beacon_lit:
 				return false

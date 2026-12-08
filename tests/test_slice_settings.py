@@ -49,7 +49,7 @@ class SliceSettingsTests(unittest.TestCase):
     def test_no_active_plugins(self):
         config = (ROOT / 'project.godot').read_text()
         self.assertIn('enabled=PackedStringArray()', config)
-        self.assertIn('run/main_scene="res://scenes/Refuge3D.tscn"', config)
+        self.assertIn('run/main_scene="res://scenes/VillageDemo.tscn"', config)
         self.assertTrue((ROOT / 'scenes/Main.tscn').exists(), 'original platformer retained')
 
     def test_game_autoloads_use_existing_paths_not_cache_only_uids(self):

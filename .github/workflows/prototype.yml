@@ -38,7 +38,7 @@ jobs:
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           failed=0
-          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+          for script in check_scripts_compile test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
@@ -59,7 +59,7 @@ jobs:
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
           for script in test_refuge_3d test_village_demo smoke_default capture_refuge_3d capture_village_demo; do
-            timeout 120 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
@@ -71,28 +71,18 @@ jobs:
           import os
           from pathlib import Path
           root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          summaries = []
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
               for line in lines:
-                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:']):
-                      print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:']):
+                      summaries.append(path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:
                   text = path.name + ': ' + ' | '.join(lines[i:i+5])
                   text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                   print('::error::' + text[:4000])
-          preview = root / 'refuge-3d.png'
-          if preview.exists():
-              from PIL import Image
-              from io import BytesIO
-              import base64
-              image = Image.open(preview).convert('RGB')
-              image.thumbnail((640, 360))
-              buffer = BytesIO()
-              image.save(buffer, format='JPEG', quality=78)
-              encoded = base64.b64encode(buffer.getvalue()).decode()
-              for i in range(0, len(encoded), 4096):
-                  print('::notice::3D_FRAME_%03d:%s' % (i // 4096, encoded[i:i+4096]))
+          print('::notice title=Engine validation summary::' + ' | '.join(summaries))
           PYLOG
       - name: Publish village screenshot for remote visual review
         if: always()
@@ -112,6 +102,11 @@ jobs:
                   encoded = base64.b64encode(out.getvalue()).decode()
                   if len(encoded) <= 27000:
                       break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
               assert len(encoded) <= 27000
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-village-%03d::%s' % (i // 3000, encoded[i:i+3000]))
@@ -134,6 +129,11 @@ jobs:
                   encoded = base64.b64encode(out.getvalue()).decode()
                   if len(encoded) <= 27000:
                       break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
               assert len(encoded) <= 27000
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-forest-%03d::%s' % (i // 3000, encoded[i:i+3000]))
@@ -151,15 +151,15 @@ jobs:
               if not path.exists():
                   continue
               image = Image.open(path).convert('RGB')
-              image.thumbnail((512, 288))
+              image.thumbnail((480, 480) if name == 'overview' else (512, 288))
               for quality in [55, 40, 25]:
                   out = io.BytesIO()
                   image.save(out, format='JPEG', quality=quality)
                   encoded = base64.b64encode(out.getvalue()).decode()
-                  if len(encoded) <= 12000:
+                  if len(encoded) <= (24000 if name == 'overview' else 12000):
                       break
-              if len(encoded) > 12000:
-                  image.thumbnail((320, 180))
+              if len(encoded) > (24000 if name == 'overview' else 12000):
+                  image.thumbnail((360, 360) if name == 'overview' else (320, 180))
                   out = io.BytesIO()
                   image.save(out, format='JPEG', quality=35)
                   encoded = base64.b64encode(out.getvalue()).decode()
@@ -167,6 +167,30 @@ jobs:
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-%s-%03d::%s' % (name, i // 3000, encoded[i:i+3000]))
           PYCLOSEUP
+      - name: Publish overhead forest layout for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import base64, io, os
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-overview.png'
+          assert p.exists(), 'Actual Godot overhead capture is missing'
+          if p.exists():
+              image = Image.open(p).convert('RGB')
+              image.thumbnail((480, 480))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=38)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              if len(encoded) > 27000:
+                  image.thumbnail((360, 360))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=32)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=demo-overview-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
       - name: Upload logs and phone-import project
         if: always()
         uses: actions/upload-artifact@v4

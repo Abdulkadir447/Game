@@ -22,7 +22,9 @@ The supplied ZIP is **Godot source, not a standalone EXE/APK or web build**.
 
 ## Included
 
-- Six low-poly cottages, market, well, fields, benches, timber gate and forest trail.
+- Ten village cottages, two camp huts, market, well, fields and timber gate.
+- Dense, spatially instanced forest surrounding the clearing, with winding paths,
+  western/eastern loops, an outer ridge trail and a woodcutters' camp.
 - Nine named villagers, including two playing children and two elders.
 - Supplied skinned human/creature models, fitted human rig, imported creature clips.
 - Supplied trees, rocks and plants; mesh-derived first-person hands.
@@ -59,3 +61,10 @@ copies from the `Added Models` upload. **No ZIP, sword or building asset is trac
 in that upload**; those missing replacements cannot be swapped yet.
 [Exact replacement map, rigging method, source provenance and exceptions](docs/models/REPLACEMENT.md).
 Original upload licenses/credits still need preserving before public release.
+
+## Village / forest reference rebuild
+
+The supplied overhead reference now guides the playable layout: a clustered
+village clearing surrounded by dense forest, winding connected trails, combat
+glades and a smaller eastern camp clearing. The main camera is still first-person.
+[Layout, performance approach and reference scope](docs/FOREST_REFERENCE.md).

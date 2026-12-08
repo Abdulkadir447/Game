@@ -72,3 +72,11 @@ voice acting or future region. Demo coins/badge are a completion reward only.
 Sound is baked CC0 plinkfx audio; no generative service at runtime.
 
 See [demo research and design](DEMO_DESIGN.md) for scope and animation timings.
+
+## Dense forest layout
+
+The forest now surrounds the settlement and has curved connected trails rather
+than a straight open strip. Follow signposts for the herb loop, woodcutters' camp
+and outer ridge. The beginner contract still uses the same four encounter glades.
+Ten cottages and two camp huts are scenery; house interiors and a new camp quest
+are not included. See [reference-inspired layout](FOREST_REFERENCE.md).

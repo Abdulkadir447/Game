@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "tested_source_revision": "5ca5de0470f00113e7b7f9940cdc5df10429e42f",
+  "run": "https://github.com/Abdulkadir447/Game/actions/runs/48012607298",
+  "result": "success",
+  "engine": "Godot 4.3 Compatibility / software OpenGL / Linux CI",
+  "python_checks_passed": 51,
+  "demo_engine_checks_passed": 102,
+  "scripts_compiled": 40,
+  "broken_scripts": 0,
+  "retained_engine_checks": {
+    "life_rules": 56,
+    "refuge_3d": 50,
+    "desktop_controls": 16,
+    "old_gameplay_loop": 51,
+    "combat_room": 37
+  },
+  "working_glbs": 13,
+  "working_glb_bytes": 10037700,
+  "source_models_unchanged": true,
+  "source_commit": "ea84f7591074111546ac52a497e27607aa1cbae1",
+  "missing_in_uploaded_commit": [
+    "ZIP archives",
+    "sword mesh",
+    "building meshes"
+  ],
+  "artifact": {
+    "file": "Edenvale-SuppliedModels-Demo.zip",
+    "bytes": 9992889,
+    "sha256": "eb231d0e273238aee3ea9703f8f881e5403dd9730c9b1a8300ec3bf9415d0f5b",
+    "type": "Godot source ZIP, not a standalone executable"
+  },
+  "visual_review": "Actual village, forest, orc and resident game frames, resized from CI viewport PNGs; not generated concept art. Fitted human weights merit further pose-specific refinement; no physical Windows playtest or animation-quality certification."
+}

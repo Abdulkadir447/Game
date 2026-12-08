@@ -1,0 +1,70 @@
+{
+  "tested_revision": "87554a50848ae41637dd0e484be0f135418f56fa",
+  "run_url": "https://github.com/Abdulkadir447/Game/actions/runs/48016302043",
+  "result": "success",
+  "forest": {
+    "trees": 2014,
+    "spatial_chunks": 69,
+    "multimesh_batches": 134,
+    "tree_budget": 2600,
+    "world_bounds": [
+      -80,
+      80,
+      -116,
+      80
+    ],
+    "routes": 7,
+    "reserved_forest_clearings": 6,
+    "village_cottages": 10,
+    "camp_huts": 2
+  },
+  "tests": {
+    "python": 57,
+    "forest_layout": 31,
+    "village_demo": 107,
+    "compiled_scripts": 43,
+    "broken_scripts": 0,
+    "life_run": 56,
+    "courtyard": 30,
+    "refuge_3d": 50,
+    "desktop_controls": 16,
+    "prototype_loop": 51,
+    "combat_room": 37,
+    "pixel_effect_failures": 0
+  },
+  "performance": {
+    "renderer": "Godot 4.3 Compatibility, software OpenGL on CI",
+    "sample_rendered_frames": 40,
+    "mean_frame_ms": 1122.05,
+    "target_pc_tested": false,
+    "limitation": "Slow CPU/software renderer. No target-GPU FPS guarantee or isolated optimization speedup claim."
+  },
+  "captures": {
+    "original_first_person_size": [
+      1280,
+      720
+    ],
+    "original_overview_size": [
+      960,
+      960
+    ],
+    "review_files": [
+      "village.jpg",
+      "forest.jpg",
+      "overview.jpg",
+      "resident.jpg",
+      "goblin.jpg"
+    ],
+    "method": "Real Godot engine frames; review JPEGs compressed for transport. Overhead HUD/labels/range-culling disabled for review only."
+  },
+  "package": {
+    "path": "exports/Edenvale-DenseForest-Demo.zip",
+    "format": "Godot 4.3 source ZIP, not EXE/APK",
+    "files": 135,
+    "bytes": 10001111,
+    "sha256": "20fbda0a81864e99503800a2e8aaf9b591e28dab9c29812858803f3f7f588bf6",
+    "reference_image_included": false
+  },
+  "reference": "docs/reference/forest-template.jpg; development comparison only, not claimed CC0 or shipped as a texture",
+  "retained": "Existing sword/architecture, first-person controls, four encounters, quest/save/Faith behavior and older fallbacks."
+}

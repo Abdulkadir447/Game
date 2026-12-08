@@ -1,6 +1,6 @@
 class_name DemoActor
 extends CharacterBody3D
-## Original articulated low-poly puppets. Clips animate joints, not entire rigid meshes.
+## Supplied GLB visuals with real skeleton clips; gameplay stays on this body.
 var kind: String = "villager"
 var actor_name: String = ""
 var home: Vector3
@@ -17,6 +17,9 @@ var clock: float = 0.0
 var model: Node3D
 var animator: AnimationPlayer
 var joints: Dictionary = {}
+var skeleton: Skeleton3D
+var clip_rate: float = 1.0
+var supplied_model: Node3D
 var materials: Dictionary = {}
 var base_color: Color = Color("77968a")
 var identifier: String = ""
@@ -40,11 +43,7 @@ func setup(type: String, display: String, color: Color) -> void:
 	model = Node3D.new()
 	model.name = "Rig"
 	add_child(model)
-	if kind == "slime":
-		_build_slime()
-	else:
-		_build_person()
-	_build_clips()
+	_build_supplied()
 	hp_label = Label3D.new()
 	hp_label.position.y = 2.35 if kind != "slime" else 1.35
 	hp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -57,168 +56,56 @@ func setup(type: String, display: String, color: Color) -> void:
 	play_clip("idle")
 
 
-func mat(color: Color) -> StandardMaterial3D:
-	var key: String = color.to_html()
-	if materials.has(key):
-		return materials[key]
-	var result := StandardMaterial3D.new()
-	result.albedo_color = color
-	result.roughness = 0.88
-	materials[key] = result
-	return result
-
-
-func box(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = size
-	mesh.mesh = shape
-	mesh.material_override = mat(color)
-	mesh.position = at
-	parent.add_child(mesh)
-	return mesh
-
-
-func joint(label: String, at: Vector3, parent: Node3D) -> Node3D:
-	var node := Node3D.new()
-	node.name = label
-	node.position = at
-	parent.add_child(node)
-	joints[label] = node
-	return node
-
-
-func _build_person() -> void:
-	var skin := Color("b88159")
-	var hair := Color("46382f")
-	if kind == "elder":
-		hair = Color("d9d6c2")
-		skin = Color("c29170")
-	if kind == "goblin":
-		skin = Color("759548")
-		hair = Color("384a30")
-	var body := joint("Body", Vector3(0, 0.96, 0), model)
-	box(body, Vector3.ZERO, Vector3(0.58, 0.66, 0.36), base_color)
-	box(body, Vector3(0, -0.24, 0), Vector3(0.62, 0.10, 0.40), Color("614c35"))
-	box(body, Vector3(0.08, -0.24, -0.22), Vector3(0.13, 0.11, 0.04), Color("d5b370"))
-	var head := joint("Head", Vector3(0, 0.52, 0), body)
-	box(head, Vector3.ZERO, Vector3(0.44, 0.45, 0.40), skin)
-	box(head, Vector3(0, 0.20, 0.03), Vector3(0.47, 0.12, 0.44), hair)
-	box(head, Vector3(0, 0.04, 0.19), Vector3(0.46, 0.32, 0.06), hair)
-	for x: float in [-0.105, 0.105]:
-		box(head, Vector3(x, 0.015, -0.205), Vector3(0.058, 0.065, 0.025), Color("233138"))
-	box(head, Vector3(0, -0.06, -0.23), Vector3(0.09, 0.09, 0.08), skin.lightened(0.08))
-	box(head, Vector3(0, -0.14, -0.209), Vector3(0.13, 0.025, 0.02), Color("714d3a"))
-	for side: float in [-1.0, 1.0]:
-		var suffix: String = "L" if side < 0 else "R"
-		var arm := joint("Arm" + suffix, Vector3(side * 0.40, 0.24, 0), body)
-		box(arm, Vector3(0, -0.19, 0), Vector3(0.21, 0.38, 0.25), base_color)
-		var forearm := joint("Fore" + suffix, Vector3(0, -0.36, 0), arm)
-		box(forearm, Vector3(0, -0.14, 0), Vector3(0.17, 0.28, 0.19), skin)
-		var leg := joint("Leg" + suffix, Vector3(side * 0.17, 0.66, 0), model)
-		box(leg, Vector3(0, -0.19, 0), Vector3(0.23, 0.38, 0.27), Color("424b46"))
-		var shin := joint("Shin" + suffix, Vector3(0, -0.36, 0), leg)
-		box(shin, Vector3(0, -0.13, 0), Vector3(0.22, 0.26, 0.25), Color("424b46"))
-		box(shin, Vector3(0, -0.24, -0.07), Vector3(0.26, 0.16, 0.40), Color("493d31"))
+func _build_supplied() -> void:
+	var packed: PackedScene = SuppliedArt.HUMAN
+	if kind == "slime":
+		packed = SuppliedArt.SLIME
+	elif kind == "goblin":
+		packed = SuppliedArt.ORC
+	# Keep legacy goblin encounter IDs so existing validated saves remain compatible.
+	# The visible enemy is accurately named a Bramble orc in the demo UI.
+	if kind in ["slime", "goblin"]:
+		supplied_model = SuppliedArt.fit(packed, 0.95 if kind == "slime" else 1.65)
+	else:
+		supplied_model = packed.instantiate() as Node3D
+	model.add_child(supplied_model)
 	if kind == "child":
 		model.scale = Vector3.ONE * 0.67
-		box(body, Vector3(0, -0.30, 0), Vector3(0.60, 0.15, 0.4), base_color.lightened(0.2))
-	if kind == "elder":
-		box(head, Vector3(0, -0.22, -0.10), Vector3(0.30, 0.22, 0.23), hair)
-		box(joints["ForeR"], Vector3(0, -0.32, -0.09), Vector3(0.07, 0.8, 0.07), Color("71533c"))
-	if kind == "goblin":
-		for side: float in [-1.0, 1.0]:
-			var ear: MeshInstance3D = box(head, Vector3(side * 0.29, 0.07, 0), Vector3(0.23, 0.18, 0.10), skin)
-			ear.rotation.z = side * 0.4
-		box(joints["ForeR"], Vector3(0, -0.40, -0.08), Vector3(0.1, 0.65, 0.10), Color("78583b"))
-		box(joints["ForeR"], Vector3(0, -0.70, -0.08), Vector3(0.23, 0.25, 0.21), Color("8c7960"))
-		model.scale = Vector3.ONE * 0.85
-
-
-func _build_slime() -> void:
-	var body := joint("Body", Vector3(0, 0.48, 0), model)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.62
-	sphere.height = 1.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = sphere
-	mesh.material_override = mat(base_color)
-	body.add_child(mesh)
-	for x: float in [-0.18, 0.18]:
-		box(body, Vector3(x, 0.08, -0.50), Vector3(0.10, 0.13, 0.04), Color("243e38"))
-	box(body, Vector3(0, -0.10, -0.55), Vector3(0.10, 0.035, 0.025), Color("243e38"))
-
-
-func track(animation: Animation, target: String, values: Array, times: Array) -> void:
-	var index: int = animation.add_track(Animation.TYPE_VALUE)
-	animation.track_set_path(index, NodePath(target))
-	animation.track_set_interpolation_type(index, Animation.INTERPOLATION_LINEAR)
-	for i in range(values.size()):
-		animation.track_insert_key(index, float(times[i]), values[i])
-
-
-func joint_path(label: String) -> String:
-	return str(model.get_path_to(joints[label]))
-
-
-func _build_clips() -> void:
-	animator = AnimationPlayer.new()
-	model.add_child(animator)
-	var library := AnimationLibrary.new()
-	for clip: String in ["idle", "walk", "attack", "hit", "defeat"]:
-		var animation := Animation.new()
-		animation.length = 1.0 if clip in ["idle", "walk"] else 0.8
-		animation.loop_mode = Animation.LOOP_LINEAR if clip in ["idle", "walk"] else Animation.LOOP_NONE
-		if kind == "slime":
-			var scales: Array = [Vector3.ONE, Vector3(1.13, 0.78, 1.13), Vector3.ONE]
-			var heights: Array = [0.48, 0.56, 0.48]
-			if clip == "walk":
-				heights = [0.48, 0.95, 0.48]
-				scales = [Vector3(1.15, 0.7, 1.15), Vector3(0.85, 1.20, 0.85), Vector3(1.15, 0.7, 1.15)]
-			elif clip == "attack":
-				scales = [Vector3(1.2, 0.6, 1.2), Vector3(0.8, 1.3, 0.8), Vector3.ONE]
-			elif clip == "hit":
-				scales = [Vector3.ONE, Vector3(1.4, 0.5, 1.4), Vector3.ONE]
-			elif clip == "defeat":
-				scales = [Vector3.ONE, Vector3(1.3, 0.4, 1.3), Vector3(0.02, 0.02, 0.02)]
-			track(animation, "Body:scale", scales, [0.0, animation.length * 0.5, animation.length])
-			track(animation, "Body:position:y", heights, [0.0, animation.length * 0.5, animation.length])
-		else:
-			for label: String in joints:
-				track(animation, joint_path(label) + ":rotation", [Vector3.ZERO], [0.0])
-			var lean: float = 0.16 if kind == "elder" else 0.0
-			track(animation, "Body:rotation:x", [lean, lean + 0.025, lean], [0.0, animation.length * 0.5, animation.length])
-			if clip == "walk":
-				for suffix: String in ["L", "R"]:
-					var sign_value: float = 1.0 if suffix == "L" else -1.0
-					track(animation, "Leg" + suffix + ":rotation:x", [0.55 * sign_value, -0.55 * sign_value, 0.55 * sign_value], [0.0, 0.5, 1.0])
-					track(animation, "Body/Arm" + suffix + ":rotation:x", [-0.4 * sign_value, 0.4 * sign_value, -0.4 * sign_value], [0.0, 0.5, 1.0])
-					track(animation, "Leg" + suffix + "/Shin" + suffix + ":rotation:x", [0.0, 0.4, 0.0], [0.0, 0.5, 1.0])
-			elif clip == "attack":
-				track(animation, "Body/ArmR:rotation:x", [0.0, -2.4, -0.9, 0.0], [0.0, 0.38, 0.51, 0.8])
-				track(animation, "Body/ArmR/ForeR:rotation:x", [0.0, -0.8, -0.2, 0.0], [0.0, 0.38, 0.51, 0.8])
-				track(animation, "Body:rotation:y", [0.0, -0.4, 0.35, 0.0], [0.0, 0.38, 0.51, 0.8])
-			elif clip == "hit":
-				track(animation, "Body:rotation:z", [0.0, 0.22, 0.0], [0.0, 0.13, 0.8])
-			elif clip == "defeat":
-				track(animation, "Body:rotation:x", [0.0, 0.5, 1.5], [0.0, 0.3, 0.8])
-				track(animation, "Body:position:y", [0.96, 0.8, 0.25], [0.0, 0.3, 0.8])
-			else:
-				track(animation, "Body/ArmL:rotation:z", [0.0, 0.08, 0.0], [0.0, 0.5, 1.0])
-				track(animation, "Body/Head:rotation:y", [-0.08, 0.08, -0.08], [0.0, 0.5, 1.0])
-		library.add_animation(clip, animation)
-	animator.add_animation_library("", library)
+	SuppliedArt.materials(supplied_model, base_color, kind == "elder")
+	animator = SuppliedArt.find_animation(supplied_model)
+	skeleton = SuppliedArt.find_skeleton(supplied_model)
+	assert(animator != null and skeleton != null, "Supplied actor requires skin and animation player")
+	var aliases: Dictionary = {"idle": "Idle", "walk": "Walk", "attack": "Punch", "hit": "HitReact", "defeat": "Death"}
+	if kind == "slime":
+		aliases["attack"] = "Bite_Front"
+		aliases["hit"] = "HitRecieve"
+	var clips := AnimationLibrary.new()
+	for alias: String in aliases:
+		var source: String = ""
+		for candidate: String in animator.get_animation_list():
+			if candidate.to_lower() == alias or candidate.ends_with("|" + str(aliases[alias])) or candidate.ends_with("/" + str(aliases[alias])):
+				source = candidate
+				break
+		assert(not source.is_empty(), "Missing supplied motion: " + alias)
+		if not source.is_empty():
+			var motion: Animation = animator.get_animation(source).duplicate() as Animation
+			motion.loop_mode = Animation.LOOP_LINEAR if alias in ["idle", "walk"] else Animation.LOOP_NONE
+			clips.add_animation(alias, motion)
+	animator.add_animation_library("edenvale", clips)
 
 
 func play_clip(clip: String) -> void:
-	if animator.current_animation != clip:
-		animator.play(clip, 0.12)
+	var path: String = "edenvale/" + clip
+	if animator.current_animation != path:
+		var duration: float = animator.get_animation(path).length
+		# Contact remains at 0.5 s; every imported attack/reaction fits the 0.8 s clip window.
+		clip_rate = duration / 0.8 if clip in ["attack", "hit", "defeat"] else 1.0
+		animator.speed_scale = clip_rate
+		animator.play(path, 0.08)
 
 
 func freeze(value: bool) -> void:
-	animator.speed_scale = 0.0 if value else 1.0
+	animator.speed_scale = 0.0 if value else clip_rate
 
 
 func walk_toward(target: Vector3, speed: float, delta: float) -> void:

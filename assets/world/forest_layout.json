@@ -3,10 +3,10 @@
   "seed": 731914,
   "reference": "User-supplied 1083608360359610053.jpg: clustered village clearing, dense canopy masses, winding branching trails and a smaller eastern clearing. Layout adaptation, not a pixel-for-pixel reconstruction.",
   "bounds": [
-    -70,
-    70,
+    -80,
+    80,
     -116,
-    43
+    80
   ],
   "village": {
     "center": [
@@ -348,9 +348,9 @@
       ]
     }
   ],
-  "tree_spacing": 3.15,
+  "tree_spacing": 3.3,
   "chunk_size": 24,
-  "tree_budget": 2300,
+  "tree_budget": 2600,
   "tree_path_margin": 1.05,
   "canopy_height": 8.6
 }

@@ -54,4 +54,5 @@ run_godot "16. PC mouse / keyboard / scaled viewport" --headless --path . --scri
 run_godot "17. 3D refuge / controls / combat / reincarnation (requires display)" --path . --script res://tests/test_refuge_3d.gd
 run_godot "18. Default 3D scene smoke test" --path . --script res://tests/smoke_default.gd
 run_godot "19. Village / forest / animation / contract / checkpoint (requires display)" --path . --script res://tests/test_village_demo.gd
+run_godot "20. Reference forest data / deterministic clearings and paths" --headless --path . --script res://tests/test_forest_layout.gd
 echo "TEST SUITE PASSED"

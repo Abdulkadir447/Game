@@ -146,7 +146,7 @@ jobs:
           from PIL import Image
           import os, io, base64
           folder = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
-          for name in ['resident', 'goblin', 'overview']:
+          for name in ['resident', 'goblin']:
               path = folder / ('demo-' + name + '.png')
               if not path.exists():
                   continue
@@ -167,6 +167,29 @@ jobs:
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-%s-%03d::%s' % (name, i // 3000, encoded[i:i+3000]))
           PYCLOSEUP
+      - name: Publish overhead forest layout for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import base64, io
+          p = Path('exports/KanoDash-Prototype/demo-overview.png')
+          if p.exists():
+              image = Image.open(p).convert('RGB')
+              image.thumbnail((480, 480))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=38)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              if len(encoded) > 27000:
+                  image.thumbnail((360, 360))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=32)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=demo-overview-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
       - name: Upload logs and phone-import project
         if: always()
         uses: actions/upload-artifact@v4

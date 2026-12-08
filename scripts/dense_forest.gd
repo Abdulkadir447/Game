@@ -4,7 +4,6 @@ extends RefCounted
 var tree_count: int = 0
 var batch_count: int = 0
 var chunk_count: int = 0
-var triangle_estimate: int = 0
 var root: Node3D
 
 
@@ -80,13 +79,25 @@ static func collect(node: Node3D, parent_transform: Transform3D, entries: Array[
 		if source.mesh != null:
 			var mesh: Mesh = source.mesh
 			# Imported materials usually live on the shared mesh. Preserve any explicit overrides too.
-			var has_override: bool = source.material_override != null
+			var has_override: bool = true
 			for surface in range(mesh.get_surface_count()):
 				has_override = has_override or source.get_surface_override_material(surface) != null
 			if has_override:
 				mesh = mesh.duplicate() as Mesh
 				for surface in range(mesh.get_surface_count()):
-					mesh.surface_set_material(surface, source.get_active_material(surface))
+					var original: Material = source.get_active_material(surface)
+					if original is StandardMaterial3D:
+						var foliage: StandardMaterial3D = original.duplicate() as StandardMaterial3D
+						foliage.metallic = 0.0
+						foliage.normal_enabled = false
+						if foliage.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+							# Leaf cards are cutouts, not glass. Avoid enormous transparent
+							# overdraw/sorting costs across a dense instanced canopy.
+							foliage.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+							foliage.alpha_scissor_threshold = 0.45
+						mesh.surface_set_material(surface, foliage)
+					else:
+						mesh.surface_set_material(surface, original)
 			entries.append({"mesh": mesh, "transform": transform})
 	for child: Node in node.get_children():
 		if child is Node3D:

@@ -50,7 +50,7 @@ func _run() -> void:
 	check(room.villagers.size() == 9, "nine named villagers")
 
 	check(room.world_builder.forest.tree_count >= 1000, "dense supplied forest is actually instantiated")
-	check(room.world_builder.forest.batch_count < 140, "forest is batched, not one draw node per tree")
+	check(room.world_builder.forest.batch_count < 180, "forest is batched, not one draw node per tree")
 	check(room.world_builder.house_count == 12, "ten village cottages and two camp huts")
 	var tree_at: Vector3 = room.world_builder.layout.tree_positions[0]
 	var probe := SphereShape3D.new()

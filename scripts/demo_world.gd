@@ -96,7 +96,7 @@ func build(parent: Node3D) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 65
 	root.add_child(sun)
-	box(root, Vector3(0, -0.35, -36.5), Vector3(144, 0.7, 163), Color("718451"), true)
+	box(root, Vector3(0, -0.35, -18), Vector3(164, 0.7, 200), Color("718451"), true)
 	_build_trails()
 	# A small irregularly edged square, not a north-south highway.
 	cylinder(root, Vector3(0, 0.014, 2), 7.0, 0.025, Color("b29e7c"))
@@ -171,16 +171,16 @@ func build(parent: Node3D) -> void:
 	grass()
 	# Background ridges frame the map; the playable floor remains level and accessible.
 	for side: float in [-1.0, 1.0]:
-		for z: float in [-105.0, -65.0, -20.0, 25.0]:
+		for z: float in [-105.0, -65.0, -20.0, 25.0, 65.0]:
 			var hill := SphereMesh.new()
 			hill.radius = 23
 			hill.height = 19
 			hill.radial_segments = 12
 			hill.rings = 5
-			mesh_at(root, hill, Vector3(side * 88, -1.5, z), Color("536c4c"))
-		box(root, Vector3(side * 71, 2, -36.5), Vector3(2, 4, 161), Color("586f4c"), true)
-	for z: float in [44.0, -117.0]:
-		box(root, Vector3(0, 2, z), Vector3(144, 4, 2), Color("586f4c"), true)
+			mesh_at(root, hill, Vector3(side * 100, -1.5, z), Color("536c4c"))
+		box(root, Vector3(side * 81, 2, -18), Vector3(2, 4, 198), Color("586f4c"), true)
+	for z: float in [81.0, -117.0]:
+		box(root, Vector3(0, 2, z), Vector3(164, 4, 2), Color("586f4c"), true)
 	box(root, Vector3(0, 1.0, -94), Vector3(9, 2, 2.5), STONE, true)
 	label("THE OLD PASS\nBeyond this demo", Vector3(0, 3.2, -94), 32)
 	label("LINDEN VALE", Vector3(0, 4.5, 13), 40)

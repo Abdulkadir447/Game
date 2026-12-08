@@ -509,6 +509,8 @@ func _update_hud() -> void:
 	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life]
 	objective_label.text = hunt.objective()
 	var region: String = "LINDEN VALE\nSafe village" if player.position.z > -21 else "BRAMBLEWOOD\nBeginner hunting grounds"
+	if player.position.z > -21 and not world_builder.layout.in_village(Vector2(player.position.x, player.position.z)):
+		region = "VILLAGE WOODLAND\nSafe outskirts"
 	region_label.text = region
 	var id: String = nearest()
 	prompt.text = "[E] " + id if not id.is_empty() else ("Left mouse: sword  ·  Right mouse: Echo  ·  Watch for attack tells" if player.position.z < -21 else "North gate → Imani's contract  ·  Esc: settings / controls")

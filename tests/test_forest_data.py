@@ -16,7 +16,7 @@ class ForestDataTests(unittest.TestCase):
         self.assertEqual(self.data['schema'], 1)
         self.assertEqual(self.data['seed'], 731914)
         self.assertGreaterEqual(self.data['tree_budget'], 1000)
-        self.assertLessEqual(self.data['tree_budget'], 2500)
+        self.assertLessEqual(self.data['tree_budget'], 3000)
         self.assertGreaterEqual(self.data['tree_spacing'], 3.0)
         self.assertGreater(self.data['tree_path_margin'], 0.8)
         self.assertEqual(self.data['chunk_size'], 24)

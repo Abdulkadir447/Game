@@ -68,11 +68,11 @@ func _run() -> void:
 		(label as Label3D).hide()
 	root.size = Vector2i(960, 960)
 	root.content_scale_size = Vector2i(960, 960)
-	room.player.position = Vector3(0, 140, -36.5)
+	room.player.position = Vector3(0, 150, -18)
 	room.player.rotation = Vector3.ZERO
 	room.camera.rotation = Vector3(-PI * 0.5, 0, 0)
 	room.camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	room.camera.size = 171
+	room.camera.size = 207
 	room.camera.far = 350
 	room.blade.hide()
 	for i in range(12):

@@ -35,6 +35,7 @@ class DemoAssetTests(unittest.TestCase):
             self.assertTrue((ROOT / f'scenes/{name}.tscn').exists())
         self.assertIn('"4.3", "GL Compatibility"', project)
         self.assertIn('enabled=PackedStringArray()', project)
+        self.assertIn('config/name="Ash & Echo — 3D Prototype"', project)  # Preserve user:// location
 
     def test_runtime_uses_no_network_or_build_tools(self):
         for name in ['demo_world', 'demo_actor', 'first_hunt', 'village_demo']:

@@ -268,12 +268,16 @@ func _build_ui() -> void:
 	prompt.size = Vector2(720, 40)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size", 23)
+	prompt.add_theme_color_override("font_outline_color", Color("15262e"))
+	prompt.add_theme_constant_override("outline_size", 6)
 	root.add_child(prompt)
 	notice = Label.new()
 	notice.position = Vector2(280, 108)
 	notice.size = Vector2(720, 70)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice.add_theme_color_override("font_outline_color", Color("15262e"))
+	notice.add_theme_constant_override("outline_size", 5)
 	root.add_child(notice)
 	panel = PanelContainer.new()
 	panel.position = Vector2(310, 125)

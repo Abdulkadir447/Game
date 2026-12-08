@@ -13,8 +13,8 @@ class ProductARulesTests(unittest.TestCase):
         cls.spec = json.loads((ROOT / 'assets/rules/product_a.json').read_text())
 
     def test_only_supplied_sections_are_defined(self):
-        self.assertEqual(self.spec['received_sections'], ['A'])
-        self.assertEqual(self.spec['missing_sections'], list('BCDEFG'))
+        self.assertEqual(self.spec['received_sections'], ['A', 'B'])
+        self.assertEqual(self.spec['missing_sections'], list('CDEFG'))
         self.assertEqual(set(self.spec['items']), {f'A{i}' for i in range(1, 13)})
         self.assertTrue(all(i['implemented'] and i['remaining'] for i in self.spec['items'].values()))
 

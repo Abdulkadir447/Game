@@ -1,6 +1,7 @@
 # A · Product definition — decisions and honest implementation status
 
-Only **A1–A12** was supplied. B–G have not been supplied and are not invented.
+This page covers **A1–A12**. [Section B](ERA_SYSTEM.md) has now also been supplied;
+C–G have not been supplied and are not invented.
 Machine-readable decisions/status: `assets/rules/product_a.json`.
 
 ## User decisions resolving conflicts

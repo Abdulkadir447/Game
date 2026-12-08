@@ -180,6 +180,14 @@ func _test_director() -> void:
 	goals = director.plan(Vector3.ZERO, Vector3.FORWARD, actors, false)
 	check(goals.size() == 4 and director.status()["pressure_step"] == 4, "pressure rises to configured finite cap")
 	check(not director.claim_attack("unknown"), "director never invents attackers")
+	actors = {"a": Vector3.ZERO, "b": Vector3.RIGHT * 3, "c": Vector3.LEFT * 3, "d": Vector3.BACK * 3}
+	director.plan(Vector3.ZERO, Vector3.FORWARD, actors, false)
+	var selected: Array = director.status()["selected"]
+	check(director.claim_attack(selected[0]), "lead permit after escalation")
+	director.tick(1)
+	check(director.claim_attack(selected[1]), "second flanked attacker may overlap within budget")
+	director.tick(1)
+	check(not director.claim_attack(selected[2]), "concurrent attacks remain capped")
 	check(director.plan(Vector3.ZERO, Vector3.FORWARD, actors, true).is_empty() and not director.claim_attack("a"), "safe zone cancels coordinated attack permits")
 	check(director.plan(Vector3.ZERO, Vector3.FORWARD, {}, false).is_empty(), "no enemies means no damage or forced death")
 	var saved: Dictionary = director.snapshot()

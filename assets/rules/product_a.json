@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "section": "A",
-  "received_sections": ["A"],
-  "missing_sections": ["B", "C", "D", "E", "F", "G"],
+  "received_sections": ["A", "B"],
+  "missing_sections": ["C", "D", "E", "F", "G"],
   "decisions": {
     "role_selection": "every_new_body_including_same_era",
     "camera": "first_person_only",

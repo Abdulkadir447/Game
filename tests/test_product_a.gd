@@ -27,7 +27,7 @@ func fixture(i: int, state: String = "draft") -> Dictionary:
 func _run() -> void:
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rules/product_a.json"))
 	check(spec["items"].size() == 12, "A1-A12 all have explicit implementation status")
-	check(spec["missing_sections"].size() == 6, "B-G not invented")
+	check(spec["missing_sections"] == ["C", "D", "E", "F", "G"] and spec["received_sections"] == ["A", "B"], "A/B supplied; C-G not invented")
 	check(spec["decisions"]["full_loop_requires_internet"], "required hosted Judge is not called fully offline")
 	check(spec["decisions"]["human_visuals"].contains("awaiting_user"), "realistic-human requirement not claimed complete")
 	check(spec["unconfigured"]["extra_luck_policy"] == null, "no arbitrary launch luck odds")

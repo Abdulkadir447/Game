@@ -38,7 +38,7 @@ jobs:
           cat import.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
           failed=0
-          for script in check_scripts_compile test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+          for script in check_scripts_compile test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
@@ -59,7 +59,7 @@ jobs:
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
           for script in test_refuge_3d test_village_demo smoke_default capture_refuge_3d capture_village_demo; do
-            timeout 120 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
@@ -74,7 +74,7 @@ jobs:
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
               for line in lines:
-                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:']):
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:']):
                       print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:

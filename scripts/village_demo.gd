@@ -77,7 +77,7 @@ func _build_world() -> void:
 	_add_villager("Edda", "elder", Vector3(7, 0.05, 9.5), Color("a5817a"))
 	_add_villager("Nia", "child", Vector3(-1.7, 0.05, 4.3), Color("c38c53"), [Vector3(-1.7, 0.05, 4.3), Vector3(2.3, 0.05, 4.3), Vector3(2.3, 0.05, 9.0), Vector3(-1.7, 0.05, 9.0)])
 	_add_villager("Ben", "child", Vector3(2.3, 0.05, 9.0), Color("6f97a4"), [Vector3(2.3, 0.05, 9.0), Vector3(-1.7, 0.05, 9.0), Vector3(-1.7, 0.05, 4.3), Vector3(2.3, 0.05, 4.3)])
-	_add_villager("Sefu", "villager", Vector3(19, 0.05, 3), Color("8a9c69"), [Vector3(19, 0.05, 3), Vector3(19, 0.05, 8)])
+	_add_villager("Sefu", "villager", Vector3(29, 0.05, 8), Color("8a9c69"), [Vector3(29, 0.05, 8), Vector3(29, 0.05, 16)])
 	_add_villager("Lale", "villager", Vector3(-2, 0.05, -3), Color("9d818f"), [Vector3(-2, 0.05, -3), Vector3(2, 0.05, -3), Vector3(2, 0.05, -9), Vector3(-2, 0.05, -9)])
 	# Village rebirth shrine, kept away from children's routes.
 	world_builder.cylinder(self, POINTS["Shrine"] + Vector3(0, 0.4, 0), 1.0, 0.8, Color("a4b5ac"))

@@ -48,6 +48,32 @@ func _run() -> void:
 	await frames(5)
 	check(room.paused and room.panel.visible, "demo opens with readable briefing")
 	check(room.villagers.size() == 9, "nine named villagers")
+
+	check(room.world_builder.forest.tree_count >= 1000, "dense supplied forest is actually instantiated")
+	check(room.world_builder.forest.batch_count < 140, "forest is batched, not one draw node per tree")
+	check(room.world_builder.house_count == 12, "ten village cottages and two camp huts")
+	var tree_at: Vector3 = room.world_builder.layout.tree_positions[0]
+	var probe := SphereShape3D.new()
+	probe.radius = 0.22
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	query.collision_mask = 1
+	query.exclude = [room.player.get_rid()]
+	query.transform.origin = tree_at + Vector3.UP
+	check(not room.get_world_3d().direct_space_state.intersect_shape(query).is_empty(), "dense tree trunks have real collision")
+	var trails_open: bool = true
+	for route: Dictionary in room.world_builder.layout.routes:
+		if route["name"] in ["Village lanes", "South cottages", "Field lane"]:
+			continue
+		var route_points: Array[Vector2] = route["points"]
+		for i in range(0, route_points.size(), 9):
+			var at: Vector2 = route_points[i]
+			if at.y > -22 or at.y < -90:
+				continue
+			query.transform.origin = Vector3(at.x, 1.0, at.y)
+			trails_open = trails_open and room.get_world_3d().direct_space_state.intersect_shape(query).is_empty()
+	check(trails_open, "sampled forest footpaths have no blocking colliders")
+
 	var children: int = 0
 	var elders: int = 0
 	for actor: DemoActor in room.villagers:

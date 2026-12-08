@@ -1,8 +1,8 @@
-# Ash & Echo — The First Hunt
+# Edenvale — The First Hunt
 
 An **offline first-person PC demo** in **Godot 4.3 Compatibility**:
 explore **Linden Vale**, meet children, adults and elders, then hunt beginner
-**slimes and goblins in Bramblewood**. Return to the village for a contract reward
+**slimes and orcs in Bramblewood**. Return to the village for a contract reward
 and a clear demo ending.
 
 ## Play
@@ -24,14 +24,15 @@ The supplied ZIP is **Godot source, not a standalone EXE/APK or web build**.
 
 - Six low-poly cottages, market, well, fields, benches, timber gate and forest trail.
 - Nine named villagers, including two playing children and two elders.
-- Articulated walking/idle, enemy wind-up, hit and defeat clips; slime squash/hops.
+- Supplied skinned human/creature models, fitted human rig, imported creature clips.
+- Supplied trees, rocks and plants; mesh-derived first-person hands.
 - First-person arm/wrist sword arcs with contact timing and recovery, not idle wobble.
 - Four authored beginner encounters, wall-aware hits, finite Echo, safe village.
 - Contract objective → hunt → return → 12-coin/Trailkeeper completion reward.
 - Separate validated checkpoint, replay confirmation, optional judgment/rebirth.
 - Existing deterministic Faith/debt/body rules and earlier 2D/3D scenes preserved.
 
-These are stylized procedural puppets and a compact playable slice, not a finished
+This uses stylized supplied models and a compact playable slice, not a finished
 RPG, town simulation, mocap showcase, full inventory economy or open world.
 [Research, scope and acceptance criteria](docs/DEMO_DESIGN.md).
 
@@ -50,3 +51,11 @@ name but packages clean **Godot source**, not Android. Packaging excludes editor
 addons, tests, tooling, node_modules, caches and credentials. Engine CI uses the
 clean package for actual Godot 4.3 compile, physics, controls, life-loop and demo
 checks; Linux renderer checks are not a physical Windows playtest.
+
+## Supplied model replacement
+
+Characters, hands, enemies, trees, rocks and vegetation now use selected working
+copies from the `Added Models` upload. **No ZIP, sword or building asset is tracked
+in that upload**; those missing replacements cannot be swapped yet.
+[Exact replacement map, rigging method, source provenance and exceptions](docs/models/REPLACEMENT.md).
+Original upload licenses/credits still need preserving before public release.

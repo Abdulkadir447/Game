@@ -1,5 +1,9 @@
 # Edenvale — supplied model intake
 
+**Historical initial audit.** Selected models are now integrated; see
+[replacement status and remaining missing files](REPLACEMENT.md). The numerical
+source inventory below describes the unmodified upload, not the new working copies.
+
 Inspected branch `arena/af0fa675-game`, uploaded commit
 **`ea84f7591074111546ac52a497e27607aa1cbae1` — `Added Models`**.
 The Windows path provided by the user maps to the repository's **`models/`**

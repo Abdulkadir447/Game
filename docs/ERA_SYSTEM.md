@@ -132,3 +132,7 @@ synthetic approved fixtures; **no launch criteria/pressure defaults are adopted*
 Remaining user inputs: approve/revise the draft labels; supply achievement/peak
 criteria and pressure balance when ready; continue Sections **C–G**. The existing
 Faith prices/rubric, realistic-human assets and required hosted Judge remain open.
+
+Validated `5918038`: **76 Section B, 139 village, 73 era-foundation, 64 Product A,
+80 Python checks; 52 GDScripts / 0 broken**, plus retained gameplay regressions.
+[Engine evidence and exact limitations](validation/era-system/README.md).

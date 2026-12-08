@@ -1,0 +1,55 @@
+{
+  "tested_revision": "59180389055c994be2af3f1cfb4ba8efeea7b7e8",
+  "workflow_run_id": 48170742196,
+  "workflow_url": "https://github.com/Abdulkadir447/Game/actions/runs/48170742196",
+  "conclusion": "success",
+  "engine": "Godot 4.3 stable",
+  "jobs": {
+    "godot43": "success",
+    "blender43": "success"
+  },
+  "checks_passed": {
+    "python": 80,
+    "era_system_b": 76,
+    "era_foundation": 73,
+    "product_a": 64,
+    "village_demo": 139,
+    "forest_layout": 31,
+    "life_run": 56,
+    "courtyard": 30,
+    "combat_room": 37,
+    "prototype_loop": 51,
+    "refuge_3d": 50,
+    "desktop_controls": 16
+  },
+  "failures": 0,
+  "gdscript_compilation": {
+    "checked": 52,
+    "broken": 0
+  },
+  "pixel_effect_lifecycle_failures": 0,
+  "render_diagnostic": {
+    "backend": "software OpenGL under Xvfb",
+    "forest_trees": 1999,
+    "spatial_chunks": 69,
+    "mesh_batches": 136,
+    "frames": 40,
+    "milliseconds_per_frame": 896.6,
+    "target_pc_benchmark": false
+  },
+  "scope": {
+    "b_complete": false,
+    "era_ledger_default_village_loop": false,
+    "production_achievement_and_pressure_policy_configured": false,
+    "autonomous_civilisation": false,
+    "traversable_dimension_gates": false,
+    "active_pressure_checkpoint_integration": false,
+    "era_labels_approved": false,
+    "hosted_judge_implemented": false
+  },
+  "save_boundary": {
+    "foundation_schema": 2,
+    "schema1": "explicitly_refused_pending_migration",
+    "legacy_village": "unchanged"
+  }
+}

@@ -234,9 +234,9 @@ def view_arm(data, part):
             continue
         for i in face:
             x, y, z = sub(positions[i], origin)
-            verts.append((x * .887 + y * .461, z, -(x * .461 - y * .887)))
+            verts.append((x * .887 + y * .461, -z, -(x * .461 - y * .887)))
             x, y, z = normals[i]
-            norms.append((x * .887 + y * .461, z, -(x * .461 - y * .887)))
+            norms.append((x * .887 + y * .461, -z, -(x * .461 - y * .887)))
     assert len(verts) > 30
     b = Builder()
     attrs = {'POSITION': b.add(verts, 'VEC3', bounds=True), 'NORMAL': b.add(norms, 'VEC3')}

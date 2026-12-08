@@ -66,6 +66,20 @@ class SuppliedModelTests(unittest.TestCase):
         self.assertIn('SuppliedArt.FOREARM.instantiate()', source)
         self.assertIn('SuppliedArt.HAND.instantiate()', source)
 
+
+    def test_arm_coordinate_conversion_preserves_outward_winding(self):
+        for name in ['forearm', 'hand']:
+            doc, binary = PREPARE.decode((FOLDER / (name + '.glb')).read_bytes())
+            attributes = doc['meshes'][0]['primitives'][0]['attributes']
+            vertices = PREPARE.accessor(doc, binary, attributes['POSITION'])
+            normals = PREPARE.accessor(doc, binary, attributes['NORMAL'])
+            for i in range(0, len(vertices), 3):
+                u = PREPARE.sub(vertices[i + 1], vertices[i])
+                v = PREPARE.sub(vertices[i + 2], vertices[i])
+                cross = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])
+                dot = sum(cross[k] * sum(normals[j][k] for j in range(i, i+3)) for k in range(3))
+                self.assertGreaterEqual(dot, -1e-9, 'Coordinate conversion must not turn the arm inside-out')
+
     def test_only_curated_models_ship_not_raw_library(self):
         self.assertTrue((ROOT / 'models/.gdignore').exists())
         spec = importlib.util.spec_from_file_location('model_packager', ROOT / 'tools/package_android_project.py')

@@ -109,7 +109,7 @@
       "source": "models/Character Base by madtrollstudio - qbDLeTtb8K.glb",
       "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
       "source_sha256": "12aff74aa6272f35bd427253baf7661644521f7b24de1b45ec5586c24377e492",
-      "output_sha256": "eb6a6a66fc5879ccdd00a8a7ad10c25b6e24caff01497159c6fdc2aaa50861d2",
+      "output_sha256": "b48026cc1622827779a74124aae7cb7398273f2239d544ed225189c7ce418e37",
       "bytes": 11192,
       "operation": "extracted original arm surface / viewmodel coordinate conversion"
     },
@@ -118,7 +118,7 @@
       "source": "models/Character Base by madtrollstudio - qbDLeTtb8K.glb",
       "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
       "source_sha256": "12aff74aa6272f35bd427253baf7661644521f7b24de1b45ec5586c24377e492",
-      "output_sha256": "02be11caa12df681093f93beb090e3974f878afb09a904b2cbdfc05a24a489a2",
+      "output_sha256": "025db745600a044fc6e039ee3f64b5aca5dc177caca30ea866674cee39f539dc",
       "bytes": 6796,
       "operation": "extracted original arm surface / viewmodel coordinate conversion"
     }

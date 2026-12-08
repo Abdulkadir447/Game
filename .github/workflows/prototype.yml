@@ -71,28 +71,18 @@ jobs:
           import os
           from pathlib import Path
           root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          summaries = []
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
               for line in lines:
                   if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:']):
-                      print('::notice::' + path.name + ': ' + line.replace('%', '%25'))
+                      summaries.append(path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:
                   text = path.name + ': ' + ' | '.join(lines[i:i+5])
                   text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                   print('::error::' + text[:4000])
-          preview = root / 'refuge-3d.png'
-          if preview.exists():
-              from PIL import Image
-              from io import BytesIO
-              import base64
-              image = Image.open(preview).convert('RGB')
-              image.thumbnail((640, 360))
-              buffer = BytesIO()
-              image.save(buffer, format='JPEG', quality=78)
-              encoded = base64.b64encode(buffer.getvalue()).decode()
-              for i in range(0, len(encoded), 4096):
-                  print('::notice::3D_FRAME_%03d:%s' % (i // 4096, encoded[i:i+4096]))
+          print('::notice title=Engine validation summary::' + ' | '.join(summaries))
           PYLOG
       - name: Publish village screenshot for remote visual review
         if: always()
@@ -112,6 +102,11 @@ jobs:
                   encoded = base64.b64encode(out.getvalue()).decode()
                   if len(encoded) <= 27000:
                       break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
               assert len(encoded) <= 27000
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-village-%03d::%s' % (i // 3000, encoded[i:i+3000]))
@@ -134,6 +129,11 @@ jobs:
                   encoded = base64.b64encode(out.getvalue()).decode()
                   if len(encoded) <= 27000:
                       break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
               assert len(encoded) <= 27000
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-forest-%03d::%s' % (i // 3000, encoded[i:i+3000]))
@@ -146,20 +146,20 @@ jobs:
           from PIL import Image
           import os, io, base64
           folder = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
-          for name in ['resident', 'goblin']:
+          for name in ['resident', 'goblin', 'overview']:
               path = folder / ('demo-' + name + '.png')
               if not path.exists():
                   continue
               image = Image.open(path).convert('RGB')
-              image.thumbnail((512, 288))
+              image.thumbnail((480, 480) if name == 'overview' else (512, 288))
               for quality in [55, 40, 25]:
                   out = io.BytesIO()
                   image.save(out, format='JPEG', quality=quality)
                   encoded = base64.b64encode(out.getvalue()).decode()
-                  if len(encoded) <= 12000:
+                  if len(encoded) <= (24000 if name == 'overview' else 12000):
                       break
-              if len(encoded) > 12000:
-                  image.thumbnail((320, 180))
+              if len(encoded) > (24000 if name == 'overview' else 12000):
+                  image.thumbnail((360, 360) if name == 'overview' else (320, 180))
                   out = io.BytesIO()
                   image.save(out, format='JPEG', quality=35)
                   encoded = base64.b64encode(out.getvalue()).decode()

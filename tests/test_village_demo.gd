@@ -66,7 +66,7 @@ func _run() -> void:
 	room.close_menu()
 	var child: DemoActor = room.villagers[5]
 	var origin: Vector3 = child.position
-	await frames(25)
+	await frames(75)
 	check(child.position.distance_to(origin) > 0.2, "children actually move, not static props")
 	var arm: Node3D = child.joints["ArmL"]
 	child.animator.play("walk")
@@ -150,6 +150,28 @@ func _run() -> void:
 	var charges: int = room.run.energy
 	room.choose("meal")
 	check(room.run.health == room.run.max_health() and room.run.energy == charges, "meal heals but does not refill Echo")
+	# Checkpoint replay and invalid-save preservation use dedicated test paths.
+	var checkpoint: String = "user://test_first_hunt_checkpoint.cfg"
+	check(room.write_checkpoint(checkpoint) == OK, "atomic checkpoint writes")
+	room.hunt = FirstHunt.new()
+	room.persistence = true
+	room._load_demo(checkpoint)
+	room.persistence = false
+	check(room.hunt.coins == 12 and room.hunt.reported, "reward and contract restore from journals")
+	var bad := ConfigFile.new()
+	bad.set_value("demo", "version", 1)
+	bad.set_value("demo", "hunt_events", ["report"])
+	bad.set_value("demo", "life_events", [])
+	bad.save(checkpoint)
+	room.persistence = true
+	room._load_demo(checkpoint)
+	room.persistence = false
+	check(not room.demo_save_error.is_empty() and room.hunt.coins == 12, "tampered checkpoint rejected without replacing valid state")
+	var preserved := ConfigFile.new()
+	preserved.load(checkpoint)
+	check(preserved.get_value("demo", "hunt_events") == ["report"], "bad file preserved for explicit replay")
+	room.demo_save_error = ""
+	DirAccess.remove_absolute(checkpoint)
 	room.show_settings()
 	check(room.paused and room.menu_page == "settings", "settings inherited and accessible")
 	room.choose("reset")

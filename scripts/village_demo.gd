@@ -542,14 +542,21 @@ func pause_menu() -> void:
 func _save() -> void:
 	if not persistence or not demo_save_error.is_empty():
 		return
+	if write_checkpoint(DEMO_SAVE) != OK:
+		demo_save_error = "Checkpoint could not be saved. Progress is in memory for this session."
+
+
+func write_checkpoint(path: String) -> Error:
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
 	# Atomic replacement of a small checkpoint. Never touch older save paths.
-	var temporary: String = DEMO_SAVE + ".tmp"
-	if config.save(temporary) != OK or DirAccess.rename_absolute(temporary, DEMO_SAVE) != OK:
-		demo_save_error = "Checkpoint could not be saved. Progress is in memory for this session."
+	var temporary: String = path + ".tmp"
+	var error: Error = config.save(temporary)
+	if error != OK:
+		return error
+	return DirAccess.rename_absolute(temporary, path)
 
 
 func _load_demo(path: String = DEMO_SAVE) -> void:

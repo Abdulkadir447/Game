@@ -332,7 +332,13 @@ func show_menu(heading: String, text: String, choices: Array, page: String = "di
 		button.disabled = not bool(choice.get("enabled", true))
 		options.add_child(button)
 	if options.get_child_count() > 0:
-		options.get_child(0).grab_focus.call_deferred()
+		_focus_menu_button.call_deferred(options.get_child(0))
+
+
+func _focus_menu_button(button: Button) -> void:
+	# A second menu can replace this button before the deferred call runs.
+	if is_instance_valid(button) and button.is_inside_tree():
+		button.grab_focus()
 
 
 func close_menu() -> void:

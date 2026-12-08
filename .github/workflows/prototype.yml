@@ -94,6 +94,40 @@ jobs:
               for i in range(0, len(encoded), 4096):
                   print('::notice::3D_FRAME_%03d:%s' % (i // 4096, encoded[i:i+4096]))
           PYLOG
+      - name: Publish village screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-village.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((768, 432))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=78)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(encoded), 9000):
+                  print('::notice title=demo-village-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+          PYPREVIEW
+      - name: Publish forest screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-forest.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((768, 432))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=78)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(encoded), 9000):
+                  print('::notice title=demo-forest-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+          PYPREVIEW
       - name: Upload logs and phone-import project
         if: always()
         uses: actions/upload-artifact@v4
@@ -138,40 +172,6 @@ jobs:
           for name, entry in report['assets'].items():
               print('::notice::Blender prop %s: %d triangles, %d bytes' % (name, entry['triangles'], entry['bytes']))
           PYBLEND
-      - name: Publish village screenshot for remote visual review
-        if: always()
-        run: |
-          python3 - <<'PYPREVIEW'
-          from pathlib import Path
-          from PIL import Image
-          import os, io, base64
-          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-village.png'
-          if path.exists():
-              image = Image.open(path).convert('RGB')
-              image.thumbnail((768, 432))
-              out = io.BytesIO()
-              image.save(out, format='JPEG', quality=78)
-              encoded = base64.b64encode(out.getvalue()).decode()
-              for i in range(0, len(encoded), 9000):
-                  print('::notice title=demo-village-%03d::%s' % (i // 9000, encoded[i:i+9000]))
-          PYPREVIEW
-      - name: Publish forest screenshot for remote visual review
-        if: always()
-        run: |
-          python3 - <<'PYPREVIEW'
-          from pathlib import Path
-          from PIL import Image
-          import os, io, base64
-          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-forest.png'
-          if path.exists():
-              image = Image.open(path).convert('RGB')
-              image.thumbnail((768, 432))
-              out = io.BytesIO()
-              image.save(out, format='JPEG', quality=78)
-              encoded = base64.b64encode(out.getvalue()).decode()
-              for i in range(0, len(encoded), 9000):
-                  print('::notice title=demo-forest-%03d::%s' % (i // 9000, encoded[i:i+9000]))
-          PYPREVIEW
       - uses: actions/upload-artifact@v4
         with:
           name: blender-refuge-prop-kit

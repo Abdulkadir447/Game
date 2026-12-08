@@ -70,5 +70,6 @@ prototype, not a production infinite-memory database or autonomous society.
   is a confirmed future dependency, not a functioning feature today.
 - B–G, realistic human assets and approved launch luck/skill data remain required inputs.
 
-Engine/Python tests and real academy capture are recorded under
-`docs/validation/product-a/` when validation is complete.
+Validated revision `e234369`: **64 Product A domain checks, 132 village checks,
+73 era-foundation checks, 73 Python checks, 49 GDScripts / 0 broken**.
+[Engine evidence, actual academy image and limitations](validation/product-a/README.md).

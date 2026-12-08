@@ -20,7 +20,8 @@ func _run() -> void:
 	var shots: Array[Dictionary] = [
 		{"id": "village", "at": Vector3(0, 0.1, 14), "yaw": 0.0, "pitch": -0.04},
 		{"id": "forest", "at": Vector3(0, 0.1, -26), "yaw": 0.0, "pitch": -0.12},
-		{"id": "goblin", "at": Vector3(-2, 0.1, -54), "yaw": 0.35, "pitch": -0.12}
+		{"id": "goblin", "at": Vector3(-2, 0.1, -54), "yaw": 0.35, "pitch": -0.12},
+		{"id": "resident", "at": Vector3(2.4, 0.1, -10.7), "yaw": 0.0, "pitch": -0.08}
 	]
 	for shot: Dictionary in shots:
 		room.player.position = shot["at"]

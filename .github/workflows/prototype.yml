@@ -138,6 +138,35 @@ jobs:
               for i in range(0, len(encoded), 3000):
                   print('::notice title=demo-forest-%03d::%s' % (i // 3000, encoded[i:i+3000]))
           PYPREVIEW
+      - name: Publish supplied model closeups for review
+        if: always()
+        run: |
+          python3 - <<'PYCLOSEUP'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          folder = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          for name in ['resident', 'goblin']:
+              path = folder / ('demo-' + name + '.png')
+              if not path.exists():
+                  continue
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((512, 288))
+              for quality in [55, 40, 25]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 12000:
+                      break
+              if len(encoded) > 12000:
+                  image.thumbnail((320, 180))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 24000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-%s-%03d::%s' % (name, i // 3000, encoded[i:i+3000]))
+          PYCLOSEUP
       - name: Upload logs and phone-import project
         if: always()
         uses: actions/upload-artifact@v4

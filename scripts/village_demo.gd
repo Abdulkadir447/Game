@@ -16,11 +16,11 @@ const POINTS: Dictionary = {
 }
 const LINES: Dictionary = {
 	"Mira": "Mira / market keeper\n\nWelcome to Linden Vale. Imani needs a hand clearing the north trail. The slimes look harmless, but wait until they start hopping!\n\nNeed a rest? A warm meal restores health, not Echo charges.",
-	"Orin": "Orin / elder and former teacher\n\nWatch a goblin's shoulder. When its club rises, step back. Strike during its recovery.\n\nI've watched generations take that road. We remember what people did here, stranger. Not who their souls might have been.",
+	"Orin": "Orin / elder and former teacher\n\nWatch a orc's shoulder. When its club rises, step back. Strike during its recovery.\n\nI've watched generations take that road. We remember what people did here, stranger. Not who their souls might have been.",
 	"Tavi": "Tavi / woodworker\n\nThe little ones race around the square. They know not to cross the gate.\n\nTake a practice swing at the straw dummy before hunting. A missed swing still needs time to recover.",
 	"Nia": "Nia / child\n\nI'm winning our race! Ben says a slime could beat us. I think he's making that up. We stay inside the village fence.",
 	"Ben": "Ben / child\n\nOne day I'll see the old pass. Not today though. Granny says the village needs explorers who come home, too.",
-	"Edda": "Edda / elder gardener\n\nThose goblins keep trampling the forest herbs. Give them room when they wind up that club. A step backward is not a defeat.",
+	"Edda": "Edda / elder gardener\n\nThose orcs keep trampling the forest herbs. Give them room when they wind up that club. A step backward is not a defeat.",
 	"Sefu": "Sefu / farmer\n\nThese wheat rows won't harvest themselves. Clear the trail and we can take our goods to the next town again.",
 	"Lale": "Lale / villager\n\nI always stop by the well before the afternoon work. There's no hurry in the square."
 }
@@ -45,7 +45,7 @@ var demo_save_error: String = ""
 
 func _ready() -> void:
 	# Keep application/config name stable so existing user:// save folders remain reachable.
-	get_window().title = "Ash & Echo — The First Hunt Demo"
+	get_window().title = "Edenvale — The First Hunt"
 	get_tree().auto_accept_quit = false
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
@@ -61,7 +61,7 @@ func _ready() -> void:
 	if run.phase == "judgment":
 		judgment()
 	else:
-		show_menu("ASH & ECHO  /  THE FIRST HUNT", "A playable low-poly demo\n\nLinden Vale is alive: meet its villagers, take Imani's contract at the north gate, then hunt two slimes and two goblins in Bramblewood. Return to earn your first 12 coins.\n\nWASD move · mouse look · Space jump · E talk\nLeft mouse / J sword · Right mouse / K Echo\nEsc releases the mouse and opens Settings.\n\nYour blade is ready. The village is safe. This demo uses its own checkpoint; your older refuge save is untouched.", [{"id": "close", "text": "Enter Linden Vale"}, {"id": "settings", "text": "Settings / controls"}])
+		show_menu("EDENVALE  /  THE FIRST HUNT", "A playable low-poly demo\n\nLinden Vale is alive: meet its villagers, take Imani's contract at the north gate, then hunt two slimes and two orcs in Bramblewood. Return to earn your first 12 coins.\n\nWASD move · mouse look · Space jump · E talk\nLeft mouse / J sword · Right mouse / K Echo\nEsc releases the mouse and opens Settings.\n\nYour blade is ready. The village is safe. This demo uses its own checkpoint; your older refuge save is untouched.", [{"id": "close", "text": "Enter Linden Vale"}, {"id": "settings", "text": "Settings / controls"}])
 	_update_hud()
 
 
@@ -113,7 +113,7 @@ func _spawn_encounters() -> void:
 		enemy.position = definition["at"]
 		enemy.home = enemy.position
 		var slime: bool = definition["kind"] == "slime"
-		enemy.setup(definition["kind"], "Meadow slime" if slime else "Bramble goblin", Color("91b56a") if slime else Color("8b674a"))
+		enemy.setup(definition["kind"], "Meadow slime" if slime else "Bramble orc", Color("91b56a") if slime else Color("8b674a"))
 		enemy.health = 2 if slime else 3
 		enemies.append(enemy)
 
@@ -129,13 +129,13 @@ func _build_player() -> void:
 	arm_pivot = Node3D.new()
 	arm_pivot.name = "Arm"
 	blade.add_child(arm_pivot)
-	arm_pivot.position = Vector3(0.43, -0.48, -0.39)
-	block(arm_pivot, Vector3(0, -0.08, -0.13), Vector3(0.18, 0.18, 0.34), Color("59756c"))
+	arm_pivot.position = Vector3(0.43, -0.35, -0.45)
+	arm_pivot.add_child(SuppliedArt.FOREARM.instantiate())
 	hand_pivot = Node3D.new()
 	hand_pivot.name = "Wrist"
 	arm_pivot.add_child(hand_pivot)
 	hand_pivot.position = Vector3(0, -0.06, -0.32)
-	block(hand_pivot, Vector3.ZERO, Vector3(0.14, 0.15, 0.20), Color("bb8b65"))
+	hand_pivot.add_child(SuppliedArt.HAND.instantiate())
 	sword_pivot = Node3D.new()
 	sword_pivot.name = "Sword"
 	hand_pivot.add_child(sword_pivot)
@@ -149,30 +149,35 @@ func _build_player() -> void:
 	var left := Node3D.new()
 	left.name = "LeftHand"
 	blade.add_child(left)
-	left.position = Vector3(-0.32, -0.45, -0.48)
-	block(left, Vector3(0, 0, 0.12), Vector3(0.17, 0.17, 0.32), Color("59756c"))
-	block(left, Vector3.ZERO, Vector3(0.14, 0.12, 0.19), Color("bb8b65"))
+	left.position = Vector3(-0.32, -0.34, -0.48)
+	var left_arm: Node3D = SuppliedArt.FOREARM.instantiate() as Node3D
+	left_arm.scale.x = -1
+	left_arm.position.z = 0.28
+	left.add_child(left_arm)
+	var left_hand: Node3D = SuppliedArt.HAND.instantiate() as Node3D
+	left_hand.scale.x = -1
+	left.add_child(left_hand)
 	view_animator = AnimationPlayer.new()
 	blade.add_child(view_animator)
 	var library := AnimationLibrary.new()
 	var reset := Animation.new()
 	reset.length = 0.1
-	_view_track(reset, "Arm:position", [Vector3(0.43, -0.48, -0.39)], [0.0])
+	_view_track(reset, "Arm:position", [Vector3(0.43, -0.35, -0.45)], [0.0])
 	_view_track(reset, "Arm:rotation", [Vector3.ZERO], [0.0])
 	_view_track(reset, "Arm/Wrist:rotation", [Vector3.ZERO], [0.0])
-	_view_track(reset, "LeftHand:position", [Vector3(-0.32, -0.45, -0.48)], [0.0])
+	_view_track(reset, "LeftHand:position", [Vector3(-0.32, -0.34, -0.48)], [0.0])
 	library.add_animation("rest", reset)
 	for clip: String in ["slash", "backhand"]:
 		var animation := Animation.new()
 		animation.length = 0.68
 		var side: float = 1.0 if clip == "slash" else -1.0
 		_view_track(animation, "Arm:rotation", [Vector3.ZERO, Vector3(-0.4, -0.5 * side, 1.1 * side), Vector3(0.35, 0.8 * side, -0.8 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
-		_view_track(animation, "Arm:position", [Vector3(0.43, -0.48, -0.39), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.43, -0.48, -0.39)], [0.0, 0.20, 0.34, 0.68])
+		_view_track(animation, "Arm:position", [Vector3(0.43, -0.35, -0.45), Vector3(0.50, -0.10, -0.22), Vector3(-0.20, -0.30, -0.65), Vector3(0.43, -0.35, -0.45)], [0.0, 0.20, 0.34, 0.68])
 		_view_track(animation, "Arm/Wrist:rotation", [Vector3.ZERO, Vector3(-0.35, 0, -0.5 * side), Vector3(0.3, 0, 0.6 * side), Vector3.ZERO], [0.0, 0.20, 0.34, 0.68])
 		library.add_animation(clip, animation)
 	var echo := Animation.new()
 	echo.length = 0.6
-	_view_track(echo, "LeftHand:position", [Vector3(-0.32, -0.45, -0.48), Vector3(-0.20, -0.1, -0.75), Vector3(-0.32, -0.45, -0.48)], [0.0, 0.18, 0.6])
+	_view_track(echo, "LeftHand:position", [Vector3(-0.32, -0.34, -0.48), Vector3(-0.20, -0.1, -0.75), Vector3(-0.32, -0.34, -0.48)], [0.0, 0.18, 0.6])
 	library.add_animation("echo", echo)
 	view_animator.add_animation_library("", library)
 	view_animator.play("rest")
@@ -452,11 +457,11 @@ func use_nearest() -> void:
 		if hunt.reported:
 			show_menu("Imani / the trail is safe", "Twelve coins, honestly earned. You've seen the core of this demo: a living village, readable combat, a hunt, and a return home.\n\nThe old pass stays closed for now. You can keep exploring, or start a fresh demo from the pause menu.", [back])
 		elif hunt.complete() and hunt.accepted:
-			show_menu("Imani / welcome home", "Two slimes and two goblins cleared. Not a scratch on the village.\n\nReport your success to receive 12 coins and the Trailkeeper badge. These are demo rewards, not Faith.", [{"id": "report_hunt", "text": "Complete contract / claim reward"}, back])
+			show_menu("Imani / welcome home", "Two slimes and two orcs cleared. Not a scratch on the village.\n\nReport your success to receive 12 coins and the Trailkeeper badge. These are demo rewards, not Faith.", [{"id": "report_hunt", "text": "Complete contract / claim reward"}, back])
 		else:
-			show_menu("THE FIRST HUNT", "Ranger Imani\n\nSlimes have spread onto the trail, and two goblins are raiding the herb clearings beyond. Clear the four marked encounters, then return here.\n\nTry the straw dummy first. Sword has wind-up and recovery. Watch enemy tells, keep moving, and use Echo when surrounded. Monsters will not pursue you through the village gate.\n\nReward: 12 coins and a Trailkeeper badge.", [{"id": "accept_hunt", "text": "Accept the beginner contract" if not hunt.accepted else "Continue the hunt"}, back])
+			show_menu("THE FIRST HUNT", "Ranger Imani\n\nSlimes have spread onto the trail, and two orcs are raiding the herb clearings beyond. Clear the four marked encounters, then return here.\n\nTry the straw dummy first. Sword has wind-up and recovery. Watch enemy tells, keep moving, and use Echo when surrounded. Monsters will not pursue you through the village gate.\n\nReward: 12 coins and a Trailkeeper badge.", [{"id": "accept_hunt", "text": "Accept the beginner contract" if not hunt.accepted else "Continue the hunt"}, back])
 	elif id == "Shrine":
-		show_menu("The village shrine", "An optional glimpse of Ash & Echo's life loop: the world remembers deeds, not souls. Ending a life leads to judgment. Faith alone determines which body is affordable; unused positive Faith expires and debt carries.\n\nHunt coins do not purchase bodies. Your contract and cleared trail survive this choice.", [{"id": "die", "text": "End this life / face judgment"}, back])
+		show_menu("The village shrine", "An optional glimpse of Edenvale's life loop: the world remembers deeds, not souls. Ending a life leads to judgment. Faith alone determines which body is affordable; unused positive Faith expires and debt carries.\n\nHunt coins do not purchase bodies. Your contract and cleared trail survive this choice.", [{"id": "die", "text": "End this life / face judgment"}, back])
 	elif LINES.has(id):
 		var choices: Array = [back]
 		if id == "Mira":
@@ -501,7 +506,7 @@ func choose(id: String) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(objective_label):
 		return
-	status.text = "  ASH & ECHO  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life]
+	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life]
 	objective_label.text = hunt.objective()
 	var region: String = "LINDEN VALE\nSafe village" if player.position.z > -21 else "BRAMBLEWOOD\nBeginner hunting grounds"
 	region_label.text = region

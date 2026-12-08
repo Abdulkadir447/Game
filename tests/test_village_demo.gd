@@ -57,7 +57,7 @@ func _run() -> void:
 		if actor.kind == "elder":
 			elders += 1
 		for clip: String in ["idle", "walk", "attack", "hit", "defeat"]:
-			check(actor.animator.has_animation(clip), actor.actor_name + " has joint clip " + clip)
+			check(actor.animator.has_animation("edenvale/" + clip), actor.actor_name + " has joint clip " + clip)
 	check(children == 2 and elders == 2, "children and elders represented")
 	check(room.enemies.size() == 4, "four authored beginner encounters")
 	check(room.run.armed and room.run.score == 0, "starter blade without unearned Faith")
@@ -68,12 +68,15 @@ func _run() -> void:
 	var origin: Vector3 = child.position
 	await frames(75)
 	check(child.position.distance_to(origin) > 0.2, "children actually move, not static props")
-	var arm: Node3D = child.joints["ArmL"]
-	child.animator.play("walk")
+	check(child.skeleton != null and child.skeleton.get_bone_count() == 15, "supplied human has a real fitted skeleton")
+	var bone: int = child.skeleton.find_bone("UpperArmL")
+	child.animator.play("edenvale/walk")
 	child.animator.seek(0.25, true)
-	var first_rotation: Vector3 = arm.rotation
-	child.animator.seek(0.5, true)
-	check(first_rotation.distance_to(arm.rotation) > 0.1, "walk clip changes articulated arm joint")
+	child.animator.advance(0)
+	var first_rotation: Quaternion = child.skeleton.get_bone_pose_rotation(bone)
+	child.animator.seek(0.75, true)
+	child.animator.advance(0)
+	check(first_rotation.angle_to(child.skeleton.get_bone_pose_rotation(bone)) > 0.1, "walk clip changes skinned arm bone")
 	room.pause_menu()
 	origin = child.position
 	await frames(10)

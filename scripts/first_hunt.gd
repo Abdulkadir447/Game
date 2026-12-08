@@ -48,7 +48,7 @@ func objective() -> String:
 		return "THE FIRST HUNT\nSpeak to Ranger Imani at the north gate [E]."
 	if complete():
 		return "RETURN TO IMANI\nThe forest trail is clear. Claim your reward at the gate."
-	return "BRAMBLEWOOD CONTRACT  /  %d of 4\nFollow the north trail. Slimes first; goblins deeper in." % defeated.size()
+	return "BRAMBLEWOOD CONTRACT  /  %d of 4\nFollow the north trail. Slimes first; orcs deeper in." % defeated.size()
 
 
 static func from_events(events: Variant) -> FirstHunt:

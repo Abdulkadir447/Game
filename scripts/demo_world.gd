@@ -1,6 +1,6 @@
 class_name DemoWorld
 extends RefCounted
-## Authored, reproducible environment. All geometry/materials original to this demo.
+## Authored layout with selected supplied trees, rocks and vegetation. Original architecture retained.
 var root: Node3D
 var palette: Dictionary = {}
 var rng := RandomNumberGenerator.new()
@@ -232,55 +232,35 @@ func market(at: Vector3) -> void:
 
 
 func tree(at: Vector3, size: float, pine: bool) -> void:
-	var node := Node3D.new()
+	var node: Node3D = SuppliedArt.fit(SuppliedArt.PINE if pine else SuppliedArt.TREE, 6.5 * size)
 	node.position = at
-	node.scale = Vector3.ONE * size
 	root.add_child(node)
-	cylinder(node, Vector3(0, 2.3, 0), 0.34, 4.6, WOOD, 0.20)
+	# Retain simple static collision at a readable width, not expensive leaf trimeshes.
 	var body := StaticBody3D.new()
 	var collider := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
-	shape.radius = 0.35
-	shape.height = 4.6
+	shape.radius = 0.35 * size
+	shape.height = 4.6 * size
 	collider.shape = shape
-	collider.position.y = 2.3
+	collider.position = at + Vector3(0, shape.height * 0.5, 0)
 	body.add_child(collider)
-	node.add_child(body)
-	if pine:
-		for i in range(3):
-			cylinder(node, Vector3(0, 3.5 + i * 1.4, 0), 2.1 - i * 0.38, 3.0, Color("3e6650").lightened(i * 0.04), 0.05)
-	else:
-		for i in range(3):
-			var sphere := SphereMesh.new()
-			sphere.radius = 2.2 - i * 0.3
-			sphere.height = 3.8 - i * 0.3
-			sphere.radial_segments = 7
-			sphere.rings = 3
-			mesh_at(node, sphere, Vector3((i - 1) * 1.1, 5.2 + (1 if i == 1 else 0), 0), Color("557e4d").lightened(i * 0.035))
+	root.add_child(body)
 
 
 func rock(at: Vector3, size: float) -> void:
-	var sphere := SphereMesh.new()
-	sphere.radius = size
-	sphere.height = size * 1.4
-	sphere.radial_segments = 5
-	sphere.rings = 2
-	mesh_at(root, sphere, at + Vector3(0, size * 0.3, 0), STONE)
+	var node: Node3D = SuppliedArt.fit(SuppliedArt.ROCK if size > 0.7 else SuppliedArt.PEBBLE, size * 1.4)
+	node.position = at
+	root.add_child(node)
 
 
 func grass() -> void:
-	var multi := MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	var shape := PrismMesh.new()
-	shape.size = Vector3(0.24, 0.40, 0.15)
-	multi.mesh = shape
-	multi.instance_count = 650
-	for i in range(650):
-		var at := Vector3(rng.randf_range(-42, 42), 0.16, rng.randf_range(-100, 29))
-		if absf(at.x) < 6 or (at.z > -20 and absf(at.x) < 27):
-			at.y = -3
-		multi.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)), at))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = multi
-	node.material_override = mat(Color("97a66b"))
-	root.add_child(node)
+	# Selected authored vegetation, not the whole source pack. Keep the path/clearings open.
+	for i in range(120):
+		var at := Vector3(rng.randf_range(-38, 38), 0, rng.randf_range(-100, 26))
+		if absf(at.x) < 7 or _near_encounter(at) or (at.z > -20 and absf(at.x) < 27):
+			continue
+		var choices: Array[PackedScene] = [SuppliedArt.GRASS, SuppliedArt.FERN, SuppliedArt.BUSH, SuppliedArt.MUSHROOM]
+		var node: Node3D = SuppliedArt.fit(choices[i % choices.size()], 0.25 if i % 4 == 3 else rng.randf_range(0.4, 0.8))
+		node.position = at
+		node.rotation.y = rng.randf_range(0, TAU)
+		root.add_child(node)

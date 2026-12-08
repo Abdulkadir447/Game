@@ -1,4 +1,4 @@
-# Ash & Echo — The First Hunt (playable 3D demo)
+# Edenvale — The First Hunt (playable 3D demo)
 
 The earlier 3D prototype has grown into **Linden Vale village + Bramblewood**.
 Default scene: `scenes/VillageDemo.tscn`, Godot **4.3 Compatibility**, first-person
@@ -13,7 +13,7 @@ is in [Refuge prototype](REFUGE_PROTOTYPE.md).
 3. Choose **Enter Linden Vale**. Walk north along the central path.
 4. Talk to **Ranger Imani** near the timber gate with **E** and accept the contract.
 5. Optionally try the straw dummy west of the gate. Walk into Bramblewood.
-6. Clear **two slimes**, then **two goblins**, along the main trail. Watch enemy
+6. Clear **two slimes**, then **two orcs**, along the main trail. Watch enemy
    wind-up and step back; strike while they recover. Don't just hold the button.
 7. Return to Imani and claim **12 coins + Trailkeeper**. The explicit demo-complete
    screen ends the contract; you can continue exploring or replay from pause.
@@ -44,7 +44,7 @@ save independently. Losing focus pauses. There is no forced camera bob/shake.
 - Meet **Orin and Edda**, the elders, plus Mira, Tavi, Sefu and Lale.
 - Talk to **Mira** for a free meal when hurt. Meals restore health, not Echo charges.
 - Study with **Orin** for the existing once-per-era +2 Faith.
-- Watch the goblin's club rise; move out of its reach before contact.
+- Watch the orc's club rise; move out of its reach before contact.
 - Use finite Echo to interrupt several monsters. Damage cannot pass through walls.
 - Visit the optional village **shrine** for judgment and rebirth. Deeds persist;
   NPCs do not recognize the new body as the same soul. Coins are not Faith.
@@ -63,8 +63,9 @@ existing separate file. Godot's user-data folder is OS-specific.
 
 ## Honest limits
 
-Original stylized low-poly articulated puppet animation, not photorealistic or
-motion-captured/skinned characters. Nine residents follow simple authored roles
+Supplied stylized low-poly skinned characters, not photorealistic or
+motion-captured humans. The human base uses a new fitted rig; creatures retain
+their supplied motions. See [replacement details](models/REPLACEMENT.md). Nine residents follow simple authored roles
 and routes, not a simulated town economy. Four authored beginner encounters,
 no respawning farm, no loot inventory/shop/crafting, house interiors, multiplayer,
 voice acting or future region. Demo coins/badge are a completion reward only.

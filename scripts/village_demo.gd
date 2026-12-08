@@ -44,6 +44,8 @@ var demo_save_error: String = ""
 
 
 func _ready() -> void:
+	# Keep application/config name stable so existing user:// save folders remain reachable.
+	get_window().title = "Ash & Echo — The First Hunt Demo"
 	get_tree().auto_accept_quit = false
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL

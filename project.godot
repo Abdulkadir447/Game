@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Ash & Echo — The First Hunt Demo"
+config/name="Ash & Echo — 3D Prototype"
 config/description="A living village, a forest trail and your first hunt. An offline first-person low-poly demo."
 run/max_fps=60
 run/main_scene="res://scenes/VillageDemo.tscn"

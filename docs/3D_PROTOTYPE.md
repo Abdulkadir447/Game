@@ -56,7 +56,9 @@ save independently. Losing focus pauses. There is no forced camera bob/shake.
 Loading returns you to the village. Cleared encounters and reward persist;
 position, enemy partial health and NPC route timing do not. Bad checkpoints are
 preserved with a warning until you explicitly choose **Replay demo → confirm**.
-Old refuge `ash_echo_3d_v1.cfg` and 2D saves are not touched. Settings retain their
+The internal project name stays unchanged to preserve Godot's user-data folder;
+the window displays the new demo title. Old refuge `ash_echo_3d_v1.cfg` and 2D saves
+are not touched. Settings retain their
 existing separate file. Godot's user-data folder is OS-specific.
 
 ## Honest limits

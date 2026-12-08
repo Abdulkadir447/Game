@@ -252,6 +252,16 @@ func _run() -> void:
 	check(room.hunt.coins == 0 and room.hunt.defeated.is_empty() and room.enemies.size() == 4, "explicit replay resets demo encounters")
 	check(room.run.phase == "alive" and room.run.armed, "replay starts a fresh playable body")
 	check(room.academy_start.role.is_empty() and room.player.position.z > 25, "fresh replay returns to academy with fresh role selection")
+	# Exercise actual UI rebirth, not only the separate domain fixture.
+	room.choose("start_role:hero")
+	room.choose("die")
+	check(room.run.phase == "judgment" and room.title.text.contains("LEGACY"), "offline preview is explicitly labelled legacy")
+	var prior_era: int = room.run.era
+	room.choose("body:wanderer")
+	check(room.run.life == 2 and room.run.era == prior_era, "actual same-era new body is born")
+	check(room.academy_start.body_number == 2 and room.academy_start.role.is_empty() and room.title.text.contains("CHOOSE"), "new body gets fresh role UI and academy metadata")
+	room.choose("start_role:villain")
+	check(room.academy_start.role == "villain" and room.population.report()["authored"] == 9, "same-era role changes without resetting residents")
 	room.queue_free()
 	await frames(5)
 	root.get_node("AudioManager").stop_all()

@@ -1,0 +1,83 @@
+{
+  "source_revision": "dc667cce6f146db99720e099975117f581f26fb5",
+  "tested_revision": "7ea869f2aa6b87e1ac688fcab9953c8ba34cea41",
+  "run_url": "https://github.com/Abdulkadir447/Game/actions/runs/48023388992",
+  "result": "success",
+  "intake": {
+    "archives": 8,
+    "members": 433,
+    "crc": "all passed",
+    "license_files_found": 0,
+    "selected_new_glbs": 9,
+    "selected_new_bytes": 1249008,
+    "total_curated_glbs": 22,
+    "raw_uploads_preserved_in_git": true
+  },
+  "placements": {
+    "cottages": 12,
+    "well": 1,
+    "market": 1,
+    "benches": 2,
+    "cart": 1,
+    "barrels": 3,
+    "crates": 3,
+    "supplied_sword": 1,
+    "forest_trees": 2014,
+    "forest_chunks": 69,
+    "forest_mesh_batches": 134
+  },
+  "tests": {
+    "python": 64,
+    "village_demo": 113,
+    "forest_layout": 31,
+    "compiled_scripts": 43,
+    "broken_scripts": 0,
+    "life_run": 56,
+    "courtyard": 30,
+    "refuge_3d": 50,
+    "desktop_controls": 16,
+    "prototype_loop": 51,
+    "combat_room": 37,
+    "pixel_effect_failures": 0
+  },
+  "performance": {
+    "renderer": "Godot 4.3 Compatibility software OpenGL on CI",
+    "static_rendered_frames": 40,
+    "mean_frame_ms": 920.9,
+    "target_pc_tested": false,
+    "limitation": "Slow software renderer; no GPU FPS or isolated speedup claim."
+  },
+  "captures": {
+    "files": [
+      "village.jpg",
+      "forest.jpg",
+      "resident.jpg",
+      "goblin.jpg",
+      "overview.jpg"
+    ],
+    "method": "Real Godot engine, visually inspected; reduced/compressed JPEG review transport, not generated mockups.",
+    "original_first_person_size": [
+      1280,
+      720
+    ],
+    "original_overview_size": [
+      960,
+      960
+    ]
+  },
+  "package": {
+    "path": "exports/Edenvale-ArchiveModels-Demo.zip",
+    "type": "Godot 4.3 source ZIP, not EXE/APK",
+    "files": 146,
+    "glbs": 22,
+    "bytes": 10371010,
+    "sha256": "f35d73e134be1933d4505288cb9f369928e31476c73e05df7184f7aa5295b3c4",
+    "raw_archives_included": false
+  },
+  "limits": [
+    "Unknown source licensing; no CC0 claim for supplied models.",
+    "No house interiors, wildlife AI or new dungeon/monster encounters.",
+    "Original authored terrain/fences/shrine/dummy/signs/UI/effects retained.",
+    "PC first-person controls, combat timing, Faith, quests and save paths unchanged."
+  ]
+}

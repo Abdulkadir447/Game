@@ -43,7 +43,9 @@ Embedded material names are not proof of a license. No external code was execute
 Only **nine** new GLB working copies under `assets/models/archive/` enter gameplay,
 bringing the selected model count to 22. `PROVENANCE.json` records original archive
 member and output hashes. The full ~144 MB compressed upload is not copied into
-the runtime, nor cherry-picked into this session's working branch.
+the runtime. The user's later merge brought the original ZIPs and loose models
+into this branch's Git history unchanged; raw files remain isolated from import
+and are not duplicated in the clean gameplay package.
 
 Recreate locally from the pinned source objects:
 

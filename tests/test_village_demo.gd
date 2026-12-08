@@ -254,7 +254,25 @@ func _run() -> void:
 	check(room.academy_start.role.is_empty() and room.player.position.z > 25, "fresh replay returns to academy with fresh role selection")
 	# Exercise actual UI rebirth, not only the separate domain fixture.
 	room.choose("start_role:hero")
+	# TEST-ONLY trusted achievement adapter; ordinary contract never triggers it.
+	var era := EraLedger.new({}, {}, {"approved": true, "version": "TEST-village-B", "criteria": {"power": {"scope": "humanity", "required_fact_kinds": ["TEST-power"]}}})
+	era.begin_first_life("hero", "TEST-definition")
+	era.record_world_fact("TEST-fact", "TEST-power", "humanity", {})
+	era.certify_major_achievement("TEST-achievement", "body_1", "player", "power", ["TEST-fact"])
+	var pressure: Dictionary = {"approved": true, "version": "TEST-village-B", "interval_seconds": 10, "approach_radius": 3, "flank_tolerance": 0.5, "attack_gap_seconds": 1, "initial_attackers": 2, "attackers_per_step": 1, "max_attackers": 4, "max_steps": 4, "max_concurrent_attacks": 2}
+	check(not room.activate_achievement_pressure(era, "unknown", pressure), "dialogue or missing achievement cannot activate pressure")
+	check(not room.activate_achievement_pressure(era, "TEST-achievement", {}), "no invented pressure defaults in scene")
+	check(room.activate_achievement_pressure(era, "TEST-achievement", pressure), "trusted certified achievement can activate encounter adapter")
+	room.paused = true
+	room._refresh_ambush(5)
+	check(room.ambush_director.status()["elapsed"] == 0, "pause freezes pressure clock")
+	room.paused = false
+	var pressure_health: int = room.run.health
+	room._refresh_ambush(25)
+	check(room.ambush_director.status()["desired_participants"] == 4 and room.run.health == pressure_health, "pressure rises without forced damage or death")
+	check(room._ambush_goals.is_empty(), "academy safe zone excludes ambush goals")
 	room.choose("die")
+	check(not room.ambush_director.status()["active"], "judgment stops pressure for old body")
 	check(room.run.phase == "judgment" and room.title.text.contains("LEGACY"), "offline preview is explicitly labelled legacy")
 	var prior_era: int = room.run.era
 	room.choose("body:wanderer")

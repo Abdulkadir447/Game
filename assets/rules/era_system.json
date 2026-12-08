@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "version": "edenvale-section-b-1",
+  "status": "partial_foundation_not_live_era_simulation",
+  "decisions": {
+    "initial_era": "primordial",
+    "presentation": "PG",
+    "world_era_gate": "qualifying_player_or_npc_achievement_then_current_player_body_death",
+    "death_without_achievement": "same_era_new_body",
+    "next_era_direct_selection": false,
+    "indirect_influence": true,
+    "discovery": "fully_emergent_from_world_player_npc_events",
+    "hostility": "tactical_encounter_director_not_live_ml",
+    "forced_death": false,
+    "npc_soul_recognition": false,
+    "dimension_peak": "opens_gates_for_continuation",
+    "draft_era_labels": "docs/ERA_SYSTEM.md#proposed-era-labels--draft-not-canon",
+    "draft_era_labels_approved": false
+  },
+  "production_enabled": {
+    "era_ledger_in_village": false,
+    "achievement_policy": false,
+    "ambush_pressure": false,
+    "autonomous_civilisation": false,
+    "traversable_dimensions": false
+  },
+  "unconfigured": {
+    "achievement_policy": null,
+    "dimension_peak_policy": null,
+    "pressure_policy": null,
+    "approved_era_labels": null
+  },
+  "save": {
+    "foundation_schema": 2,
+    "foundation_schema_1": "refuse_requires_explicit_migration",
+    "legacy_village_checkpoint": "unchanged"
+  }
+}

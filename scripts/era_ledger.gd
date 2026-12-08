@@ -4,6 +4,9 @@ extends RefCounted
 ## Rules/catalogue are trusted approved inputs, frozen before the first life.
 var _rubric: Dictionary
 var _catalogue: Dictionary
+var _era_policy: Dictionary
+var _progression: EraProgression
+var _last_transition: Dictionary = {}
 var _events: Array[Dictionary] = []
 var _world_eras: Array[String] = ["primordial"]
 var _phase: String = "not_started"
@@ -19,13 +22,15 @@ var _spent: int = 0
 var _bought: Array[String] = []
 
 
-func _init(approved_rubric: Dictionary = {}, approved_catalogue: Dictionary = {}) -> void:
+func _init(approved_rubric: Dictionary = {}, approved_catalogue: Dictionary = {}, approved_era_policy: Dictionary = {}) -> void:
 	_rubric = approved_rubric.duplicate(true)
 	_catalogue = approved_catalogue.duplicate(true)
+	_era_policy = approved_era_policy.duplicate(true)
+	_progression = EraProgression.new(_era_policy)
 
 
 func status() -> Dictionary:
-	return {"phase": _phase, "body_id": _body, "role": _role, "world_era": _world_eras.back(), "body_era": _life_era, "debt": _debt, "pending_debt": mini(0, _debt + _award), "award": _award, "spent": _spent, "spendable": maxi(0, _debt + _award - _spent), "purchased": _bought.duplicate(), "event_count": _events.size()}
+	return {"phase": _phase, "body_id": _body, "role": _role, "world_era": _world_eras.back(), "body_era": _life_era, "debt": _debt, "pending_debt": mini(0, _debt + _award), "award": _award, "spent": _spent, "spendable": maxi(0, _debt + _award - _spent), "purchased": _bought.duplicate(), "event_count": _events.size(), "progression": _progression.status(), "last_transition": _last_transition.duplicate(true)}
 
 
 func records() -> Array[Dictionary]:
@@ -57,13 +62,22 @@ func _birth(role: String, definition_id: String, body_item: String) -> void:
 	_spent = 0
 
 
-func advance_world(next_era: String, cause: String) -> bool:
-	# This records an authoritative world-simulation decision, not an LLM invention.
-	# No full era order or advancement trigger is invented here.
-	if next_era.is_empty() or next_era in _world_eras or cause.is_empty():
+func record_world_fact(id: String, kind: String, scope: String, details: Dictionary, public: bool = true) -> bool:
+	# Trusted world-simulation input. Player/NPC speech cannot invoke or certify it.
+	if not _json_value(details):
 		return false
-	_world_eras.append(next_era)
-	_append("world_advance", {"era": next_era, "cause": cause})
+	if not _progression.record_fact(id, kind, scope, details, public, _world_eras.back(), _events.size() + 1):
+		return false
+	_append("world_fact", {"fact_id": id, "fact_kind": kind, "scope": scope, "details": details.duplicate(true), "public": public})
+	return true
+
+
+func certify_major_achievement(id: String, achiever_id: String, achiever_kind: String, category: String, evidence: Array[String]) -> bool:
+	if achiever_kind == "player" and (_phase != "alive" or achiever_id != _body):
+		return false
+	if not _progression.certify(id, achiever_id, achiever_kind, category, evidence, _world_eras.back(), _events.size() + 1):
+		return false
+	_append("major_achievement", {"certificate": _progression.certificate(id), "era_policy_hash": _progression.policy_hash()})
 	return true
 
 
@@ -88,6 +102,13 @@ func die(cause: String) -> bool:
 	_append("death", {"body_id": _body, "cause": cause, "era": _world_eras.back()})
 	_death_end = _events.size()
 	_phase = "awaiting_judge"
+	# An NPC can prepare this while the player waits; it cannot turn while alive.
+	# A posthumous achievement cannot consume this already-recorded death.
+	var transition: Dictionary = _progression.transition_on_player_death(_world_eras.back(), _death_end, _world_eras.size() + 1)
+	if not transition.is_empty():
+		_world_eras.append(transition["era"])
+		_last_transition = transition.duplicate(true)
+		_append("world_advance", transition)
 	return true
 
 
@@ -137,6 +158,10 @@ func reincarnate(role: String, approved_definition_id: String, purchased_body: S
 	return true
 
 
+func achievement_certificate(id: String) -> Dictionary:
+	return _progression.certificate(id)
+
+
 func public_world_history() -> Array[Dictionary]:
 	# Never expose the full player lifecycle/receipt or cross-body links to NPCs.
 	# A future NPC memory adapter must scope these public facts further by witnesses.
@@ -144,9 +169,9 @@ func public_world_history() -> Array[Dictionary]:
 	for event: Dictionary in _events:
 		var kind: String = event["kind"]
 		var data: Dictionary = event["data"]
-		if kind in ["action", "conversation"] and data.get("public") == true:
+		if kind in ["action", "conversation", "world_fact"] and data.get("public") == true:
 			result.append({"id": event["id"], "kind": kind, "data": data.duplicate(true)})
-		elif kind in ["world_advance", "death"]:
+		elif kind in ["world_advance", "death", "major_achievement"]:
 			result.append({"id": event["id"], "kind": kind, "data": data.duplicate(true)})
 	return result
 
@@ -206,7 +231,7 @@ func restore(input: Variant) -> bool:
 	for i in range(_events.size()):
 		if canonical(input[i]) != canonical(_events[i]):
 			return false
-	var candidate := EraLedger.new(_rubric, _catalogue)
+	var candidate := EraLedger.new(_rubric, _catalogue, _era_policy)
 	var cursor: int = 0
 	while cursor < input.size():
 		var event: Variant = input[cursor]
@@ -222,8 +247,21 @@ func restore(input: Variant) -> bool:
 					return false
 				if not candidate.begin_first_life(data["role"], data["definition_id"]):
 					return false
-			"world_advance":
-				if not _strings(data, ["era", "cause"]) or not candidate.advance_world(data["era"], data["cause"]):
+			"world_fact":
+				if not _strings(data, ["fact_id", "fact_kind", "scope"]) or not data.get("details") is Dictionary or not data.get("public") is bool:
+					return false
+				if not candidate.record_world_fact(data["fact_id"], data["fact_kind"], data["scope"], data["details"], data["public"]):
+					return false
+			"major_achievement":
+				var certificate: Variant = data.get("certificate")
+				if not certificate is Dictionary or not _strings(certificate, ["id", "achiever_id", "achiever_kind", "category"]) or not certificate.get("evidence") is Array:
+					return false
+				var evidence: Array[String] = []
+				for id: Variant in certificate["evidence"]:
+					if not id is String:
+						return false
+					evidence.append(id)
+				if not candidate.certify_major_achievement(certificate["id"], certificate["achiever_id"], certificate["achiever_kind"], certificate["category"], evidence):
 					return false
 			"action":
 				if not _strings(data, ["action_id"]) or not data.get("facts") is Dictionary or not data.get("public") is bool:
@@ -275,6 +313,8 @@ static func _strings(data: Dictionary, keys: Array[String]) -> bool:
 func _adopt(other: EraLedger) -> void:
 	_events = other._events.duplicate(true)
 	_world_eras = other._world_eras.duplicate()
+	_progression = other._progression
+	_last_transition = other._last_transition.duplicate(true)
 	_phase = other._phase
 	_body = other._body
 	_role = other._role
@@ -292,7 +332,7 @@ func save_to(path: String) -> Error:
 	var file: FileAccess = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify({"schema": 1, "events": _events}))
+	file.store_string(JSON.stringify({"schema": 2, "era_policy_hash": _progression.policy_hash(), "events": _events}))
 	file.flush()
 	var error: Error = file.get_error()
 	file.close()
@@ -309,6 +349,6 @@ func load_from(path: String) -> bool:
 	if parser.parse(file.get_as_text()) != OK:
 		return false
 	var data: Variant = parser.data
-	if not data is Dictionary or data.get("schema") != 1:
+	if not data is Dictionary or data.get("schema") != 2 or data.get("era_policy_hash") != _progression.policy_hash():
 		return false
 	return restore(data.get("events"))

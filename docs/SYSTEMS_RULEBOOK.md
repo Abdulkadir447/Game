@@ -16,12 +16,13 @@ traits, powers, era names or advancement thresholds are invented here.
 
 1. **Two currencies:** normal coins exist in the world. Faith is the player's
    death/reincarnation currency. The current 12-coin contract need not be removed.
-2. **Global era wins:** if the old era has ended, a new body enters the world's
-   current era even without the player's personal major achievement. If the world
-   has not advanced, death returns the player to that same era. A living body is
-   never replaced just because civilisation advances; death is still the doorway.
-   Major achievements can influence the world but are not the sole possible source
-   of advancement. Exact triggers/time/era order are still undefined.
+2. **Section B death gate (revised):** a qualifying player **or NPC** achievement
+   prepares advancement, but **the entire world's era waits for the current
+   player's body to die**. Death without achievement means same-era rebirth.
+   NPC/world events may continue while the player waits; no extra era can advance
+   during Judge delay without another living body and its later death. A new body
+   enters the resulting current era. Research/actions may indirectly shape it;
+   direct next-era selection is forbidden. See [Section B](ERA_SYSTEM.md).
 3. **Judge provider:** the user wants a free OpenRouter model to act as an outside
    observer. “Third person” describes its judging position, **not the game camera**.
    The selected model, rubric, trait-vs-role conflict rule and network setup are
@@ -58,8 +59,9 @@ The loop has no terminal “you won” flag. Personal knowledge is a design carr
 requirement; exactly which learned abilities need a Faith purchase is unresolved.
 Threat timers, offline/world clock progression, achievement taxonomy and transition
 triggers are not fabricated from event counts. Events have ordering, not invented
-hours of survival. No achievement/world-tick generator or actual threat escalation
-is implemented in this first foundation.
+hours of survival. The Section B foundation now validates injected achievement evidence and has an
+opt-in bounded tactical director. No autonomous achievement/world-tick generator
+or approved production threat curve exists; the default village does not enable it.
 
 ### 3. Faith and ordinary money
 
@@ -156,14 +158,17 @@ steps; nonempty definition IDs in the domain API are not proof that AI review ex
 
 ### 8. Era ladder
 
-Confirmed endpoints/themes: primordial human enslavement; civilisations developing
-technology and magic; modern terrestrial ceiling; dimensional gates; other worlds.
-The **actual intermediate list/order is not supplied**. Only primordial is named
-as the initial domain era. Foundation transitions accept authoritative new era IDs;
-no intermediate eras or progression thresholds are silently invented.
-A world simulation must decide when advancement occurs; an LLM cannot mint an era
-by writing it in dialogue. A new body uses the latest era at rebirth, including if
-another transition happens while the Judge is pending.
+Confirmed endpoints/themes: primordial human oppression (strictly PG), emergent
+technology/magic, modern society, dimensional gates and other worlds. Section B
+revises the timing to **achievement then current-player death** for the whole world.
+The old arbitrary `advance_world()` API is removed. The domain derives an era
+identity/descriptor from recorded world evidence; that is **not civilisation
+simulation or generated playable content**. Fully emergent discovery remains a
+large unfinished system. Dimension flags are not traversable portals.
+
+A [12-label draft](ERA_SYSTEM.md#proposed-era-labels--draft-not-canon) is proposed
+for approval only, not loaded as canon, a fixed sequence or a hidden tech tree.
+No named intermediate era, research tier or threshold is silently enabled.
 
 ## Implementation map — what exists now
 
@@ -173,11 +178,13 @@ another transition happens while the Judge is pending.
 | Opt-in roles, world-era vs body-era, identity/event ledger | `scripts/era_ledger.gd` |
 | Frozen death evidence / strict assessment protocol / fixed-band evaluation | `scripts/judge_contract.gd` |
 | Once-only death settlement, spending/expiry/debt and all-role eligibility | Implemented in the opt-in domain with injected approved TEST/application data |
-| Replay/save integrity / active-history rollback refusal | Implemented and tested separately from existing saves |
-| Final prices, weights, eras, trait catalogue | **Unconfigured; user to supply** |
+| Replay/save integrity / active-history rollback refusal | Schema 2 policy-pinned foundation; schema 1 refused pending explicit migration; village saves unchanged |
+| Final prices, weights, achievement/peak/pressure rules, trait catalogue | **Unconfigured; user to supply. Era labels proposed for approval only** |
 | Live OpenRouter Judge / API authentication | **Not implemented or called** |
 | NPC LoRA bank, voice/text generation, witness memory DB | **Not implemented** |
-| Cheats catalogue, research/threat simulation, creation UI | **Not implemented** |
+| Achievement/death era gate, discovery registry, dimension flags | Opt-in `era_progression.gd`; not autonomous simulation or portals |
+| Tactical hostility | Opt-in `ambush_director.gd` + village adapter, disabled without approved policy |
+| Cheats catalogue, autonomous research/world simulation, creation UI | **Not implemented** |
 | Wiring new foundation to the playable village / migration | **Not done pending rules** |
 
 The existing `LifeRun` and `FirstHunt` scenes are preserved as **legacy prototypes**
@@ -190,17 +197,21 @@ are approved and migration/error handling have been tested.
 ## Verification
 
 `tests/test_era_foundation.gd` exercises synthetic, explicitly **TEST-ONLY** prices,
-rubric bands, definitions and future-era IDs; none is approved gameplay content.
+rubric bands and definitions; none is approved gameplay content.
 Run it with Godot 4.3 after import. It is included in the isolated CI package tests,
 not the gameplay ZIP. `tests/test_era_rules.py` guards the confirmed/unconfigured
 configuration and clean package boundary. Existing gameplay regressions still run.
 
 Next user input: prices and debt/baseline affordability policy; explicit trait
 rubric (including role expectation vs custom definition); approved trait entries;
-cheat tier rules; era order/triggers. AI topology/hardware/localisation require
+cheat tier rules; approval/revision of the draft era labels and real achievement/peak/pressure criteria.
+Section B is supplied; C–G remain to be supplied. AI topology/hardware/localisation require
 later decisions, not assumptions hidden in a code default. Business/studio and
 monetisation remain outside the implementation scope.
 
 Validated foundation revision `8a5c38c`: **73 Godot domain checks, 69 Python checks,
 46 GDScripts / 0 broken**, and the retained gameplay regressions passed.
 [Full validation and limitations](validation/era-foundation/README.md).
+
+The validation counts above are historical. Section B supersedes earlier alive-world
+era timing; see [current scope and verification](ERA_SYSTEM.md).

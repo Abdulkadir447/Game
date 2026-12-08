@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "edenvale-design-foundation-1",
+  "version": "edenvale-design-foundation-2",
   "status": "awaiting_user_rulebook_values",
   "game": {
     "name": "Edenvale",
@@ -28,7 +28,12 @@
     "judge_is_external_observer_not_camera": true,
     "role_selection_every_body": true,
     "ordinary_gameplay_local": true,
-    "hosted_judge_required_for_full_loop": true
+    "hosted_judge_required_for_full_loop": true,
+    "world_era_waits_for_current_player_death": true,
+    "npc_achievement_can_prepare_transition": true,
+    "world_advances_without_player_achievement": true,
+    "player_may_indirectly_shape_next_era": true,
+    "era_discovery_fully_emergent": true
   },
   "judge": {
     "provider": "openrouter",

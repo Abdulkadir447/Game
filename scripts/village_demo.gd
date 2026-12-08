@@ -30,6 +30,8 @@ const LINES: Dictionary = {
 var hunt := FirstHunt.new()
 var academy_start := AcademyStart.new()
 var population := CharacterRoster.new()
+var ambush_director := AmbushDirector.new()
+var _ambush_goals: Dictionary = {}
 var villagers: Array[DemoActor] = []
 var enemies: Array[DemoActor] = []
 var objective_label: Label
@@ -260,6 +262,7 @@ func _physics_process(delta: float) -> void:
 	for actor: DemoActor in villagers:
 		actor.tick_villager(delta)
 		population.move(actor.actor_name, actor.position)
+	_refresh_ambush(delta)
 	for enemy: DemoActor in enemies:
 		if is_instance_valid(enemy):
 			_tick_enemy(enemy, delta)
@@ -274,6 +277,7 @@ func _physics_process(delta: float) -> void:
 
 func _tick_enemy(enemy: DemoActor, delta: float) -> void:
 	if enemy.defeated:
+		ambush_director.release_attack(enemy.identifier)
 		enemy.state_time += delta
 		if enemy.state_time > 1.2:
 			enemy.model.hide()
@@ -290,6 +294,7 @@ func _tick_enemy(enemy: DemoActor, delta: float) -> void:
 			if distance < 1.85 and absf(player.position.y - enemy.position.y) < 1.2 and player.position.z < -22 and _clear_sight(enemy.global_position + Vector3.UP, player.global_position + Vector3.UP):
 				_hurt_player()
 		if enemy.state_time >= 1.25:
+			ambush_director.release_attack(enemy.identifier)
 			enemy.state = "idle"
 			enemy.state_time = 0
 			enemy.hp_label.modulate = Color("f3e3b7")
@@ -302,7 +307,7 @@ func _tick_enemy(enemy: DemoActor, delta: float) -> void:
 		enemy.state_time = 0
 	if leash:
 		enemy.walk_toward(enemy.home, 2.2, delta)
-	elif distance < 1.65 and enemy.state_time > 0.35:
+	elif distance < 1.65 and enemy.state_time > 0.35 and ambush_director.claim_attack(enemy.identifier):
 		enemy.state = "attack"
 		enemy.state_time = 0
 		enemy.attack_resolved = false
@@ -310,7 +315,12 @@ func _tick_enemy(enemy: DemoActor, delta: float) -> void:
 		enemy.play_clip("attack")
 		enemy.rotation.y = atan2(-flat.x, -flat.z)
 	elif distance < 9 and _clear_sight(enemy.global_position + Vector3.UP, player.global_position + Vector3.UP):
-		enemy.walk_toward(player.position, 1.55 if enemy.kind == "slime" else 2.15, delta)
+		var goal: Vector3 = _ambush_goals.get(enemy.identifier, player.position)
+		# Keep approach points in the authored encounter leash and obey trunk/world
+		# physics. This is steering, not a claim of navmesh pathfinding.
+		if goal.distance_to(enemy.home) > 13 or not _clear_sight(enemy.position + Vector3.UP, goal + Vector3.UP):
+			goal = player.position
+		enemy.walk_toward(goal, 1.55 if enemy.kind == "slime" else 2.15, delta)
 	else:
 		enemy.walk_toward(enemy.home, 1.1, delta)
 
@@ -372,6 +382,7 @@ func _resolve_sword() -> void:
 func _damage_enemy(enemy: DemoActor, amount: int) -> void:
 	if enemy.defeated:
 		return
+	ambush_director.release_attack(enemy.identifier)
 	enemy.health -= amount
 	_sound("sword-hit", -13)
 	_sparks(enemy.position + Vector3.UP, Color("c8df9d"))
@@ -554,6 +565,8 @@ func _update_hud() -> void:
 
 
 func _sync_body() -> void:
+	ambush_director.stop()
+	_ambush_goals.clear()
 	if academy_start.body_number != run.life:
 		academy_start = AcademyStart.new(run.life)
 	player.position = ACADEMY_SPAWN if academy_start.starts_on_campus() else Vector3(0, 0.1, 15)
@@ -674,6 +687,31 @@ func _show_academy_menu() -> void:
 
 
 func judgment() -> void:
+	ambush_director.stop()
+	_ambush_goals.clear()
 	super.judgment()
 	title.text = "LEGACY JUDGMENT PREVIEW"
 	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + story.text
+
+
+func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:
+	# Integration boundary for future real research/world simulation. Never called
+	# by the local hunt reward, dialogue, elapsed time alone, or player menus.
+	var certificate: Dictionary = ledger.achievement_certificate(certificate_id)
+	var body_id: String = "body_%d" % run.life
+	if run.phase != "alive" or ledger.status()["phase"] != "alive" or ledger.status()["body_id"] != body_id or certificate.get("era") != ledger.status()["world_era"] or certificate.get("achiever_kind") != "player" or certificate.get("achiever_id") != body_id:
+		return false
+	if not ambush_director.configure(approved_pressure_policy):
+		return false
+	return ambush_director.start(body_id)
+
+
+func _refresh_ambush(delta: float) -> void:
+	if paused or not ambush_director.status()["active"]:
+		return
+	ambush_director.tick(delta)
+	var eligible: Dictionary = {}
+	for enemy: DemoActor in enemies:
+		if is_instance_valid(enemy) and not enemy.defeated and enemy.position.distance_to(player.position) < 9 and enemy.position.distance_to(enemy.home) <= 13:
+			eligible[enemy.identifier] = enemy.position
+	_ambush_goals = ambush_director.plan(player.position, facing, eligible, player.position.z > -22)

@@ -68,8 +68,12 @@ prototype, not a production infinite-memory database or autonomous society.
 - Current stylised models and academy building are temporary—not visual realism.
 - No HTTP/key/paid dependency is added by this section. Required OpenRouter judgment
   is a confirmed future dependency, not a functioning feature today.
-- B–G, realistic human assets and approved launch luck/skill data remain required inputs.
+- C–G, realistic human assets and approved launch luck/skill data remain required inputs.
 
 Validated revision `e234369`: **64 Product A domain checks, 132 village checks,
 73 era-foundation checks, 73 Python checks, 49 GDScripts / 0 broken**.
 [Engine evidence, actual academy image and limitations](validation/product-a/README.md).
+
+Section B decisions and the separate era/tactical foundation are now recorded in
+[Era system](ERA_SYSTEM.md). The A validation counts above are historical, before
+that change; they do not certify completion of B or autonomous world simulation.

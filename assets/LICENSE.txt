@@ -26,3 +26,9 @@ These are third-party public-domain sounds, not authored recordings claimed as
 our own. See PROVENANCE.json and tooling/agent/bake-demo-audio.mjs for exact
 selection, seed, sample rate and hashes. plinkfx engine code is MIT and is not
 included in the gameplay runtime.
+
+EXCEPTION: assets/models/edenvale/ contains working copies and derivatives of
+user-supplied GLBs from commit ea84f75. These are NOT covered by this project's
+CC0 dedication. See that directory's PROVENANCE.json. The human source filename
+credits madtrollstudio; asset author/license details have not been supplied.
+Do not invent a license or claim these meshes as originally created here.

@@ -83,7 +83,7 @@ func _build_supplied() -> void:
 	for alias: String in aliases:
 		var source: String = ""
 		for candidate: String in animator.get_animation_list():
-			if candidate.to_lower() == alias or candidate.ends_with("|" + str(aliases[alias])) or candidate.ends_with("/" + str(aliases[alias])):
+			if candidate.to_lower() == alias or candidate.ends_with("|" + str(aliases[alias])) or candidate.ends_with("/" + str(aliases[alias])) or candidate.ends_with("_" + str(aliases[alias])):
 				source = candidate
 				break
 		assert(not source.is_empty(), "Missing supplied motion: " + alias)

@@ -103,3 +103,12 @@ without clearing your scene. See [Blender run instructions](docs/BLENDER_PIPELIN
 These are optional art-kit exports, not automatically installed game replacements.
 
 [Current skill plan](skills/SKILLS_ACTIVE.md) · [Applied guidance / remaining gaps](docs/SKILL_USAGE_PC.md).
+
+## Assistant-side free toolkit
+
+Sculta (Forma), plinkfx and meshoptimizer are pinned and smoke-tested in an
+isolated build-time folder. Selected licensed reference subsets are downloaded;
+all 37 reviewed repository decisions are documented. **No tool needs running on
+your PC, and none is a game runtime dependency.** See
+[the acquisition report](docs/FREE_AGENT_TOOLKIT.md) for what is installed,
+reference-only, deferred, and actually tested.

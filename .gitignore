@@ -25,3 +25,7 @@ __pycache__/
 # Local validation output
 checker.log
 run.log
+
+# Agent-side dependencies and downloads (recreated from locks)
+node_modules/
+.cache/

@@ -69,3 +69,12 @@ Deferred: character rigging, animation, navmesh AI, audio polish, terrain, shade
 multiplayer, controller/mobile support, rebinding, and a full architectural split
 of the prototype controller. Optional Dialogic/Phantom/Scatter/MCP remain disabled.
 Do not enable addons merely because their code is installed.
+
+## 5. Isolated acquisition references (not auto-enabled skills)
+
+The additional selected GDAS/world-taste/Sculta/plinkfx/rea-games references are
+in `tooling/vendor/`, with licenses and pinned hashes in `tooling/vendor-lock.json`.
+See `docs/FREE_AGENT_TOOLKIT.md` before use. These upstream files do not override
+this plan, user instructions, or runtime version gates. No global skill installer
+or MCP server was run. GDAS godot-rea targets 4.7 Forward+ and must not regenerate
+this 4.3 project. Selected reader/emitter fixture tests are not game-port evidence.

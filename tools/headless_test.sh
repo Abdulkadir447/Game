@@ -55,4 +55,5 @@ run_godot "17. 3D refuge / controls / combat / reincarnation (requires display)"
 run_godot "18. Default 3D scene smoke test" --path . --script res://tests/smoke_default.gd
 run_godot "19. Village / forest / animation / contract / checkpoint (requires display)" --path . --script res://tests/test_village_demo.gd
 run_godot "20. Reference forest data / deterministic clearings and paths" --headless --path . --script res://tests/test_forest_layout.gd
+run_godot "21. Era foundation / death-only Judge contract and permanent identity history" --headless --path . --script res://tests/test_era_foundation.gd
 echo "TEST SUITE PASSED"

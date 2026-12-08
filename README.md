@@ -76,3 +76,16 @@ archives, 433 members. Nine selected working copies replace cottage/well/market/
 bench visuals, add edge props and replace the held sword. The current demo uses
 22 curated GLBs; whole packs are not bundled.
 [Exact archive selection and rights caveat](docs/models/ARCHIVE_REPLACEMENT.md).
+
+## Reincarnation systems foundation (not yet the active gameplay loop)
+
+The authoritative [systems rulebook](docs/SYSTEMS_RULEBOOK.md) records the user's
+mechanics map and clarifications: ordinary coins coexist with Faith, rebirth uses
+the world's current era, and a future OpenRouter Judge is an outside observer—not
+a third-person camera. New opt-in domain modules provide an identity/event ledger,
+death-only rubric evaluation, Faith expiry/debt and replay validation. Missing
+prices, weights, eras and traits remain explicitly unconfigured.
+
+The village still runs the preserved **legacy prototype** rules; it has not been
+represented as the complete new design. No OpenRouter calls, 500 trained LoRAs,
+voice input, new trait catalogue or destructive save migration are added.

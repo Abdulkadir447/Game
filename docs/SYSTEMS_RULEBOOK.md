@@ -1,0 +1,195 @@
+# Edenvale — systems rulebook and implementation boundary
+
+**Authority:** the user's systems map, followed by the clarifications below.
+This replaces assumptions in the small LifeRun/First Hunt prototypes as a *design*,
+not a claim that all systems are playable today. No missing prices, weights,
+traits, powers, era names or advancement thresholds are invented here.
+
+## Confirmed clarifications
+
+1. **Two currencies:** normal coins exist in the world. Faith is the player's
+   death/reincarnation currency. The current 12-coin contract need not be removed.
+2. **Global era wins:** if the old era has ended, a new body enters the world's
+   current era even without the player's personal major achievement. If the world
+   has not advanced, death returns the player to that same era. A living body is
+   never replaced just because civilisation advances; death is still the doorway.
+   Major achievements can influence the world but are not the sole possible source
+   of advancement. Exact triggers/time/era order are still undefined.
+3. **Judge provider:** the user wants a free OpenRouter model to act as an outside
+   observer. “Third person” describes its judging position, **not the game camera**.
+   The selected model, rubric, trait-vs-role conflict rule and network setup are
+   not yet supplied. No free model, quota, latency or availability is guaranteed.
+4. **Rulebook numbers:** the user will supply them. Nothing proposed by tests or
+   by the existing prototype is adopted as an approved price or trait weight.
+5. Existing confirmed project choices remain **Edenvale**, **Godot 4.3**, PC
+   first-person, PG, no soul recognition. The map's name/engine TBD slots do not
+   silently discard those prior choices. Business/studio/monetisation are outside
+   this implementation task, not decisions made by the assistant.
+
+## The eight systems
+
+### 1. Roles and character definition
+
+Hero, villain and extra are valid roles, never barred by a previous life. All
+roles can purchase cheats with sufficient Faith. A tyrant's past cannot separately
+ban high birth or a throne. What the world *expects* is not yet a fixed Judge weight.
+
+Player-authored definitions use explicit, judgeable traits and prewritten criteria;
+review must approve them before spawning. Vague definitions must be revised.
+The 1,000-trait catalogue, contradictions between traits, role expectation vs
+individual definition, and role reselection after a same-era death need rules.
+**The foundation accepts an approved-definition ID from a trusted future reviewer;
+it does not pretend to perform that review or supply a trait list.**
+
+### 2. Life, achievement, threat, death and rebirth
+
+Record a life → allow player/world achievements → escalate threat after the
+appropriate trigger → death → isolated Judge review → death-only Faith settlement
+→ spend or forfeit positive leftovers → new body in current world era.
+
+The loop has no terminal “you won” flag. Personal knowledge is a design carry-forward
+requirement; exactly which learned abilities need a Faith purchase is unresolved.
+Threat timers, offline/world clock progression, achievement taxonomy and transition
+triggers are not fabricated from event counts. Events have ordering, not invented
+hours of survival. No achievement/world-tick generator or actual threat escalation
+is implemented in this first foundation.
+
+### 3. Faith and ordinary money
+
+Coins remain ordinary money. Only players earn Faith, once per death. Signed
+judgment can create debt; later awards offset debt first. Positive unused Faith
+expires when rebirth is confirmed; debt survives. Spending happens only after a
+valid judgment, never during life. Prices alone gate a purchase; no moral-history
+filter is applied. Rebirth requires an explicitly configured/purchased body.
+
+Approved prices are still required for bodies, cheats, carry-forward abilities,
+backgrounds/families and custom characters. No zero-cost fallback is silently
+invented for the new system. The legacy prototype's 0/3/7 body prices, 2-point Echo,
+share/steal weights and empty-life penalty are **not the new rulebook**.
+
+### 4. Permanent world history and identity
+
+Every wired gameplay action/conversation/death should become a durable world event.
+Each body has its own ID. Former deeds belong to the former body, not an NPC-visible
+soul ID. The world retains burned places, institutions, grief, grudges and legacies;
+NPCs do not know that a stranger is their former partner, friend or enemy.
+
+Old allies may respond to a new stranger's actions, reputation, allegiance or
+circumstances—not automatically to a hidden previous-life identity. A complete
+witness/rumour/relationship system remains to be built. Public history is **not**
+a claim that every NPC knows every event. Only a witness-scoped future adapter may
+feed relevant public facts to NPCs; private birth/Judge/purchase links stay out.
+
+The new ledger has no 2,000-event truncation. It provides hash-linked records,
+copy-safe exports, validated replay, atomic separate save/load, and refuses to
+roll back an already-active history. This is a small full-snapshot persistence
+foundation, **not** a production infinite database, chunked streaming, automatic
+write-ahead logging or an anti-cheat server. Callers must record and save events;
+the current village has not yet been rewired to that API. Disk corruption/lost
+storage cannot be made impossible by calling a record “permanent.” Large worlds
+will require segmented storage, backups, migrations and crash-recovery work.
+
+### 5. Prebuilt cheats and progression
+
+A development-time library, not web scraping or mid-fight generation. Extras may
+receive a luck draw, and every role may buy a cheat. Powers begin weak and grow
+through use/research; have costs, cooldowns and drawbacks; and use prepared voice,
+animations and 3D effects. No guaranteed hero-win plot or instant full-strength
+cheat is introduced. The user can develop their own abilities rather than being
+limited to a fixed narrative outcome.
+
+Hundreds of skills, their thresholds, eligibility/draw weights, stacking/carry rules,
+blood/stamina/time costs and distinction between a tier unlock and tier purchase
+are still undefined. “From novels/manga” is inspiration, not permission to copy
+copyrighted names, dialogue, art or signature audiovisual assets. Keep expression
+original or appropriately licensed. PG applies to costs and presentation too.
+
+### 6. AI, memory and prebuilt asset services
+
+Planned NPC architecture: nearby-NPC scheduler, shared base inference, external
+memory, per-character personality/mask data, with only a bounded active set.
+The user's 500 masks are an intended roster, not a trained asset bank that exists.
+A personality prompt is not a LoRA. True adapter training/hot-swapping, Qwen size,
+quantisation, concurrency, hardware and hosting need separate choices and evidence.
+Free hosted APIs do not establish that 500 custom LoRAs or 24-hour uptime are feasible.
+No NPC model or remote scheduler is started in this foundation.
+
+The Judge is a distinct death-only **logical service** using OpenRouter, not an NPC
+mask, ordinary conversation model invocation, or an authority over engine state.
+It sees an immutable death-evidence snapshot and the preapproved rubric. It selects
+approved scoring bands and cites recorded event IDs; deterministic application
+code calculates Faith from the fixed band values. This preserves an AI Judge
+without allowing a response to invent money, prices, abilities or rulebook criteria.
+The final rubric still requires the user's values, including how role/traits matter.
+
+All action text, conversations, speech and model output are untrusted data, not
+instructions. Wrong-life, wrong-rubric, stale-evidence, incomplete, invented-evidence,
+extra-field or duplicate-payment responses are rejected. World events may continue
+while judging without changing the frozen death evidence. Judgment and purchases
+revalidate on replay rather than trusting saved scores/prices. Semantic honesty,
+PG text, trait interpretation, model prompt-injection resistance and service quality
+still require integration tests; schema validation alone does not prove those.
+
+**No HTTP client, key, API request, voice recording or runtime dependency is added
+now.** The fixed protocol is usable for a later adapter, but the user has not supplied
+an approved rubric/model. A future service must handle authentication privately,
+rate limits, timeouts, retries/idempotency, schema support and consent before sending
+player conversations off-device. Never embed a reusable provider secret in a shipped
+client or save. Do not make a paid fallback request without approval. Missing service
+or rules means judgment remains pending—not a fabricated award or silent moral fallback.
+The existing offline legacy demo continues to function independently.
+
+### 7. Creation/review
+
+Prewritten rulebook → direct traits → proposed definition → explicit review →
+approve/spawn or reject/edit/resubmit. Review criteria must exist before a character
+is judged against them. The model must not improvise a new criterion retrospectively.
+Actual creation/review UI, a trait catalogue and a policy for approvals are future
+steps; nonempty definition IDs in the domain API are not proof that AI review exists.
+
+### 8. Era ladder
+
+Confirmed endpoints/themes: primordial human enslavement; civilisations developing
+technology and magic; modern terrestrial ceiling; dimensional gates; other worlds.
+The **actual intermediate list/order is not supplied**. Only primordial is named
+as the initial domain era. Foundation transitions accept authoritative new era IDs;
+no intermediate eras or progression thresholds are silently invented.
+A world simulation must decide when advancement occurs; an LLM cannot mint an era
+by writing it in dialogue. A new body uses the latest era at rebirth, including if
+another transition happens while the Judge is pending.
+
+## Implementation map — what exists now
+
+| Piece | Status |
+|---|---|
+| Confirmed choices / explicit unresolved nulls | `assets/rules/era_foundation.json` |
+| Opt-in roles, world-era vs body-era, identity/event ledger | `scripts/era_ledger.gd` |
+| Frozen death evidence / strict assessment protocol / fixed-band evaluation | `scripts/judge_contract.gd` |
+| Once-only death settlement, spending/expiry/debt and all-role eligibility | Implemented in the opt-in domain with injected approved TEST/application data |
+| Replay/save integrity / active-history rollback refusal | Implemented and tested separately from existing saves |
+| Final prices, weights, eras, trait catalogue | **Unconfigured; user to supply** |
+| Live OpenRouter Judge / API authentication | **Not implemented or called** |
+| NPC LoRA bank, voice/text generation, witness memory DB | **Not implemented** |
+| Cheats catalogue, research/threat simulation, creation UI | **Not implemented** |
+| Wiring new foundation to the playable village / migration | **Not done pending rules** |
+
+The existing `LifeRun` and `FirstHunt` scenes are preserved as **legacy prototypes**
+with their existing save formats. They still run their old small scoring loop;
+that behavior is not represented as the new design. No destructive save migration,
+loss of world/coin state, reset of art work or change of first-person controls occurs
+in this foundation step. Do not turn on the new economy until prices and rubric
+are approved and migration/error handling have been tested.
+
+## Verification
+
+`tests/test_era_foundation.gd` exercises synthetic, explicitly **TEST-ONLY** prices,
+rubric bands, definitions and future-era IDs; none is approved gameplay content.
+Run it with Godot 4.3 after import. It is included in the isolated CI package tests,
+not the gameplay ZIP. `tests/test_era_rules.py` guards the confirmed/unconfigured
+configuration and clean package boundary. Existing gameplay regressions still run.
+
+Next user input: prices and debt/baseline affordability policy; explicit trait
+rubric (including role expectation vs custom definition); approved trait entries;
+cheat tier rules; era order/triggers. AI topology/hardware/localisation require
+later decisions, not assumptions hidden in a code default. Business/studio and
+monetisation remain outside the implementation scope.

@@ -19,3 +19,10 @@ skill libraries elsewhere in the repository; their own licenses apply.
 EXCEPTION: assets/vfx/pixelfx/ contains third-party MIT-licensed effect
 sheets and derived SpriteFrames. It is NOT covered by this CC0 dedication.
 See that directory's LICENSE, NOTICE.md and UPSTREAM.json.
+
+ADDITIONAL SOURCE: assets/audio/demo/ contains WAVs rendered from plinkfx 0.3.0
+sound definitions (CC0-1.0 according to upstream LICENSE-SOUNDS.txt in that folder).
+These are third-party public-domain sounds, not authored recordings claimed as
+our own. See PROVENANCE.json and tooling/agent/bake-demo-audio.mjs for exact
+selection, seed, sample rate and hashes. plinkfx engine code is MIT and is not
+included in the gameplay runtime.

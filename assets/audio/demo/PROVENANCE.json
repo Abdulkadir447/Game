@@ -1,0 +1,63 @@
+{
+  "generator": "plinkfx",
+  "version": "0.3.0",
+  "license": "CC0-1.0",
+  "source": "https://github.com/maximilianfeix/plinkfx",
+  "rebuild": "node tooling/agent/bake-demo-audio.mjs",
+  "files": [
+    {
+      "file": "confirm.wav",
+      "definition": "confirm",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 35003,
+      "sha256": "c59ab0addfcd81d039bfdc722a4e96154e3c1a27af3d45563d99a235b9f0e1ed"
+    },
+    {
+      "file": "hurt.wav",
+      "definition": "hurt",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 9494,
+      "sha256": "68bb74fd33377dea0c3cd3faed9d8d16c3c95b21f3ee98319c82aec7b3873316"
+    },
+    {
+      "file": "spell-cast.wav",
+      "definition": "spell-cast",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 71360,
+      "sha256": "1cf586cbb0f98f53dfb607a74d109cb4a9b9b9a5b1f734091b0ac1d90dad7091"
+    },
+    {
+      "file": "step-stone.wav",
+      "definition": "step-stone",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 11241,
+      "sha256": "6bfb2153d56c27239795d427f9ac45ff13f6c1188c3636eeb918383d249578b8"
+    },
+    {
+      "file": "swing.wav",
+      "definition": "swing",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 15151,
+      "sha256": "73794f886e40d50eb3913408475ea0cd1597abdcf195a59944c7bd22dee9ba76"
+    },
+    {
+      "file": "sword-hit.wav",
+      "definition": "sword-hit",
+      "seed": 0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "frames": 35440,
+      "sha256": "1153ea53118de89463bb65f5eac46fd8a864aa7e3cfe8bac34e39c91ba73fe5b"
+    }
+  ]
+}

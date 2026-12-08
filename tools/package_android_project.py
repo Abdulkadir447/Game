@@ -14,6 +14,7 @@ def runtime_files():
     files = [ROOT / name for name in [
         'project.godot', 'default_bus_layout.tres', 'icon.svg',
         'tools/blender/build_refuge_kit.py', 'docs/BLENDER_PIPELINE.md',
+        'docs/DEMO_DESIGN.md', 'docs/REFUGE_PROTOTYPE.md',
     ]]
     for folder in ['assets', 'autoload', 'scenes', 'scripts']:
         files.extend(p for p in (ROOT / folder).rglob('*')
@@ -32,7 +33,10 @@ def build(output=OUTPUT):
             archive.writestr(info, path.read_bytes())
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
-        archive.writestr(info, (ROOT / 'docs/3D_PROTOTYPE.md').read_bytes())
+        readme = (ROOT / 'docs/3D_PROTOTYPE.md').read_text()
+        for guide in ['DEMO_DESIGN.md', 'REFUGE_PROTOTYPE.md']:
+            readme = readme.replace('](' + guide + ')', '](docs/' + guide + ')')
+        archive.writestr(info, readme.encode())
     return output
 
 

@@ -53,4 +53,5 @@ run_godot "15. Life courtyard touch / judgment / reincarnation" --headless --pat
 run_godot "16. PC mouse / keyboard / scaled viewport" --headless --path . --script res://tests/test_desktop_controls.gd
 run_godot "17. 3D refuge / controls / combat / reincarnation (requires display)" --path . --script res://tests/test_refuge_3d.gd
 run_godot "18. Default 3D scene smoke test" --path . --script res://tests/smoke_default.gd
+run_godot "19. Village / forest / animation / contract / checkpoint (requires display)" --path . --script res://tests/test_village_demo.gd
 echo "TEST SUITE PASSED"

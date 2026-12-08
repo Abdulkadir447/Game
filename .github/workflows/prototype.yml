@@ -104,12 +104,17 @@ jobs:
           path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-village.png'
           if path.exists():
               image = Image.open(path).convert('RGB')
-              image.thumbnail((768, 432))
+              image.thumbnail((640, 360))
               out = io.BytesIO()
-              image.save(out, format='JPEG', quality=78)
-              encoded = base64.b64encode(out.getvalue()).decode()
-              for i in range(0, len(encoded), 9000):
-                  print('::notice title=demo-village-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+              for quality in [65, 55, 45, 35]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 27000:
+                      break
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-village-%03d::%s' % (i // 3000, encoded[i:i+3000]))
           PYPREVIEW
       - name: Publish forest screenshot for remote visual review
         if: always()
@@ -121,12 +126,17 @@ jobs:
           path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-forest.png'
           if path.exists():
               image = Image.open(path).convert('RGB')
-              image.thumbnail((768, 432))
+              image.thumbnail((640, 360))
               out = io.BytesIO()
-              image.save(out, format='JPEG', quality=78)
-              encoded = base64.b64encode(out.getvalue()).decode()
-              for i in range(0, len(encoded), 9000):
-                  print('::notice title=demo-forest-%03d::%s' % (i // 9000, encoded[i:i+9000]))
+              for quality in [65, 55, 45, 35]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 27000:
+                      break
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-forest-%03d::%s' % (i // 3000, encoded[i:i+3000]))
           PYPREVIEW
       - name: Upload logs and phone-import project
         if: always()

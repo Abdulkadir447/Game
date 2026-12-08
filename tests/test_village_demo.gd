@@ -60,6 +60,7 @@ func _run() -> void:
 			check(actor.animator.has_animation("edenvale/" + clip), actor.actor_name + " has joint clip " + clip)
 	check(children == 2 and elders == 2, "children and elders represented")
 	check(room.enemies.size() == 4, "four authored beginner encounters")
+	check(is_equal_approx(room.enemies[0].supplied_model.rotation.y, PI), "source +Z creature front is mapped to controller -Z")
 	check(room.run.armed and room.run.score == 0, "starter blade without unearned Faith")
 	check(room.camera.get_parent() == room.player, "first-person camera retained")
 	check(room.view_animator.has_animation("slash") and room.view_animator.has_animation("backhand"), "two full arm/wrist sword clips")

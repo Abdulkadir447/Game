@@ -66,6 +66,8 @@ func _build_supplied() -> void:
 	# The visible enemy is accurately named a Bramble orc in the demo UI.
 	if kind in ["slime", "goblin"]:
 		supplied_model = SuppliedArt.fit(packed, 0.95 if kind == "slime" else 1.65)
+		# Supplied creatures face +Z, while the gameplay controller uses -Z.
+		supplied_model.rotation.y = PI
 	else:
 		supplied_model = packed.instantiate() as Node3D
 	model.add_child(supplied_model)

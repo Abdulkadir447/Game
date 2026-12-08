@@ -28,6 +28,9 @@ func _run() -> void:
 		room.player.rotation.y = shot["yaw"]
 		room.look_pitch = shot["pitch"]
 		room._camera_update()
+		for enemy: DemoActor in room.enemies:
+			var direction: Vector3 = room.player.position - enemy.position
+			enemy.rotation.y = atan2(-direction.x, -direction.z)
 		room._update_hud()
 		for i in range(8):
 			await process_frame

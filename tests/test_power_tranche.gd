@@ -57,7 +57,8 @@ func _run() -> void:
 		check(copy.restore(JSON.parse_string(JSON.stringify(before)), {id: int(e["tier"])}, 1), id + " costs/cooldowns/use caps replay after save")
 		var forged: Dictionary = before.duplicate(true)
 		forged["focus"] = 12
-		check(not copy.restore(forged, {id: int(e["tier"])}, 1) and copy.snapshot() == before, id + " saved focus refill rejected atomically")
+		check(not copy.restore(forged, {id: int(e["tier"])}, 1), id + " saved focus refill rejected")
+		check(EraLedger.canonical(copy.snapshot()) == EraLedger.canonical(before), id + " refused replay is atomic across JSON numeric types")
 		power.focus = 0 # engine-only exhaustion fixture
 		check(power.activate(id, "different-scene", good_context()).get("reason") == "insufficient_focus", id + " finite costs cannot be bypassed in another scene")
 	check(tiers == {1: 6, 2: 2}, "six T1 and two T2 implementations")

@@ -30,12 +30,16 @@ func _run() -> void:
 	room._camera_update()
 	for i in range(3):
 		await physics_frame
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280, 720)
 	var bench: PowerWorkbench = room.power_bench
 	check(bench.runtime.owned.is_empty(), "no power fixtures leak into ordinary hero gameplay")
 	var catalogue: Dictionary = PowerRuntime.catalogue()
 	var unchanged: Array = room.run.journal.duplicate()
 	for id: String in catalogue:
 		# Explicit fixture ownership for effect tests only; production takes V1Luck holdings.
+		for node: Node3D in bench.effects.get_children():
+			node.hide()
 		bench.runtime = PowerRuntime.new()
 		bench.runtime.grant(id, int(catalogue[id]["tier"]))
 		bench.selected = 0
@@ -59,6 +63,10 @@ func _run() -> void:
 			check(bench.effects.get_child(-1).get_child_count() == 2, "comparison enlarges both actual visible sample meshes")
 		elif id == "sample_glint":
 			check(bench.effects.get_child(-1).get_child(0).scale.x == 2.5, "glint magnifies actual visible sample mesh")
+	for i in range(4):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	check(room.get_viewport().get_texture().get_image().save_png("res://demo-v1-powers.png") == OK, "actual power-bench rendered capture")
 	check(Array(room.run.journal) == unchanged and room.hunt.defeated.is_empty(), "support powers neither solo hunt nor award Faith/research")
 	bench.tick(31, room.camera)
 	await process_frame
@@ -85,6 +93,7 @@ func _run() -> void:
 	check(room.demo_save_error.contains("power") and room.run == old_run and bench.snapshot() == before, "forged ownership refuses whole checkpoint atomically")
 	check(FileAccess.get_file_as_bytes(path) == FileAccess.get_file_as_bytes(room.refused_save_backup), "forged ownership save backed up before any adoption")
 	DirAccess.remove_absolute(path)
+	await create_timer(0.3).timeout
 	room.queue_free()
 	for i in range(8):
 		await process_frame

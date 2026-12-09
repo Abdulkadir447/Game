@@ -9,7 +9,7 @@ from PIL import Image
 
 
 def publish(stem):
-    if stem not in ('v1-luck', 'v1-practice'):
+    if stem not in ('v1-luck', 'v1-practice', 'v1-powers'):
         raise ValueError('unknown runtime capture')
     source = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype' / f'demo-{stem}.png'
     original = Image.open(source).convert('RGB')

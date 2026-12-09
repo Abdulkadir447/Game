@@ -37,6 +37,7 @@ var academy_start := AcademyStart.new()
 var population := CharacterRoster.new()
 var character_creator := CharacterCreator.new()
 var extra_luck := V1Luck.new()
+var academy_practice := AcademyPractice.new()
 const V1_POWER_POOL: String = "res://assets/rules/eligible_powers_v1.json"
 var character_editor: CharacterCreatorPanel
 var character_directory: CharacterDirectoryPanel
@@ -85,6 +86,7 @@ func _ready() -> void:
 		judgment()
 	else:
 		_show_entry_menu()
+	_save() # Persist any one-time legacy-to-luck bootstrap before the first frame.
 	_update_hud()
 
 
@@ -226,6 +228,8 @@ func _build_demo_ui() -> void:
 	layer.layer = 0
 	objective_label = Label.new()
 	objective_label.position = Vector2(26, 594)
+	objective_label.size = Vector2(940, 90)
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objective_label.add_theme_font_size_override("font_size", 19)
 	objective_label.add_theme_color_override("font_color", Color("ffe1a1"))
 	objective_label.add_theme_constant_override("outline_size", 6)
@@ -270,6 +274,7 @@ func _physics_process(delta: float) -> void:
 	if not player.is_on_floor():
 		player.velocity.y -= delta * 22
 	player.move_and_slide()
+	_tick_academy_practice(direction.length() > 0.1)
 	if player.position.y < -5:
 		player.position = Vector3(0, 0.1, 14)
 	if direction.length() > 0.1 and player.is_on_floor():
@@ -403,9 +408,13 @@ func _resolve_sword() -> void:
 	var dummy: Vector3 = Vector3(-4.7, 1, -12.8) - camera.global_position
 	if dummy.length() < 3.0 and (-camera.global_basis.z).dot(dummy.normalized()) > 0.55:
 		dummy_hits += 1
+		var lesson_changed: bool = academy_practice.apply(run.life, "contact")
 		_sound("sword-hit", -12)
 		notice.text = "Dummy hit %d / wind-up → contact → recovery. Monsters can be interrupted, too." % dummy_hits
 		_sparks(Vector3(-4.7, 1.4, -12.8), Color("e7ca7e"))
+		if lesson_changed:
+			notice.text = academy_practice.instructions(run.life)
+			_save()
 
 
 func _damage_enemy(enemy: DemoActor, amount: int) -> void:
@@ -562,6 +571,12 @@ func choose(id: String) -> void:
 		_show_character_editor()
 	elif id == "character_directory":
 		_show_character_directory()
+	elif id == "academy_practice":
+		_show_academy_practice()
+	elif id == "practice_start":
+		if run.phase == "alive" and academy_practice.apply(run.life, "start"):
+			close_menu()
+			notice.text = academy_practice.instructions(run.life)
 	elif id == "extra_luck":
 		_show_extra_luck()
 	elif id == "world_report":
@@ -626,6 +641,7 @@ func choose(id: String) -> void:
 		academy_start = AcademyStart.new(run.life)
 		character_creator = CharacterCreator.new(run.life)
 		extra_luck = V1Luck.new()
+		academy_practice = AcademyPractice.new()
 		_clear_regional_characters()
 		demo_save_error = ""
 		_spawn_encounters()
@@ -650,6 +666,8 @@ func _update_hud() -> void:
 	var world_state: Dictionary = simulation.overview()
 	if academy_start.starts_on_campus() and player.position.distance_to(ACADEMY_CENTER) < 18:
 		objective_label.text = "LINDEN ACADEMY  /  attendance optional\n[E] Academy: stay or leave. Walk north to explore the village."
+	if academy_practice.stage(run.life) in ["first_contact", "retreat", "return_contact"]:
+		objective_label.text = academy_practice.instructions(run.life)
 	var region: String = "LINDEN VALE\nSafe village" if player.position.z > -21 else "BRAMBLEWOOD\nBeginner hunting grounds"
 	if player.position.z > -21 and not world_builder.layout.in_village(Vector2(player.position.x, player.position.z)):
 		region = "VILLAGE WOODLAND\nSafe outskirts"
@@ -716,6 +734,7 @@ func write_checkpoint(path: String) -> Error:
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
+	config.set_value("demo", "v1_features", 1)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
 	config.set_value("demo", "start_body", saved_start.body_number)
@@ -724,6 +743,7 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "population", population.snapshot())
 	config.set_value("demo", "characters", character_creator.snapshot())
 	config.set_value("demo", "v1_luck", extra_luck.snapshot())
+	config.set_value("demo", "academy_practice", academy_practice.snapshot())
 	config.set_value("demo", "simulation", simulation.snapshot())
 	config.set_value("demo", "simulation_clock", _simulation_clock)
 	if ambush_director.status()["active"]:
@@ -743,6 +763,10 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	if config.load(path) != OK or config.get_value("demo", "version", 0) != 1:
 		demo_save_error = "Unreadable checkpoint preserved. Use Replay demo to explicitly replace it."
 		return
+	if config.has_section_key("demo", "v1_features"):
+		if config.get_value("demo", "v1_features") != 1 or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
+			demo_save_error = "Missing or invalid v1 checkpoint metadata. Checkpoint preserved; no reroll."
+			return
 	var restored: FirstHunt = FirstHunt.from_events(config.get_value("demo", "hunt_events", null))
 	var events: Variant = config.get_value("demo", "life_events", null)
 	if restored == null or not events is Array or events.size() > LifeRun.MAX_EVENTS:
@@ -792,6 +816,10 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 			return
 	elif not start.role.is_empty():
 		creator.set_role(start.role)
+	var practice := AcademyPractice.new()
+	if config.has_section_key("demo", "academy_practice") and not practice.restore(config.get_value("demo", "academy_practice"), life.life):
+		demo_save_error = "Invalid manual academy lesson journal. Checkpoint preserved."
+		return
 	var saved_luck := V1Luck.new()
 	if config.has_section_key("demo", "v1_luck"):
 		if not saved_luck.restore(config.get_value("demo", "v1_luck")):
@@ -819,6 +847,7 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	academy_start = start
 	character_creator = creator
 	extra_luck = saved_luck
+	academy_practice = practice
 	population = roster
 	_clear_regional_characters()
 
@@ -834,7 +863,7 @@ func _show_academy_menu() -> void:
 	if academy_start.role.is_empty():
 		_show_entry_menu()
 		return
-	var choices: Array = [{"id": "character_creator", "text": "Define this character / traits"}, {"id": "close", "text": "Return to exploration"}]
+	var choices: Array = [{"id": "academy_practice", "text": "Manual blade lesson / no automatic rewards"}, {"id": "character_creator", "text": "Define this character / traits"}, {"id": "close", "text": "Return to exploration"}]
 	if academy_start.membership == "undecided":
 		choices.push_front({"id": "academy_leave", "text": "Leave immediately / no fee"})
 		choices.push_front({"id": "academy_enroll", "text": "Stay / enroll voluntarily"})
@@ -1090,3 +1119,21 @@ func _show_extra_luck() -> void:
 	for receipt: Dictionary in extra_luck.snapshot()["receipts"]:
 		lines.append("\n%s / era %s / %s\nOriginal T%d · bucket %s · seed %d · roll %d\nOriginal pool: %s\nReason: %s" % [receipt["body_id"], receipt["era_id"], receipt["status"], int(receipt["original_rolled_tier"]), receipt["bucket"], int(receipt["seed"]), int(receipt["roll"]), receipt["original_pool_version"], receipt.get("reason", "granted")])
 	show_menu("EXTRA LUCK / SAVED DRAW RECEIPTS", "\n".join(lines), [{"id": "close", "text": "Continue this life"}, {"id": "academy_menu", "text": "Role / academy"}])
+
+
+func _show_academy_practice() -> void:
+	var choices: Array = [{"id": "close", "text": "Return to practice / exploration"}, {"id": "academy_menu", "text": "Academy choices"}]
+	if academy_practice.stage(run.life) == "not_started":
+		choices.push_front({"id": "practice_start", "text": "Start the optional manual lesson"})
+	show_menu("ACADEMY / MANUAL BLADE LESSON", academy_practice.instructions(run.life) + "\n\nThe practice dummy is beside the north gate, not in the forest. Face it and use left mouse/J; sword contact occurs after wind-up and every swing has recovery. Withdraw with movement, then return for another aimed contact. Enrollment is optional.\n\nNo auto-training, Faith, stat increase or paid muscle-memory carry is awarded. Your previous bodies' lesson records remain private; a new body must perform its own movement.", choices)
+
+
+func _tick_academy_practice(moved: bool) -> void:
+	if paused or run.phase != "alive" or not moved or academy_practice.stage(run.life) != "retreat":
+		return
+	var offset: Vector3 = player.position - Vector3(-4.7, 0, -12.8)
+	offset.y = 0
+	if offset.length() > 3.2 and offset.length() <= 8 and absf(player.position.y) < 1.0 and attack_cooldown <= 0:
+		if academy_practice.apply(run.life, "retreat"):
+			notice.text = academy_practice.instructions(run.life)
+			_save()

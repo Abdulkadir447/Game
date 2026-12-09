@@ -62,10 +62,44 @@ func _run() -> void:
 	editor._definition.text = "Honest with friends, patient under pressure."
 	editor._save()
 	check(room.character_creator.current()["draft"]["traits"].size() == 8, "valid eight-trait draft saved through real menu")
+	var life_journal: Array = room.run.journal.duplicate()
+	room.choose("academy_practice")
+	check(room.academy_practice.stage(1) == "not_started", "opening lesson menu grants no training")
+	room.choose("practice_start")
+	check(not room.paused and room.academy_practice.stage(1) == "first_contact", "manual lesson starts and releases controls")
+	room.player.position = Vector3(-4.7, 0.1, -10.9)
+	room.player.rotation = Vector3.ZERO
+	room.look_pitch = 0
+	room.attack_cooldown = 0
+	check(room.attack(), "real player sword attack starts lesson contact")
+	room._physics_process(0.28)
+	check(room.academy_practice.stage(1) == "retreat", "real sword contact, not menu, advances lesson")
+	check(not room.attack(), "actual swing recovery prevents attack spam")
+	room._physics_process(0.41)
+	room.player.position = Vector3(-4.7, 0.1, -8.5)
+	room.paused = true
+	room._tick_academy_practice(true)
+	check(room.academy_practice.stage(1) == "retreat", "paused movement cannot count as training")
+	room.paused = false
+	Input.action_press("refuge_back")
+	room._physics_process(0.05)
+	Input.action_release("refuge_back")
+	check(room.academy_practice.stage(1) == "return_contact", "manual movement out of range advances withdrawal")
+	room.player.position = Vector3(-4.7, 0.1, -10.9)
+	room.attack()
+	room._physics_process(0.28)
+	check(room.academy_practice.stage(1) == "complete", "returning aimed sword contact completes real lesson")
+	check(Array(room.run.journal) == life_journal, "lesson adds no Faith, stat, power or legacy-score event")
+	room.write_checkpoint(path)
+	room.persistence = true
+	room._load_demo(path)
+	room.persistence = false
+	check(room.academy_practice.stage(1) == "complete", "actual checkpoint retains manual lesson")
 	room.choose("die")
 	check(room.story.text.contains("PENDING T") and room.run.phase == "judgment", "pending visible at actual reincarnation menu")
 	room.choose("body:wanderer")
 	check(room.run.life == 2 and room.run.phase == "alive" and room.academy_start.role.is_empty(), "pending does not block real rebirth or fresh role")
+	check(room.academy_practice.stage(2) == "not_started", "new body is not auto-trained by past lesson")
 	check(room.extra_luck.receipt_for("body_1") == receipt, "old pending receipt survives rebirth")
 	room.choose("start_role:hero")
 	check(room.extra_luck.receipt_for("body_2").is_empty(), "hero does not receive extra roll")
@@ -91,6 +125,14 @@ func _run() -> void:
 	room.write_checkpoint(path)
 	config.load(path)
 	config.erase_section_key("demo", "v1_luck")
+	config.save(path)
+	room.persistence = true
+	room._load_demo(path)
+	room.persistence = false
+	check(room.demo_save_error.contains("metadata"), "removing luck from a marked v1 save is corruption, not legacy migration")
+	room.demo_save_error = ""
+	config.erase_section_key("demo", "v1_features")
+	config.erase_section_key("demo", "academy_practice")
 	config.save(path)
 	room.persistence = true
 	room._load_demo(path)

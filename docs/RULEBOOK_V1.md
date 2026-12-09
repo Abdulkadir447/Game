@@ -1,7 +1,7 @@
 # Edenvale rulebook v1 — approved tables, memo revisions and local-Judge results
 
-**Version:** `edenvale-rulebook-v1`, resolved revision **2** (3 December 2026)  
-**Canonical SHA-256:** `eb38d1c2ccdede08d06c0d55f8c398747a6b49a649260bd0443fe1a4c56ee7e4`  
+**Version:** `edenvale-rulebook-v1`, resolved revision **2** (3 December 2026)
+**Canonical SHA-256:** `eb38d1c2ccdede08d06c0d55f8c398747a6b49a649260bd0443fe1a4c56ee7e4`
 **Machine source:** `assets/rules/rulebook_v1.json` + `rulebook_v1.sha256`
 
 Your latest memo approves these tables and revises the earlier draft. `[REVISED M#]`

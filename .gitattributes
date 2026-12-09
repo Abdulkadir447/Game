@@ -1,0 +1,2 @@
+# Preserve pinned upstream licence bytes verbatim (including Markdown underlines).
+reference_assets/humans/*/LICENSE*.md -whitespace

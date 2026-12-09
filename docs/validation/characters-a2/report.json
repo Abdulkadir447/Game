@@ -1,0 +1,48 @@
+{
+  "tested_commit": "9e9e0b5",
+  "godot_version": "4.3-stable",
+  "run_id": 48246993649,
+  "jobs": {
+    "godot43": 148107815424,
+    "blender43": 148107815183
+  },
+  "results": {
+    "python": 99,
+    "character_domain": 51,
+    "character_scene": 30,
+    "village": 139,
+    "world_simulation": 77,
+    "world_simulation_scene": 30,
+    "era_b": 76,
+    "era_foundation": 73,
+    "product_a": 64,
+    "life_run": 56,
+    "prototype_loop": 51,
+    "refuge_3d": 50,
+    "combat": 37,
+    "forest": 31,
+    "courtyard": 30,
+    "desktop": 16,
+    "scripts_compiled": 61,
+    "scripts_broken": 0,
+    "pixel_lifecycle_failures": 0
+  },
+  "content": {
+    "traits": 1000,
+    "unique_spellings": 984,
+    "profiles": 500,
+    "original_authored_identities": 9,
+    "generated_profiles": 491,
+    "extra_body_budget": 2
+  },
+  "review_rules_approved": false,
+  "hosted_semantic_review_connected": false,
+  "source_zip": {
+    "path": "exports/Edenvale-Characters-A2-Prototype-Source.zip",
+    "bytes": 10487232,
+    "files": 171,
+    "glbs": 22,
+    "sha256": "e0362ebe8b1c853c9c45783571ceacc2b50e4a695623d92c89bb302de2e3966b"
+  },
+  "engine_summary": "test_era_system.log: Era system B: 76 passed, 0 failed | test_character_creation.log: Character creation: 51 passed, 0 failed | capture_village_demo.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | capture_village_demo.log: Forest review: 1001.25 ms/frame over 40 rendered software-OpenGL frames; 1999 trees; 136 batches | capture_village_demo.log: Forest review: actual overhead map 960x960 | test_product_a.log: Product A: 64 passed, 0 failed | test_life_run.log: LifeRun: 56 passed, 0 failed | test_pixel_effect.log: Pixel effect lifecycle failures: 0 | test_life_courtyard.log: Courtyard: 30 passed, 0 failed | test_forest_layout.log: Forest layout: 31 passed, 0 failed; 1999 trees | capture_refuge_3d.log: 3D rendered capture: 1280x720, 225 world colors | test_world_simulation_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_world_simulation_scene.log: World simulation capture: window=(1280, 720) position=(0, 0) texture=(1280, 720) bottom_colors=346 | test_world_simulation_scene.log: World simulation scene: 30 passed, 0 failed | test_desktop_controls.log: Desktop geometry: window=(1280, 720) visible=[P: (0, 0), S: (320, 180)] Begin=(640, 618) player=(260, 520) | test_desktop_controls.log: Desktop controls: 16 passed, 0 failed | test_era_foundation.log: Era foundation: 73 passed, 0 failed | test_refuge_3d.log: 3D refuge: 50 passed, 0 failed | smoke_default.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_prototype_loop.log: Prototype loop: 51 passed, 0 failed | test_character_creation_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_character_creation_scene.log: Character creation scene: 30 passed, 0 failed | test_village_demo.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_village_demo.log: Village demo: 139 passed, 0 failed | test_combat_room.log: Combat room: 37 passed, 0 failed | test_world_simulation.log: World simulation: 77 passed, 0 failed | check_scripts_compile.log: scripts checked: 61, broken: 0"
+}

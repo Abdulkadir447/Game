@@ -1230,11 +1230,18 @@ func _backup_before_replay() -> bool:
 	# Even explicit replay cannot destroy a refused file after a failed backup.
 	if _refused_save_path.is_empty() or not FileAccess.file_exists(_refused_save_path):
 		return true
-	if FileAccess.file_exists(refused_save_backup) and FileAccess.get_sha256(refused_save_backup) == FileAccess.get_sha256(_refused_save_path):
+	var source_hash: String = FileAccess.get_sha256(_refused_save_path)
+	if source_hash.length() != 64:
+		demo_save_error = "Replay blocked: refused checkpoint cannot be read for backup verification."
+		return false
+	if FileAccess.file_exists(refused_save_backup) and FileAccess.get_sha256(refused_save_backup) == source_hash:
 		return true
 	var backup: String = _refused_save_path + ".refused-replay-%d.bak" % Time.get_ticks_usec()
 	if DirAccess.copy_absolute(_refused_save_path, backup) != OK:
 		demo_save_error = "Replay blocked: refused checkpoint backup still cannot be secured. Original untouched."
+		return false
+	if FileAccess.get_sha256(backup) != source_hash:
+		demo_save_error = "Replay blocked: refused checkpoint backup verification failed."
 		return false
 	refused_save_backup = backup
 	return true

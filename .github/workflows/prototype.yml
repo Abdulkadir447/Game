@@ -242,6 +242,48 @@ jobs:
           for i in range(27000, len(encoded), 3000):
               print(f'::notice title=demo-simulation-{i//3000:03d}::' + encoded[i:i+3000])
           PY
+      - name: Publish character creator capture for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64, hashlib, json, math
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-characters.png'
+          assert p.exists(), 'Actual world characters capture is missing'
+          original = Image.open(p).convert('RGB')
+          encoded = ''
+          for size in [(768, 432), (640, 360), (480, 270), (320, 180)]:
+              image = original.copy()
+              image.thumbnail(size)
+              for quality in [65, 45, 25, 15]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 54000:
+                      break
+              if len(encoded) <= 54000:
+                  break
+          assert len(encoded) <= 54000
+          (Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64').write_text(encoded)
+          meta = {'sha256': hashlib.sha256(out.getvalue()).hexdigest(), 'bytes': len(out.getvalue()), 'chunks': math.ceil(len(encoded) / 3000)}
+          print('::notice title=characters-preview-meta::' + json.dumps(meta))
+          # GitHub retains at most ten notices per step: metadata plus nine chunks.
+          for i in range(0, min(27000, len(encoded)), 3000):
+              print(f'::notice title=demo-characters-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish remaining character capture chunks
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64'
+          assert p.exists(), 'Character preview encoding did not complete'
+          encoded = p.read_text()
+          for i in range(27000, len(encoded), 3000):
+              print(f'::notice title=demo-characters-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
       - name: Publish overhead forest layout for review
         if: always()
         run: |

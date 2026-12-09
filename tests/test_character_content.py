@@ -47,6 +47,13 @@ class CharacterContentTests(unittest.TestCase):
         for trait in self.catalogue['traits']:
             self.assertEqual(set(trait), {'id', 'source_index', 'label'})
 
+    def test_review_draft_is_concrete_but_not_approved(self):
+        policy = self.config['review_policy']
+        self.assertFalse(policy['approved'])
+        self.assertEqual([c['id'] for c in policy['criteria']], [f'D{i}' for i in range(1, 9)])
+        self.assertTrue(all(c['rule'] for c in policy['criteria']))
+        self.assertTrue((ROOT / self.config['review_draft_document']).exists())
+
     def test_500_named_persistent_profiles_not_fixture_slots(self):
         people = self.roster['profiles']
         self.assertEqual(len(people), 500)

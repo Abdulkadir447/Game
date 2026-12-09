@@ -94,6 +94,12 @@ jobs:
                   print('::error::' + text[:4000])
           print('::notice title=Engine validation summary::' + ' | '.join(summaries))
           PYLOG
+      - name: Publish structural review UI
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-review
+      - name: Publish atomic commit UI
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-commit
       - name: Publish native powers game capture
         if: always() && env.GODOT_IMPORT_FAILED != '1'
         run: python3 tools/publish_runtime_capture.py v1-powers

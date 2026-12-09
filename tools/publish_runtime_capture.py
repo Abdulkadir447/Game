@@ -9,7 +9,7 @@ from PIL import Image
 
 
 def publish(stem):
-    if stem not in ('v1-luck', 'v1-practice', 'v1-powers'):
+    if stem not in ('v1-luck', 'v1-practice', 'v1-powers', 'v1-review', 'v1-commit'):
         raise ValueError('unknown runtime capture')
     source = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype' / f'demo-{stem}.png'
     original = Image.open(source).convert('RGB')
@@ -19,7 +19,7 @@ def publish(stem):
         output = io.BytesIO()
         image.save(output, format='JPEG', quality=quality)
         encoded = base64.b64encode(output.getvalue()).decode()
-        if len(encoded) <= 30000:
+        if len(encoded) <= (21000 if stem in ('v1-review', 'v1-commit') else 30000):
             break
     else:
         raise ValueError('capture exceeds ten annotations; original PNG remains in artifact')

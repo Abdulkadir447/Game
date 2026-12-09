@@ -59,8 +59,13 @@ def main():
     def record(name, result, path=None):
         row = dict(source=name, **result)
         if path and gguf(path):
-            row.update(success=True, file=str(path.relative_to(ROOT)), bytes=path.stat().st_size,
-                       sha256=hashlib.file_digest(path.open('rb'), 'sha256').hexdigest())
+            if not path.is_relative_to(ROOT):
+                saved = CACHE / 'ollama-acquired.gguf'
+                shutil.copyfile(path, saved)
+                path = saved
+            with path.open('rb') as f:
+                sha = hashlib.file_digest(f, 'sha256').hexdigest()
+            row.update(success=True, file=str(path.relative_to(ROOT)), bytes=path.stat().st_size, sha256=sha)
             report.update(success=True, file=row['file'], bytes=row['bytes'], sha256=row['sha256'])
         else:
             row['success'] = False
@@ -95,7 +100,12 @@ def main():
     blob = None
     if result['exit_code'] == 0:
         blob_dir = Path(env.get('OLLAMA_MODELS', str(Path.home()/'.ollama/models')))/'blobs'
-        blob = next((p for p in blob_dir.glob('*') if gguf(p)), None)
+        manifest = blob_dir.parent/'manifests/registry.ollama.ai/library/tinyllama/1.1b-chat-v1-q4_K_M'
+        if manifest.is_file():
+            layers = json.loads(manifest.read_text()).get('layers', [])
+            digest = next((x['digest'] for x in layers if x.get('mediaType') == 'application/vnd.ollama.image.model'), '')
+            candidate = blob_dir/digest.replace(':', '-')
+            blob = candidate if gguf(candidate) else None
     if record('Ollama', result, blob):
         return
     code = ('from modelscope.hub.file_download import model_file_download; '

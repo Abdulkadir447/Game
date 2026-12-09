@@ -32,6 +32,7 @@ func _run() -> void:
 	editor.add_trait("trait_0005")
 	editor._review()
 	check(editor._feedback.text.contains("R4 / traits line 1 / \"chaotic\"") and editor._feedback.text.contains("R5"), "UI shows code, field, line and exact offending trait text")
+	await capture_feedback(room, editor, "demo-v1-review.png")
 	editor.remove_trait("trait_0150")
 	editor.add_trait("trait_0001")
 	editor._review()
@@ -59,6 +60,7 @@ func _run() -> void:
 	editor._commit_basket()
 	room.persistence = false
 	check(room.creation_basket.snapshot()["balance"] == 0 and room.creation_basket.snapshot()["receipts"].size() == 1, "actual UI commit records one receipt and expires balance")
+	await capture_feedback(room, editor, "demo-v1-commit.png")
 	var config := ConfigFile.new()
 	check(config.load(path) == OK, "single transaction wrote real checkpoint")
 	var player: Dictionary = config.get_value("demo", "player_creation")
@@ -109,3 +111,16 @@ func _run() -> void:
 		await process_frame
 	print("Creation block scene: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)
+
+
+func capture_feedback(room: Node, editor: CharacterCreatorPanel, filename: String) -> void:
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280, 720)
+	for i in range(4):
+		await process_frame
+	var scroll: ScrollContainer = editor._feedback.get_parent().get_parent()
+	scroll.scroll_vertical = maxi(0, int(editor._feedback.position.y) - 160)
+	for i in range(3):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	check(room.get_viewport().get_texture().get_image().save_png("res://" + filename) == OK, "actual rendered structural review/commit UI " + filename)

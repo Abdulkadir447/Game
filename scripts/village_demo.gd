@@ -759,11 +759,12 @@ func _save() -> void:
 func write_checkpoint(path: String, transaction: Dictionary = {}) -> Error:
 	if not demo_save_error.is_empty():
 		return ERR_INVALID_DATA
-	if not _sync_character_body():
-		return ERR_INVALID_DATA
-	_sync_simulation_body()
-	if not _sync_extra_luck():
-		return ERR_INVALID_DATA
+	if transaction.is_empty():
+		if not _sync_character_body():
+			return ERR_INVALID_DATA
+		_sync_simulation_body()
+		if not _sync_extra_luck():
+			return ERR_INVALID_DATA
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
@@ -780,7 +781,8 @@ func write_checkpoint(path: String, transaction: Dictionary = {}) -> Error:
 	config.set_value("demo", "v1_luck", player_luck)
 	config.set_value("demo", "player_creation", {"owner": "player", "luck": player_luck, "review": structural_review.snapshot(), "basket": player_basket})
 	config.set_value("demo", "academy_practice", academy_practice.snapshot())
-	power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
+	if transaction.is_empty():
+		power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
 	var power_state: Dictionary = power_bench.snapshot()
 	var ownership: Dictionary = {}
 	for holding: Dictionary in player_luck["holdings"]:
@@ -902,6 +904,10 @@ func _load_demo_candidate(path: String) -> void:
 			demo_save_error = "Invalid saved luck journal. Checkpoint preserved; no reroll."
 			return
 		var character_entries: Dictionary = creator.snapshot()["entries"]
+		for command: Dictionary in saved_luck.snapshot()["commands"]:
+			if command["kind"] in ["request", "draw"] and (not character_entries.has(command["body_id"]) or character_entries[command["body_id"]]["role"] != "extra"):
+				demo_save_error = "Player draw admission request belongs to a missing/non-extra body."
+				return
 		for receipt: Dictionary in saved_luck.snapshot()["receipts"]:
 			if not character_entries.has(receipt["body_id"]) or character_entries[receipt["body_id"]]["role"] != "extra":
 				demo_save_error = "Saved luck belongs to a missing/non-extra body. Checkpoint preserved."
@@ -1101,6 +1107,7 @@ func _build_character_menus() -> void:
 
 func _show_character_editor() -> void:
 	_sync_character_body()
+	power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"])
 	if academy_start.role.is_empty():
 		_show_entry_menu()
 		return

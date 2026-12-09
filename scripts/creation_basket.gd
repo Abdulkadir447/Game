@@ -50,16 +50,16 @@ func quote(contents: Array) -> Dictionary:
 		if not line is Dictionary:
 			codes.append("invalid_line")
 		elif kind == "body":
-			if line.size() != 4 or not line.get("band") is String or not JudgeContract.whole(line.get("personality_count")):
+			if line.size() != 4 or not line.get("band") is String or not JudgeContract.whole(line.get("personality_count")) or int(line.get("personality_count", -1)) < 0:
 				codes.append("invalid_body_line")
 			else:
-				var price: Dictionary = V1Rulebook.body_quote(line["band"], int(line["personality_count"]), 0, facts.get("era_stations", []), facts.get("sovereignty", false))
+				var price: Dictionary = V1Rulebook.body_quote(line["band"], maxi(1, int(line["personality_count"])), 0, facts.get("era_stations", []), facts.get("sovereignty", false))
 				if price.get("ok") != true:
 					codes.append(price.get("error", "invalid_price"))
 				else:
 					cost = int(price["cost"])
 				var approval: Dictionary = facts.get("approval", {})
-				if approval.get("structurally_approved") != true or approval.get("semantic_approval") != false or approval.get("rules_version_hash") != StructuralReview.rules_hash() or approval.get("band") != line["band"] or approval.get("draft", {}).get("traits", []).size() != int(line["personality_count"]) or approval.get("envelope_hash") != facts.get("draft_hash"):
+				if approval.get("structurally_approved") != true or approval.get("semantic_approval") != false or approval.get("rules_version_hash") != StructuralReview.rules_hash() or approval.get("band") != line["band"] or StructuralReview.personality_count(approval.get("draft", {})) != int(line["personality_count"]) or approval.get("envelope_hash") != facts.get("draft_hash"):
 					codes.append("current_structural_record_required")
 		elif kind == "power":
 			var entry: Dictionary = PowerRuntime.catalogue().get(str(line.get("id", "")), {})
@@ -177,7 +177,7 @@ func restore(value: Variant) -> bool:
 			if not q.get("contents") is Array or q["contents"].is_empty() or not q.get("facts") is Dictionary or not q.get("luck_before") is Dictionary or not JudgeContract.whole(q.get("expires_at")) or not JudgeContract.whole(r.get("spent")) or int(r["spent"]) < 0 or not JudgeContract.whole(r.get("expired")) or int(r["expired"]) < 0 or not JudgeContract.whole(r.get("debtAfter")) or int(r["debtAfter"]) < 0:
 				return false
 			var luck := V1Luck.new()
-			if not luck.restore(q["luck_before"]) or (not replay_luck.is_empty() and EraLedger.canonical(luck.snapshot()) != EraLedger.canonical(replay_luck)):
+			if not luck.restore(q["luck_before"]) or (not replay_luck.is_empty() and not _luck_extends(replay_luck, luck.snapshot())):
 				return false
 			var saved_facts: Dictionary = q["facts"]
 			var issued_time: int = int(q["expires_at"]) - QUOTE_LIFETIME_MS
@@ -193,6 +193,8 @@ func restore(value: Variant) -> bool:
 				return false
 			replay_state = verifier.snapshot()
 			replay_luck = luck.snapshot()
+		if not _luck_extends(replay_luck, _luck.snapshot()):
+			return false
 		if EraLedger.canonical(replay_state) != EraLedger.canonical(value):
 			return false
 	_state = value.duplicate(true)
@@ -205,3 +207,14 @@ func refresh_quotes() -> void:
 	# Explicit user refresh, never invoked by commit (expiry cannot self-renew).
 	_issued.clear()
 	_seals.clear()
+
+
+static func _luck_extends(before: Dictionary, after: Dictionary) -> bool:
+	var old: Array = before.get("commands", [])
+	var newer: Array = after.get("commands", [])
+	if newer.size() < old.size():
+		return false
+	for i in range(old.size()):
+		if EraLedger.canonical(old[i]) != EraLedger.canonical(newer[i]):
+			return false
+	return true

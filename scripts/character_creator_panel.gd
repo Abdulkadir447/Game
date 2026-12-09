@@ -220,13 +220,14 @@ func _save() -> void:
 func _refresh_quote() -> void:
 	if not is_instance_valid(_quote):
 		return
-	var premium: int = V1Rulebook.trait_premium(_selected.size())
+	var price_count: int = maxi(1, StructuralReview.personality_count({"traits": _selected}))
+	var premium: int = V1Rulebook.trait_premium(price_count) if not _selected.is_empty() and _selected.size() <= 8 else -1
 	if premium < 0:
 		_quote.text = "V1 envelope: select 1–8 personality traits. %d / 2,048 characters. No semantic approval." % _definition.text.length()
 		return
-	var poverty: Dictionary = V1Rulebook.body_quote("poverty", _selected.size())
-	var common: Dictionary = V1Rulebook.body_quote("common", _selected.size())
-	var comfortable: Dictionary = V1Rulebook.body_quote("comfortable", _selected.size())
+	var poverty: Dictionary = V1Rulebook.body_quote("poverty", price_count)
+	var common: Dictionary = V1Rulebook.body_quote("common", price_count)
+	var comfortable: Dictionary = V1Rulebook.body_quote("comfortable", price_count)
 	if poverty.get("ok") != true or common.get("ok") != true or comfortable.get("ok") != true:
 		_quote.text = "V1 rulebook unavailable; no quote or approval."
 		return
@@ -281,15 +282,15 @@ func _quote_basket() -> void:
 		return
 	basket_service.refresh_quotes()
 	var body: String = "body_%d" % _book.current_body()
-	_last_quote = basket_service.quote([{"kind": "body", "body_id": body, "band": _band.get_item_text(_band.selected), "personality_count": _selected.size()}])
-	_feedback.text = JSON.stringify(_last_quote, "  ") + "\nSTRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Quote lifetime60s."
+	_last_quote = basket_service.quote([{"kind": "body", "body_id": body, "band": _band.get_item_text(_band.selected), "personality_count": StructuralReview.personality_count(review_form())}])
+	_feedback.text = _quote_text(_last_quote)
 
 
 func _quote_draw() -> void:
 	if basket_service != null:
 		basket_service.refresh_quotes()
 		_last_quote = basket_service.quote([{"kind": "draw", "body_id": "body_%d" % _book.current_body()}])
-		_feedback.text = JSON.stringify(_last_quote, "  ")
+		_feedback.text = _quote_text(_last_quote)
 
 
 func _commit_basket() -> void:
@@ -298,3 +299,13 @@ func _commit_basket() -> void:
 		return
 	var result: Dictionary = basket_service.commit(_last_quote)
 	_feedback.text = JSON.stringify(result, "  ") + "\nNo semantic approval or Judge inference."
+
+
+func _quote_text(q: Dictionary) -> String:
+	var lines: Array[String] = ["QUOTE / " + str(q["basket_id"]), "Total %d Faith / debtAfter %d / expires_at %d ms (60s lifetime)" % [int(q["total"]), int(q["debtAfter"]), int(q["expires_at"])]]
+	for i in range(q["lines"].size()):
+		lines.append("Line %d / %s / cost %d / eligible=%s / %s" % [i + 1, q["lines"][i]["kind"], int(q["lines"][i]["cost"]), str(q["eligible"][i]["eligible"]), JSON.stringify(q["eligible"][i]["reasons"])])
+	for failure: Dictionary in q["failures"]:
+		lines.append("%s / line %d" % [failure["code"], int(failure["index"]) + 1])
+	lines.append("STRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Commit takes this exact quote.")
+	return "\n".join(lines)

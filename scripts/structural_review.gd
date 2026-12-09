@@ -166,3 +166,12 @@ func restore(value: Variant) -> bool:
 	_bodies = candidate._bodies
 	first_death = candidate.first_death
 	return true
+
+
+static func personality_count(draft: Dictionary) -> int:
+	var count: int = 0
+	var physical: Array = vocabulary()["physical_traits"]
+	for id: String in draft.get("traits", []):
+		if str(TraitCatalogue.entry(id).get("label", id)).to_lower() not in physical:
+			count += 1
+	return count

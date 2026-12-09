@@ -89,6 +89,7 @@ func _run() -> void:
 	check(codes(StructuralReview.inspect(bad, "common")).has("R8"), "R8 physical declaration needs band reason")
 	bad["physical_reasons"] = {"trait_0691": "common: ordinary build, no additional stats"}
 	check(StructuralReview.inspect(bad, "common").is_empty(), "R8 band reason accepted without physical premium or stat grant")
+	check(StructuralReview.personality_count(bad) == 1, "physical traits do not inflate personality premium")
 	var review := StructuralReview.new()
 	var result: Dictionary = review.submit(1, "villain", draft, "common")
 	check(result["approval"]["source"] == "rules-only" and not result["semantic_approval"] and result["approval"]["definition_hash"] == str(draft["definition"]).sha256_text() and result["approval"]["rules_version_hash"] == StructuralReview.rules_hash(), "pass binds exact definition/rules/source; never semantic approval")

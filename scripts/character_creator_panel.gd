@@ -148,10 +148,14 @@ func open(book: CharacterCreator) -> void:
 	_book = book
 	var entry: Dictionary = book.current()
 	var draft: Dictionary = entry["draft"]
+	_band.select(0)
 	if review_service != null:
 		var review_state: Dictionary = review_service.current(book.current_body())
 		if not review_state["approval"].is_empty():
 			draft = review_state["approval"]["draft"]
+			for i in range(_band.item_count):
+				if _band.get_item_text(i) == review_state["approval"]["band"]:
+					_band.select(i)
 		elif not review_state["submissions"].is_empty():
 			draft = review_state["submissions"].back()["draft"]
 	_selected.clear()

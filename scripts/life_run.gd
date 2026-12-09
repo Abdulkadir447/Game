@@ -16,6 +16,7 @@ var phase: String = "alive"
 var life: int = 1
 var era: int = 1
 var body: String = "wanderer"
+var v1_band: String = "poverty"
 var health: int = 3
 var armed: bool = false
 var energy: int = 3
@@ -53,6 +54,13 @@ func apply(event: String) -> bool:
 
 func _apply_event(event: String) -> bool:
 	if phase == "judgment":
+		if event.begins_with("v1_body:"):
+			var band: String = event.trim_prefix("v1_body:")
+			if not V1Rulebook.rules()["creation"]["band_prices"].has(band):
+				return false
+			_reincarnate("wanderer") # no unapproved stat/health/wealth grants
+			v1_band = band
+			return true
 		if event == "buy_power":
 			if purchased_power or balance() < 2:
 				return false
@@ -179,6 +187,7 @@ func _reincarnate(chosen: String) -> void:
 	debt = pending_debt()
 	life += 1
 	body = chosen
+	v1_band = "poverty"
 	health = 4 if body == "noble" else 3
 	armed = body == "artisan"
 	power_owned = purchased_power

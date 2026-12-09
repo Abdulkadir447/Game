@@ -105,7 +105,7 @@ def validate_request(request):
         raise RuleError('stale_or_modified_request')
 
 
-def assess(response, request):
+def _assess(response, request, derive=False):
     """Validate every per-act model score and independently calculate settlement.
 
     This cannot prove a language model interpreted the trait honestly. Semantic
@@ -170,7 +170,9 @@ def assess(response, request):
         impact = allowance.award(match, stakes, event['impact_kind'], certified)
         floor_total += impact if allowance.floor_used and not floor_before else 0
         per_act = fidelity + impact - penalty
-        if integer(item['score']) != per_act:
+        if derive:
+            item['score'] = per_act
+        elif integer(item['score']) != per_act:
             raise RuleError('per_act_arithmetic_mismatch')
         net_fidelity += fidelity
         candidates += impact
@@ -184,10 +186,45 @@ def assess(response, request):
     total = net_fidelity + bonus - penalties
     if breaches >= rules['repeated_breach_count']:
         total = min(-1, total)
-    if integer(response['total_score']) != total:
+    if derive:
+        response['total_score'] = total
+    elif integer(response['total_score']) != total:
         raise RuleError('settlement_arithmetic_mismatch')
     return {'total_score': total, 'net_fidelity': net_fidelity, 'impact_bonus': bonus,
             'penalties': penalties, 'breach_count': breaches, 'assessments': audited}
+
+
+def assess(response, request):
+    """Unchanged frozen response validator: exact citations, per-act and total arithmetic."""
+    return _assess(response, request)
+
+
+def response_from_manual_rows(request, rows):
+    """Scorer supplies every act's fidelity, stakes and citation, never a lump award.
+
+    The SAME arithmetic/citation implementation derives read-only score fields;
+    the resulting frozen response is subsequently evaluated normally by JudgeAdapter.
+    """
+    fields = set(response_schema()['properties']['assessments']['items']['required']) - {'score'}
+    if not isinstance(rows, list) or any(not isinstance(row, dict) or set(row) != fields for row in rows):
+        raise RuleError('manual_per_act_fields_required_no_lump_total')
+    response = {'interface_version': INTERFACE, 'request_hash': request['request_hash'],
+                'assessments': [dict(copy.deepcopy(row), score=0) for row in rows], 'total_score': 0}
+    _assess(response, request, derive=True)
+    return response
+
+
+class ManualBackend:
+    name = 'manual'
+    authority = 'manual_provisional'
+    is_language_model = False
+
+    def __init__(self, response):
+        self.response = copy.deepcopy(response)
+
+    def complete(self, request):
+        # No I/O and no model. The ordinary adapter still validates everything.
+        return copy.deepcopy(self.response)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

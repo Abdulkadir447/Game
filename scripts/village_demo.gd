@@ -48,6 +48,7 @@ var creation_basket: CreationBasket
 var creation_save_path: String = DEMO_SAVE
 var power_bench: PowerWorkbench
 const V1_POWER_POOL: String = "res://assets/rules/eligible_powers_v1.json"
+var manual_editor: ManualSettlementPanel
 var character_editor: CharacterCreatorPanel
 var character_directory: CharacterDirectoryPanel
 var _regional_bodies: Dictionary = {}
@@ -602,7 +603,16 @@ func choose(id: String) -> void:
 	_close_opportunity()
 	_observe_local_life()
 	var prior_life: int = run.life
-	if id == "local_settle":
+	if id == "manual_settlement":
+		_show_manual_settlement()
+	elif id == "v1_rebirth":
+		var band: String = _purchased_rebirth_band()
+		if run.phase == "judgment" and not band.is_empty() and run.apply("v1_body:" + band):
+			_sync_body()
+			close_menu()
+		else:
+			notice.text = "Banded rebirth requires a committed body entitlement for this life."
+	elif id == "local_settle":
 		_settle_local_life(true)
 		judgment()
 	elif id == "character_creator":
@@ -705,6 +715,7 @@ func _update_hud() -> void:
 	if not is_instance_valid(objective_label):
 		return
 	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d   |   Role: %s" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life, academy_start.role if not academy_start.role.is_empty() else "choose"]
+	status.text += " / Band: " + run.v1_band
 	objective_label.text = hunt.objective()
 	var grant: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
 	if grant.get("status") == "awaiting_admission":
@@ -774,7 +785,7 @@ func _save() -> void:
 	_sync_simulation_body()
 	if not persistence or not demo_save_error.is_empty():
 		return
-	if write_checkpoint(DEMO_SAVE) != OK:
+	if write_checkpoint(creation_save_path) != OK:
 		demo_save_error = "Checkpoint could not be saved. Progress is in memory for this session."
 
 
@@ -957,6 +968,17 @@ func _load_demo_candidate(path: String) -> void:
 				demo_save_error = "Local funding receipt missing from player journal."
 				return
 		basket_state = validator.snapshot()
+	var transition_body: int = 1
+	for action: String in life.journal:
+		if action.begins_with("v1_body:"):
+			var purchased: bool = false
+			for entitlement: Dictionary in basket_state["entitlements"]:
+				purchased = purchased or (entitlement.get("kind") == "body" and entitlement.get("body_id") == "body_%d" % transition_body and entitlement.get("band") == action.trim_prefix("v1_body:"))
+			if not purchased:
+				demo_save_error = "Unpaid v1 banded rebirth. Checkpoint preserved."
+				return
+		if action.begins_with("body:") or action.begins_with("v1_body:"):
+			transition_body += 1
 	if life.life > 1 or life.phase != "alive":
 		reviewed.mark_first_death()
 	# Power restore validates all state in a temporary runtime before adoption.
@@ -1033,13 +1055,15 @@ func judgment() -> void:
 	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
-	_settle_local_life()
+	var body_id: String = "body_%d" % run.life
+	if not local_settlement.receipts.has(body_id):
+		local_settlement.receipts[body_id] = {"body_id": body_id, "provisional": true, "award": 0, "result": {"status": "pending", "provisional": true, "reason": "settlement_source_required"}}
 	super.judgment()
 	title.text = "LOCAL PROVISIONAL / LEGACY PREVIEW"
 	var packet: Dictionary = local_settlement.receipts.get("body_%d" % run.life, {})
 	var result: Dictionary = packet.get("result", {})
 	var local_text: String = "Local frozen adapter: %s / provisional=true / award=%d. %s" % [str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Local award only; never confirmed."))]
-	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Evidence covers engine journals only, not complete whole-life semantics. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
+	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Live spatial/combat/world/opportunity journals are coverage-gated; this is not semantic approval. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
 	var retry_button := Button.new()
 	retry_button.text = "Retry local settlement (no hosted fallback)"
 	retry_button.pressed.connect(func() -> void: choose("local_settle"))
@@ -1048,6 +1072,15 @@ func judgment() -> void:
 	basket_button.text = "V1 creation basket / provisional bank"
 	basket_button.pressed.connect(func() -> void: choose("character_creator"))
 	options.add_child(basket_button)
+	var manual_button := Button.new()
+	manual_button.text = "Manual per-act settlement / provisional"
+	manual_button.pressed.connect(func() -> void: choose("manual_settlement"))
+	options.add_child(manual_button)
+	if not _purchased_rebirth_band().is_empty():
+		var rebirth_button := Button.new()
+		rebirth_button.text = "Rebirth in purchased band: " + _purchased_rebirth_band()
+		rebirth_button.pressed.connect(func() -> void: choose("v1_rebirth"))
+		options.add_child(rebirth_button)
 
 
 func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:
@@ -1146,6 +1179,8 @@ func _refresh_simulation_visuals() -> void:
 func show_menu(heading: String, text: String, choices: Array, page: String = "dialogue") -> void:
 	_flush_spatial()
 	_close_opportunity()
+	if is_instance_valid(manual_editor):
+		manual_editor.hide()
 	if is_instance_valid(character_editor):
 		character_editor.hide()
 	if is_instance_valid(character_directory):
@@ -1163,9 +1198,15 @@ func _build_character_menus() -> void:
 	character_editor.saved.connect(func() -> void:
 		_save()
 		_show_academy_menu())
-	character_editor.closed.connect(_show_academy_menu)
+	character_editor.closed.connect(func() -> void:
+		if run.phase == "judgment": judgment()
+		else: _show_academy_menu())
 	character_editor.changed.connect(_save)
 	character_editor.before_review.connect(_before_definition_change)
+	manual_editor = ManualSettlementPanel.new()
+	panel.get_parent().add_child(manual_editor)
+	manual_editor.closed.connect(judgment)
+	manual_editor.submitted.connect(_apply_manual_submission)
 	character_directory = CharacterDirectoryPanel.new()
 	panel.get_parent().add_child(character_directory)
 	character_directory.closed.connect(pause_menu)
@@ -1246,6 +1287,8 @@ func _tick_regional_characters(delta: float) -> void:
 
 
 func close_menu() -> void:
+	if is_instance_valid(manual_editor):
+		manual_editor.hide()
 	if is_instance_valid(character_editor):
 		character_editor.hide()
 	if is_instance_valid(character_directory):
@@ -1445,6 +1488,9 @@ func _flush_spatial() -> void:
 	if not _spatial_ready or not is_instance_valid(player) or player.position.distance_to(_spatial_anchor) < 0.001:
 		return
 	var at: Vector3 = player.position
+	if Vector2(at.x - _spatial_anchor.x, at.z - _spatial_anchor.z).length() < 0.001:
+		_spatial_anchor = at # gravity/ground snapping alone is not a player act
+		return
 	_evidence("spatial", "movement", true, {"from": [_spatial_anchor.x, _spatial_anchor.y, _spatial_anchor.z], "to": [at.x, at.y, at.z], "distance": _spatial_anchor.distance_to(at)})
 	_spatial_anchor = at
 
@@ -1468,3 +1514,36 @@ func _close_opportunity() -> void:
 	_evidence("opportunity", "closed", false, {"target": _opportunity_target, "eligible_active_seconds": _opportunity_elapsed})
 	_opportunity_elapsed = 0
 	_opportunity_target = ""
+
+
+func _purchased_rebirth_band() -> String:
+	if creation_basket != null:
+		for entitlement: Dictionary in creation_basket.snapshot()["entitlements"]:
+			if entitlement.get("kind") == "body" and entitlement.get("body_id") == "body_%d" % run.life:
+				return entitlement["band"]
+	return ""
+
+
+func _show_manual_settlement() -> void:
+	if run.phase != "judgment":
+		return
+	_observe_local_life()
+	var prepared: Dictionary = local_settlement.prepare_manual(run.life, run.death_reason)
+	if prepared.get("ok") != true:
+		notice.text = "Manual settlement blocked: " + str(prepared.get("reason", "bridge unavailable"))
+		return
+	show_menu("MANUAL", "", [])
+	panel.hide()
+	manual_editor.open(prepared["request"])
+
+
+func _apply_manual_submission(submission: Dictionary) -> void:
+	if run.phase != "judgment":
+		return
+	var result: Dictionary = local_settlement.submit_manual(run.life, run.death_reason, submission)
+	if not result.get("ok", false):
+		manual_editor.feedback.text = "Rejected: " + str(result.get("error")) + ". No credit."
+		return
+	var credited: Dictionary = creation_basket.credit_provisional(result["packet"])
+	manual_editor.feedback.text = JSON.stringify(credited) + " / source=manual / provisional=true"
+	_save()

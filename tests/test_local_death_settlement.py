@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def envelope():
-    return {'schema': 1, 'body_id': 'body_1', 'coverage': 'engine_journals_only',
+    return {'schema': 1, 'body_id': 'body_1', 'coverage': 'live-instrumented-v2',
+            'coverage_gate': {'ok': True, 'missing_sources': [], 'unreviewed': [], 'dropped': 0},
             'definitions': {'1': {'text': 'I greet neighbours.\nRole reconciliation: I am a hero but.',
                                    'clauses': {'definition': 'I greet neighbours.'}}},
             'events': [{'id': 'body_1-life-1', 'body_id': 'body_1', 'text': 'life:talk:orin',

@@ -72,7 +72,7 @@ jobs:
           failed=0
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
-          for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene test_power_tranche_scene test_creation_block_scene test_internal_life_scene smoke_default capture_refuge_3d capture_village_demo; do
+          for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene test_power_tranche_scene test_creation_block_scene test_internal_life_scene test_manual_life_scene smoke_default capture_refuge_3d capture_village_demo; do
             timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --verbose --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
@@ -118,6 +118,20 @@ jobs:
                   'settlement_status': report['settlement']['result']['status'],
                   'reason': report['settlement']['result'].get('reason')}, separators=(',', ':')))
           PYLIFE
+      - name: Publish actual funded manual life
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: |
+          python3 - <<'PYMANUAL'
+          import base64, json, os, zlib
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/manual-life-result.json'
+          if p.exists():
+              report = json.loads(p.read_text())
+              encoded = base64.b64encode(zlib.compress(json.dumps(report, separators=(',', ':')).encode(), 9)).decode()
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=manual-life-json-{i//3000:03d}::' + encoded[i:i+3000])
+              print('::notice title=Manual life result::' + json.dumps({k: report.get(k) for k in ['passed', 'failed', 'life_after', 'band_after', 'save_error', 'positive_coverage', 'debt_coverage']}, separators=(',', ':')))
+          PYMANUAL
       - name: Publish structural review UI
         if: always() && env.GODOT_IMPORT_FAILED != '1'
         run: python3 tools/publish_runtime_capture.py v1-review
@@ -358,6 +372,7 @@ jobs:
             ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
             ${{ runner.temp }}/game/KanoDash-Prototype/demo-*.png
             ${{ runner.temp }}/game/KanoDash-Prototype/internal-life-result.json
+            ${{ runner.temp }}/game/KanoDash-Prototype/manual-life-result.json
             exports/KanoDash-Prototype.zip
 
   blender43:

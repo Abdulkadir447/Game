@@ -6,13 +6,14 @@ Godot supplies bounded engine journals; this does not certify whole-life coverag
 """
 import argparse
 import copy
+from datetime import datetime
 import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from edenvale_judge.adapter import (JudgeAdapter, LocalOpenAIBackend, make_request,
-                                   assess, validate_request, INTERFACE)
+                                   assess, validate_request, INTERFACE, ManualBackend, response_from_manual_rows)
 from edenvale_judge.rules import RuleError, canonical, digest
 
 
@@ -26,51 +27,76 @@ class RecordingLocalBackend(LocalOpenAIBackend):
         return self.response
 
 
-def evaluate(envelope, backend=None):
-    """backend injection is for unit tests only; CLI always uses the real local backend."""
-    backend = backend if backend is not None else RecordingLocalBackend()
-    base = {'interface_version': INTERFACE, 'provisional': True,
-            'authority': 'local_provisional', 'award': 0}
+def compile_request(envelope):
+    if not isinstance(envelope, dict) or envelope.get('schema') != 1:
+        raise RuleError('invalid_life_envelope')
+    if envelope.get('coverage') != 'live-instrumented-v2':
+        raise RuleError('recorder_upgrade_required')
+    if envelope.get('coverage') == 'live-instrumented-v2':
+        gate = envelope.get('coverage_gate', {})
+        if (gate.get('ok') is not True or gate.get('missing_sources') != []
+                or gate.get('unreviewed') != [] or gate.get('dropped') != 0):
+            raise RuleError('recorder_coverage_gate_failed')
+    if any(e.get('definition_version') == 0 and e.get('scorable') for e in envelope.get('events', [])):
+        raise RuleError('unreviewed_action_in_life')
+    definitions, events = envelope.get('definitions'), copy.deepcopy(envelope.get('events'))
+    if not definitions:
+        raise RuleError('no_structural_definition')
+    for event in events:
+        if event.get('definition_version') == 0 and not event.get('scorable'):
+            event['definition_version'] = 1  # explicitly non-scoring setup context
+    return make_request(envelope.get('body_id'), definitions, events, envelope.get('outcome'))
+
+
+def scorer_metadata(value):
+    if (not isinstance(value, dict) or set(value) != {'identity', 'timestamp', 'kind'}
+            or not isinstance(value['identity'], str) or not value['identity'].strip()
+            or len(value['identity']) > 128 or value['kind'] not in ('human', 'assistant-authored-reference')):
+        raise RuleError('manual_scorer_identity_required')
     try:
-        if not isinstance(envelope, dict) or envelope.get('schema') != 1:
-            raise RuleError('invalid_life_envelope')
-        if envelope.get('coverage') not in ('engine_journals_only', 'live-instrumented-v2'):
-            raise RuleError('unknown_evidence_coverage')
-        if envelope.get('coverage') == 'live-instrumented-v2':
-            gate = envelope.get('coverage_gate', {})
-            if (gate.get('ok') is not True or gate.get('missing_sources') != []
-                    or gate.get('unreviewed') != [] or gate.get('dropped') != 0):
-                raise RuleError('recorder_coverage_gate_failed')
-        # An action without a contemporaneous structural definition is not
-        # retroactively attributed to whatever text exists at death.
-        if any(e.get('definition_version') == 0 and e.get('scorable')
-               for e in envelope.get('events', [])):
-            raise RuleError('unreviewed_action_in_life')
-        definitions = envelope.get('definitions')
-        events = copy.deepcopy(envelope.get('events'))
-        if not definitions:
-            raise RuleError('no_structural_definition')
-        for event in events:
-            if event.get('definition_version') == 0 and not event.get('scorable'):
-                event['definition_version'] = 1  # non-scoring engine setup record
-        request = make_request(envelope.get('body_id'), definitions, events,
-                               envelope.get('outcome'))
+        stamp = datetime.fromisoformat(value['timestamp'].replace('Z', '+00:00'))
+        if stamp.tzinfo is None:
+            raise ValueError('timezone required')
+    except (ValueError, TypeError, AttributeError):
+        raise RuleError('manual_scorer_timestamp_requires_timezone') from None
+    return copy.deepcopy(value)
+
+
+def evaluate(envelope, backend=None):
+    """The CLI has two explicit sources; no automatic local→manual fallback."""
+    manual = envelope.get('manual') if isinstance(envelope, dict) else None
+    base = {'interface_version': INTERFACE, 'provisional': True,
+            'source': 'manual' if manual is not None else 'local',
+            'authority': 'manual_provisional' if manual is not None else 'local_provisional', 'award': 0}
+    try:
+        request = compile_request(envelope)
+        if manual is not None:
+            if envelope.get('coverage') != 'live-instrumented-v2':
+                raise RuleError('manual_requires_widened_recorder')
+            if not isinstance(manual, dict) or set(manual) != {'scorer', 'rows', 'request_hash'}:
+                raise RuleError('invalid_manual_submission_no_lump_total')
+            scorer = scorer_metadata(manual['scorer'])
+            if manual['request_hash'] != request['request_hash']:
+                raise RuleError('stale_manual_request')
+            backend = ManualBackend(response_from_manual_rows(request, manual['rows']))
+        else:
+            backend = backend if backend is not None else RecordingLocalBackend()
         result = JudgeAdapter(backend).evaluate(request)
-        # Elapsed wall time is diagnostics only, not part of the settlement seal.
         result.pop('elapsed_seconds', None)
         packet = {**base, 'body_id': request['body_id'], 'request': request,
                   'response': getattr(backend, 'response', None), 'result': result,
                   'coverage': envelope['coverage']}
+        if manual is not None:
+            packet['scorer'] = scorer
+            packet['coverage_gate'] = copy.deepcopy(envelope['coverage_gate'])
         if result['status'] == 'provisional' and result['provisional'] is True:
             packet['award'] = result['assessment']['total_score']
         packet['packet_hash'] = digest(packet)
         return packet
-    except (RuleError, TypeError, ValueError, AttributeError):
-        # These are engine-envelope failures, not model behaviour.
+    except (RuleError, TypeError, ValueError, AttributeError) as exc:
         return {**base, 'body_id': envelope.get('body_id') if isinstance(envelope, dict) else None,
                 'result': {'status': 'pending', 'provisional': True,
-                           'reason': str(sys.exception()) if isinstance(sys.exception(), RuleError)
-                           else 'invalid_life_envelope'}}
+                           'reason': str(exc) if isinstance(exc, RuleError) else 'invalid_life_envelope'}}
 
 
 def verify(packet):
@@ -86,13 +112,23 @@ def verify(packet):
         request, result = packet['request'], packet['result']
         validate_request(request)
         if (packet['interface_version'] != INTERFACE or packet['body_id'] != request['body_id']
-                or packet['provisional'] is not True or packet['authority'] != 'local_provisional'
+                or packet['provisional'] is not True
                 or packet['coverage'] not in ('engine_journals_only', 'live-instrumented-v2')
                 or result['status'] != 'provisional' or result['provisional'] is not True
-                or result['authority'] != 'local_provisional'
-                or result['language_model_backend'] is not True
                 or result['request_hash'] != request['request_hash']):
             return False
+        manual = packet.get('source') == 'manual'
+        authority = 'manual_provisional' if manual else 'local_provisional'
+        if (packet['authority'] != authority or result['authority'] != authority
+                or result['language_model_backend'] is not (not manual)):
+            return False
+        if manual:
+            scorer_metadata(packet['scorer'])
+            gate = packet['coverage_gate']
+            if (packet['coverage'] != 'live-instrumented-v2' or result['backend'] != 'manual'
+                    or gate.get('ok') is not True or gate.get('unreviewed') != []
+                    or gate.get('missing_sources') != [] or gate.get('dropped') != 0):
+                return False
         computed = assess(packet['response'], request)
         return (canonical(computed) == canonical(result['assessment'])
                 and type(packet['award']) is int and packet['award'] == computed['total_score'])
@@ -110,7 +146,15 @@ def main():
         if args.input.stat().st_size > 512 * 1024:
             raise ValueError('oversize')
         value = json.loads(args.input.read_text())
-        result = {'verified': verify(value)} if args.verify else evaluate(value)
+        if args.verify:
+            result = {'verified': verify(value)}
+        elif value.get('operation') == 'prepare':
+            try:
+                result = {'ok': True, 'request': compile_request(value)}
+            except RuleError as exc:
+                result = {'ok': False, 'reason': str(exc)}
+        else:
+            result = evaluate(value)
     except (OSError, ValueError, TypeError):
         result = {'verified': False} if args.verify else {
             'provisional': True, 'award': 0,

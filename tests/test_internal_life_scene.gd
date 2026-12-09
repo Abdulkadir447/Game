@@ -44,6 +44,7 @@ func _run() -> void:
 	room.choose("accept_hunt")
 	check(room.hunt.journal.has("accept"), "play: optional trail contract accepted, no completion or reward fabricated")
 	room.choose("die")
+	room.choose("local_settle") # explicit source selection; never an automatic model call
 	check(room.run.phase == "judgment", "death: actual shrine/menu life transition")
 	var packet: Dictionary = room.local_settlement.receipts.get("body_1", {})
 	check(packet.get("result", {}).get("status") == "pending" and packet.get("result", {}).get("reason") == "local_model_endpoint_not_configured", "settlement breakpoint: real frozen local adapter has no configured weights/model endpoint")
@@ -64,13 +65,13 @@ func _run() -> void:
 	check(room.extra_luck.receipt_for("body_1") == original_draw and room.extra_luck.snapshot()["receipts"].size() == 1, "draw-only commit reuses original extra draw, no repeated free draw")
 	room.choose("body:wanderer")
 	check(room.run.life == 2 and room.run.phase == "alive", "rebirth remains nonblocking in free legacy body; paid v1 body purchase was not claimed")
-	check(room.local_settlement.receipts["body_1"] == packet, "dead-body provisional/pending receipt remains player-owned after rebirth")
+	check(EraLedger.canonical(room.local_settlement.receipts["body_1"]) == EraLedger.canonical(packet), "dead-body provisional/pending receipt remains player-owned after rebirth")
 	check(room.write_checkpoint(room.creation_save_path) == OK, "post-rebirth checkpoint saves local audit with player record")
 	room.persistence = true
 	room._load_demo(room.creation_save_path)
 	room.persistence = false
-	check(room.demo_save_error.is_empty() and room.run.life == 2 and room.local_settlement.receipts["body_1"] == packet, "post-rebirth reload preserves pending local settlement, basket and player draw")
-	var report: Dictionary = {"kind": "actual_internal_scene_run", "model_stub": false, "injected_funding": false, "hosted_calls": 0, "life_before": 1, "life_after": room.run.life, "stages": stages, "settlement": packet, "basket": room.creation_basket.snapshot(), "transport": "unverified", "quality": "unmeasured", "whole_life_evidence_certified": false}
+	check(room.demo_save_error.is_empty() and room.run.life == 2 and EraLedger.canonical(room.local_settlement.receipts["body_1"]) == EraLedger.canonical(packet), "post-rebirth reload preserves pending local settlement, basket and player draw / " + room.demo_save_error)
+	var report: Dictionary = {"kind": "actual_internal_scene_run", "model_stub": false, "injected_funding": false, "hosted_calls": 0, "life_before": 1, "life_after": room.run.life, "stages": stages, "settlement": packet, "basket": room.creation_basket.snapshot(), "transport": "unverified", "quality": "unmeasured", "whole_life_evidence_certified": false, "reload_save_error": room.demo_save_error, "reload_packet_raw_equal": room.local_settlement.receipts.get("body_1", {}) == packet, "reload_packet_canonical_equal": EraLedger.canonical(room.local_settlement.receipts.get("body_1", {})) == EraLedger.canonical(packet)}
 	var file := FileAccess.open("res://internal-life-result.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report, "  "))
 	file.close()

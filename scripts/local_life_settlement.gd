@@ -96,6 +96,8 @@ func coverage(body_number: int) -> Dictionary:
 	for source: String in REQUIRED_SOURCES:
 		if not source in state.get("sources", []):
 			missing.append(source)
+	if state.get("legacy_gap", false):
+		missing.append("historical_capture_gap")
 	var unreviewed: Array = []
 	var counts: Dictionary = {}
 	for event: Dictionary in state.get("events", []):
@@ -103,7 +105,7 @@ func coverage(body_number: int) -> Dictionary:
 		counts[source] = int(counts.get(source, 0)) + 1
 		if event["scorable"] and (int(event["definition_version"]) == 0 or not state["definitions"].has(str(int(event["definition_version"])))):
 			unreviewed.append(event["id"])
-	return {"ok": missing.is_empty() and unreviewed.is_empty() and int(state.get("dropped", 0)) == 0, "missing_sources": missing, "unreviewed": unreviewed, "dropped": state.get("dropped", 0), "counts": counts}
+	return {"ok": missing.is_empty() and unreviewed.is_empty() and int(state.get("dropped", 0)) == 0 and not state.get("legacy_gap", false), "missing_sources": missing, "unreviewed": unreviewed, "dropped": state.get("dropped", 0), "counts": counts}
 
 
 func envelope(body_number: int, outcome: String) -> Dictionary:
@@ -125,6 +127,25 @@ func settle(body_number: int, outcome: String, retry: bool = false) -> Dictionar
 		packet = {"body_id": body, "provisional": true, "award": 0, "result": {"status": "pending", "provisional": true, "reason": "local_python_bridge_unavailable"}}
 	receipts[body] = packet.duplicate(true)
 	return packet
+
+
+func prepare_manual(body_number: int, outcome: String) -> Dictionary:
+	var value: Dictionary = envelope(body_number, outcome)
+	value["operation"] = "prepare"
+	return bridge(value)
+
+
+func submit_manual(body_number: int, outcome: String, submission: Dictionary) -> Dictionary:
+	var body: String = "body_%d" % body_number
+	if receipts.has(body) and receipts[body].get("result", {}).get("status") == "provisional":
+		return {"ok": false, "error": "settlement_already_locked"}
+	var value: Dictionary = envelope(body_number, outcome)
+	value["manual"] = submission.duplicate(true)
+	var packet: Dictionary = bridge(value)
+	if packet.get("source") != "manual" or packet.get("result", {}).get("status") != "provisional" or not verify(packet):
+		return {"ok": false, "error": packet.get("result", {}).get("reason", "invalid_manual_settlement")}
+	receipts[body] = packet.duplicate(true)
+	return {"ok": true, "packet": packet}
 
 
 func snapshot() -> Dictionary:
@@ -154,6 +175,9 @@ func restore(value: Variant) -> bool:
 		elif packet["result"].get("status") != "pending" or packet.get("award") != 0:
 			return false
 	bodies = value["bodies"].duplicate(true)
+	for body: String in bodies:
+		if not bodies[body].has("sources"):
+			bodies[body]["legacy_gap"] = true
 	cursors = value["cursors"].duplicate()
 	receipts = value["receipts"].duplicate(true)
 	return true

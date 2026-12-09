@@ -53,4 +53,28 @@ See [playtest handoff](HUMAN_PLAYTEST.md). Recruitment and human play have not
 happened in this sandbox. B1 faction simulation waits for that run's result.
 Production humans, era naming and the50-call run remain unstarted.
 
-Validation status: Python249/0 locally; native/scene CI pending for this revision.
+## Verified results
+
+Runtime `6aff26684d6bf18c241e54c0a41748d604c3ddff` is green in
+[workflow48409667612](https://github.com/Abdulkadir447/Game/actions/runs/48409667612):
+Godot job148681483071, Blender job148681483712.
+
+- Python **249/0**; native creation bank **91/0** (includes the five debt-repayment
+  cases, atomic failed writes, duplicates and replay); recorder **11/0** (includes
+  actual1,024-event manual preparation and1,025th-event refusal).
+- Funded manual scene **49/0**, including the persistent passivity/repayment
+  notice on both forms. Existing pending-model internal-life scene **15/0**.
+- **79 scripts checked,0 broken**. Existing atomic focus-refill fixture and
+  historical failed annotations remain untouched.
+- [final-engine-results.json](final-engine-results.json) retains exact summaries;
+  [life-result.json](life-result.json) is the complete engine-generated manual
+  report decoded losslessly from CI annotations, still explicitly an authored
+  scripted reference, not a human session. Source assertions and the green native
+  suite—not the shorter life report—prove6-against4 repayment and the1,024 boundary.
+- Pause menu and manual form show journal usage/cap. Overflow shows an explicit
+  live settlement-blocked warning; no partial-life award or silent truncation.
+
+The updated source ZIP is built with `tools/package_android_project.py`; its
+external [source-package.json](source-package.json) records the hash/integrity.
+This is not an APK/EXE or bundled Python runtime. Human-playtest evidence is still
+**pending**; no result file has been invented for it.

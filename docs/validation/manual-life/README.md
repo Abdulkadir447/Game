@@ -1,3 +1,8 @@
+> Historical accepted funded run below. For post-acceptance debt repayment
+> regressions, the explicit passivity exclusion,1,024-event manual capacity and
+> final authorized transport probes, see [player-readiness](../player-readiness/README.md).
+> The earlier256-event limit described below is not the current runtime limit.
+
 # Offline manual settlement and funded real-scene loop
 
 Verified runtime: `265eb3240193a0f80ed189d9bcb03f49ed2f7253`.

@@ -1,6 +1,6 @@
 # First unscripted human playtest — handoff, NOT a completed result
 
-**Status: awaiting a human tester and this revision's green engine CI.**
+**Status: engine CI green at6aff266; awaiting a human tester.**
 Do not label the agent's scripted integration tests a human session. Do not begin
 B1 faction simulation until the actual session report has been reviewed.
 

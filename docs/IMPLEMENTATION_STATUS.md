@@ -1,3 +1,14 @@
+**Player-readiness corrections:** Positive provisional awards repay debt first
+(earn6 against debt4 → debt0/bank2); paid purchases remain blocked while debt
+stands. The offline manual form explicitly excludes passivity penalties until the
+eligible-opportunity penalty clock is wired. Journal cap1,024/body; overflow stays
+a loud blocking fault. Offline manual byte budget1MiB; frozen model budget16KiB
+unchanged. Final PyPI/file-host probes yielded no usable GGUF lead; transport is
+closed for this cycle. [Regression evidence and human handoff](validation/player-readiness/README.md).
+**Next gate is a real unscripted30–40-minute human session, not yet performed.**
+B1 faction simulation waits for that result. No production humans, era naming or
+50-call run started.
+
 **Funded manual-loop update:** The real Godot scene now journals contemporaneous
 spatial/combat/world/opportunity evidence and blocks settlement on any unreviewed
 scorable act, missing instrumentation, historical capture gap or overflow. Offline

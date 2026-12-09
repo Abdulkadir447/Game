@@ -43,6 +43,14 @@ is in [Refuge prototype](REFUGE_PROTOTYPE.md).
 Blender, agent toolkit, API key or network service is needed to play in Godot.
 A Windows executable/physical PC playtest is not implied by Linux engine CI.
 
+Offline **manual settlement additionally requires Python3.11+**: `python3` on
+PATH, or `EDENVALE_JUDGE_PYTHON` set to the Python executable before launching
+Godot. No extra pip packages or model weights are needed for manual scoring.
+Passivity penalties are explicitly out of scope until the eligible-opportunity
+penalty clock is wired. For the next unscripted human session, use the
+[playtest handoff](validation/player-readiness/HUMAN_PLAYTEST.md); no human result
+has been claimed by the scripted engine tests.
+
 ## Controls
 
 | Action | Binding |

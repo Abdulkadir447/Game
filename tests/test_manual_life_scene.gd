@@ -23,6 +23,7 @@ func check(value: bool, label: String) -> bool:
 
 func place_for_setup(room: Node, at: Vector3) -> void:
 	# Test staging is NOT awarded movement. Actual movement below uses input/physics.
+	room._flush_spatial()
 	room.player.position = at
 	room.player.velocity = Vector3.ZERO
 	room._spatial_anchor = at
@@ -87,6 +88,7 @@ func _run() -> void:
 	room._physics_process(0.28)
 	check(room.academy_practice.stage(1) == "retreat", "positive: real dummy contact, not a menu completion")
 	room._physics_process(0.41)
+	place_for_setup(room, Vector3(-4.7, 0.1, -8.5))
 	Input.action_press("refuge_back")
 	for i in range(4):
 		room._physics_process(0.15)

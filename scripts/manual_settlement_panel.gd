@@ -43,6 +43,7 @@ func _ready() -> void:
 
 
 func open(request: Dictionary) -> void:
+	_timestamp.text = Time.get_datetime_string_from_system(true) + "Z"
 	_request = request.duplicate(true)
 	for child: Node in _list.get_children():
 		if child.has_meta("act_row"):

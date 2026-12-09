@@ -979,6 +979,11 @@ func _load_demo_candidate(path: String) -> void:
 				return
 		if action.begins_with("body:") or action.begins_with("v1_body:"):
 			transition_body += 1
+	if config.get_value("demo", "v1_features", 0) < 4:
+		# Older saves have no spatial/combat/world/opportunity history. Do NOT
+		# rescan their old journals against the definition that happens to exist now.
+		local_judge.cursors = {"life": life.journal.size(), "hunt": restored.journal.size()}
+		local_judge.bodies["body_%d" % life.life] = {"definitions": {}, "hashes": [], "events": [], "sources": [], "dropped": 0, "legacy_gap": true}
 	if life.life > 1 or life.phase != "alive":
 		reviewed.mark_first_death()
 	# Power restore validates all state in a temporary runtime before adoption.
@@ -1365,6 +1370,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not paused and run.phase == "alive" and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R:
 			power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
+			_bind_recorders() # sync_grants may have replaced the per-body runtime
 			var result: Dictionary = power_bench.activate(camera, player, true, false)
 			notice.text = ("%s · cost %d focus · %s" % [result["id"], result["cost"], result["limitation"]]) if result.get("ok") == true else "Power: " + str(result.get("reason", "unavailable"))
 			_save()

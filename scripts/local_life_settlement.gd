@@ -63,6 +63,24 @@ func bind_sources(body_number: int, approval: Dictionary) -> void:
 	bodies["body_%d" % body_number]["sources"] = REQUIRED_SOURCES.duplicate()
 
 
+static func _stable_context(value: Variant) -> Variant:
+	# Context only (not stakes, prices or scores): decimal text avoids cross-runtime
+	# JSON/ConfigFile float rounding changing the frozen request/packet hashes.
+	if value is float:
+		return String.num(value, 6)
+	if value is Array:
+		var result: Array = []
+		for item: Variant in value:
+			result.append(_stable_context(item))
+		return result
+	if value is Dictionary:
+		var result: Dictionary = {}
+		for key: Variant in value:
+			result[key] = _stable_context(value[key])
+		return result
+	return value
+
+
 func capture(body_number: int, approval: Dictionary, source: String, text: String, scorable: bool = true, detail: Dictionary = {}) -> void:
 	var version: int = _version(body_number, approval)
 	var body: String = "body_%d" % body_number
@@ -70,7 +88,7 @@ func capture(body_number: int, approval: Dictionary, source: String, text: Strin
 	if state["events"].size() >= MAX_BODY_EVENTS:
 		state["dropped"] = int(state.get("dropped", 0)) + 1
 		return # Capacity is a settlement-blocking fault, never silent underscoring.
-	var event: Dictionary = {"id": "%s-%s-%d" % [body, source, state["events"].size()], "body_id": body, "text": source + ":" + text, "definition_version": version, "scorable": scorable, "source": source, "recorded_at": Time.get_datetime_string_from_system(true) + "Z", "detail": detail.duplicate(true)}
+	var event: Dictionary = {"id": "%s-%s-%d" % [body, source, state["events"].size()], "body_id": body, "text": source + ":" + text, "definition_version": version, "scorable": scorable, "source": source, "recorded_at": Time.get_datetime_string_from_system(true) + "Z", "detail": _stable_context(detail)}
 	if scorable:
 		event.merge({"stakes": 1, "impact_kind": "none", "penalty_evidence": "none"})
 		if detail.has("passivity_units"):

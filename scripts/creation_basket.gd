@@ -156,8 +156,8 @@ func commit(issued_quote: Dictionary) -> Dictionary:
 
 
 func credit_provisional(packet: Dictionary) -> Dictionary:
-	# Only a replay-verified response from the frozen local adapter may fund v1.
-	# Legacy fixed scores, fixture backends and pending transport cannot fund it.
+	# Only a replay-verified frozen response from local or explicit manual source
+	# may fund v1. Legacy fixed scores and pending transport cannot fund it.
 	if not LocalLifeSettlement.verify(packet):
 		return {"ok": false, "error": "unverified_local_settlement"}
 	for funding: Dictionary in _state.get("fundings", []):

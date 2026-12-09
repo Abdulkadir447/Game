@@ -371,6 +371,8 @@ func _tick_enemy(enemy: DemoActor, delta: float) -> void:
 	if leash:
 		enemy.walk_toward(enemy.home, 2.2, delta)
 	elif distance < 1.65 and enemy.state_time > 0.35 and ambush_director.claim_attack(enemy.identifier):
+		_evidence("combat", "enemy_windup", false, {"enemy": enemy.identifier, "player_health": run.health, "distance": distance})
+		_evidence("opportunity", "threat", false, {"enemy": enemy.identifier, "player_health": run.health})
 		enemy.state = "attack"
 		enemy.state_time = 0
 		enemy.attack_resolved = false
@@ -553,6 +555,8 @@ func use_nearest() -> void:
 	if paused:
 		return
 	var id: String = nearest()
+	if not id.is_empty():
+		_evidence("opportunity", "acted", false, {"target": id})
 	var back: Dictionary = {"id": "close", "text": "Back to the village"}
 	if id == "Workshop":
 		_show_experiment_materials(false)

@@ -162,7 +162,9 @@ func restore(value: Variant) -> bool:
 		return false
 	var candidate := V1Luck.new()
 	candidate._snapshot_hash = value["rulebook_hash"]
-	for command: Dictionary in value["commands"]:
+	for command: Variant in value["commands"]:
+		if not command is Dictionary:
+			return false
 		if command.get("kind") == "migration":
 			candidate._snapshot_hash = PREVIOUS_HASH
 			break

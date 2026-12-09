@@ -166,9 +166,11 @@ identity/descriptor from recorded world evidence; that is **not civilisation
 simulation or generated playable content**. Fully emergent discovery remains a
 large unfinished system. Dimension flags are not traversable portals.
 
-A [12-label draft](ERA_SYSTEM.md#proposed-era-labels--draft-not-canon) is proposed
-for approval only, not loaded as canon, a fixed sequence or a hidden tech tree.
-No named intermediate era, research tier or threshold is silently enabled.
+The user replaced the twelve-label draft: **the Judge names each era from world
+history when it starts**. There is no fixed count/name list or hidden tech tree.
+This is a design decision; hosted naming, validation, persistence and UI are not
+implemented. The engine retains transition authority; a name cannot invent facts
+or bypass the player-death gate. See [Section B](ERA_SYSTEM.md).
 
 ## Implementation map — what exists now
 
@@ -179,7 +181,7 @@ No named intermediate era, research tier or threshold is silently enabled.
 | Frozen death evidence / strict assessment protocol / fixed-band evaluation | `scripts/judge_contract.gd` |
 | Once-only death settlement, spending/expiry/debt and all-role eligibility | Implemented in the opt-in domain with injected approved TEST/application data |
 | Replay/save integrity / active-history rollback refusal | Schema 2 policy-pinned foundation; schema 1 refused pending explicit migration; village saves unchanged |
-| Final prices, weights, achievement/peak/pressure rules, trait catalogue | **Unconfigured; user to supply. Era labels proposed for approval only** |
+| Final prices, weights, achievement/peak/pressure rules, trait catalogue | **Unconfigured; user to supply. Judge-generated naming selected; provider integration pending** |
 | Live OpenRouter Judge / API authentication | **Not implemented or called** |
 | NPC LoRA bank, voice/text generation, witness memory DB | **Not implemented** |
 | Achievement/death era gate, discovery registry, dimension flags | Opt-in `era_progression.gd`; not autonomous simulation or portals |
@@ -204,7 +206,8 @@ configuration and clean package boundary. Existing gameplay regressions still ru
 
 Next user input: prices and debt/baseline affordability policy; explicit trait
 rubric (including role expectation vs custom definition); approved trait entries;
-cheat tier rules; approval/revision of the draft era labels and real achievement/peak/pressure criteria.
+cheat tier rules; real achievement/peak/pressure criteria. Judge-generated naming is now selected,
+but its service integration remains to be built.
 Section B is supplied; C–G remain to be supplied. AI topology/hardware/localisation require
 later decisions, not assumptions hidden in a code default. Business/studio and
 monetisation remain outside the implementation scope.

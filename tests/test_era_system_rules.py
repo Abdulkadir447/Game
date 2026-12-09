@@ -25,8 +25,8 @@ class EraSystemRulesTests(unittest.TestCase):
         self.assertFalse(decisions['next_era_direct_selection'])
         self.assertTrue(decisions['indirect_influence'])
         self.assertEqual(decisions['discovery'], 'fully_emergent_from_world_player_npc_events')
-        self.assertFalse(decisions['draft_era_labels_approved'])
-        self.assertIsNone(self.rules['unconfigured']['approved_era_labels'])
+        self.assertFalse(decisions['fixed_era_name_list'])
+        self.assertFalse(decisions['fixed_era_count'])
         source = (ROOT / 'scripts/era_ledger.gd').read_text()
         self.assertNotIn('func advance_world(', source)
 
@@ -59,10 +59,14 @@ class EraSystemRulesTests(unittest.TestCase):
             self.assertIn(ROOT / path, files)
         self.assertNotIn(ROOT / 'tests/test_era_system.gd', files)
 
-    def test_proposal_is_documentation_only(self):
+    def test_judge_naming_is_selected_but_not_claimed_live(self):
         docs = (ROOT / 'docs/ERA_SYSTEM.md').read_text()
-        self.assertIn('Proposal: 12', docs)
-        self.assertIn('DRAFT, NOT CANON', docs)
+        self.assertEqual(self.rules['decisions']['era_naming'],
+                         'judge_names_each_era_from_world_history')
+        self.assertFalse(self.rules['production_enabled']['judge_era_naming'])
+        self.assertIn('not yet implemented', docs)
+        self.assertIn('superseded', docs)
+        self.assertNotIn('Proposal: 12', docs)
         self.assertNotIn('Age of Open Gates', (ROOT / 'scripts/era_progression.gd').read_text())
         for index in range(1, 18):
             self.assertIn(f'| B{index} ', docs)

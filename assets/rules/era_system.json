@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "edenvale-section-b-1",
+  "version": "edenvale-section-b-2",
   "status": "partial_foundation_not_live_era_simulation",
   "decisions": {
     "initial_era": "primordial",
@@ -14,21 +14,22 @@
     "forced_death": false,
     "npc_soul_recognition": false,
     "dimension_peak": "opens_gates_for_continuation",
-    "draft_era_labels": "docs/ERA_SYSTEM.md#proposed-era-labels--draft-not-canon",
-    "draft_era_labels_approved": false
+    "era_naming": "judge_names_each_era_from_world_history",
+    "fixed_era_name_list": false,
+    "fixed_era_count": false
   },
   "production_enabled": {
     "era_ledger_in_village": false,
     "achievement_policy": false,
     "ambush_pressure": false,
     "autonomous_civilisation": false,
-    "traversable_dimensions": false
+    "traversable_dimensions": false,
+    "judge_era_naming": false
   },
   "unconfigured": {
     "achievement_policy": null,
     "dimension_peak_policy": null,
-    "pressure_policy": null,
-    "approved_era_labels": null
+    "pressure_policy": null
   },
   "save": {
     "foundation_schema": 2,

@@ -15,6 +15,9 @@
 - No next-era selection menu. Research/actions may **indirectly shape** the future.
 - Technology/magic are to emerge from player/NPC/world events, not a fixed hidden
   technology ladder. Dimension peaks open gates for continuation, not a final win.
+- **B17 revised:** the Judge names each era from the world’s actual history. The
+  earlier twelve-label proposal is superseded; there is no approved fixed count
+  or name list. This is a confirmed design decision, not a live naming service.
 - NPCs remember the old character's deeds, never identify the new body as the same
   soul. Strict PG applies to primordial oppression and all later content.
 
@@ -89,36 +92,31 @@ unchanged. Production segmented history/crash recovery remain future work.
 | B14 No direct next-era choice | Direct advance API removed; evidence-derived descriptor, no selection UI | Meaningful simulated indirect consequences |
 | B15 Peak opens dimension gates | Configured dimension identity/state flag tested | Peak rules, actual portals, destinations, traversal and continuation content |
 | B16 Fully emergent tech/magic | Event discovery registry, no hidden fixed tech tiers | Core invention/research/adoption/civilisation simulation — **not implemented** |
-| B17 Draft count/names for approval | Noncanonical 12-label proposal below | User approval/revision; names are NOT runtime progression rules |
+| B17 Judge names each new era (revised by user) | Design decision recorded; fixed twelve-label proposal superseded | Naming request/response validation, provider adapter, durable once-only naming and UI — not implemented |
 
-## Proposed era labels — DRAFT, NOT CANON
+## Judge-generated era names — replaces the twelve-label draft
 
-**Proposal: 12 descriptive labels for the first dimension**, then an open-ended
-continuation in other dimensions. These are vocabulary for recognising a world's
-condition, **not mandatory sequential levels** or a hidden research tree. A world
-may skip labels, combine them or deserve a new label based on its actual history.
-If you want exactly twelve compulsory consecutive eras, that needs another design
-decision because it would constrain the fully emergent requirement.
+The user chose **the Judge naming each era when it starts**, rather than approving
+an authored ladder. There is no fixed era count or approved name list. Primordial
+remains the initial world condition; names do not prescribe a technology tree.
 
-| # | Proposed label | Possible descriptive meaning, not an advancement rule |
-|---|---|---|
-| 1 | **Primordial Age** | Few vulnerable humans, oppressed by stronger peoples; PG portrayal |
-| 2 | **Age of First Sparks** | Early human discoveries and collective survival knowledge |
-| 3 | **Age of Unbound Clans** | Communities begin establishing autonomy and solidarity |
-| 4 | **Age of Woven Settlements** | Durable settlements and exchanges of knowledge |
-| 5 | **Age of River Crowns** | Larger institutions, rival societies and organised authority |
-| 6 | **Age of Great Cities** | Dense centres of learning, trade, culture and conflict |
-| 7 | **Age of Artificers** | Widespread invention through technology, magic or their combination |
-| 8 | **Age of Linked Nations** | Long-distance networks and powerful competing societies |
-| 9 | **Age of Industry and Aether** | Large-scale production and energy systems, whatever their discovered basis |
-| 10 | **Age of Modern Convergence** | Complex modern society shaped by the world's own discoveries |
-| 11 | **Age of the Planetary Horizon** | Humanity approaches the current dimension's demonstrated limits |
-| 12 | **Age of Open Gates** | Dimensional travel becomes possible; the game continues elsewhere |
+Proposed integration (not yet implemented):
 
-Names do **not** grant inventions or demand monarchies, industry, emancipation in
-a prescribed century, or any inevitable outcome. The words “crowns”, “river” and
-“aether” can be renamed if the emergent world does not support them. This table is
-only a proposal for discussion; none of these twelve labels is loaded as a ladder.
+1. The engine validates the achievement and applies the player-death transition.
+2. The Judge receives a factual snapshot of what changed: discoveries, humanity’s
+   standing, institutions and major world events. Dialogue is not factual authority.
+3. The Judge supplies a short, PG era name grounded in that record, not new lore,
+   invented discoveries or a chosen future technology path.
+4. Application code validates the response and saves the accepted name against the
+   existing stable era ID. Loading a save must not call the model to reroll a name.
+5. Missing/invalid responses leave naming pending for retry; they do not authorise
+   extra transitions, change Faith or silently enable the discarded name list.
+
+The Judge names the era; it **does not make the era happen just by naming it**.
+Achievement criteria, the death gate and the no-direct-player-selection rule remain
+unchanged. Naming is also not civilisation generation. The hosted Judge adapter,
+naming protocol, content checks, persistence and UI have **not been implemented**.
+The offline legacy Judge is not this service, and no network call was made here.
 
 ## Validation
 
@@ -129,10 +127,14 @@ exercises trusted pressure activation, pause, safe area, no forced damage, and d
 reset alongside the existing real combat/checkpoint regressions. Tests supply
 synthetic approved fixtures; **no launch criteria/pressure defaults are adopted**.
 
-Remaining user inputs: approve/revise the draft labels; supply achievement/peak
-criteria and pressure balance when ready; continue Sections **C–G**. The existing
+Remaining user inputs: supply achievement/peak criteria and pressure balance
+when ready; continue Sections **C–G**. The existing
 Faith prices/rubric, realistic-human assets and required hosted Judge remain open.
 
 Validated `5918038`: **76 Section B, 139 village, 73 era-foundation, 64 Product A,
 80 Python checks; 52 GDScripts / 0 broken**, plus retained gameplay regressions.
 [Engine evidence and exact limitations](validation/era-system/README.md).
+
+Naming-decision update: the validation linked above predates the Judge-naming
+decision and does not test a live naming feature. Only design/configuration guards
+were updated for that decision.

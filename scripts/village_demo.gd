@@ -14,7 +14,7 @@ const ACADEMY_CENTER := Vector3(0, 0, 36)
 const DEMO_SAVE: String = "user://ash_echo_first_hunt_v1.cfg"
 const POINTS: Dictionary = {
 	"Imani": Vector3(2.4, 0, -13.8), "Board": Vector3(4.8, 0, -12.8),
-	"Academy": ACADEMY_POINT, "Mira": Vector3(5.2, 0, 1.8), "Orin": Vector3(-5.2, 0, 9.6),
+	"Academy": ACADEMY_POINT, "Workshop": Vector3(-8, 0, 12), "Fieldwork": Vector3(27, 0, 12), "Mira": Vector3(5.2, 0, 1.8), "Orin": Vector3(-5.2, 0, 9.6),
 	"Tavi": Vector3(-6.7, 0, -7), "Shrine": Vector3(-4.5, 0, 17)
 }
 const LINES: Dictionary = {
@@ -27,6 +27,11 @@ const LINES: Dictionary = {
 	"Sefu": "Sefu / farmer\n\nThese wheat rows won't harvest themselves. Clear the trail and we can take our goods to the next town again.",
 	"Lale": "Lale / villager\n\nI always stop by the well before the afternoon work. There's no hurry in the square."
 }
+var simulation := WorldSimulation.new()
+var _simulation_clock: float = 0.0
+var _simulation_visuals: Dictionary = {}
+var _experiment_first: String = ""
+var _experiment_second: String = ""
 var hunt := FirstHunt.new()
 var academy_start := AcademyStart.new()
 var population := CharacterRoster.new()
@@ -65,6 +70,7 @@ func _ready() -> void:
 	_load_demo()
 	_spawn_encounters()
 	_sync_body()
+	_refresh_simulation_visuals()
 	if run.phase == "judgment":
 		judgment()
 	else:
@@ -86,6 +92,10 @@ func _build_world() -> void:
 	_add_villager("Ben", "child", Vector3(2.3, 0.05, 9.0), Color("6f97a4"), [Vector3(2.3, 0.05, 9.0), Vector3(-1.7, 0.05, 9.0), Vector3(-1.7, 0.05, 4.3), Vector3(2.3, 0.05, 4.3)])
 	_add_villager("Sefu", "villager", Vector3(29, 0.05, 8), Color("8a9c69"), [Vector3(29, 0.05, 8), Vector3(29, 0.05, 16)])
 	_add_villager("Lale", "villager", Vector3(-2, 0.05, -3), Color("9d818f"), [Vector3(-2, 0.05, -3), Vector3(2, 0.05, -3), Vector3(2, 0.05, -9), Vector3(-2, 0.05, -9)])
+	world_builder.archive_prop(SuppliedArt.CRATE, POINTS["Workshop"], 0, Vector3(1.2, 0.8, 0.8))
+	world_builder.label("WORKSHOP / [E] / EXPERIMENT", POINTS["Workshop"] + Vector3(0, 2.3, 0), 22)
+	world_builder.archive_prop(SuppliedArt.CRATE, POINTS["Fieldwork"], 0, Vector3(0.8, 0.6, 0.8))
+	world_builder.label("FIELDWORK / [E] / GATHER", POINTS["Fieldwork"] + Vector3(0, 2.3, 0), 22)
 	# Village rebirth shrine, kept away from children's routes.
 	world_builder.cylinder(self, POINTS["Shrine"] + Vector3(0, 0.4, 0), 1.0, 0.8, Color("a4b5ac"))
 	world_builder.label("SHRINE  /  [E]", POINTS["Shrine"] + Vector3(0, 2.2, 0), 25)
@@ -233,6 +243,7 @@ func _physics_process(delta: float) -> void:
 	if paused:
 		player.velocity = Vector3.ZERO
 		return
+	_tick_simulation(delta)
 	elapsed += delta
 	attack_cooldown = maxf(0, attack_cooldown - delta)
 	hurt_cooldown = maxf(0, hurt_cooldown - delta)
@@ -260,7 +271,10 @@ func _physics_process(delta: float) -> void:
 		if swing_elapsed >= 0.68:
 			swing_elapsed = -1
 	for actor: DemoActor in villagers:
-		actor.tick_villager(delta)
+		if simulation.current_day() > 0 and WorldSimulation.RESIDENTS.has(actor.actor_name):
+			actor.walk_toward(simulation.task_target(actor.actor_name), 0.85, delta)
+		else:
+			actor.tick_villager(delta)
 		population.move(actor.actor_name, actor.position)
 	_refresh_ambush(delta)
 	for enemy: DemoActor in enemies:
@@ -456,7 +470,7 @@ func _sound(id: String, volume: float) -> void:
 func nearest() -> String:
 	var result: String = ""
 	var distance: float = 2.7
-	for id: String in ["Board", "Shrine", "Academy"]:
+	for id: String in ["Board", "Shrine", "Academy", "Workshop", "Fieldwork"]:
 		var offset: Vector3 = POINTS[id] - player.position
 		offset.y = 0
 		if offset.length() < distance:
@@ -476,9 +490,19 @@ func use_nearest() -> void:
 		return
 	var id: String = nearest()
 	var back: Dictionary = {"id": "close", "text": "Back to the village"}
-	if id == "Academy":
+	if id == "Workshop":
+		_show_experiment_materials(false)
+	elif id == "Fieldwork":
+		var choices: Array = []
+		for resource: String in ["food", "timber", "stone", "fibre", "herb", "crystal"]:
+			choices.append({"id": "sim_gather:" + resource, "text": "Gather " + resource})
+		choices.append(back)
+		show_menu("FIELDWORK / PROTOTYPE", "Choose a resource to gather yourself. Local nodes deplete and regrow. Work is limited per simulation day; no Faith is awarded.\n\n" + simulation.summary(), choices)
+	elif id == "Board":
+		_show_world_report()
+	elif id == "Academy":
 		_show_academy_menu()
-	elif id in ["Imani", "Board"]:
+	elif id == "Imani":
 		if hunt.reported:
 			show_menu("Imani / the trail is safe", "The trail is safe, and your twelve-coin payment is recorded. Your life continues; this contract does not decide your role or future.\n\nYou can explore, speak with residents, train or visit the academy. The current map is still bounded; regions beyond the old pass are not built.", [back])
 		elif hunt.complete() and hunt.accepted:
@@ -495,13 +519,40 @@ func use_nearest() -> void:
 			run.apply("talk:" + id.to_lower())
 		if id == "Orin" and not run.studied and not (run.era in run.research_eras):
 			choices.push_front({"id": "study", "text": "Legacy lesson demo / fixed +2 Faith"})
-		show_menu(id, LINES[id], choices)
+		var memories: Array = simulation.status()["agents"].get(id, {}).get("memories", [])
+		var recall: String = ""
+		if not memories.is_empty():
+			recall = "\n\nCommunity record: " + str(memories.back()) + " We know the deeds, not a stranger's soul."
+		show_menu(id, LINES[id] + recall, choices)
 	_save()
 
 
 func choose(id: String) -> void:
 	var prior_life: int = run.life
-	if id.begins_with("start_role:"):
+	if id == "world_report":
+		_show_world_report()
+	elif id.begins_with("sim_gather:"):
+		if player.position.distance_to(POINTS["Fieldwork"]) <= 3 and simulation.player_gather(id.trim_prefix("sim_gather:")):
+			close_menu()
+			notice.text = "Gathered for the community. No Faith awarded."
+		else:
+			notice.text = "Work unavailable: return to the fields, wait for another day or let the resource regrow."
+	elif id.begins_with("sim_first:"):
+		_experiment_first = id.trim_prefix("sim_first:")
+		_show_experiment_materials(true)
+	elif id.begins_with("sim_second:"):
+		_experiment_second = id.trim_prefix("sim_second:")
+		var methods: Array = [{"id": "close", "text": "Cancel"}]
+		for method: String in WorldSimulation.METHODS:
+			methods.push_front({"id": "sim_method:" + method, "text": method.capitalize()})
+		show_menu("EXPERIMENT / CHOOSE PROCEDURE", "Materials: %s + %s. The result depends on their properties, not a technology level." % [_experiment_first, _experiment_second], methods)
+	elif id.begins_with("sim_method:"):
+		if player.position.distance_to(POINTS["Workshop"]) <= 3 and simulation.player_experiment(_experiment_first, _experiment_second, id.trim_prefix("sim_method:")):
+			close_menu()
+			notice.text = "Experiment recorded. NPCs may adopt a useful result when resources permit. No Faith awarded."
+		else:
+			notice.text = "Experiment unavailable: already known, insufficient materials/work, or too far from the workshop."
+	elif id.begins_with("start_role:"):
 		if academy_start.apply("role:" + id.trim_prefix("start_role:")):
 			_show_academy_menu()
 	elif id == "academy_menu":
@@ -531,6 +582,9 @@ func choose(id: String) -> void:
 		show_menu("Replay The First Hunt?", "This replaces only this demo's checkpoint. The older refuge and 2D saves stay untouched.", [{"id": "reset", "text": "Start a fresh demo"}, {"id": "close", "text": "Cancel"}])
 	elif id == "reset":
 		run = LifeRun.new()
+		simulation = WorldSimulation.new()
+		_simulation_clock = 0
+		_clear_simulation_visuals()
 		hunt = FirstHunt.new()
 		academy_start = AcademyStart.new(run.life)
 		demo_save_error = ""
@@ -550,6 +604,7 @@ func _update_hud() -> void:
 		return
 	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d   |   Role: %s" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life, academy_start.role if not academy_start.role.is_empty() else "choose"]
 	objective_label.text = hunt.objective()
+	var world_state: Dictionary = simulation.overview()
 	if academy_start.starts_on_campus() and player.position.distance_to(ACADEMY_CENTER) < 18:
 		objective_label.text = "LINDEN ACADEMY  /  attendance optional\n[E] Academy: stay or leave. Walk north to explore the village."
 	var region: String = "LINDEN VALE\nSafe village" if player.position.z > -21 else "BRAMBLEWOOD\nBeginner hunting grounds"
@@ -557,7 +612,7 @@ func _update_hud() -> void:
 		region = "VILLAGE WOODLAND\nSafe outskirts"
 	if player.position.distance_to(ACADEMY_CENTER) < 14:
 		region = "LINDEN ACADEMY\nOptional training grounds"
-	region_label.text = region
+	region_label.text = region + "\nWORLD SIM PROTOTYPE / Day %d / Era %d\n%d findings / %d communities%s" % [world_state["day"], world_state["era_number"], world_state["findings"], world_state["settlements"], " / change prepared" if world_state["pending"] else ""]
 	var id: String = nearest()
 	prompt.text = "[E] " + id if not id.is_empty() else ("Left mouse: sword  ·  Right mouse: Echo  ·  Watch for attack tells" if player.position.z < -21 else "North gate → Imani's contract  ·  Esc: settings / controls")
 	if not demo_save_error.is_empty():
@@ -565,6 +620,7 @@ func _update_hud() -> void:
 
 
 func _sync_body() -> void:
+	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
 	if academy_start.body_number != run.life:
@@ -595,10 +651,11 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
+	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
 
 
 func _save() -> void:
+	_sync_simulation_body()
 	if not persistence or not demo_save_error.is_empty():
 		return
 	if write_checkpoint(DEMO_SAVE) != OK:
@@ -606,6 +663,7 @@ func _save() -> void:
 
 
 func write_checkpoint(path: String) -> Error:
+	_sync_simulation_body()
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
@@ -615,6 +673,10 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "start_legacy", saved_start.legacy_entry)
 	config.set_value("demo", "start_events", Array(saved_start.journal))
 	config.set_value("demo", "population", population.snapshot())
+	config.set_value("demo", "simulation", simulation.snapshot())
+	config.set_value("demo", "simulation_clock", _simulation_clock)
+	if ambush_director.status()["active"]:
+		config.set_value("demo", "simulation_pressure", ambush_director.snapshot())
 	# Atomic replacement of a small checkpoint. Never touch older save paths.
 	var temporary: String = path + ".tmp"
 	var error: Error = config.save(temporary)
@@ -655,6 +717,29 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 			if roster.profile(actor.actor_name).is_empty():
 				demo_save_error = "Character registry is missing a resident. Checkpoint preserved."
 				return
+	var world := WorldSimulation.new(731914, life.life, life.phase == "alive")
+	var world_clock: Variant = config.get_value("demo", "simulation_clock", 0.0)
+	if not (world_clock is float or world_clock is int) or not is_finite(float(world_clock)) or float(world_clock) < 0 or float(world_clock) >= world.day_seconds():
+		demo_save_error = "Invalid world clock preserved. Checkpoint not replaced."
+		return
+	if config.has_section_key("demo", "simulation"):
+		world = WorldSimulation.from_snapshot(config.get_value("demo", "simulation"))
+		if world == null or world.status()["body_number"] != life.life or world.status()["body_alive"] != (life.phase == "alive"):
+			demo_save_error = "Invalid world simulation preserved. Checkpoint not replaced."
+			return
+	var pressure := AmbushDirector.new()
+	pressure.configure(world.pressure_policy())
+	if config.has_section_key("demo", "simulation_pressure"):
+		var achievement: Dictionary = world.pressure_achievement()
+		if not pressure.restore(config.get_value("demo", "simulation_pressure")) or not pressure.status()["active"] or not world.status()["body_alive"] or pressure.status()["target_body"] != world.body_id() or achievement.get("achiever_kind") != "player" or achievement.get("achiever_id") != world.body_id():
+			demo_save_error = "Invalid simulation pressure preserved. Checkpoint not replaced."
+			return
+	# Only adopt after ALL independent journals and the simulation validate.
+	simulation = world
+	ambush_director = pressure
+	_simulation_clock = float(world_clock)
+	_clear_simulation_visuals()
+	_refresh_simulation_visuals()
 	hunt = restored
 	run = life
 	academy_start = start
@@ -666,7 +751,7 @@ func _show_entry_menu() -> void:
 	if academy_start.role.is_empty():
 		show_menu("EDENVALE  /  CHOOSE THIS BODY'S ROLE", "Hero, villain or extra: your previous life does not lock this choice. Roles are expectations, not a fixed story or automatic victory.\n\nFresh bodies begin at Linden Academy. Stay, withdraw or walk away immediately. Attendance never gates the village or hunt.\n\nCurrent human models are temporary stylised placeholders pending your realistic assets. Extra luck awaits approved chance/skill data; selecting a role grants no automatic full-strength power.", [{"id": "start_role:hero", "text": "Hero"}, {"id": "start_role:villain", "text": "Villain"}, {"id": "start_role:extra", "text": "Extra"}, {"id": "close", "text": "Explore first / choose later"}])
 	else:
-		show_menu("EDENVALE  /  YOUR LIFE CONTINUES", "Role: %s · Academy: %s\n\nThe academy and trail contract are optional. There is no mandatory ending. The wider open world, manual research/crafting and hosted Judge are not implemented yet." % [academy_start.role, academy_start.membership], [{"id": "close", "text": "Continue"}, {"id": "academy_menu", "text": "Academy choices"}])
+		show_menu("EDENVALE  /  YOUR LIFE CONTINUES", "Role: %s · Academy: %s\n\nThe academy and trail contract are optional. There is no mandatory ending. Local NPC work and workshop experiments now run in a prototype world simulation. The wider open world, advanced crafting and hosted Judge remain unfinished." % [academy_start.role, academy_start.membership], [{"id": "close", "text": "Continue"}, {"id": "academy_menu", "text": "Academy choices"}])
 
 
 func _show_academy_menu() -> void:
@@ -679,7 +764,7 @@ func _show_academy_menu() -> void:
 		choices.push_front({"id": "academy_enroll", "text": "Stay / enroll voluntarily"})
 	elif academy_start.membership == "enrolled":
 		choices.push_front({"id": "academy_leave", "text": "Withdraw / no penalty"})
-	var text: String = "Role: %s · Academy: %s\n\nYou control your path. Staying enrolls you; it does not award Faith, research or techniques. You can explore while enrolled and explicitly withdraw later.\n\nThis prototype offers movement and sword practice. Classes, spell research, pills and crafting are not built yet. The displayed school exterior is a temporary supplied building mesh." % [academy_start.role, academy_start.membership]
+	var text: String = "Role: %s · Academy: %s\n\nYou control your path. Staying enrolls you; it does not award Faith, research or techniques. You can explore while enrolled and explicitly withdraw later.\n\nThis prototype offers movement and sword practice. Property-based experiments are available at the village workshop. Full classes, player spell combat, pills and advanced crafting are not built yet. The displayed school exterior is a temporary supplied building mesh." % [academy_start.role, academy_start.membership]
 	if academy_start.role == "extra":
 		text += "\n\nExtra luck: awaiting approved chance and prebuilt skill pool. Existing demo Echo is starter test equipment, not the extra's luck draw."
 	text += "\n\nResidents: %d authored / %d initial target. No hosted NPC inference is running." % [population.report()["authored"], CharacterRoster.INITIAL_TARGET]
@@ -687,11 +772,12 @@ func _show_academy_menu() -> void:
 
 
 func judgment() -> void:
+	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
 	super.judgment()
 	title.text = "LEGACY JUDGMENT PREVIEW"
-	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + story.text
+	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + "Simulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
 
 
 func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:
@@ -715,3 +801,73 @@ func _refresh_ambush(delta: float) -> void:
 		if is_instance_valid(enemy) and not enemy.defeated and enemy.position.distance_to(player.position) < 9 and enemy.position.distance_to(enemy.home) <= 13:
 			eligible[enemy.identifier] = enemy.position
 	_ambush_goals = ambush_director.plan(player.position, facing, eligible, player.position.z > -22)
+
+
+func _sync_simulation_body() -> void:
+	var state: Dictionary = simulation.status()
+	if run.phase == "judgment":
+		ambush_director.stop()
+	if state["body_alive"] and run.phase == "judgment":
+		simulation.player_death(run.death_reason if not run.death_reason.is_empty() else "Life ended")
+	if not simulation.status()["body_alive"] and run.phase == "alive" and run.life == int(simulation.status()["body_number"]) + 1:
+		simulation.begin_body(run.life)
+
+
+func _tick_simulation(delta: float) -> void:
+	if paused or run.phase != "alive" or not is_finite(delta) or delta < 0:
+		return
+	# A long frame can catch up at most four days; excess stall time is dropped.
+	# Pause and time spent outside the application never generate world days.
+	_simulation_clock = minf(_simulation_clock + delta, simulation.day_seconds() * 4)
+	# Bound catch-up work so a slow frame cannot cause a runaway simulation.
+	var steps: int = 0
+	while _simulation_clock >= simulation.day_seconds() and steps < 4:
+		_simulation_clock -= simulation.day_seconds()
+		simulation.step()
+		steps += 1
+	if steps > 0:
+		var achievement: Dictionary = simulation.pressure_achievement()
+		if achievement.get("achiever_kind") == "player" and achievement.get("achiever_id") == simulation.body_id() and not ambush_director.status()["active"]:
+			if ambush_director.configure(simulation.pressure_policy()):
+				ambush_director.start(simulation.body_id())
+		_refresh_simulation_visuals()
+		_save()
+
+
+func _show_world_report() -> void:
+	show_menu("WORLD CHRONICLE / PROTOTYPE", simulation.summary() + "\n\n20 active seconds = one simulated day. Pause/judgment stops the clock. This is a bounded resource/property sandbox, not the complete civilisation or final economy. The Judge's era naming is still pending integration.", [{"id": "close", "text": "Return to the living world"}, {"id": "accept_hunt", "text": "Track the optional hunt"}])
+
+
+func _show_experiment_materials(second: bool) -> void:
+	var choices: Array = [{"id": "close", "text": "Cancel"}]
+	for material: String in WorldSimulation.MATERIALS:
+		choices.push_front({"id": ("sim_second:" if second else "sim_first:") + material, "text": material.capitalize()})
+	show_menu("WORKSHOP / MATERIAL %d" % (2 if second else 1), "Choose materials, then a procedure. Experiments consume real community stocks. Useful findings can improve cultivation, shelter or wards when adopted. There is no fixed tech-level ladder.\n\n" + simulation.summary(), choices)
+
+
+func _clear_simulation_visuals() -> void:
+	for node: Node3D in _simulation_visuals.values():
+		if is_instance_valid(node):
+			node.queue_free()
+	_simulation_visuals.clear()
+
+
+func _refresh_simulation_visuals() -> void:
+	for site: String in simulation.status()["settlements"]:
+		if site == "linden" or _simulation_visuals.has(site):
+			continue
+		# Existing reserved clearings only: do not cut or move the dense forest.
+		var at: Array = WorldSimulation.SITES[site]
+		var marker := Node3D.new()
+		marker.name = "SimCommunity_" + site
+		add_child(marker)
+		var shelter: Node3D = SuppliedArt.fit(SuppliedArt.COTTAGE_A, 2.7)
+		marker.add_child(shelter)
+		marker.position = Vector3(at[0], 0, at[1])
+		var label := Label3D.new()
+		label.text = "NEW COMMUNITY / " + site.replace("_", " ").to_upper()
+		label.position.y = 3.2
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 24
+		marker.add_child(label)
+		_simulation_visuals[site] = marker

@@ -1,0 +1,10 @@
+{
+  "artifact": "exports/KanoDash-Prototype.zip",
+  "type": "Godot source, not executable/APK",
+  "entries": 179,
+  "bytes": 10511948,
+  "sha256": "498108173df238d9e079b120209a67e98711f430d07770293893341f84969429",
+  "reference_sources_excluded": true,
+  "zip_crc_test": "passed",
+  "godot_engine_run": false
+}

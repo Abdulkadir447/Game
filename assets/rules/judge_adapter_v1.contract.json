@@ -1,0 +1,128 @@
+{
+  "interface_version": "edenvale-judge-v1",
+  "status": "frozen_v1_boundary_not_yet_gameplay_integrated",
+  "call": "evaluate(request) -> result",
+  "request_required_fields": [
+    "interface_version",
+    "body_id",
+    "rulebook_version",
+    "rulebook_hash",
+    "definitions",
+    "definition_versions_hash",
+    "events",
+    "evidence_hash",
+    "outcome",
+    "rulebook_slice",
+    "temperature",
+    "seed",
+    "request_hash"
+  ],
+  "request_hash": "SHA256(canonical JSON with request_hash omitted); canonical = UTF-8, sorted keys, no whitespace, ensure_ascii false, no NaN",
+  "definition_binding": "Each scorable event references an exact retained definition_version; text plus clause map are part of request hash.",
+  "evidence_binding": "Exact per-line ids/text and full bounded slice hash; complete scorable-event coverage required.",
+  "maximum_request_utf8_bytes": 16384,
+  "byte_limit_is_not_tokenizer_qualification": true,
+  "temperature": 0,
+  "seed": 447,
+  "backend_response_schema": {
+    "type": "object",
+    "properties": {
+      "interface_version": {
+        "type": "string",
+        "const": "edenvale-judge-v1"
+      },
+      "request_hash": {
+        "type": "string"
+      },
+      "assessments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string"
+            },
+            "definition_version": {
+              "type": "integer"
+            },
+            "clause_id": {
+              "type": "string"
+            },
+            "match": {
+              "type": "integer",
+              "enum": [
+                -2,
+                0,
+                1,
+                2
+              ]
+            },
+            "stakes": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                4,
+                8
+              ]
+            },
+            "penalty_kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "unclaused_contradiction",
+                "meta_gaming",
+                "power_cost_violation",
+                "passivity"
+              ]
+            },
+            "score": {
+              "type": "integer"
+            },
+            "citation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "event_id",
+            "definition_version",
+            "clause_id",
+            "match",
+            "stakes",
+            "penalty_kind",
+            "score",
+            "citation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "total_score": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "interface_version",
+      "request_hash",
+      "assessments",
+      "total_score"
+    ],
+    "additionalProperties": false
+  },
+  "result_statuses": {
+    "pending": "No award/settlement; reason code, no assessment.",
+    "provisional": "Local or unqualified result, no launch authority.",
+    "confirmed": "Only qualified hosted backend and fully validated response."
+  },
+  "demo_local_authority": "Separate isolated demo-save/release policy; next-sprint cutoff date still unset. This module does not silently enable it.",
+  "local_backend": "Native local service: loopback OpenAI-compatible /v1/chat/completions; no provider key, redirects refused.",
+  "hosted_backend": "HTTPS server-side proxy, short-lived session token; no provider key in client; qualification receipt required.",
+  "privacy": "Telemetry request hashes/counters/timing only, never raw bodies or credentials.",
+  "not_implemented_here": [
+    "Godot IPC/bridge and process packaging",
+    "Bundled language model and verified weight/tokenizer manifest",
+    "Production session authentication, rate limiting and queue/retry scheduler",
+    "Demo-local deadline switch and isolated save authority",
+    "Whole-life slice/chunk coverage planner",
+    "Default insertion/reopen UI and pending-luck runtime queue"
+  ]
+}

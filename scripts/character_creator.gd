@@ -1,7 +1,8 @@
 class_name CharacterCreator
 extends RefCounted
 ## Per-body authoring + strict review receipt boundary. No default semantic approval.
-## Name/description limits are storage/UI bounds, not trait or morality rules.
+## New drafts enforce the approved v1 8-trait / 2048-character envelope.
+## Legacy drafts restore for editing only, not as v1 semantic approvals.
 var _body: int
 var _entries: Dictionary = {}
 var _policy: Dictionary
@@ -47,8 +48,10 @@ static func _text(value: Variant, maximum: int, required: bool = true) -> bool:
 	return true
 
 
-static func valid_draft(value: Variant) -> bool:
-	if not value is Dictionary or value.size() != 5 or not _text(value.get("name"), 64) or not _text(value.get("background"), 2048, false) or not _text(value.get("definition"), 4096) or not value.get("traits") is Array or not value.get("contexts") is Dictionary or value["traits"].is_empty():
+static func valid_draft(value: Variant, legacy_storage: bool = false) -> bool:
+	if not value is Dictionary or value.size() != 5 or not _text(value.get("name"), 64) or not _text(value.get("background"), 2048, false) or not _text(value.get("definition"), 4096 if legacy_storage else 2048) or not value.get("traits") is Array or not value.get("contexts") is Dictionary or value["traits"].is_empty():
+		return false
+	if not legacy_storage and value["traits"].size() > 8:
 		return false
 	var seen: Dictionary = {}
 	for id: Variant in value["traits"]:
@@ -142,8 +145,12 @@ func restore(value: Variant) -> bool:
 		candidate._body = number
 		if not candidate.set_role(entry["role"]):
 			return false
-		if not entry["draft"].is_empty() and not candidate.save_draft(entry["draft"]):
-			return false
+		if not entry["draft"].is_empty():
+			# Preserve old authoring checkpoints without silently truncating or
+			# treating their broader storage envelope as v1-approved claims.
+			if not valid_draft(entry["draft"], true):
+				return false
+			candidate._entries[id]["draft"] = entry["draft"].duplicate(true)
 		if not entry["review"].is_empty() and not candidate.accept_review(entry["review"]):
 			return false
 	candidate._body = int(value["current_body"])

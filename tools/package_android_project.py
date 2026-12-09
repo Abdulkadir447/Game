@@ -16,7 +16,7 @@ def runtime_files():
         'tools/blender/build_refuge_kit.py', 'docs/BLENDER_PIPELINE.md',
         'docs/DEMO_DESIGN.md', 'docs/REFUGE_PROTOTYPE.md',
         'docs/models/REPLACEMENT.md', 'docs/FOREST_REFERENCE.md',
-        'docs/models/ARCHIVE_REPLACEMENT.md', 'docs/SYSTEMS_RULEBOOK.md', 'docs/PRODUCT_A.md', 'docs/ERA_SYSTEM.md', 'docs/WORLD_SIMULATION.md', 'docs/CHARACTERS_A2.md', 'docs/CHARACTER_REVIEW_DRAFT.md',
+        'docs/models/ARCHIVE_REPLACEMENT.md', 'docs/SYSTEMS_RULEBOOK.md', 'docs/PRODUCT_A.md', 'docs/ERA_SYSTEM.md', 'docs/WORLD_SIMULATION.md', 'docs/CHARACTERS_A2.md', 'docs/CHARACTER_REVIEW_DRAFT.md', 'docs/RULEBOOK_V1.md', 'docs/IMPLEMENTATION_STATUS.md', 'docs/models/HUMAN_BASE_LICENSE_REGISTER.md',
     ]]
     for folder in ['assets', 'autoload', 'scenes', 'scripts']:
         files.extend(p for p in (ROOT / folder).rglob('*')
@@ -35,7 +35,7 @@ def build(output=OUTPUT):
             archive.writestr(info, path.read_bytes())
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
-        readme = (ROOT / 'docs/3D_PROTOTYPE.md').read_text()
+        readme = ('> Rules authority: [approved v1](docs/RULEBOOK_V1.md). The active village still uses legacy economics; [exact runtime status](docs/IMPLEMENTATION_STATUS.md). Human sources are reference-only, not runtime replacements.\n\n' + (ROOT / 'docs/3D_PROTOTYPE.md').read_text())
         for guide in ['DEMO_DESIGN.md', 'REFUGE_PROTOTYPE.md', 'models/REPLACEMENT.md', 'FOREST_REFERENCE.md', 'models/ARCHIVE_REPLACEMENT.md', 'PRODUCT_A.md', 'ERA_SYSTEM.md', 'WORLD_SIMULATION.md', 'CHARACTERS_A2.md', 'CHARACTER_REVIEW_DRAFT.md']:
             readme = readme.replace('](' + guide + ')', '](docs/' + guide + ')')
         archive.writestr(info, readme.encode())

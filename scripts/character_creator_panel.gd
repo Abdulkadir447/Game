@@ -15,6 +15,7 @@ var _definition: TextEdit
 var _context: LineEdit
 var _feedback: Label
 var _loading: bool = false
+var _quote: Label
 var _heading: Label
 
 
@@ -52,7 +53,7 @@ func _ready() -> void:
 	_search.text_changed.connect(func(_text: String) -> void: _refresh_available())
 	box.add_child(_search)
 	var lists := HBoxContainer.new()
-	lists.custom_minimum_size.y = 210
+	lists.custom_minimum_size.y = 170
 	box.add_child(lists)
 	_available = ItemList.new()
 	_available.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -84,19 +85,24 @@ func _ready() -> void:
 			_contexts[_active_trait] = text)
 	box.add_child(_context)
 	_definition = TextEdit.new()
-	_definition.placeholder_text = "Define this character in your own words (required). What does each trait mean in their actions?"
-	_definition.custom_minimum_size.y = 105
+	_definition.placeholder_text = "Define this character (required, up to 2,048 characters / 8 personality traits). Token checking occurs at final review."
+	_definition.custom_minimum_size.y = 85
 	_definition.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	box.add_child(_definition)
+	_quote = Label.new()
+	_quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quote.add_theme_font_size_override("font_size", 13)
+	box.add_child(_quote)
+	_definition.text_changed.connect(_refresh_quote)
 	_feedback = Label.new()
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_feedback.custom_minimum_size.y = 45
+	_feedback.custom_minimum_size.y = 36
 	box.add_child(_feedback)
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	_button(buttons, "Save draft & return", _save)
 	_button(buttons, "Check review availability", func() -> void:
-		_feedback.text = "Final approval pending: review rules await your approval and the hosted reviewer is not connected. No score or semantic approval is fabricated.")
+		_feedback.text = "V1 rules are approved; the hosted semantic reviewer and v1 review/default flow are not connected. Saving a draft is not approval.")
 	_button(buttons, "Cancel / return", func() -> void: closed.emit())
 	hide()
 
@@ -133,6 +139,9 @@ func open(book: CharacterCreator) -> void:
 
 func add_trait(id: String) -> void:
 	if TraitCatalogue.has(id) and not id in _selected:
+		if _selected.size() >= 8:
+			_feedback.text = "V1 permits at most eight personality traits. Remove one before adding another."
+			return
 		_selected.append(id)
 		_refresh_chosen()
 
@@ -158,13 +167,30 @@ func _refresh_chosen() -> void:
 	for id: String in _selected:
 		var index: int = _chosen.add_item(TraitCatalogue.caption(id))
 		_chosen.set_item_metadata(index, id)
+	_refresh_quote()
 
 
 func _save() -> void:
-	if _definition.text.length() > 4096:
-		_feedback.text = "Definition exceeds the 4,096-character storage limit. Your current draft has not been replaced."
+	if _definition.text.length() > 2048:
+		_feedback.text = "Definition exceeds the approved 2,048-character v1 limit. Your current draft has not been replaced."
 		return
 	if not _book.save_draft({"name": _name.text.strip_edges(), "background": _background.text.strip_edges(), "definition": _definition.text.strip_edges(), "traits": _selected.duplicate(), "contexts": _contexts.duplicate(true)}):
 		_feedback.text = "Draft not saved. Choose a role, provide a name and definition, and select at least one valid trait. Approved definitions cannot be rewritten."
 		return
 	saved.emit()
+
+
+func _refresh_quote() -> void:
+	if not is_instance_valid(_quote):
+		return
+	var premium: int = V1Rulebook.trait_premium(_selected.size())
+	if premium < 0:
+		_quote.text = "V1 envelope: select 1–8 personality traits. %d / 2,048 characters. No semantic approval." % _definition.text.length()
+		return
+	var poverty: Dictionary = V1Rulebook.body_quote("poverty", _selected.size())
+	var common: Dictionary = V1Rulebook.body_quote("common", _selected.size())
+	var comfortable: Dictionary = V1Rulebook.body_quote("comfortable", _selected.size())
+	if poverty.get("ok") != true or common.get("ok") != true or comfortable.get("ok") != true:
+		_quote.text = "V1 rulebook unavailable; no quote or approval."
+		return
+	_quote.text = "V1 QUOTE ONLY · %d/8 traits · %d/2,048 characters · Personality premium %d Faith\nPoverty %d / Common %d / Comfortable %d. Physical premium 0. Higher bands require certified era stations. This is not a purchase; old demo Faith/coins cannot fund v1. Tokenizer + semantic review still pending." % [_selected.size(), _definition.text.length(), premium, poverty["cost"], common["cost"], comfortable["cost"]]

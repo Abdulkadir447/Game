@@ -14,16 +14,18 @@ class ProductARulesTests(unittest.TestCase):
 
     def test_only_supplied_sections_are_defined(self):
         self.assertEqual(self.spec['received_sections'], ['A', 'B'])
-        self.assertEqual(self.spec['missing_sections'], list('CDEFG'))
+        self.assertEqual(self.spec['rules_authority'], 'assets/rules/rulebook_v1.json')
+        self.assertIn('approved_rulebook_v1_memos', self.spec['additional_design_sources'])
         self.assertEqual(set(self.spec['items']), {f'A{i}' for i in range(1, 13)})
         self.assertTrue(all(i['implemented'] and i['remaining'] for i in self.spec['items'].values()))
 
     def test_user_clarifications_override_old_ambiguities(self):
         d = self.spec['decisions']
         self.assertEqual(d['role_selection'], 'every_new_body_including_same_era')
-        self.assertEqual(d['death_judge'], 'required_hosted_openrouter')
+        self.assertEqual(d['death_judge'], 'qualified_hosted_production_demo_local_after_cutoff')
         self.assertTrue(d['full_loop_requires_internet'])
-        self.assertIn('user_supplied_realistic_models', d['human_visuals'])
+        self.assertIn('assistant_acquired_cc0_reference_bases', d['human_visuals'])
+        self.assertEqual(d['demo_local_cutoff'], '2026-12-23')
         self.assertEqual(d['camera'], 'first_person_only')
         self.assertEqual(d['rating'], 'PG')
         era = json.loads((ROOT / 'assets/rules/era_foundation.json').read_text())
@@ -35,7 +37,7 @@ class ProductARulesTests(unittest.TestCase):
         self.assertEqual(self.spec['decisions']['initial_authored_character_target'], 500)
         self.assertTrue(all(v is None for v in self.spec['unconfigured'].values()))
         self.assertEqual(self.spec['items']['A1']['status'], 'partial')
-        self.assertEqual(self.spec['items']['A9']['status'], 'awaiting_user_assets')
+        self.assertEqual(self.spec['items']['A9']['status'], 'partial_reference_assets_acquired')
         self.assertEqual(self.spec['items']['A11']['status'], 'partial')
 
     def test_package_ships_product_state_and_guide_not_fixtures(self):

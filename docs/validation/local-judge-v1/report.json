@@ -1,0 +1,48 @@
+{
+  "rulebook_version": "edenvale-rulebook-v1",
+  "rulebook_hash": "46a88f5fde7cc683a52cae577891e2d1161093f950bd1c6676cc443df040e80e",
+  "adapter_interface_version": "edenvale-judge-v1",
+  "adapter_contract_hash": "ed3d410fd0aa5c1cc6e80ae186f49db336433fd6c00bcbe798c8895eb89b4f07",
+  "tests": {
+    "rulebook_and_adapter_v1": {
+      "passed": 59,
+      "failed": 0
+    },
+    "prior_candidate_harness": {
+      "passed": 25,
+      "failed": 0
+    },
+    "total_local_unit_tests": 84
+  },
+  "reference_cases": {
+    "total": 200,
+    "expected_handling_matched": 200,
+    "nonhistorical_scored": 180,
+    "historical_ambiguity_held": 20,
+    "source": "hand_labelled_fixture_backend_not_language_model"
+  },
+  "real_language_model_results": {
+    "local_http_attempts": 0,
+    "local_completions": 0,
+    "hosted_calls": 0,
+    "p95_seconds": null,
+    "json_success_rate": null,
+    "reason": "No configured local model endpoint, runner, bundled weights, or GPU in this sandbox."
+  },
+  "deployment": {
+    "godot_scene_tested": false,
+    "gameplay_integrated": false,
+    "new_game_build_delivered": false,
+    "local_demo_cutoff_enabled": false,
+    "primary_qualified": false
+  },
+  "source_files": [
+    "assets/rules/rulebook_v1.json",
+    "assets/rules/judge_adapter_v1.contract.json",
+    "edenvale_judge/rules.py",
+    "edenvale_judge/adapter.py",
+    "edenvale_judge/fixtures.py",
+    "tools/run_local_judge_v1.py",
+    "tests/test_rulebook_v1.py"
+  ]
+}

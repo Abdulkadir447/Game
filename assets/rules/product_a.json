@@ -5,25 +5,20 @@
     "A",
     "B"
   ],
-  "missing_sections": [
-    "C",
-    "D",
-    "E",
-    "F",
-    "G"
-  ],
   "decisions": {
     "role_selection": "every_new_body_including_same_era",
     "camera": "first_person_only",
     "rating": "PG",
     "ordinary_gameplay": "local",
-    "death_judge": "required_hosted_openrouter",
+    "death_judge": "qualified_hosted_production_demo_local_after_cutoff",
     "full_loop_requires_internet": true,
-    "human_visuals": "temporary_stylised_models_awaiting_user_supplied_realistic_models",
+    "human_visuals": "temporary_stylised_models_assistant_acquired_cc0_reference_bases_not_runtime_replacements",
     "initial_authored_character_target": 500,
     "automatic_victory_by_role": false,
     "academy_attendance": "optional",
-    "fixed_final_ending": false
+    "fixed_final_ending": false,
+    "demo_local_cutoff": "2026-12-23",
+    "internet_scope": "production hosted qualification; demo-local exception after cutoff"
   },
   "unconfigured": {
     "extra_luck_policy": null,
@@ -39,18 +34,18 @@
     },
     "A2": {
       "status": "implemented_prototype",
-      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval.",
-      "remaining": "User approval of proposed review checklist, hosted semantic reviewer/provider integration and final Judge economy. A2 final approval loop is not complete."
+      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval. New draft saves enforce eight selected traits and2048characters; legacy broader drafts restore for editing without truncation.",
+      "remaining": "Godot v1 semantic reviewer/tokenizer/default/reopen flow, creation history and final Judge economy integration; approved v1 rules do not require reapproval."
     },
     "A3": {
       "status": "partial",
-      "implemented": "Single-per-body replayable luck-draw mechanism with an explicitly approved probability/pool; fail-closed when unconfigured.",
-      "remaining": "User-approved launch probability, prebuilt skill catalogue and actual skill activation. No real draw is enabled by default."
+      "implemented": "Single-per-body replayable luck-draw mechanism with an explicitly approved probability/pool; fail-closed when unconfigured. Separate Python v1 queue tests seeded weighted receipts, retirement and no duplicates; not a migrated Godot draw.",
+      "remaining": "Approved v1 odds exist; implement/test40eligible powers and integrate seeded pending/FIFO/versioned pool into Godot. Current default remains unconfigured."
     },
     "A4": {
       "status": "partial",
       "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points.",
-      "remaining": "Approved prices, powers and live economy integration."
+      "remaining": "Approved v1 prices exist; finish actual powers, purchase UI, runtime/save migration and Judge wiring."
     },
     "A5": {
       "status": "implemented",
@@ -73,14 +68,14 @@
       "remaining": "Real academy architecture/interiors, curriculum and research activities."
     },
     "A9": {
-      "status": "awaiting_user_assets",
-      "implemented": "Existing working models preserved and explicitly identified as temporary stylised placeholders.",
-      "remaining": "User-provided realistic humans, fitting/rigging/animation validation, human behaviour and production presentation."
+      "status": "partial_reference_assets_acquired",
+      "implemented": "Stylised placeholders retained; pinned/checksummed CC0 MPFB core quad base and two Blender Studio-derived mannequins fetched with separate asset/code notices; no runtime replacements.",
+      "remaining": "Primary Blender editable bundle, PG costume/variants, face blends, fitting/rigging/animation/UV/scale validation, realistic behaviour/presentation and old runtime asset rights."
     },
     "A10": {
       "status": "amended_partial",
-      "implemented": "Local ordinary prototype; architecture explicitly requires hosted OpenRouter for the future death Judge, per user clarification.",
-      "remaining": "Actual provider adapter, private credentials, approved rubric/model, consent, outage/retry handling. No live cloud request is made yet."
+      "implemented": "Local prototype retained. Frozen independent Python Judge boundary, CPU llama.cpp server built, tested cutoff calendar policy; required real model smoke blocked by weight-host redirect. Hosted0.",
+      "remaining": "One real ~1B Q4_K_M transport request, Godot bridge/process packaging, verified hosted session and provider/privacy qualification, proxy auth/rate limiter/retries and isolated demo save authority."
     },
     "A11": {
       "status": "partial",
@@ -92,5 +87,12 @@
       "implemented": "Contract completion is a paid job, not a final ending; continuing the same life/world remains available.",
       "remaining": "Full emergent long-term outcomes and integration of the endless approved life loop."
     }
-  }
+  },
+  "rules_authority": "assets/rules/rulebook_v1.json",
+  "additional_design_sources": [
+    "approved_rulebook_v1_memos",
+    "user_1000_trait_catalogue",
+    "character_authoring_and_world_simulation_followups"
+  ],
+  "status_matrix": "docs/IMPLEMENTATION_STATUS.md"
 }

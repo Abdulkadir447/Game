@@ -1,3 +1,5 @@
+> **Authority update —3December2026:** [Approved rulebook v1](RULEBOOK_V1.md) is the single authority for its rules scope and supersedes conflicting prototype/proposal assumptions below. [Today-binding vs runtime matrix](IMPLEMENTATION_STATUS.md). This historical/reference text does not prove Godot migration, missing prices/odds, or completed human assets.
+
 > **Live prototype update:** [World simulation](WORLD_SIMULATION.md) now runs in the
 > village: real resources, seven adult workers, material-property experiments,
 > adoption, community founding and simulated achievements. Its displayed world era

@@ -27,10 +27,10 @@ func fixture(i: int, state: String = "draft") -> Dictionary:
 func _run() -> void:
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rules/product_a.json"))
 	check(spec["items"].size() == 12, "A1-A12 all have explicit implementation status")
-	check(spec["missing_sections"] == ["C", "D", "E", "F", "G"] and spec["received_sections"] == ["A", "B"], "A/B supplied; C-G not invented")
+	check(spec["rules_authority"] == "assets/rules/rulebook_v1.json", "approved v1 supersedes old prototype rules")
 	check(spec["decisions"]["full_loop_requires_internet"], "required hosted Judge is not called fully offline")
-	check(spec["decisions"]["human_visuals"].contains("awaiting_user"), "realistic-human requirement not claimed complete")
-	check(spec["unconfigured"]["extra_luck_policy"] == null, "no arbitrary launch luck odds")
+	check(spec["decisions"]["human_visuals"].contains("not_runtime_replacements"), "CC0 sources are not finished realistic humans")
+	check(spec["unconfigured"]["extra_luck_policy"] == null, "runtime luck remains unconfigured pending built powers, not missing odds approval")
 	for role: String in AcademyStart.ROLES:
 		var start := AcademyStart.new(1)
 		check(start.starts_on_campus(), "fresh body begins on campus " + role)

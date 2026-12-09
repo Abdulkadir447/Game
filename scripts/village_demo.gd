@@ -36,6 +36,8 @@ var hunt := FirstHunt.new()
 var academy_start := AcademyStart.new()
 var population := CharacterRoster.new()
 var character_creator := CharacterCreator.new()
+var extra_luck := V1Luck.new()
+const V1_POWER_POOL: String = "res://assets/rules/eligible_powers_v1.json"
 var character_editor: CharacterCreatorPanel
 var character_directory: CharacterDirectoryPanel
 var _regional_bodies: Dictionary = {}
@@ -75,6 +77,7 @@ func _ready() -> void:
 	_build_demo_ui()
 	_build_character_menus()
 	_load_demo()
+	_sync_extra_luck()
 	_spawn_encounters()
 	_sync_body()
 	_refresh_simulation_visuals()
@@ -559,6 +562,8 @@ func choose(id: String) -> void:
 		_show_character_editor()
 	elif id == "character_directory":
 		_show_character_directory()
+	elif id == "extra_luck":
+		_show_extra_luck()
 	elif id == "world_report":
 		_show_world_report()
 	elif id.begins_with("sim_gather:"):
@@ -585,6 +590,7 @@ func choose(id: String) -> void:
 	elif id.begins_with("start_role:"):
 		if academy_start.apply("role:" + id.trim_prefix("start_role:")):
 			_sync_character_body()
+			_sync_extra_luck()
 			_show_academy_menu()
 	elif id == "academy_menu":
 		_show_academy_menu()
@@ -619,6 +625,7 @@ func choose(id: String) -> void:
 		hunt = FirstHunt.new()
 		academy_start = AcademyStart.new(run.life)
 		character_creator = CharacterCreator.new(run.life)
+		extra_luck = V1Luck.new()
 		_clear_regional_characters()
 		demo_save_error = ""
 		_spawn_encounters()
@@ -637,6 +644,9 @@ func _update_hud() -> void:
 		return
 	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d   |   Role: %s" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life, academy_start.role if not academy_start.role.is_empty() else "choose"]
 	objective_label.text = hunt.objective()
+	var grant: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
+	if grant.get("status") == "pending":
+		status.text += "   |   Luck: pending T%d" % int(grant["original_rolled_tier"])
 	var world_state: Dictionary = simulation.overview()
 	if academy_start.starts_on_campus() and player.position.distance_to(ACADEMY_CENTER) < 18:
 		objective_label.text = "LINDEN ACADEMY  /  attendance optional\n[E] Academy: stay or leave. Walk north to explore the village."
@@ -685,7 +695,7 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "character_creator", "text": "This body / character & traits"}, {"id": "character_directory", "text": "Character directory / 500 profiles"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
+	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "character_creator", "text": "This body / character & traits"}, {"id": "character_directory", "text": "Character directory / 500 profiles"}, {"id": "extra_luck", "text": "Extra luck / saved grants"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
 
 
 func _save() -> void:
@@ -701,6 +711,8 @@ func write_checkpoint(path: String) -> Error:
 	if not _sync_character_body():
 		return ERR_INVALID_DATA
 	_sync_simulation_body()
+	if not _sync_extra_luck():
+		return ERR_INVALID_DATA
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
@@ -711,6 +723,7 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "start_events", Array(saved_start.journal))
 	config.set_value("demo", "population", population.snapshot())
 	config.set_value("demo", "characters", character_creator.snapshot())
+	config.set_value("demo", "v1_luck", extra_luck.snapshot())
 	config.set_value("demo", "simulation", simulation.snapshot())
 	config.set_value("demo", "simulation_clock", _simulation_clock)
 	if ambush_director.status()["active"]:
@@ -779,6 +792,19 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 			return
 	elif not start.role.is_empty():
 		creator.set_role(start.role)
+	var saved_luck := V1Luck.new()
+	if config.has_section_key("demo", "v1_luck"):
+		if not saved_luck.restore(config.get_value("demo", "v1_luck")):
+			demo_save_error = "Invalid saved luck journal. Checkpoint preserved; no reroll."
+			return
+		var character_entries: Dictionary = creator.snapshot()["entries"]
+		for receipt: Dictionary in saved_luck.snapshot()["receipts"]:
+			if not character_entries.has(receipt["body_id"]) or character_entries[receipt["body_id"]]["role"] != "extra":
+				demo_save_error = "Saved luck belongs to a missing/non-extra body. Checkpoint preserved."
+				return
+		if start.role == "extra" and saved_luck.receipt_for("body_%d" % life.life).is_empty():
+			demo_save_error = "Saved extra roll missing. Checkpoint preserved; no reroll."
+			return
 	if not roster.seed_initial_profiles():
 		demo_save_error = "Character roster enrichment failed. Checkpoint not replaced."
 		return
@@ -792,13 +818,14 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	run = life
 	academy_start = start
 	character_creator = creator
+	extra_luck = saved_luck
 	population = roster
 	_clear_regional_characters()
 
 
 func _show_entry_menu() -> void:
 	if academy_start.role.is_empty():
-		show_menu("EDENVALE  /  CHOOSE THIS BODY'S ROLE", "Hero, villain or extra: your previous life does not lock this choice. Roles are expectations, not a fixed story or automatic victory.\n\nFresh bodies begin at Linden Academy. Stay, withdraw or walk away immediately. Attendance never gates the village or hunt.\n\nCurrent human models are temporary stylised placeholders pending your realistic assets. Extra luck awaits approved chance/skill data; selecting a role grants no automatic full-strength power.", [{"id": "start_role:hero", "text": "Hero"}, {"id": "start_role:villain", "text": "Villain"}, {"id": "start_role:extra", "text": "Extra"}, {"id": "close", "text": "Explore first / choose later"}])
+		show_menu("EDENVALE  /  CHOOSE THIS BODY'S ROLE", "Hero, villain or extra: your previous life does not lock this choice. Roles are expectations, not a fixed story or automatic victory.\n\nFresh bodies begin at Linden Academy. Stay, withdraw or walk away immediately. Attendance never gates the village or hunt.\n\nHuman models remain temporary stylised placeholders; CC0 reference bases are not final replacements. Extras commit one saved draw: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Unbuilt or exhausted pools leave a visible pending grant, never block rebirth or grant a fake power.", [{"id": "start_role:hero", "text": "Hero"}, {"id": "start_role:villain", "text": "Villain"}, {"id": "start_role:extra", "text": "Extra"}, {"id": "close", "text": "Explore first / choose later"}])
 	else:
 		show_menu("EDENVALE  /  YOUR LIFE CONTINUES", "Role: %s · Academy: %s\n\nThe academy and trail contract are optional. There is no mandatory ending. Local NPC work and workshop experiments now run in a prototype world simulation. The wider open world, advanced crafting and hosted Judge remain unfinished." % [academy_start.role, academy_start.membership], [{"id": "close", "text": "Continue"}, {"id": "academy_menu", "text": "Academy choices"}])
 
@@ -815,8 +842,9 @@ func _show_academy_menu() -> void:
 		choices.push_front({"id": "academy_leave", "text": "Withdraw / no penalty"})
 	var text: String = "Role: %s · Academy: %s\n\nYou control your path. Staying enrolls you; it does not award Faith, research or techniques. You can explore while enrolled and explicitly withdraw later.\n\nThis prototype offers movement and sword practice. Property-based experiments are available at the village workshop. Full classes, player spell combat, pills and advanced crafting are not built yet. The displayed school exterior is a temporary supplied building mesh." % [academy_start.role, academy_start.membership]
 	if academy_start.role == "extra":
-		text += "\n\nExtra luck: awaiting approved chance and prebuilt skill pool. Existing demo Echo is starter test equipment, not the extra's luck draw."
-	text += "\n\nResidents: %d persistent profiles (%d generated drafts, %d existing authored). Bodies reuse temporary models; no hosted NPC inference is running. Character definitions remain drafts pending approved review rules." % [population.report()["registered"], population.report()["generated"], population.report()["authored"]]
+		choices.push_front({"id": "extra_luck", "text": "View saved extra draw / pending grants"})
+		text += "\n\n" + _extra_luck_summary() + " Existing demo Echo is starter test equipment, not this draw."
+	text += "\n\nResidents: %d persistent profiles (%d generated drafts, %d existing authored). Bodies reuse temporary models; no hosted NPC inference is running. Definitions remain drafts until the v1 semantic/tokenizer reviewer is connected; the v1 rules themselves are approved." % [population.report()["registered"], population.report()["generated"], population.report()["authored"]]
 	show_menu("LINDEN ACADEMY  /  OPTIONAL", text, choices)
 
 
@@ -826,7 +854,7 @@ func judgment() -> void:
 	_ambush_goals.clear()
 	super.judgment()
 	title.text = "LEGACY JUDGMENT PREVIEW"
-	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + "Simulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
+	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + _extra_luck_summary() + "\n\nSimulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
 
 
 func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:
@@ -1023,3 +1051,42 @@ func close_menu() -> void:
 	if is_instance_valid(character_directory):
 		character_directory.hide()
 	super.close_menu()
+
+
+func _sync_extra_luck() -> bool:
+	var pool: Variant = JSON.parse_string(FileAccess.get_file_as_string(V1_POWER_POOL))
+	if V1Luck.checked_pool(pool).is_empty() or V1Rulebook.rules().is_empty():
+		return false
+	var history: Array = extra_luck.snapshot()["commands"]
+	var latest: Dictionary = {}
+	for command: Dictionary in history:
+		if command["kind"] == "pool":
+			latest = command["pool"]
+	if latest != pool and not extra_luck.rebuild(pool):
+		return false
+	if academy_start.body_number != run.life or academy_start.role != "extra":
+		return true
+	var body_id: String = "body_%d" % run.life
+	if not extra_luck.receipt_for(body_id).is_empty():
+		return true
+	var entropy: PackedByteArray = Crypto.new().generate_random_bytes(4)
+	if entropy.size() != 4:
+		return false
+	var seed_value: int = entropy.hex_encode().hex_to_int() & 2147483647
+	return extra_luck.draw(body_id, simulation.status()["era_id"], seed_value).get("ok") == true
+
+
+func _extra_luck_summary() -> String:
+	var receipt: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
+	if receipt.is_empty():
+		return "No extra draw for this body. Only extras receive this free draw."
+	if receipt["status"] == "pending":
+		return "SAVED EXTRA DRAW / PENDING T%d (%s). No power awarded. This does not block exploration, academy choices or rebirth." % [int(receipt["original_rolled_tier"]), receipt["bucket"]]
+	return "Saved extra grant: %s / T%d." % [receipt["power_id"], int(receipt["granted_tier"])]
+
+
+func _show_extra_luck() -> void:
+	var lines: Array[String] = [_extra_luck_summary(), "", "One guaranteed engine draw per extra body. Odds: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Debt does not suppress or downgrade it. No reroll or duplicate power in the same player/era.", "", "Pending grants resolve FIFO on a published eligible pool before new draws. Minimum 40 built/tested, setting-fit powers. The current pool has zero; proposal catalogue rows are not implementations."]
+	for receipt: Dictionary in extra_luck.snapshot()["receipts"]:
+		lines.append("\n%s / era %s / %s\nOriginal T%d · bucket %s · seed %d · roll %d\nOriginal pool: %s\nReason: %s" % [receipt["body_id"], receipt["era_id"], receipt["status"], int(receipt["original_rolled_tier"]), receipt["bucket"], int(receipt["seed"]), int(receipt["roll"]), receipt["original_pool_version"], receipt.get("reason", "granted")])
+	show_menu("EXTRA LUCK / SAVED DRAW RECEIPTS", "\n".join(lines), [{"id": "close", "text": "Continue this life"}, {"id": "academy_menu", "text": "Role / academy"}])

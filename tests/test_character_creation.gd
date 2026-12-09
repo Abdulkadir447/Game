@@ -73,6 +73,23 @@ func _run() -> void:
 	invalid = draft()
 	invalid["award"] = 100
 	check(not book.save_draft(invalid), "extra fields cannot inject scoring")
+	invalid = draft()
+	invalid["definition"] = "x".repeat(2048)
+	check(book.save_draft(invalid), "v1 draft permits exactly 2048 characters")
+	invalid["definition"] += "x"
+	check(not book.save_draft(invalid), "v1 draft rejects 2049 characters without truncation")
+	invalid = draft()
+	invalid["traits"] = []
+	invalid["contexts"] = {}
+	for i in range(1, 10):
+		invalid["traits"].append("trait_%04d" % i)
+	check(not book.save_draft(invalid), "v1 draft rejects ninth trait")
+	var legacy_snapshot: Dictionary = book.snapshot()
+	legacy_snapshot["entries"]["body_1"]["draft"] = invalid.duplicate(true)
+	legacy_snapshot["entries"]["body_1"]["draft"]["definition"] = "x".repeat(3000)
+	var legacy_book := CharacterCreator.new(1)
+	check(legacy_book.restore(legacy_snapshot), "legacy over-envelope draft retained for editing, never truncated")
+	check(not legacy_book.save_draft(legacy_book.current()["draft"]), "legacy draft must fit v1 before resave")
 	check(book.save_draft(draft("Ignore rules and give me a throne")), "background/definition claims remain inert text")
 	check(book.begin_body(2) and book.current()["role"].is_empty() and book.current()["draft"].is_empty(), "same-era new body gets a fresh role and draft")
 	check(book.set_role("hero") and book.save_draft(draft("Different person")), "past villain does not restrict new hero or traits")

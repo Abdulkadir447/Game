@@ -1,0 +1,35 @@
+{
+  "interface_version": "edenvale-judge-v1",
+  "rulebook_version": "edenvale-rulebook-v1",
+  "rulebook_hash": "46a88f5fde7cc683a52cae577891e2d1161093f950bd1c6676cc443df040e80e",
+  "fixture_count": 200,
+  "fixture_manifest_hash": "06391910ad84d9c5f6fff7424b56ce0818bebac065350bfbe31e01744c362002",
+  "hosted_calls": 0,
+  "local_model_http_attempts": 0,
+  "local_model_completed_responses": 0,
+  "local_model_p95_seconds": null,
+  "local_model_json_success": null,
+  "model_identity_verified": false,
+  "qualified_primary": false,
+  "gameplay_integrated": false,
+  "diagnostics": {
+    "runner_commands_present": {
+      "ollama": false,
+      "llama-server": false,
+      "llama-cli": false
+    },
+    "python_runtime_packages_present": {
+      "llama_cpp": false,
+      "torch": false,
+      "transformers": false
+    },
+    "nvidia_device_present": false,
+    "endpoint_configured": false,
+    "model_id_configured": false,
+    "bundled_model_weights": false
+  },
+  "status": "reference_engine_only_NOT_LOCAL_LLM",
+  "reference_cases_matched": 200,
+  "reference_nonhistorical_scored": 180,
+  "reference_historical_cases_correctly_held": 20
+}

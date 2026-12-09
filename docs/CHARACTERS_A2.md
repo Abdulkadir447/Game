@@ -37,15 +37,17 @@ existing resident descriptions, positions and memories.
 
 ## Review boundary — A2 is not fully final yet
 
-[Proposed review checklist for approval](CHARACTER_REVIEW_DRAFT.md).
+[Approved v1 rules](RULEBOOK_V1.md) now supersede conflicting review/price assumptions.
+[Old checklist proposal](CHARACTER_REVIEW_DRAFT.md) is retained as implementation history.
 
 The character editor works locally for **drafts**. The engine supports a separately
 injected approved versioned checklist and strict review-receipt validation/freeze,
 but the shipped checklist has `approved: false`. There is no connected hosted
-semantic reviewer, no approved final Faith rubric and no secret embedded in the
-client. A local save does not approve a personality. Test approvals use synthetic
-TEST-ONLY criteria. Final A2 completion requires your checklist decision plus the
-hosted review integration; the death Judge likewise remains required and unbuilt.
+semantic reviewer or v1 Godot settlement bridge, and no secret embedded in the
+client. The v1 Faith rubric itself is approved. A local save does not approve a personality. Test approvals use synthetic
+TEST-ONLY criteria. Final A2 completion requires v1 review/tokenizer/default/reopen and
+Godot integration, not reapproval of settled tables. Hosted qualification remains a
+production launch gate; the demo-local cutoff is23December2026.
 
 ## Explicit limitations
 
@@ -56,9 +58,13 @@ are not deleted, but not everyone walks the map at once. Routine/goal/relationsh
 text does not imply a complete autonomous planner. Only the existing seven-adult
 worker simulation executes resource/research decisions; this update does not
 pretend that all 500 have been integrated into that economy. Current bodies are
-temporary stylised assets pending your realistic human models.
+temporary stylised assets. Assistant-acquired CC0 human source bases are now
+[registered](models/HUMAN_BASE_LICENSE_REGISTER.md), but not rigged/PG-costumed final replacements.
 
-Name/background/definition/context limits (64/2048/4096/512 characters) protect
-storage/layout, not personality scoring. Local checkpoints are not cryptographic
+Name/background/context storage bounds remain64/2048/512characters. New definitions
+are capped at2048characters and8selected traits under v1; broader old drafts
+restore for editing without truncation. Actual tokenizer checking and free-text
+claim counting still require final review integration. Local checkpoints are not cryptographic
 anti-cheat or unlimited production persistence. Renderer budgets are not approved
-NPC-model inference policy. No launch probability, price or moral weight is set.
+NPC-model inference policy. V1 prices and luck probabilities are approved but not yet integrated into Godot;
+no moral weights are assigned to source traits.

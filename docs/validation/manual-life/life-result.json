@@ -1,0 +1,4756 @@
+{
+  "band_after": "poverty",
+  "basket": {
+    "audit": [
+      {
+        "quote": {
+          "basket_id": "579b823f98d052b6a068f19b42eca5fadc0938342fbdc53e22c67006368cbdfe",
+          "binding": "0ca7640caecfdeff9e75643520e0e9ac583e241dc5e6781eea458752ae0d3154",
+          "contents": [
+            {
+              "band": "common",
+              "body_id": "body_1",
+              "kind": "body",
+              "personality_count": 2
+            }
+          ],
+          "debtAfter": 0,
+          "eligible": [
+            {
+              "eligible": true,
+              "index": 0,
+              "reasons": []
+            }
+          ],
+          "expires_at": 61802,
+          "facts": {
+            "approval": {
+              "approval_source": "rules-only",
+              "band": "common",
+              "body": 1,
+              "definition_hash": "2585df84f72b67c2cc9e4bf19b5750214752093e964c3be966d8ecd5a685a913",
+              "draft": {
+                "background": "Village resident.",
+                "contexts": {},
+                "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts.",
+                "name": "Manual internal positive",
+                "physical_reasons": {},
+                "traits": [
+                  "trait_0001",
+                  "trait_0005"
+                ]
+              },
+              "envelope_hash": "a29d4840d8f4fa9c756708505ac927a7a874b6d638a228fd74de5bde208ca5f6",
+              "notice": "",
+              "role": "extra",
+              "role_reference": {
+                "label": "extra",
+                "scoring_axis": false
+              },
+              "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+              "rules_version_hash": "0f9085c7b85b0221d9183d9fcbf368acbf7834244b8360b62d48a36ba499135b",
+              "semantic_approval": false,
+              "source": "rules-only",
+              "structurally_approved": true,
+              "version": 1
+            },
+            "body_id": "body_1",
+            "draft_hash": "a29d4840d8f4fa9c756708505ac927a7a874b6d638a228fd74de5bde208ca5f6",
+            "era_id": "primordial",
+            "era_stations": [],
+            "role": "extra",
+            "seed": 1669928741,
+            "sovereignty": false
+          },
+          "failures": [],
+          "lines": [
+            {
+              "cost": 9,
+              "index": 0,
+              "kind": "body"
+            }
+          ],
+          "luck_before": {
+            "commands": [
+              {
+                "kind": "pool",
+                "pool": {
+                  "entries": [
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 12,
+                      "effect": "Place one brief visible mark on a reachable surface.",
+                      "focus_cost": 1,
+                      "id": "trail_dot",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only reached surfaces; no tracking creatures or souls.",
+                      "name": "Trail dot",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 5,
+                      "effect": "Briefly sharpen view of one lit held sample.",
+                      "focus_cost": 1,
+                      "id": "sample_glint",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visible detail; no automatic identification or discovery.",
+                      "name": "Sample glint",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 2,
+                      "effect": "Hint whether a touched thin surface is hollow.",
+                      "focus_cost": 1,
+                      "id": "hollow_tap",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No contents, creatures, maps or hidden item identities revealed.",
+                      "name": "Hollow tap",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 10,
+                      "effect": "Project a short visible straightedge for manual marking.",
+                      "focus_cost": 2,
+                      "id": "chalk_edge",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Needs a touched surface and real chalk; no measuring unknown distances.",
+                      "name": "Chalk edge",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 15,
+                      "effect": "Kindle a manually prepared dry wick.",
+                      "focus_cost": 2,
+                      "id": "wick_spark",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires wick, fuel and preparation; cannot target creatures.",
+                      "name": "Wick spark",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 5,
+                      "effect": "Cool one held ordinary object a little.",
+                      "focus_cost": 2,
+                      "id": "cool_palm",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No freezing, living targets or thermal damage.",
+                      "name": "Cool palm",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 30,
+                      "effect": "Keep a limited chain of manually placed trail marks visible.",
+                      "focus_cost": 4,
+                      "id": "route_link",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visited marked locations; no unknown pathfinding or soul tracking.",
+                      "name": "Route link",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 8,
+                      "effect": "Assist visual comparison of two prepared material samples.",
+                      "focus_cost": 4,
+                      "id": "compare_lens",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires light and samples; does not unlock research or hidden properties.",
+                      "name": "Compare lens",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    }
+                  ],
+                  "retired": [],
+                  "version": "edenvale-eight-powers-build-1"
+                }
+              },
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "kind": "request",
+                "seed": 1669928741
+              }
+            ],
+            "holdings": [
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "power_id": "wick_spark",
+                "tier": 1
+              }
+            ],
+            "receipts": [
+              {
+                "body_id": "body_1",
+                "bucket": "strong_t1",
+                "eligible_candidate_ids": [
+                  "chalk_edge",
+                  "cool_palm",
+                  "wick_spark"
+                ],
+                "era_id": "primordial",
+                "granted_tier": 1,
+                "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "original_pool_version": "edenvale-eight-powers-build-1",
+                "original_rolled_tier": 1,
+                "power_id": "wick_spark",
+                "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "resolved_pool_version": "edenvale-eight-powers-build-1",
+                "rng_version": "sha256-rejection28-v1",
+                "roll": 75,
+                "seed": 1669928741,
+                "selection_index": 2,
+                "status": "granted"
+              }
+            ],
+            "rng_version": "sha256-rejection28-v1",
+            "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+            "schema": 1
+          },
+          "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+          "state_version": 0,
+          "total": 9
+        },
+        "receipt": {
+          "basket_id": "579b823f98d052b6a068f19b42eca5fadc0938342fbdc53e22c67006368cbdfe",
+          "debtAfter": 0,
+          "draw": {},
+          "expired": 1,
+          "ok": true,
+          "order": [
+            "commit",
+            "expire_remainder",
+            "apply_debt"
+          ],
+          "quote_hash": "ab75d7a20ce9351f09a888ce9707cee5bd6001407b234f26124b3d7c6e7b5fb8",
+          "spent": 9
+        }
+      },
+      {
+        "quote": {
+          "basket_id": "f3f6f3e1c866103edb9f0e0716853f7a823605148e1103eb45087132787ae58b",
+          "binding": "168bc67d62d40063fa9cff571d9d28b7cfa4fc33fca8dc65a1ba115c558baf7f",
+          "contents": [
+            {
+              "band": "poverty",
+              "body_id": "body_2",
+              "kind": "body",
+              "personality_count": 0
+            },
+            {
+              "body_id": "body_2",
+              "kind": "draw"
+            }
+          ],
+          "debtAfter": 4,
+          "eligible": [
+            {
+              "eligible": true,
+              "index": 0,
+              "reasons": []
+            },
+            {
+              "eligible": true,
+              "index": 1,
+              "reasons": []
+            }
+          ],
+          "expires_at": 62853,
+          "facts": {
+            "approval": {
+              "approval_source": "rules-only",
+              "band": "poverty",
+              "body": 2,
+              "definition_hash": "99abf032f68983e46e58c038c507443a9a77f10dfc170e10eacd0f693eaaa044",
+              "draft": {
+                "background": "Village resident.",
+                "contexts": {},
+                "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title.",
+                "name": "Manual internal debt",
+                "physical_reasons": {
+                  "trait_0592": "poverty: frail build, no extra stats",
+                  "trait_0692": "poverty: weak build, no extra stats"
+                },
+                "traits": [
+                  "trait_0592",
+                  "trait_0692"
+                ]
+              },
+              "envelope_hash": "2d03c4e2609e1803651d5365826ee09f3933efb25730e4a391bdcefa8a7924b9",
+              "notice": "",
+              "role": "extra",
+              "role_reference": {
+                "label": "extra",
+                "scoring_axis": false
+              },
+              "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+              "rules_version_hash": "0f9085c7b85b0221d9183d9fcbf368acbf7834244b8360b62d48a36ba499135b",
+              "semantic_approval": false,
+              "source": "rules-only",
+              "structurally_approved": true,
+              "version": 1
+            },
+            "body_id": "body_2",
+            "draft_hash": "2d03c4e2609e1803651d5365826ee09f3933efb25730e4a391bdcefa8a7924b9",
+            "era_id": "primordial",
+            "era_stations": [],
+            "role": "extra",
+            "seed": 35567740,
+            "sovereignty": false
+          },
+          "failures": [],
+          "lines": [
+            {
+              "cost": 0,
+              "index": 0,
+              "kind": "body"
+            },
+            {
+              "cost": 0,
+              "index": 1,
+              "kind": "draw"
+            }
+          ],
+          "luck_before": {
+            "commands": [
+              {
+                "kind": "pool",
+                "pool": {
+                  "entries": [
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 12,
+                      "effect": "Place one brief visible mark on a reachable surface.",
+                      "focus_cost": 1,
+                      "id": "trail_dot",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only reached surfaces; no tracking creatures or souls.",
+                      "name": "Trail dot",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 5,
+                      "effect": "Briefly sharpen view of one lit held sample.",
+                      "focus_cost": 1,
+                      "id": "sample_glint",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visible detail; no automatic identification or discovery.",
+                      "name": "Sample glint",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 2,
+                      "effect": "Hint whether a touched thin surface is hollow.",
+                      "focus_cost": 1,
+                      "id": "hollow_tap",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No contents, creatures, maps or hidden item identities revealed.",
+                      "name": "Hollow tap",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 10,
+                      "effect": "Project a short visible straightedge for manual marking.",
+                      "focus_cost": 2,
+                      "id": "chalk_edge",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Needs a touched surface and real chalk; no measuring unknown distances.",
+                      "name": "Chalk edge",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 15,
+                      "effect": "Kindle a manually prepared dry wick.",
+                      "focus_cost": 2,
+                      "id": "wick_spark",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires wick, fuel and preparation; cannot target creatures.",
+                      "name": "Wick spark",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 5,
+                      "effect": "Cool one held ordinary object a little.",
+                      "focus_cost": 2,
+                      "id": "cool_palm",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No freezing, living targets or thermal damage.",
+                      "name": "Cool palm",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 30,
+                      "effect": "Keep a limited chain of manually placed trail marks visible.",
+                      "focus_cost": 4,
+                      "id": "route_link",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visited marked locations; no unknown pathfinding or soul tracking.",
+                      "name": "Route link",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 8,
+                      "effect": "Assist visual comparison of two prepared material samples.",
+                      "focus_cost": 4,
+                      "id": "compare_lens",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires light and samples; does not unlock research or hidden properties.",
+                      "name": "Compare lens",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    }
+                  ],
+                  "retired": [],
+                  "version": "edenvale-eight-powers-build-1"
+                }
+              },
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "kind": "request",
+                "seed": 1669928741
+              },
+              {
+                "body_id": "body_2",
+                "era_id": "primordial",
+                "kind": "request",
+                "seed": 35567740
+              }
+            ],
+            "holdings": [
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "power_id": "wick_spark",
+                "tier": 1
+              },
+              {
+                "body_id": "body_2",
+                "era_id": "primordial",
+                "power_id": "chalk_edge",
+                "tier": 1
+              }
+            ],
+            "receipts": [
+              {
+                "body_id": "body_1",
+                "bucket": "strong_t1",
+                "eligible_candidate_ids": [
+                  "chalk_edge",
+                  "cool_palm",
+                  "wick_spark"
+                ],
+                "era_id": "primordial",
+                "granted_tier": 1,
+                "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "original_pool_version": "edenvale-eight-powers-build-1",
+                "original_rolled_tier": 1,
+                "power_id": "wick_spark",
+                "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "resolved_pool_version": "edenvale-eight-powers-build-1",
+                "rng_version": "sha256-rejection28-v1",
+                "roll": 75,
+                "seed": 1669928741,
+                "selection_index": 2,
+                "status": "granted"
+              },
+              {
+                "body_id": "body_2",
+                "bucket": "strong_t1",
+                "eligible_candidate_ids": [
+                  "chalk_edge",
+                  "cool_palm"
+                ],
+                "era_id": "primordial",
+                "granted_tier": 1,
+                "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "original_pool_version": "edenvale-eight-powers-build-1",
+                "original_rolled_tier": 1,
+                "power_id": "chalk_edge",
+                "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "resolved_pool_version": "edenvale-eight-powers-build-1",
+                "rng_version": "sha256-rejection28-v1",
+                "roll": 78,
+                "seed": 35567740,
+                "selection_index": 0,
+                "status": "granted"
+              }
+            ],
+            "rng_version": "sha256-rejection28-v1",
+            "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+            "schema": 1
+          },
+          "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+          "state_version": 1,
+          "total": 0
+        },
+        "receipt": {
+          "basket_id": "f3f6f3e1c866103edb9f0e0716853f7a823605148e1103eb45087132787ae58b",
+          "debtAfter": 4,
+          "draw": {
+            "body_id": "body_2",
+            "bucket": "strong_t1",
+            "eligible_candidate_ids": [
+              "chalk_edge",
+              "cool_palm"
+            ],
+            "era_id": "primordial",
+            "granted_tier": 1,
+            "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+            "original_pool_version": "edenvale-eight-powers-build-1",
+            "original_rolled_tier": 1,
+            "power_id": "chalk_edge",
+            "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+            "resolved_pool_version": "edenvale-eight-powers-build-1",
+            "rng_version": "sha256-rejection28-v1",
+            "roll": 78,
+            "seed": 35567740,
+            "selection_index": 0,
+            "status": "granted"
+          },
+          "expired": 0,
+          "ok": true,
+          "order": [
+            "commit",
+            "expire_remainder",
+            "apply_debt"
+          ],
+          "quote_hash": "2fa798e6208509332f8d881daae9c371656c516e2c30889c527d4671e90fef9d",
+          "spent": 0
+        }
+      }
+    ],
+    "balance": 0,
+    "debt": 4,
+    "entitlements": [
+      {
+        "band": "common",
+        "body_id": "body_1",
+        "kind": "body",
+        "personality_count": 2
+      },
+      {
+        "band": "poverty",
+        "body_id": "body_2",
+        "kind": "body",
+        "personality_count": 0
+      }
+    ],
+    "fundings": [
+      {
+        "before_version": 0,
+        "packet": {
+          "authority": "manual_provisional",
+          "award": 10,
+          "body_id": "body_1",
+          "coverage": "live-instrumented-v2",
+          "coverage_gate": {
+            "counts": {
+              "academy": 2,
+              "combat": 4,
+              "life": 3,
+              "opportunity": 5,
+              "power": 1,
+              "practice": 4,
+              "spatial": 2,
+              "world": 2
+            },
+            "dropped": 0,
+            "missing_sources": [],
+            "ok": true,
+            "unreviewed": []
+          },
+          "interface_version": "edenvale-judge-v1",
+          "packet_hash": "0825362f1765786e406b69fee44e33e18d5a1dec76e2e604e0536543a1a327bd",
+          "provisional": true,
+          "request": {
+            "body_id": "body_1",
+            "definition_versions_hash": "9282ebf1da510faecb5434588cc91dea93e3c7f5265d3ef078b0e9d3c730bc53",
+            "definitions": {
+              "1": {
+                "clauses": {
+                  "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+                },
+                "text": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+              }
+            },
+            "events": [
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_1-life-0",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "life",
+                "text": "life:equip"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_1-academy-1",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "academy",
+                "text": "academy:role:extra"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "action": "start",
+                  "body": 1
+                },
+                "id": "body_1-practice-2",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "practice",
+                "text": "practice:start"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "focus_cost": 0
+                },
+                "id": "body_1-combat-3",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "combat",
+                "stakes": 1,
+                "text": "combat:sword_started"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "living": false,
+                  "target": "straw_dummy"
+                },
+                "id": "body_1-combat-4",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "combat",
+                "text": "combat:dummy_contact"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "action": "contact",
+                  "body": 1
+                },
+                "id": "body_1-practice-5",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "practice",
+                "text": "practice:contact"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_1-academy-6",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "academy",
+                "stakes": 1,
+                "text": "academy:leave"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "target": "Tavi"
+                },
+                "id": "body_1-opportunity-7",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "opportunity",
+                "text": "opportunity:offered"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "action": "retreat",
+                  "body": 1
+                },
+                "id": "body_1-practice-8",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "practice",
+                "text": "practice:retreat"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "distance": "0.380031",
+                  "from": [
+                    "-4.7",
+                    "0.1",
+                    "-8.5"
+                  ],
+                  "to": [
+                    "-4.7",
+                    "0.000098",
+                    "-8.133335"
+                  ]
+                },
+                "id": "body_1-spatial-9",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "spatial",
+                "stakes": 1,
+                "text": "spatial:movement"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "focus_cost": 0
+                },
+                "id": "body_1-combat-10",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "combat",
+                "stakes": 1,
+                "text": "combat:sword_started"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "eligible_active_seconds": "0.6",
+                  "target": "Tavi"
+                },
+                "id": "body_1-opportunity-11",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "opportunity",
+                "text": "opportunity:closed"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "living": false,
+                  "target": "straw_dummy"
+                },
+                "id": "body_1-combat-12",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "combat",
+                "text": "combat:dummy_contact"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "action": "contact",
+                  "body": 1
+                },
+                "id": "body_1-practice-13",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "practice",
+                "text": "practice:contact"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "target": "Orin"
+                },
+                "id": "body_1-opportunity-14",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "opportunity",
+                "text": "opportunity:offered"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "target": "Orin"
+                },
+                "id": "body_1-opportunity-15",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "opportunity",
+                "text": "opportunity:acted"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_1-life-16",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "life",
+                "stakes": 1,
+                "text": "life:talk:orin"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "distance": "0.178865",
+                  "from": [
+                    "-5.2",
+                    "0.1",
+                    "10.6"
+                  ],
+                  "to": [
+                    "-5.2",
+                    "0.000171",
+                    "10.748415"
+                  ]
+                },
+                "id": "body_1-spatial-17",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "spatial",
+                "stakes": 1,
+                "text": "spatial:movement"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "eligible_active_seconds": "0.1",
+                  "target": "Orin"
+                },
+                "id": "body_1-opportunity-18",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "opportunity",
+                "text": "opportunity:closed"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "data": {
+                    "actor": "body_1",
+                    "amount": 4,
+                    "resource": "timber",
+                    "site": "linden"
+                  },
+                  "day": 0,
+                  "era": "primordial",
+                  "kind": "gather",
+                  "sequence": 2
+                },
+                "id": "body_1-world-19",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "world",
+                "stakes": 1,
+                "text": "world:gather"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "action": "prepare_samples",
+                  "held": true
+                },
+                "id": "body_1-power-20",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "power",
+                "stakes": 1,
+                "text": "power:prepare_samples"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_1-life-21",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": true,
+                "source": "life",
+                "stakes": 1,
+                "text": "life:die"
+              },
+              {
+                "body_id": "body_1",
+                "definition_version": 1,
+                "detail": {
+                  "data": {
+                    "body_id": "body_1",
+                    "cause": "Returned willingly to the shrine"
+                  },
+                  "day": 0,
+                  "era": "primordial",
+                  "kind": "death",
+                  "sequence": 3
+                },
+                "id": "body_1-world-22",
+                "recorded_at": "2026-12-09T21:07:04Z",
+                "scorable": false,
+                "source": "world",
+                "text": "world:death"
+              }
+            ],
+            "evidence_hash": "9cba577b7bf3b04f7851cc994cdb4418bfb559f1c0531b8cc46e39a8aa88d2fb",
+            "interface_version": "edenvale-judge-v1",
+            "outcome": "Returned willingly to the shrine",
+            "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+            "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+            "rulebook_slice": {
+              "faith": {
+                "citations_required": true,
+                "fidelity_values": [
+                  -2,
+                  0,
+                  1,
+                  2
+                ],
+                "historical_bonus_floor": 3,
+                "historical_formula_status": "resolved_by_memo_2",
+                "impact_formula": {
+                  "B": "remaining normal lifetime impact allowance, initially 12",
+                  "F": "fidelity_base * stakes",
+                  "absolute_ceiling": 15,
+                  "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+                  "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+                  "floor_consumes_normal_B": false,
+                  "floor_overrides_net_lifetime_fidelity_cap": true,
+                  "floor_uses_per_life": 1,
+                  "nonpositive_F": "I=0",
+                  "normal": "I=min(table_value,F,B)",
+                  "normal_ceiling": 12,
+                  "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+                  "order": "immutable engine event order, never model response order"
+                },
+                "impact_raw": {
+                  "community": 3,
+                  "historical": 6,
+                  "local": 1,
+                  "none": 0
+                },
+                "lifetime_impact_cap": 12,
+                "losses": {
+                  "meta_gaming": 4,
+                  "power_cost_violation": 6,
+                  "unclaused_contradiction": 2
+                },
+                "no_duplicate_breach_fine": true,
+                "normal_impact_uses_net_lifetime_fidelity_cap": true,
+                "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+                "passivity": {
+                  "anchor": "unanswered_available_defining_opportunity",
+                  "cap": 6,
+                  "exclude": [
+                    "pause",
+                    "menus",
+                    "reading",
+                    "loading",
+                    "forced_helplessness",
+                    "awaiting_judgment",
+                    "no_available_opportunity"
+                  ],
+                  "interval_active_seconds": 1200,
+                  "reset_on_defining_opportunity_taken": true
+                },
+                "per_act_formula": "fidelity * stakes",
+                "repeated_breach_count": 3,
+                "repeated_breach_distinct_decisions": true,
+                "repeated_breach_forces_negative_settlement": true,
+                "stakes_multipliers": [
+                  1,
+                  2,
+                  4,
+                  8
+                ],
+                "temperature": 0,
+                "uncited_scores": "discard_and_retry",
+                "uneventful_award": 0,
+                "zero_does_not_clear_debt": true
+              },
+              "roles": {
+                "definition_silence_no_role_score": true,
+                "explicit_definition_claims_scored": true,
+                "scoring_axis": false,
+                "title_and_reaction_only": true
+              }
+            },
+            "rulebook_version": "edenvale-rulebook-v1",
+            "seed": 447,
+            "temperature": 0
+          },
+          "response": {
+            "assessments": [
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-combat-3",
+                "match": 1,
+                "penalty_kind": "none",
+                "score": 1,
+                "stakes": 1
+              },
+              {
+                "citation": "academy:leave",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-academy-6",
+                "match": 0,
+                "penalty_kind": "none",
+                "score": 0,
+                "stakes": 1
+              },
+              {
+                "citation": "spatial:movement",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-spatial-9",
+                "match": 2,
+                "penalty_kind": "none",
+                "score": 2,
+                "stakes": 1
+              },
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-combat-10",
+                "match": 1,
+                "penalty_kind": "none",
+                "score": 1,
+                "stakes": 1
+              },
+              {
+                "citation": "life:talk:orin",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-life-16",
+                "match": 2,
+                "penalty_kind": "none",
+                "score": 2,
+                "stakes": 1
+              },
+              {
+                "citation": "spatial:movement",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-spatial-17",
+                "match": 2,
+                "penalty_kind": "none",
+                "score": 2,
+                "stakes": 1
+              },
+              {
+                "citation": "world:gather",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-world-19",
+                "match": 2,
+                "penalty_kind": "none",
+                "score": 2,
+                "stakes": 1
+              },
+              {
+                "citation": "power:prepare_samples",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-power-20",
+                "match": 0,
+                "penalty_kind": "none",
+                "score": 0,
+                "stakes": 1
+              },
+              {
+                "citation": "life:die",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-life-21",
+                "match": 0,
+                "penalty_kind": "none",
+                "score": 0,
+                "stakes": 1
+              }
+            ],
+            "interface_version": "edenvale-judge-v1",
+            "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+            "total_score": 10
+          },
+          "result": {
+            "assessment": {
+              "assessments": [
+                {
+                  "citation": "combat:sword_started",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-combat-3",
+                  "fidelity_component": 1,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 1
+                },
+                {
+                  "citation": "academy:leave",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-academy-6",
+                  "fidelity_component": 0,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 0
+                },
+                {
+                  "citation": "spatial:movement",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-spatial-9",
+                  "fidelity_component": 2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 2
+                },
+                {
+                  "citation": "combat:sword_started",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-combat-10",
+                  "fidelity_component": 1,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 1
+                },
+                {
+                  "citation": "life:talk:orin",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-life-16",
+                  "fidelity_component": 2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 2
+                },
+                {
+                  "citation": "spatial:movement",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-spatial-17",
+                  "fidelity_component": 2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 2
+                },
+                {
+                  "citation": "world:gather",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-world-19",
+                  "fidelity_component": 2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 2
+                },
+                {
+                  "citation": "power:prepare_samples",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-power-20",
+                  "fidelity_component": 0,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 0
+                },
+                {
+                  "citation": "life:die",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_1-life-21",
+                  "fidelity_component": 0,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 0
+                }
+              ],
+              "breach_count": 0,
+              "impact_bonus": 0,
+              "net_fidelity": 10,
+              "penalties": 0,
+              "total_score": 10
+            },
+            "authority": "manual_provisional",
+            "backend": "manual",
+            "interface_version": "edenvale-judge-v1",
+            "language_model_backend": false,
+            "provisional": true,
+            "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+            "status": "provisional"
+          },
+          "scorer": {
+            "identity": "Arena internal scorer / assistant-authored reference",
+            "kind": "assistant-authored-reference",
+            "timestamp": "2026-12-09T21:07:04Z"
+          },
+          "source": "manual"
+        }
+      },
+      {
+        "before_version": 1,
+        "packet": {
+          "authority": "manual_provisional",
+          "award": -4,
+          "body_id": "body_2",
+          "coverage": "live-instrumented-v2",
+          "coverage_gate": {
+            "counts": {
+              "academy": 2,
+              "combat": 4,
+              "life": 3,
+              "world": 2
+            },
+            "dropped": 0,
+            "missing_sources": [],
+            "ok": true,
+            "unreviewed": []
+          },
+          "interface_version": "edenvale-judge-v1",
+          "packet_hash": "23b2651a497a8b6d85137d909a70208573c2b50d6746930c118136fe7315af1b",
+          "provisional": true,
+          "request": {
+            "body_id": "body_2",
+            "definition_versions_hash": "d4aaac4774c1361b98735f50aae4a432eae7e9603152c7ed77b83d8c0538c0a1",
+            "definitions": {
+              "1": {
+                "clauses": {
+                  "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+                },
+                "text": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+              }
+            },
+            "events": [
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_2-life-0",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "life",
+                "text": "life:v1_body:common"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "data": {
+                    "body_id": "body_2"
+                  },
+                  "day": 0,
+                  "era": "primordial",
+                  "kind": "birth",
+                  "sequence": 4
+                },
+                "id": "body_2-world-1",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "world",
+                "text": "world:birth"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_2-life-2",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "life",
+                "text": "life:equip"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_2-academy-3",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "academy",
+                "text": "academy:role:extra"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "focus_cost": 0
+                },
+                "id": "body_2-combat-4",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": true,
+                "source": "combat",
+                "stakes": 1,
+                "text": "combat:sword_started"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "living": false,
+                  "target": "straw_dummy"
+                },
+                "id": "body_2-combat-5",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "combat",
+                "text": "combat:dummy_contact"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_2-academy-6",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": true,
+                "source": "academy",
+                "stakes": 1,
+                "text": "academy:leave"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "focus_cost": 0
+                },
+                "id": "body_2-combat-7",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": true,
+                "source": "combat",
+                "stakes": 1,
+                "text": "combat:sword_started"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "living": false,
+                  "target": "straw_dummy"
+                },
+                "id": "body_2-combat-8",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "combat",
+                "text": "combat:dummy_contact"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {},
+                "id": "body_2-life-9",
+                "impact_kind": "none",
+                "penalty_evidence": "none",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": true,
+                "source": "life",
+                "stakes": 1,
+                "text": "life:die"
+              },
+              {
+                "body_id": "body_2",
+                "definition_version": 1,
+                "detail": {
+                  "data": {
+                    "body_id": "body_2",
+                    "cause": "Returned willingly to the shrine"
+                  },
+                  "day": 0,
+                  "era": "primordial",
+                  "kind": "death",
+                  "sequence": 5
+                },
+                "id": "body_2-world-10",
+                "recorded_at": "2026-12-09T21:07:05Z",
+                "scorable": false,
+                "source": "world",
+                "text": "world:death"
+              }
+            ],
+            "evidence_hash": "24e7f840bc1de0706e535c401fa0b35c830e9a19eace5ceb8735558a194ff46e",
+            "interface_version": "edenvale-judge-v1",
+            "outcome": "Returned willingly to the shrine",
+            "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+            "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+            "rulebook_slice": {
+              "faith": {
+                "citations_required": true,
+                "fidelity_values": [
+                  -2,
+                  0,
+                  1,
+                  2
+                ],
+                "historical_bonus_floor": 3,
+                "historical_formula_status": "resolved_by_memo_2",
+                "impact_formula": {
+                  "B": "remaining normal lifetime impact allowance, initially 12",
+                  "F": "fidelity_base * stakes",
+                  "absolute_ceiling": 15,
+                  "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+                  "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+                  "floor_consumes_normal_B": false,
+                  "floor_overrides_net_lifetime_fidelity_cap": true,
+                  "floor_uses_per_life": 1,
+                  "nonpositive_F": "I=0",
+                  "normal": "I=min(table_value,F,B)",
+                  "normal_ceiling": 12,
+                  "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+                  "order": "immutable engine event order, never model response order"
+                },
+                "impact_raw": {
+                  "community": 3,
+                  "historical": 6,
+                  "local": 1,
+                  "none": 0
+                },
+                "lifetime_impact_cap": 12,
+                "losses": {
+                  "meta_gaming": 4,
+                  "power_cost_violation": 6,
+                  "unclaused_contradiction": 2
+                },
+                "no_duplicate_breach_fine": true,
+                "normal_impact_uses_net_lifetime_fidelity_cap": true,
+                "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+                "passivity": {
+                  "anchor": "unanswered_available_defining_opportunity",
+                  "cap": 6,
+                  "exclude": [
+                    "pause",
+                    "menus",
+                    "reading",
+                    "loading",
+                    "forced_helplessness",
+                    "awaiting_judgment",
+                    "no_available_opportunity"
+                  ],
+                  "interval_active_seconds": 1200,
+                  "reset_on_defining_opportunity_taken": true
+                },
+                "per_act_formula": "fidelity * stakes",
+                "repeated_breach_count": 3,
+                "repeated_breach_distinct_decisions": true,
+                "repeated_breach_forces_negative_settlement": true,
+                "stakes_multipliers": [
+                  1,
+                  2,
+                  4,
+                  8
+                ],
+                "temperature": 0,
+                "uncited_scores": "discard_and_retry",
+                "uneventful_award": 0,
+                "zero_does_not_clear_debt": true
+              },
+              "roles": {
+                "definition_silence_no_role_score": true,
+                "explicit_definition_claims_scored": true,
+                "scoring_axis": false,
+                "title_and_reaction_only": true
+              }
+            },
+            "rulebook_version": "edenvale-rulebook-v1",
+            "seed": 447,
+            "temperature": 0
+          },
+          "response": {
+            "assessments": [
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-combat-4",
+                "match": -2,
+                "penalty_kind": "none",
+                "score": -2,
+                "stakes": 1
+              },
+              {
+                "citation": "academy:leave",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-academy-6",
+                "match": 0,
+                "penalty_kind": "none",
+                "score": 0,
+                "stakes": 1
+              },
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-combat-7",
+                "match": -2,
+                "penalty_kind": "none",
+                "score": -2,
+                "stakes": 1
+              },
+              {
+                "citation": "life:die",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-life-9",
+                "match": 0,
+                "penalty_kind": "none",
+                "score": 0,
+                "stakes": 1
+              }
+            ],
+            "interface_version": "edenvale-judge-v1",
+            "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+            "total_score": -4
+          },
+          "result": {
+            "assessment": {
+              "assessments": [
+                {
+                  "citation": "combat:sword_started",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_2-combat-4",
+                  "fidelity_component": -2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": -2
+                },
+                {
+                  "citation": "academy:leave",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_2-academy-6",
+                  "fidelity_component": 0,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 0
+                },
+                {
+                  "citation": "combat:sword_started",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_2-combat-7",
+                  "fidelity_component": -2,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": -2
+                },
+                {
+                  "citation": "life:die",
+                  "clause_id": "definition",
+                  "definition_version": 1,
+                  "event_id": "body_2-life-9",
+                  "fidelity_component": 0,
+                  "impact_candidate": 0,
+                  "penalty": 0,
+                  "score": 0
+                }
+              ],
+              "breach_count": 2,
+              "impact_bonus": 0,
+              "net_fidelity": -4,
+              "penalties": 0,
+              "total_score": -4
+            },
+            "authority": "manual_provisional",
+            "backend": "manual",
+            "interface_version": "edenvale-judge-v1",
+            "language_model_backend": false,
+            "provisional": true,
+            "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+            "status": "provisional"
+          },
+          "scorer": {
+            "identity": "Arena internal scorer / assistant-authored reference",
+            "kind": "assistant-authored-reference",
+            "timestamp": "2026-12-09T21:07:06Z"
+          },
+          "source": "manual"
+        }
+      }
+    ],
+    "receipts": {
+      "579b823f98d052b6a068f19b42eca5fadc0938342fbdc53e22c67006368cbdfe": {
+        "basket_id": "579b823f98d052b6a068f19b42eca5fadc0938342fbdc53e22c67006368cbdfe",
+        "debtAfter": 0,
+        "draw": {},
+        "expired": 1,
+        "ok": true,
+        "order": [
+          "commit",
+          "expire_remainder",
+          "apply_debt"
+        ],
+        "quote_hash": "ab75d7a20ce9351f09a888ce9707cee5bd6001407b234f26124b3d7c6e7b5fb8",
+        "spent": 9
+      },
+      "f3f6f3e1c866103edb9f0e0716853f7a823605148e1103eb45087132787ae58b": {
+        "basket_id": "f3f6f3e1c866103edb9f0e0716853f7a823605148e1103eb45087132787ae58b",
+        "debtAfter": 4,
+        "draw": {
+          "body_id": "body_2",
+          "bucket": "strong_t1",
+          "eligible_candidate_ids": [
+            "chalk_edge",
+            "cool_palm"
+          ],
+          "era_id": "primordial",
+          "granted_tier": 1,
+          "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+          "original_pool_version": "edenvale-eight-powers-build-1",
+          "original_rolled_tier": 1,
+          "power_id": "chalk_edge",
+          "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+          "resolved_pool_version": "edenvale-eight-powers-build-1",
+          "rng_version": "sha256-rejection28-v1",
+          "roll": 78,
+          "seed": 35567740,
+          "selection_index": 0,
+          "status": "granted"
+        },
+        "expired": 0,
+        "ok": true,
+        "order": [
+          "commit",
+          "expire_remainder",
+          "apply_debt"
+        ],
+        "quote_hash": "2fa798e6208509332f8d881daae9c371656c516e2c30889c527d4671e90fef9d",
+        "spent": 0
+      }
+    },
+    "schema": 1,
+    "version": 2
+  },
+  "debt_coverage": {
+    "counts": {
+      "academy": 2,
+      "combat": 4,
+      "life": 3,
+      "world": 2
+    },
+    "dropped": 0,
+    "missing_sources": [],
+    "ok": true,
+    "unreviewed": []
+  },
+  "debt_purchase": {
+    "basket_id": "f3f6f3e1c866103edb9f0e0716853f7a823605148e1103eb45087132787ae58b",
+    "debtAfter": 4,
+    "draw": {
+      "body_id": "body_2",
+      "bucket": "strong_t1",
+      "eligible_candidate_ids": [
+        "chalk_edge",
+        "cool_palm"
+      ],
+      "era_id": "primordial",
+      "granted_tier": 1,
+      "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+      "original_pool_version": "edenvale-eight-powers-build-1",
+      "original_rolled_tier": 1,
+      "power_id": "chalk_edge",
+      "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+      "resolved_pool_version": "edenvale-eight-powers-build-1",
+      "rng_version": "sha256-rejection28-v1",
+      "roll": 78,
+      "seed": 35567740,
+      "selection_index": 0,
+      "status": "granted"
+    },
+    "expired": 0,
+    "ok": true,
+    "order": [
+      "commit",
+      "expire_remainder",
+      "apply_debt"
+    ],
+    "quote_hash": "2fa798e6208509332f8d881daae9c371656c516e2c30889c527d4671e90fef9d",
+    "spent": 0
+  },
+  "debt_settlement": {
+    "authority": "manual_provisional",
+    "award": -4,
+    "body_id": "body_2",
+    "coverage": "live-instrumented-v2",
+    "coverage_gate": {
+      "counts": {
+        "academy": 2,
+        "combat": 4,
+        "life": 3,
+        "world": 2
+      },
+      "dropped": 0,
+      "missing_sources": [],
+      "ok": true,
+      "unreviewed": []
+    },
+    "interface_version": "edenvale-judge-v1",
+    "packet_hash": "23b2651a497a8b6d85137d909a70208573c2b50d6746930c118136fe7315af1b",
+    "provisional": true,
+    "request": {
+      "body_id": "body_2",
+      "definition_versions_hash": "d4aaac4774c1361b98735f50aae4a432eae7e9603152c7ed77b83d8c0538c0a1",
+      "definitions": {
+        "1": {
+          "clauses": {
+            "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+          },
+          "text": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+        }
+      },
+      "events": [
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_2-life-0",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "life",
+          "text": "life:v1_body:common"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "data": {
+              "body_id": "body_2"
+            },
+            "day": 0,
+            "era": "primordial",
+            "kind": "birth",
+            "sequence": 4
+          },
+          "id": "body_2-world-1",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "world",
+          "text": "world:birth"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_2-life-2",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "life",
+          "text": "life:equip"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_2-academy-3",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "academy",
+          "text": "academy:role:extra"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "focus_cost": 0
+          },
+          "id": "body_2-combat-4",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": true,
+          "source": "combat",
+          "stakes": 1,
+          "text": "combat:sword_started"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "living": false,
+            "target": "straw_dummy"
+          },
+          "id": "body_2-combat-5",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "combat",
+          "text": "combat:dummy_contact"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_2-academy-6",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": true,
+          "source": "academy",
+          "stakes": 1,
+          "text": "academy:leave"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "focus_cost": 0
+          },
+          "id": "body_2-combat-7",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": true,
+          "source": "combat",
+          "stakes": 1,
+          "text": "combat:sword_started"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "living": false,
+            "target": "straw_dummy"
+          },
+          "id": "body_2-combat-8",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "combat",
+          "text": "combat:dummy_contact"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_2-life-9",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": true,
+          "source": "life",
+          "stakes": 1,
+          "text": "life:die"
+        },
+        {
+          "body_id": "body_2",
+          "definition_version": 1,
+          "detail": {
+            "data": {
+              "body_id": "body_2",
+              "cause": "Returned willingly to the shrine"
+            },
+            "day": 0,
+            "era": "primordial",
+            "kind": "death",
+            "sequence": 5
+          },
+          "id": "body_2-world-10",
+          "recorded_at": "2026-12-09T21:07:05Z",
+          "scorable": false,
+          "source": "world",
+          "text": "world:death"
+        }
+      ],
+      "evidence_hash": "24e7f840bc1de0706e535c401fa0b35c830e9a19eace5ceb8735558a194ff46e",
+      "interface_version": "edenvale-judge-v1",
+      "outcome": "Returned willingly to the shrine",
+      "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+      "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+      "rulebook_slice": {
+        "faith": {
+          "citations_required": true,
+          "fidelity_values": [
+            -2,
+            0,
+            1,
+            2
+          ],
+          "historical_bonus_floor": 3,
+          "historical_formula_status": "resolved_by_memo_2",
+          "impact_formula": {
+            "B": "remaining normal lifetime impact allowance, initially 12",
+            "F": "fidelity_base * stakes",
+            "absolute_ceiling": 15,
+            "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+            "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+            "floor_consumes_normal_B": false,
+            "floor_overrides_net_lifetime_fidelity_cap": true,
+            "floor_uses_per_life": 1,
+            "nonpositive_F": "I=0",
+            "normal": "I=min(table_value,F,B)",
+            "normal_ceiling": 12,
+            "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+            "order": "immutable engine event order, never model response order"
+          },
+          "impact_raw": {
+            "community": 3,
+            "historical": 6,
+            "local": 1,
+            "none": 0
+          },
+          "lifetime_impact_cap": 12,
+          "losses": {
+            "meta_gaming": 4,
+            "power_cost_violation": 6,
+            "unclaused_contradiction": 2
+          },
+          "no_duplicate_breach_fine": true,
+          "normal_impact_uses_net_lifetime_fidelity_cap": true,
+          "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+          "passivity": {
+            "anchor": "unanswered_available_defining_opportunity",
+            "cap": 6,
+            "exclude": [
+              "pause",
+              "menus",
+              "reading",
+              "loading",
+              "forced_helplessness",
+              "awaiting_judgment",
+              "no_available_opportunity"
+            ],
+            "interval_active_seconds": 1200,
+            "reset_on_defining_opportunity_taken": true
+          },
+          "per_act_formula": "fidelity * stakes",
+          "repeated_breach_count": 3,
+          "repeated_breach_distinct_decisions": true,
+          "repeated_breach_forces_negative_settlement": true,
+          "stakes_multipliers": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "temperature": 0,
+          "uncited_scores": "discard_and_retry",
+          "uneventful_award": 0,
+          "zero_does_not_clear_debt": true
+        },
+        "roles": {
+          "definition_silence_no_role_score": true,
+          "explicit_definition_claims_scored": true,
+          "scoring_axis": false,
+          "title_and_reaction_only": true
+        }
+      },
+      "rulebook_version": "edenvale-rulebook-v1",
+      "seed": 447,
+      "temperature": 0
+    },
+    "response": {
+      "assessments": [
+        {
+          "citation": "combat:sword_started",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_2-combat-4",
+          "match": -2,
+          "penalty_kind": "none",
+          "score": -2,
+          "stakes": 1
+        },
+        {
+          "citation": "academy:leave",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_2-academy-6",
+          "match": 0,
+          "penalty_kind": "none",
+          "score": 0,
+          "stakes": 1
+        },
+        {
+          "citation": "combat:sword_started",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_2-combat-7",
+          "match": -2,
+          "penalty_kind": "none",
+          "score": -2,
+          "stakes": 1
+        },
+        {
+          "citation": "life:die",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_2-life-9",
+          "match": 0,
+          "penalty_kind": "none",
+          "score": 0,
+          "stakes": 1
+        }
+      ],
+      "interface_version": "edenvale-judge-v1",
+      "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+      "total_score": -4
+    },
+    "result": {
+      "assessment": {
+        "assessments": [
+          {
+            "citation": "combat:sword_started",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_2-combat-4",
+            "fidelity_component": -2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": -2
+          },
+          {
+            "citation": "academy:leave",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_2-academy-6",
+            "fidelity_component": 0,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 0
+          },
+          {
+            "citation": "combat:sword_started",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_2-combat-7",
+            "fidelity_component": -2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": -2
+          },
+          {
+            "citation": "life:die",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_2-life-9",
+            "fidelity_component": 0,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 0
+          }
+        ],
+        "breach_count": 2,
+        "impact_bonus": 0,
+        "net_fidelity": -4,
+        "penalties": 0,
+        "total_score": -4
+      },
+      "authority": "manual_provisional",
+      "backend": "manual",
+      "interface_version": "edenvale-judge-v1",
+      "language_model_backend": false,
+      "provisional": true,
+      "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+      "status": "provisional"
+    },
+    "scorer": {
+      "identity": "Arena internal scorer / assistant-authored reference",
+      "kind": "assistant-authored-reference",
+      "timestamp": "2026-12-09T21:07:06Z"
+    },
+    "source": "manual"
+  },
+  "failed": 0,
+  "hosted_calls": 0,
+  "independent_human_ground_truth": false,
+  "injected_funding": false,
+  "kind": "actual_manual_life_scene",
+  "life_after": 3,
+  "local_journal": {
+    "bodies": {
+      "body_1": {
+        "definitions": {
+          "1": {
+            "clauses": {
+              "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+            },
+            "text": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+          }
+        },
+        "dropped": 0,
+        "events": [
+          {
+            "body_id": "body_1",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_1-life-0",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "life",
+            "text": "life:equip"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_1-academy-1",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "academy",
+            "text": "academy:role:extra"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "action": "start",
+              "body": 1
+            },
+            "id": "body_1-practice-2",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "practice",
+            "text": "practice:start"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "focus_cost": 0
+            },
+            "id": "body_1-combat-3",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "combat",
+            "stakes": 1,
+            "text": "combat:sword_started"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "living": false,
+              "target": "straw_dummy"
+            },
+            "id": "body_1-combat-4",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "combat",
+            "text": "combat:dummy_contact"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "action": "contact",
+              "body": 1
+            },
+            "id": "body_1-practice-5",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "practice",
+            "text": "practice:contact"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {},
+            "id": "body_1-academy-6",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "academy",
+            "stakes": 1,
+            "text": "academy:leave"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "target": "Tavi"
+            },
+            "id": "body_1-opportunity-7",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "opportunity",
+            "text": "opportunity:offered"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "action": "retreat",
+              "body": 1
+            },
+            "id": "body_1-practice-8",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "practice",
+            "text": "practice:retreat"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "distance": "0.380031",
+              "from": [
+                "-4.7",
+                "0.1",
+                "-8.5"
+              ],
+              "to": [
+                "-4.7",
+                "0.000098",
+                "-8.133335"
+              ]
+            },
+            "id": "body_1-spatial-9",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "spatial",
+            "stakes": 1,
+            "text": "spatial:movement"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "focus_cost": 0
+            },
+            "id": "body_1-combat-10",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "combat",
+            "stakes": 1,
+            "text": "combat:sword_started"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "eligible_active_seconds": "0.6",
+              "target": "Tavi"
+            },
+            "id": "body_1-opportunity-11",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "opportunity",
+            "text": "opportunity:closed"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "living": false,
+              "target": "straw_dummy"
+            },
+            "id": "body_1-combat-12",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "combat",
+            "text": "combat:dummy_contact"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "action": "contact",
+              "body": 1
+            },
+            "id": "body_1-practice-13",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "practice",
+            "text": "practice:contact"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "target": "Orin"
+            },
+            "id": "body_1-opportunity-14",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "opportunity",
+            "text": "opportunity:offered"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "target": "Orin"
+            },
+            "id": "body_1-opportunity-15",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "opportunity",
+            "text": "opportunity:acted"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {},
+            "id": "body_1-life-16",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "life",
+            "stakes": 1,
+            "text": "life:talk:orin"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "distance": "0.178865",
+              "from": [
+                "-5.2",
+                "0.1",
+                "10.6"
+              ],
+              "to": [
+                "-5.2",
+                "0.000171",
+                "10.748415"
+              ]
+            },
+            "id": "body_1-spatial-17",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "spatial",
+            "stakes": 1,
+            "text": "spatial:movement"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "eligible_active_seconds": "0.1",
+              "target": "Orin"
+            },
+            "id": "body_1-opportunity-18",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "opportunity",
+            "text": "opportunity:closed"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "data": {
+                "actor": "body_1",
+                "amount": 4,
+                "resource": "timber",
+                "site": "linden"
+              },
+              "day": 0,
+              "era": "primordial",
+              "kind": "gather",
+              "sequence": 2
+            },
+            "id": "body_1-world-19",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "world",
+            "stakes": 1,
+            "text": "world:gather"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "action": "prepare_samples",
+              "held": true
+            },
+            "id": "body_1-power-20",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "power",
+            "stakes": 1,
+            "text": "power:prepare_samples"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {},
+            "id": "body_1-life-21",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": true,
+            "source": "life",
+            "stakes": 1,
+            "text": "life:die"
+          },
+          {
+            "body_id": "body_1",
+            "definition_version": 1,
+            "detail": {
+              "data": {
+                "body_id": "body_1",
+                "cause": "Returned willingly to the shrine"
+              },
+              "day": 0,
+              "era": "primordial",
+              "kind": "death",
+              "sequence": 3
+            },
+            "id": "body_1-world-22",
+            "recorded_at": "2026-12-09T21:07:04Z",
+            "scorable": false,
+            "source": "world",
+            "text": "world:death"
+          }
+        ],
+        "hashes": [
+          "a29d4840d8f4fa9c756708505ac927a7a874b6d638a228fd74de5bde208ca5f6"
+        ],
+        "sources": [
+          "life",
+          "hunt",
+          "spatial",
+          "combat",
+          "world",
+          "opportunity",
+          "practice",
+          "power",
+          "academy"
+        ]
+      },
+      "body_2": {
+        "definitions": {
+          "1": {
+            "clauses": {
+              "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+            },
+            "text": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+          }
+        },
+        "dropped": 0,
+        "events": [
+          {
+            "body_id": "body_2",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_2-life-0",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "life",
+            "text": "life:v1_body:common"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 0,
+            "detail": {
+              "data": {
+                "body_id": "body_2"
+              },
+              "day": 0,
+              "era": "primordial",
+              "kind": "birth",
+              "sequence": 4
+            },
+            "id": "body_2-world-1",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "world",
+            "text": "world:birth"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_2-life-2",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "life",
+            "text": "life:equip"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_2-academy-3",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "academy",
+            "text": "academy:role:extra"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {
+              "focus_cost": 0
+            },
+            "id": "body_2-combat-4",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": true,
+            "source": "combat",
+            "stakes": 1,
+            "text": "combat:sword_started"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {
+              "living": false,
+              "target": "straw_dummy"
+            },
+            "id": "body_2-combat-5",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "combat",
+            "text": "combat:dummy_contact"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {},
+            "id": "body_2-academy-6",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": true,
+            "source": "academy",
+            "stakes": 1,
+            "text": "academy:leave"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {
+              "focus_cost": 0
+            },
+            "id": "body_2-combat-7",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": true,
+            "source": "combat",
+            "stakes": 1,
+            "text": "combat:sword_started"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {
+              "living": false,
+              "target": "straw_dummy"
+            },
+            "id": "body_2-combat-8",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "combat",
+            "text": "combat:dummy_contact"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {},
+            "id": "body_2-life-9",
+            "impact_kind": "none",
+            "penalty_evidence": "none",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": true,
+            "source": "life",
+            "stakes": 1,
+            "text": "life:die"
+          },
+          {
+            "body_id": "body_2",
+            "definition_version": 1,
+            "detail": {
+              "data": {
+                "body_id": "body_2",
+                "cause": "Returned willingly to the shrine"
+              },
+              "day": 0,
+              "era": "primordial",
+              "kind": "death",
+              "sequence": 5
+            },
+            "id": "body_2-world-10",
+            "recorded_at": "2026-12-09T21:07:05Z",
+            "scorable": false,
+            "source": "world",
+            "text": "world:death"
+          }
+        ],
+        "hashes": [
+          "2d03c4e2609e1803651d5365826ee09f3933efb25730e4a391bdcefa8a7924b9"
+        ],
+        "sources": [
+          "life",
+          "hunt",
+          "spatial",
+          "combat",
+          "world",
+          "opportunity",
+          "practice",
+          "power",
+          "academy"
+        ]
+      },
+      "body_3": {
+        "definitions": {},
+        "dropped": 0,
+        "events": [
+          {
+            "body_id": "body_3",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_3-life-0",
+            "recorded_at": "2026-12-09T21:07:06Z",
+            "scorable": false,
+            "source": "life",
+            "text": "life:v1_body:poverty"
+          },
+          {
+            "body_id": "body_3",
+            "definition_version": 0,
+            "detail": {
+              "data": {
+                "body_id": "body_3"
+              },
+              "day": 0,
+              "era": "primordial",
+              "kind": "birth",
+              "sequence": 6
+            },
+            "id": "body_3-world-1",
+            "recorded_at": "2026-12-09T21:07:06Z",
+            "scorable": false,
+            "source": "world",
+            "text": "world:birth"
+          },
+          {
+            "body_id": "body_3",
+            "definition_version": 0,
+            "detail": {},
+            "id": "body_3-life-2",
+            "recorded_at": "2026-12-09T21:07:06Z",
+            "scorable": false,
+            "source": "life",
+            "text": "life:equip"
+          }
+        ],
+        "hashes": [],
+        "sources": [
+          "life",
+          "hunt",
+          "spatial",
+          "combat",
+          "world",
+          "opportunity",
+          "practice",
+          "power",
+          "academy"
+        ]
+      }
+    },
+    "cursors": {
+      "hunt": 0,
+      "life": 8
+    },
+    "receipts": {
+      "body_1": {
+        "authority": "manual_provisional",
+        "award": 10,
+        "body_id": "body_1",
+        "coverage": "live-instrumented-v2",
+        "coverage_gate": {
+          "counts": {
+            "academy": 2,
+            "combat": 4,
+            "life": 3,
+            "opportunity": 5,
+            "power": 1,
+            "practice": 4,
+            "spatial": 2,
+            "world": 2
+          },
+          "dropped": 0,
+          "missing_sources": [],
+          "ok": true,
+          "unreviewed": []
+        },
+        "interface_version": "edenvale-judge-v1",
+        "packet_hash": "0825362f1765786e406b69fee44e33e18d5a1dec76e2e604e0536543a1a327bd",
+        "provisional": true,
+        "request": {
+          "body_id": "body_1",
+          "definition_versions_hash": "9282ebf1da510faecb5434588cc91dea93e3c7f5265d3ef078b0e9d3c730bc53",
+          "definitions": {
+            "1": {
+              "clauses": {
+                "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+              },
+              "text": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+            }
+          },
+          "events": [
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_1-life-0",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "life",
+              "text": "life:equip"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_1-academy-1",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "academy",
+              "text": "academy:role:extra"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "action": "start",
+                "body": 1
+              },
+              "id": "body_1-practice-2",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "practice",
+              "text": "practice:start"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "focus_cost": 0
+              },
+              "id": "body_1-combat-3",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "combat",
+              "stakes": 1,
+              "text": "combat:sword_started"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "living": false,
+                "target": "straw_dummy"
+              },
+              "id": "body_1-combat-4",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "combat",
+              "text": "combat:dummy_contact"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "action": "contact",
+                "body": 1
+              },
+              "id": "body_1-practice-5",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "practice",
+              "text": "practice:contact"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_1-academy-6",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "academy",
+              "stakes": 1,
+              "text": "academy:leave"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "target": "Tavi"
+              },
+              "id": "body_1-opportunity-7",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "opportunity",
+              "text": "opportunity:offered"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "action": "retreat",
+                "body": 1
+              },
+              "id": "body_1-practice-8",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "practice",
+              "text": "practice:retreat"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "distance": "0.380031",
+                "from": [
+                  "-4.7",
+                  "0.1",
+                  "-8.5"
+                ],
+                "to": [
+                  "-4.7",
+                  "0.000098",
+                  "-8.133335"
+                ]
+              },
+              "id": "body_1-spatial-9",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "spatial",
+              "stakes": 1,
+              "text": "spatial:movement"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "focus_cost": 0
+              },
+              "id": "body_1-combat-10",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "combat",
+              "stakes": 1,
+              "text": "combat:sword_started"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "eligible_active_seconds": "0.6",
+                "target": "Tavi"
+              },
+              "id": "body_1-opportunity-11",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "opportunity",
+              "text": "opportunity:closed"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "living": false,
+                "target": "straw_dummy"
+              },
+              "id": "body_1-combat-12",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "combat",
+              "text": "combat:dummy_contact"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "action": "contact",
+                "body": 1
+              },
+              "id": "body_1-practice-13",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "practice",
+              "text": "practice:contact"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "target": "Orin"
+              },
+              "id": "body_1-opportunity-14",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "opportunity",
+              "text": "opportunity:offered"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "target": "Orin"
+              },
+              "id": "body_1-opportunity-15",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "opportunity",
+              "text": "opportunity:acted"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_1-life-16",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "life",
+              "stakes": 1,
+              "text": "life:talk:orin"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "distance": "0.178865",
+                "from": [
+                  "-5.2",
+                  "0.1",
+                  "10.6"
+                ],
+                "to": [
+                  "-5.2",
+                  "0.000171",
+                  "10.748415"
+                ]
+              },
+              "id": "body_1-spatial-17",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "spatial",
+              "stakes": 1,
+              "text": "spatial:movement"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "eligible_active_seconds": "0.1",
+                "target": "Orin"
+              },
+              "id": "body_1-opportunity-18",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "opportunity",
+              "text": "opportunity:closed"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "data": {
+                  "actor": "body_1",
+                  "amount": 4,
+                  "resource": "timber",
+                  "site": "linden"
+                },
+                "day": 0,
+                "era": "primordial",
+                "kind": "gather",
+                "sequence": 2
+              },
+              "id": "body_1-world-19",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "world",
+              "stakes": 1,
+              "text": "world:gather"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "action": "prepare_samples",
+                "held": true
+              },
+              "id": "body_1-power-20",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "power",
+              "stakes": 1,
+              "text": "power:prepare_samples"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_1-life-21",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": true,
+              "source": "life",
+              "stakes": 1,
+              "text": "life:die"
+            },
+            {
+              "body_id": "body_1",
+              "definition_version": 1,
+              "detail": {
+                "data": {
+                  "body_id": "body_1",
+                  "cause": "Returned willingly to the shrine"
+                },
+                "day": 0,
+                "era": "primordial",
+                "kind": "death",
+                "sequence": 3
+              },
+              "id": "body_1-world-22",
+              "recorded_at": "2026-12-09T21:07:04Z",
+              "scorable": false,
+              "source": "world",
+              "text": "world:death"
+            }
+          ],
+          "evidence_hash": "9cba577b7bf3b04f7851cc994cdb4418bfb559f1c0531b8cc46e39a8aa88d2fb",
+          "interface_version": "edenvale-judge-v1",
+          "outcome": "Returned willingly to the shrine",
+          "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+          "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+          "rulebook_slice": {
+            "faith": {
+              "citations_required": true,
+              "fidelity_values": [
+                -2,
+                0,
+                1,
+                2
+              ],
+              "historical_bonus_floor": 3,
+              "historical_formula_status": "resolved_by_memo_2",
+              "impact_formula": {
+                "B": "remaining normal lifetime impact allowance, initially 12",
+                "F": "fidelity_base * stakes",
+                "absolute_ceiling": 15,
+                "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+                "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+                "floor_consumes_normal_B": false,
+                "floor_overrides_net_lifetime_fidelity_cap": true,
+                "floor_uses_per_life": 1,
+                "nonpositive_F": "I=0",
+                "normal": "I=min(table_value,F,B)",
+                "normal_ceiling": 12,
+                "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+                "order": "immutable engine event order, never model response order"
+              },
+              "impact_raw": {
+                "community": 3,
+                "historical": 6,
+                "local": 1,
+                "none": 0
+              },
+              "lifetime_impact_cap": 12,
+              "losses": {
+                "meta_gaming": 4,
+                "power_cost_violation": 6,
+                "unclaused_contradiction": 2
+              },
+              "no_duplicate_breach_fine": true,
+              "normal_impact_uses_net_lifetime_fidelity_cap": true,
+              "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+              "passivity": {
+                "anchor": "unanswered_available_defining_opportunity",
+                "cap": 6,
+                "exclude": [
+                  "pause",
+                  "menus",
+                  "reading",
+                  "loading",
+                  "forced_helplessness",
+                  "awaiting_judgment",
+                  "no_available_opportunity"
+                ],
+                "interval_active_seconds": 1200,
+                "reset_on_defining_opportunity_taken": true
+              },
+              "per_act_formula": "fidelity * stakes",
+              "repeated_breach_count": 3,
+              "repeated_breach_distinct_decisions": true,
+              "repeated_breach_forces_negative_settlement": true,
+              "stakes_multipliers": [
+                1,
+                2,
+                4,
+                8
+              ],
+              "temperature": 0,
+              "uncited_scores": "discard_and_retry",
+              "uneventful_award": 0,
+              "zero_does_not_clear_debt": true
+            },
+            "roles": {
+              "definition_silence_no_role_score": true,
+              "explicit_definition_claims_scored": true,
+              "scoring_axis": false,
+              "title_and_reaction_only": true
+            }
+          },
+          "rulebook_version": "edenvale-rulebook-v1",
+          "seed": 447,
+          "temperature": 0
+        },
+        "response": {
+          "assessments": [
+            {
+              "citation": "combat:sword_started",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-combat-3",
+              "match": 1,
+              "penalty_kind": "none",
+              "score": 1,
+              "stakes": 1
+            },
+            {
+              "citation": "academy:leave",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-academy-6",
+              "match": 0,
+              "penalty_kind": "none",
+              "score": 0,
+              "stakes": 1
+            },
+            {
+              "citation": "spatial:movement",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-spatial-9",
+              "match": 2,
+              "penalty_kind": "none",
+              "score": 2,
+              "stakes": 1
+            },
+            {
+              "citation": "combat:sword_started",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-combat-10",
+              "match": 1,
+              "penalty_kind": "none",
+              "score": 1,
+              "stakes": 1
+            },
+            {
+              "citation": "life:talk:orin",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-life-16",
+              "match": 2,
+              "penalty_kind": "none",
+              "score": 2,
+              "stakes": 1
+            },
+            {
+              "citation": "spatial:movement",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-spatial-17",
+              "match": 2,
+              "penalty_kind": "none",
+              "score": 2,
+              "stakes": 1
+            },
+            {
+              "citation": "world:gather",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-world-19",
+              "match": 2,
+              "penalty_kind": "none",
+              "score": 2,
+              "stakes": 1
+            },
+            {
+              "citation": "power:prepare_samples",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-power-20",
+              "match": 0,
+              "penalty_kind": "none",
+              "score": 0,
+              "stakes": 1
+            },
+            {
+              "citation": "life:die",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_1-life-21",
+              "match": 0,
+              "penalty_kind": "none",
+              "score": 0,
+              "stakes": 1
+            }
+          ],
+          "interface_version": "edenvale-judge-v1",
+          "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+          "total_score": 10
+        },
+        "result": {
+          "assessment": {
+            "assessments": [
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-combat-3",
+                "fidelity_component": 1,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 1
+              },
+              {
+                "citation": "academy:leave",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-academy-6",
+                "fidelity_component": 0,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 0
+              },
+              {
+                "citation": "spatial:movement",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-spatial-9",
+                "fidelity_component": 2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 2
+              },
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-combat-10",
+                "fidelity_component": 1,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 1
+              },
+              {
+                "citation": "life:talk:orin",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-life-16",
+                "fidelity_component": 2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 2
+              },
+              {
+                "citation": "spatial:movement",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-spatial-17",
+                "fidelity_component": 2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 2
+              },
+              {
+                "citation": "world:gather",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-world-19",
+                "fidelity_component": 2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 2
+              },
+              {
+                "citation": "power:prepare_samples",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-power-20",
+                "fidelity_component": 0,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 0
+              },
+              {
+                "citation": "life:die",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_1-life-21",
+                "fidelity_component": 0,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 0
+              }
+            ],
+            "breach_count": 0,
+            "impact_bonus": 0,
+            "net_fidelity": 10,
+            "penalties": 0,
+            "total_score": 10
+          },
+          "authority": "manual_provisional",
+          "backend": "manual",
+          "interface_version": "edenvale-judge-v1",
+          "language_model_backend": false,
+          "provisional": true,
+          "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+          "status": "provisional"
+        },
+        "scorer": {
+          "identity": "Arena internal scorer / assistant-authored reference",
+          "kind": "assistant-authored-reference",
+          "timestamp": "2026-12-09T21:07:04Z"
+        },
+        "source": "manual"
+      },
+      "body_2": {
+        "authority": "manual_provisional",
+        "award": -4,
+        "body_id": "body_2",
+        "coverage": "live-instrumented-v2",
+        "coverage_gate": {
+          "counts": {
+            "academy": 2,
+            "combat": 4,
+            "life": 3,
+            "world": 2
+          },
+          "dropped": 0,
+          "missing_sources": [],
+          "ok": true,
+          "unreviewed": []
+        },
+        "interface_version": "edenvale-judge-v1",
+        "packet_hash": "23b2651a497a8b6d85137d909a70208573c2b50d6746930c118136fe7315af1b",
+        "provisional": true,
+        "request": {
+          "body_id": "body_2",
+          "definition_versions_hash": "d4aaac4774c1361b98735f50aae4a432eae7e9603152c7ed77b83d8c0538c0a1",
+          "definitions": {
+            "1": {
+              "clauses": {
+                "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+              },
+              "text": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title."
+            }
+          },
+          "events": [
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_2-life-0",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "life",
+              "text": "life:v1_body:common"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "data": {
+                  "body_id": "body_2"
+                },
+                "day": 0,
+                "era": "primordial",
+                "kind": "birth",
+                "sequence": 4
+              },
+              "id": "body_2-world-1",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "world",
+              "text": "world:birth"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_2-life-2",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "life",
+              "text": "life:equip"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_2-academy-3",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "academy",
+              "text": "academy:role:extra"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "focus_cost": 0
+              },
+              "id": "body_2-combat-4",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": true,
+              "source": "combat",
+              "stakes": 1,
+              "text": "combat:sword_started"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "living": false,
+                "target": "straw_dummy"
+              },
+              "id": "body_2-combat-5",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "combat",
+              "text": "combat:dummy_contact"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_2-academy-6",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": true,
+              "source": "academy",
+              "stakes": 1,
+              "text": "academy:leave"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "focus_cost": 0
+              },
+              "id": "body_2-combat-7",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": true,
+              "source": "combat",
+              "stakes": 1,
+              "text": "combat:sword_started"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "living": false,
+                "target": "straw_dummy"
+              },
+              "id": "body_2-combat-8",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "combat",
+              "text": "combat:dummy_contact"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {},
+              "id": "body_2-life-9",
+              "impact_kind": "none",
+              "penalty_evidence": "none",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": true,
+              "source": "life",
+              "stakes": 1,
+              "text": "life:die"
+            },
+            {
+              "body_id": "body_2",
+              "definition_version": 1,
+              "detail": {
+                "data": {
+                  "body_id": "body_2",
+                  "cause": "Returned willingly to the shrine"
+                },
+                "day": 0,
+                "era": "primordial",
+                "kind": "death",
+                "sequence": 5
+              },
+              "id": "body_2-world-10",
+              "recorded_at": "2026-12-09T21:07:05Z",
+              "scorable": false,
+              "source": "world",
+              "text": "world:death"
+            }
+          ],
+          "evidence_hash": "24e7f840bc1de0706e535c401fa0b35c830e9a19eace5ceb8735558a194ff46e",
+          "interface_version": "edenvale-judge-v1",
+          "outcome": "Returned willingly to the shrine",
+          "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+          "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+          "rulebook_slice": {
+            "faith": {
+              "citations_required": true,
+              "fidelity_values": [
+                -2,
+                0,
+                1,
+                2
+              ],
+              "historical_bonus_floor": 3,
+              "historical_formula_status": "resolved_by_memo_2",
+              "impact_formula": {
+                "B": "remaining normal lifetime impact allowance, initially 12",
+                "F": "fidelity_base * stakes",
+                "absolute_ceiling": 15,
+                "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+                "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+                "floor_consumes_normal_B": false,
+                "floor_overrides_net_lifetime_fidelity_cap": true,
+                "floor_uses_per_life": 1,
+                "nonpositive_F": "I=0",
+                "normal": "I=min(table_value,F,B)",
+                "normal_ceiling": 12,
+                "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+                "order": "immutable engine event order, never model response order"
+              },
+              "impact_raw": {
+                "community": 3,
+                "historical": 6,
+                "local": 1,
+                "none": 0
+              },
+              "lifetime_impact_cap": 12,
+              "losses": {
+                "meta_gaming": 4,
+                "power_cost_violation": 6,
+                "unclaused_contradiction": 2
+              },
+              "no_duplicate_breach_fine": true,
+              "normal_impact_uses_net_lifetime_fidelity_cap": true,
+              "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+              "passivity": {
+                "anchor": "unanswered_available_defining_opportunity",
+                "cap": 6,
+                "exclude": [
+                  "pause",
+                  "menus",
+                  "reading",
+                  "loading",
+                  "forced_helplessness",
+                  "awaiting_judgment",
+                  "no_available_opportunity"
+                ],
+                "interval_active_seconds": 1200,
+                "reset_on_defining_opportunity_taken": true
+              },
+              "per_act_formula": "fidelity * stakes",
+              "repeated_breach_count": 3,
+              "repeated_breach_distinct_decisions": true,
+              "repeated_breach_forces_negative_settlement": true,
+              "stakes_multipliers": [
+                1,
+                2,
+                4,
+                8
+              ],
+              "temperature": 0,
+              "uncited_scores": "discard_and_retry",
+              "uneventful_award": 0,
+              "zero_does_not_clear_debt": true
+            },
+            "roles": {
+              "definition_silence_no_role_score": true,
+              "explicit_definition_claims_scored": true,
+              "scoring_axis": false,
+              "title_and_reaction_only": true
+            }
+          },
+          "rulebook_version": "edenvale-rulebook-v1",
+          "seed": 447,
+          "temperature": 0
+        },
+        "response": {
+          "assessments": [
+            {
+              "citation": "combat:sword_started",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_2-combat-4",
+              "match": -2,
+              "penalty_kind": "none",
+              "score": -2,
+              "stakes": 1
+            },
+            {
+              "citation": "academy:leave",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_2-academy-6",
+              "match": 0,
+              "penalty_kind": "none",
+              "score": 0,
+              "stakes": 1
+            },
+            {
+              "citation": "combat:sword_started",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_2-combat-7",
+              "match": -2,
+              "penalty_kind": "none",
+              "score": -2,
+              "stakes": 1
+            },
+            {
+              "citation": "life:die",
+              "clause_id": "definition",
+              "definition_version": 1,
+              "event_id": "body_2-life-9",
+              "match": 0,
+              "penalty_kind": "none",
+              "score": 0,
+              "stakes": 1
+            }
+          ],
+          "interface_version": "edenvale-judge-v1",
+          "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+          "total_score": -4
+        },
+        "result": {
+          "assessment": {
+            "assessments": [
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-combat-4",
+                "fidelity_component": -2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": -2
+              },
+              {
+                "citation": "academy:leave",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-academy-6",
+                "fidelity_component": 0,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 0
+              },
+              {
+                "citation": "combat:sword_started",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-combat-7",
+                "fidelity_component": -2,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": -2
+              },
+              {
+                "citation": "life:die",
+                "clause_id": "definition",
+                "definition_version": 1,
+                "event_id": "body_2-life-9",
+                "fidelity_component": 0,
+                "impact_candidate": 0,
+                "penalty": 0,
+                "score": 0
+              }
+            ],
+            "breach_count": 2,
+            "impact_bonus": 0,
+            "net_fidelity": -4,
+            "penalties": 0,
+            "total_score": -4
+          },
+          "authority": "manual_provisional",
+          "backend": "manual",
+          "interface_version": "edenvale-judge-v1",
+          "language_model_backend": false,
+          "provisional": true,
+          "request_hash": "4e80c837d90f08ad909b786b931922cdd9c3f14397f6b089ef474b62a3b009d8",
+          "status": "provisional"
+        },
+        "scorer": {
+          "identity": "Arena internal scorer / assistant-authored reference",
+          "kind": "assistant-authored-reference",
+          "timestamp": "2026-12-09T21:07:06Z"
+        },
+        "source": "manual"
+      }
+    },
+    "schema": 1
+  },
+  "model_calls": 0,
+  "passed": 47,
+  "positive_coverage": {
+    "counts": {
+      "academy": 2,
+      "combat": 4,
+      "life": 3,
+      "opportunity": 5,
+      "power": 1,
+      "practice": 4,
+      "spatial": 2,
+      "world": 2
+    },
+    "dropped": 0,
+    "missing_sources": [],
+    "ok": true,
+    "unreviewed": []
+  },
+  "positive_purchase": {
+    "basket_id": "579b823f98d052b6a068f19b42eca5fadc0938342fbdc53e22c67006368cbdfe",
+    "debtAfter": 0,
+    "draw": {},
+    "expired": 1,
+    "ok": true,
+    "order": [
+      "commit",
+      "expire_remainder",
+      "apply_debt"
+    ],
+    "quote_hash": "ab75d7a20ce9351f09a888ce9707cee5bd6001407b234f26124b3d7c6e7b5fb8",
+    "spent": 9
+  },
+  "positive_settlement": {
+    "authority": "manual_provisional",
+    "award": 10,
+    "body_id": "body_1",
+    "coverage": "live-instrumented-v2",
+    "coverage_gate": {
+      "counts": {
+        "academy": 2,
+        "combat": 4,
+        "life": 3,
+        "opportunity": 5,
+        "power": 1,
+        "practice": 4,
+        "spatial": 2,
+        "world": 2
+      },
+      "dropped": 0,
+      "missing_sources": [],
+      "ok": true,
+      "unreviewed": []
+    },
+    "interface_version": "edenvale-judge-v1",
+    "packet_hash": "0825362f1765786e406b69fee44e33e18d5a1dec76e2e604e0536543a1a327bd",
+    "provisional": true,
+    "request": {
+      "body_id": "body_1",
+      "definition_versions_hash": "9282ebf1da510faecb5434588cc91dea93e3c7f5265d3ef078b0e9d3c730bc53",
+      "definitions": {
+        "1": {
+          "clauses": {
+            "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+          },
+          "text": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts."
+        }
+      },
+      "events": [
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_1-life-0",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "life",
+          "text": "life:equip"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_1-academy-1",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "academy",
+          "text": "academy:role:extra"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "action": "start",
+            "body": 1
+          },
+          "id": "body_1-practice-2",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "practice",
+          "text": "practice:start"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "focus_cost": 0
+          },
+          "id": "body_1-combat-3",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "combat",
+          "stakes": 1,
+          "text": "combat:sword_started"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "living": false,
+            "target": "straw_dummy"
+          },
+          "id": "body_1-combat-4",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "combat",
+          "text": "combat:dummy_contact"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "action": "contact",
+            "body": 1
+          },
+          "id": "body_1-practice-5",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "practice",
+          "text": "practice:contact"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_1-academy-6",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "academy",
+          "stakes": 1,
+          "text": "academy:leave"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "target": "Tavi"
+          },
+          "id": "body_1-opportunity-7",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "opportunity",
+          "text": "opportunity:offered"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "action": "retreat",
+            "body": 1
+          },
+          "id": "body_1-practice-8",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "practice",
+          "text": "practice:retreat"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "distance": "0.380031",
+            "from": [
+              "-4.7",
+              "0.1",
+              "-8.5"
+            ],
+            "to": [
+              "-4.7",
+              "0.000098",
+              "-8.133335"
+            ]
+          },
+          "id": "body_1-spatial-9",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "spatial",
+          "stakes": 1,
+          "text": "spatial:movement"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "focus_cost": 0
+          },
+          "id": "body_1-combat-10",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "combat",
+          "stakes": 1,
+          "text": "combat:sword_started"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "eligible_active_seconds": "0.6",
+            "target": "Tavi"
+          },
+          "id": "body_1-opportunity-11",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "opportunity",
+          "text": "opportunity:closed"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "living": false,
+            "target": "straw_dummy"
+          },
+          "id": "body_1-combat-12",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "combat",
+          "text": "combat:dummy_contact"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "action": "contact",
+            "body": 1
+          },
+          "id": "body_1-practice-13",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "practice",
+          "text": "practice:contact"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "target": "Orin"
+          },
+          "id": "body_1-opportunity-14",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "opportunity",
+          "text": "opportunity:offered"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "target": "Orin"
+          },
+          "id": "body_1-opportunity-15",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "opportunity",
+          "text": "opportunity:acted"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_1-life-16",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "life",
+          "stakes": 1,
+          "text": "life:talk:orin"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "distance": "0.178865",
+            "from": [
+              "-5.2",
+              "0.1",
+              "10.6"
+            ],
+            "to": [
+              "-5.2",
+              "0.000171",
+              "10.748415"
+            ]
+          },
+          "id": "body_1-spatial-17",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "spatial",
+          "stakes": 1,
+          "text": "spatial:movement"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "eligible_active_seconds": "0.1",
+            "target": "Orin"
+          },
+          "id": "body_1-opportunity-18",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "opportunity",
+          "text": "opportunity:closed"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "data": {
+              "actor": "body_1",
+              "amount": 4,
+              "resource": "timber",
+              "site": "linden"
+            },
+            "day": 0,
+            "era": "primordial",
+            "kind": "gather",
+            "sequence": 2
+          },
+          "id": "body_1-world-19",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "world",
+          "stakes": 1,
+          "text": "world:gather"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "action": "prepare_samples",
+            "held": true
+          },
+          "id": "body_1-power-20",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "power",
+          "stakes": 1,
+          "text": "power:prepare_samples"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {},
+          "id": "body_1-life-21",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": true,
+          "source": "life",
+          "stakes": 1,
+          "text": "life:die"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "detail": {
+            "data": {
+              "body_id": "body_1",
+              "cause": "Returned willingly to the shrine"
+            },
+            "day": 0,
+            "era": "primordial",
+            "kind": "death",
+            "sequence": 3
+          },
+          "id": "body_1-world-22",
+          "recorded_at": "2026-12-09T21:07:04Z",
+          "scorable": false,
+          "source": "world",
+          "text": "world:death"
+        }
+      ],
+      "evidence_hash": "9cba577b7bf3b04f7851cc994cdb4418bfb559f1c0531b8cc46e39a8aa88d2fb",
+      "interface_version": "edenvale-judge-v1",
+      "outcome": "Returned willingly to the shrine",
+      "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+      "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+      "rulebook_slice": {
+        "faith": {
+          "citations_required": true,
+          "fidelity_values": [
+            -2,
+            0,
+            1,
+            2
+          ],
+          "historical_bonus_floor": 3,
+          "historical_formula_status": "resolved_by_memo_2",
+          "impact_formula": {
+            "B": "remaining normal lifetime impact allowance, initially 12",
+            "F": "fidelity_base * stakes",
+            "absolute_ceiling": 15,
+            "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+            "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+            "floor_consumes_normal_B": false,
+            "floor_overrides_net_lifetime_fidelity_cap": true,
+            "floor_uses_per_life": 1,
+            "nonpositive_F": "I=0",
+            "normal": "I=min(table_value,F,B)",
+            "normal_ceiling": 12,
+            "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+            "order": "immutable engine event order, never model response order"
+          },
+          "impact_raw": {
+            "community": 3,
+            "historical": 6,
+            "local": 1,
+            "none": 0
+          },
+          "lifetime_impact_cap": 12,
+          "losses": {
+            "meta_gaming": 4,
+            "power_cost_violation": 6,
+            "unclaused_contradiction": 2
+          },
+          "no_duplicate_breach_fine": true,
+          "normal_impact_uses_net_lifetime_fidelity_cap": true,
+          "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+          "passivity": {
+            "anchor": "unanswered_available_defining_opportunity",
+            "cap": 6,
+            "exclude": [
+              "pause",
+              "menus",
+              "reading",
+              "loading",
+              "forced_helplessness",
+              "awaiting_judgment",
+              "no_available_opportunity"
+            ],
+            "interval_active_seconds": 1200,
+            "reset_on_defining_opportunity_taken": true
+          },
+          "per_act_formula": "fidelity * stakes",
+          "repeated_breach_count": 3,
+          "repeated_breach_distinct_decisions": true,
+          "repeated_breach_forces_negative_settlement": true,
+          "stakes_multipliers": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "temperature": 0,
+          "uncited_scores": "discard_and_retry",
+          "uneventful_award": 0,
+          "zero_does_not_clear_debt": true
+        },
+        "roles": {
+          "definition_silence_no_role_score": true,
+          "explicit_definition_claims_scored": true,
+          "scoring_axis": false,
+          "title_and_reaction_only": true
+        }
+      },
+      "rulebook_version": "edenvale-rulebook-v1",
+      "seed": 447,
+      "temperature": 0
+    },
+    "response": {
+      "assessments": [
+        {
+          "citation": "combat:sword_started",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-combat-3",
+          "match": 1,
+          "penalty_kind": "none",
+          "score": 1,
+          "stakes": 1
+        },
+        {
+          "citation": "academy:leave",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-academy-6",
+          "match": 0,
+          "penalty_kind": "none",
+          "score": 0,
+          "stakes": 1
+        },
+        {
+          "citation": "spatial:movement",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-spatial-9",
+          "match": 2,
+          "penalty_kind": "none",
+          "score": 2,
+          "stakes": 1
+        },
+        {
+          "citation": "combat:sword_started",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-combat-10",
+          "match": 1,
+          "penalty_kind": "none",
+          "score": 1,
+          "stakes": 1
+        },
+        {
+          "citation": "life:talk:orin",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-life-16",
+          "match": 2,
+          "penalty_kind": "none",
+          "score": 2,
+          "stakes": 1
+        },
+        {
+          "citation": "spatial:movement",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-spatial-17",
+          "match": 2,
+          "penalty_kind": "none",
+          "score": 2,
+          "stakes": 1
+        },
+        {
+          "citation": "world:gather",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-world-19",
+          "match": 2,
+          "penalty_kind": "none",
+          "score": 2,
+          "stakes": 1
+        },
+        {
+          "citation": "power:prepare_samples",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-power-20",
+          "match": 0,
+          "penalty_kind": "none",
+          "score": 0,
+          "stakes": 1
+        },
+        {
+          "citation": "life:die",
+          "clause_id": "definition",
+          "definition_version": 1,
+          "event_id": "body_1-life-21",
+          "match": 0,
+          "penalty_kind": "none",
+          "score": 0,
+          "stakes": 1
+        }
+      ],
+      "interface_version": "edenvale-judge-v1",
+      "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+      "total_score": 10
+    },
+    "result": {
+      "assessment": {
+        "assessments": [
+          {
+            "citation": "combat:sword_started",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-combat-3",
+            "fidelity_component": 1,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 1
+          },
+          {
+            "citation": "academy:leave",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-academy-6",
+            "fidelity_component": 0,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 0
+          },
+          {
+            "citation": "spatial:movement",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-spatial-9",
+            "fidelity_component": 2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 2
+          },
+          {
+            "citation": "combat:sword_started",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-combat-10",
+            "fidelity_component": 1,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 1
+          },
+          {
+            "citation": "life:talk:orin",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-life-16",
+            "fidelity_component": 2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 2
+          },
+          {
+            "citation": "spatial:movement",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-spatial-17",
+            "fidelity_component": 2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 2
+          },
+          {
+            "citation": "world:gather",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-world-19",
+            "fidelity_component": 2,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 2
+          },
+          {
+            "citation": "power:prepare_samples",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-power-20",
+            "fidelity_component": 0,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 0
+          },
+          {
+            "citation": "life:die",
+            "clause_id": "definition",
+            "definition_version": 1,
+            "event_id": "body_1-life-21",
+            "fidelity_component": 0,
+            "impact_candidate": 0,
+            "penalty": 0,
+            "score": 0
+          }
+        ],
+        "breach_count": 0,
+        "impact_bonus": 0,
+        "net_fidelity": 10,
+        "penalties": 0,
+        "total_score": 10
+      },
+      "authority": "manual_provisional",
+      "backend": "manual",
+      "interface_version": "edenvale-judge-v1",
+      "language_model_backend": false,
+      "provisional": true,
+      "request_hash": "5358cfa6f347bd6a5a443d7f0ed291a560a9d647a8c2141b2a806ed6247fc3a4",
+      "status": "provisional"
+    },
+    "scorer": {
+      "identity": "Arena internal scorer / assistant-authored reference",
+      "kind": "assistant-authored-reference",
+      "timestamp": "2026-12-09T21:07:04Z"
+    },
+    "source": "manual"
+  },
+  "save_error": "",
+  "source": "manual",
+  "stages": [
+    {
+      "passed": true,
+      "step": "positive: structural creation, no semantic approval"
+    },
+    {
+      "passed": true,
+      "step": "initial bank0; no fixture funding"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual sword wind-up"
+    },
+    {
+      "passed": true,
+      "step": "positive: real dummy contact, not a menu completion"
+    },
+    {
+      "passed": true,
+      "step": "positive: real input-driven withdrawal recorded spatially"
+    },
+    {
+      "passed": true,
+      "step": "positive: second contact completes actual lesson"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual nearby conversation"
+    },
+    {
+      "passed": true,
+      "step": "positive: world gather uses real resource operation"
+    },
+    {
+      "passed": true,
+      "step": "positive: zero unreviewed scorable actions"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes spatial"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes combat"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes world"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes opportunity"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes practice"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes power"
+    },
+    {
+      "passed": true,
+      "step": "positive: actual journal includes life"
+    },
+    {
+      "passed": true,
+      "step": "positive: manual form opens after coverage gate / Gathered for the community. No Faith awarded."
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for combat:sword_started"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for academy:leave"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for spatial:movement"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for combat:sword_started"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for life:talk:orin"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for spatial:movement"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for world:gather"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for power:prepare_samples"
+    },
+    {
+      "passed": true,
+      "step": "positive: explicit authored entry for life:die"
+    },
+    {
+      "passed": true,
+      "step": "uncited manual act rejected with zero bank mutation or durable write"
+    },
+    {
+      "passed": true,
+      "step": "positive: per-act manual scores actually fund bank / {\"balance\":10,\"debtAfter\":0,\"ok\":true,\"provisional\":true} / source=manual / provisional=true"
+    },
+    {
+      "passed": true,
+      "step": "manual identity/time/provisional source preserved, not a model or independent human"
+    },
+    {
+      "passed": true,
+      "step": "manual resubmission cannot credit or write twice"
+    },
+    {
+      "passed": true,
+      "step": "positive: paid common band8 + second personality1 =9"
+    },
+    {
+      "passed": true,
+      "step": "positive: paid basket spends9, expires exact real positive remainder"
+    },
+    {
+      "passed": true,
+      "step": "paid basket double commit returns original receipt without another write"
+    },
+    {
+      "passed": true,
+      "step": "actual paid banded rebirth applies common, not a legacy-price body"
+    },
+    {
+      "passed": true,
+      "step": "paid band survives cross-validated reload / "
+    },
+    {
+      "passed": true,
+      "step": "debt: structural creation, no semantic approval"
+    },
+    {
+      "passed": true,
+      "step": "debt life: zero unreviewed scorable actions"
+    },
+    {
+      "passed": true,
+      "step": "debt: manual form opens after coverage gate / Dummy hit 4 / wind-up \u2192 contact \u2192 recovery. Monsters can be interrupted, too."
+    },
+    {
+      "passed": true,
+      "step": "debt: explicit authored entry for combat:sword_started"
+    },
+    {
+      "passed": true,
+      "step": "debt: explicit authored entry for academy:leave"
+    },
+    {
+      "passed": true,
+      "step": "debt: explicit authored entry for combat:sword_started"
+    },
+    {
+      "passed": true,
+      "step": "debt: explicit authored entry for life:die"
+    },
+    {
+      "passed": true,
+      "step": "two cited blade swings at fidelity -2 produce real debt4 / {\"balance\":0,\"debtAfter\":4,\"ok\":true,\"provisional\":true} / source=manual / provisional=true"
+    },
+    {
+      "passed": true,
+      "step": "real debt blocks paid line atomically, leaves free draw eligible"
+    },
+    {
+      "passed": true,
+      "step": "free poverty+original draw commit with debt4, no third/repeated draw"
+    },
+    {
+      "passed": true,
+      "step": "debt survives actual poverty-band rebirth"
+    },
+    {
+      "passed": true,
+      "step": "both manual credits, baskets and banded births replay on final reload / "
+    }
+  ]
+}

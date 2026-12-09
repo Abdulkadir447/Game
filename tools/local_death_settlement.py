@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Private local-process bridge to the unchanged edenvale-judge-v1 adapter.
 
-No hosted fallback or reference scoring. No endpoint/model => pending, zero credit.
+No hosted fallback. Local source without endpoint/model => pending, zero credit.
+Manual source accepts explicit per-act scores only; never an automatic reference fallback.
 Godot supplies bounded engine journals; this does not certify whole-life coverage.
 """
 import argparse

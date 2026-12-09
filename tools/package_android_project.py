@@ -24,6 +24,10 @@ def runtime_files():
         files.extend(p for p in (ROOT / folder).rglob('*')
                      if p.is_file() and p.suffix not in ['.import', '.pyc']
                      and '__pycache__' not in p.parts)
+    # Include the audited manual reference and failure/transport evidence. The
+    # package manifest hashes this ZIP externally, so never include it in itself.
+    files.extend(p for p in (ROOT / 'docs/validation/manual-life').rglob('*')
+                 if p.is_file() and p.name != 'source-package.json')
     return sorted(files)
 
 
@@ -37,7 +41,7 @@ def build(output=OUTPUT):
             archive.writestr(info, path.read_bytes())
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
-        readme = ('> Rules authority: [approved v1](docs/RULEBOOK_V1.md). The active village still uses legacy economics; [exact runtime status](docs/IMPLEMENTATION_STATUS.md). Human sources are reference-only, not runtime replacements.\n\n' + (ROOT / 'docs/3D_PROTOTYPE.md').read_text())
+        readme = ('> Rules authority: [approved v1](docs/RULEBOOK_V1.md). The village has separate legacy and provisional local/manual v1 economies; [exact runtime status](docs/IMPLEMENTATION_STATUS.md). Human sources are reference-only, not runtime replacements.\n\n' + (ROOT / 'docs/3D_PROTOTYPE.md').read_text())
         for guide in ['DEMO_DESIGN.md', 'REFUGE_PROTOTYPE.md', 'models/REPLACEMENT.md', 'FOREST_REFERENCE.md', 'models/ARCHIVE_REPLACEMENT.md', 'PRODUCT_A.md', 'ERA_SYSTEM.md', 'WORLD_SIMULATION.md', 'CHARACTERS_A2.md', 'CHARACTER_REVIEW_DRAFT.md']:
             readme = readme.replace('](' + guide + ')', '](docs/' + guide + ')')
         archive.writestr(info, readme.encode())

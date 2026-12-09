@@ -1,6 +1,7 @@
 class_name LocalLifeSettlement
 extends RefCounted
-## Local process only; no hosted fallback, no semantic/reference scorer.
+## Local process only; explicit local-model or offline per-act manual source.
+## No hosted fallback; manual/reference input is never model quality evidence.
 var bodies: Dictionary = {}
 var cursors: Dictionary = {"life": 0, "hunt": 0}
 var receipts: Dictionary = {}

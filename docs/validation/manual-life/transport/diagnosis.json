@@ -1,0 +1,16 @@
+{
+  "environment_command": "env | grep -i -E 'proxy|pip|index'",
+  "environment_output": "",
+  "environment_exit": 1,
+  "pip_command": "pip config list -v",
+  "configured_index": null,
+  "configured_proxy": null,
+  "effective_default_index": "https://pypi.org/simple",
+  "default_index_evidence": "pip._internal.models.index.PyPI.simple_url",
+  "curl_command": "curl -vI --connect-timeout 10 --max-time 25 https://pypi.org",
+  "curl_exit": 0,
+  "observed_transport": "Direct TCP443, verified public certificate, TLS1.3, HTTP/2 200; no explicit proxy or CONNECT observed. Transparent filtering not ruled out.",
+  "conclusion": "No environment or pip index/proxy override revealed. Earlier model acquisition remains an environment limitation. No fourth source.",
+  "model_calls": 0,
+  "hosted_calls": 0
+}

@@ -1,3 +1,8 @@
+> Historical baseline below. Recorder widening and a successful **funded manual**
+> loop are now verified separately in [manual-life](../manual-life/README.md).
+> That run does not claim model inference or independent human scoring. The older
+> failed/refusal results below are retained unchanged as historical evidence.
+
 # Internal life run — where it breaks
 
 **This was an actual Godot scene run plus the real local Python bridge, not a

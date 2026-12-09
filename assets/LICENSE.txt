@@ -1,0 +1,41 @@
+Kano Dash original art and audio — CC0 1.0 Universal
+
+To the extent possible under law, the creators of the original PNG artwork
+and WAV audio in this assets/ directory waive all copyright and related or
+neighboring rights to those assets under CC0 1.0 Universal. The assets are
+provided without warranty. You may use, modify and redistribute them,
+including in commercial projects, without attribution.
+
+CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+These assets were drawn and synthesized procedurally by
+ tools/generate_assets.py, tools/make_blade.py and
+ tools/make_courtyard_art.py. The third-party pixelfx exception below is
+ licensed separately; no external recordings were copied.
+The .tres animation/tile resources in this directory are also included in
+this dedication. This dedication does NOT apply to third-party addons or
+skill libraries elsewhere in the repository; their own licenses apply.
+
+EXCEPTION: assets/vfx/pixelfx/ contains third-party MIT-licensed effect
+sheets and derived SpriteFrames. It is NOT covered by this CC0 dedication.
+See that directory's LICENSE, NOTICE.md and UPSTREAM.json.
+
+ADDITIONAL SOURCE: assets/audio/demo/ contains WAVs rendered from plinkfx 0.3.0
+sound definitions (CC0-1.0 according to upstream LICENSE-SOUNDS.txt in that folder).
+These are third-party public-domain sounds, not authored recordings claimed as
+our own. See PROVENANCE.json and tooling/agent/bake-demo-audio.mjs for exact
+selection, seed, sample rate and hashes. plinkfx engine code is MIT and is not
+included in the gameplay runtime.
+
+EXCEPTION: assets/models/edenvale/ contains working copies and derivatives of
+user-supplied GLBs from commit ea84f75. These are NOT covered by this project's
+CC0 dedication. See that directory's PROVENANCE.json. The human source filename
+credits madtrollstudio; asset author/license details have not been supplied.
+Do not invent a license or claim these meshes as originally created here.
+
+EXCEPTION: assets/models/archive/ contains selected working copies from the
+user-supplied eight-ZIP upload dc667cce6f146db99720e099975117f581f26fb5. These
+are NOT project CC0. No license/credit documents were found inside those archives.
+Original authorship/permissions must be confirmed before public distribution.
+See PROVENANCE.json and docs/models/ARCHIVE_REPLACEMENT.md; source meshes are
+retained in the supplied upload, not claimed to be created by this project.

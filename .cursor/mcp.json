@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "godot": {
+      "command": "npx",
+      "args": [
+        "godot-mcp-enhanced"
+      ],
+      "env": {
+        "GODOT_PATH": "C:\\Users\\abdul\\.godot-mcp\\godot\\4.7.2-stable\\Godot_v4.7.2-stable_win64.exe"
+      }
+    }
+  }
+}

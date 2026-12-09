@@ -1,0 +1,12 @@
+{
+  "file": "exports/KanoDash-Prototype.zip",
+  "bytes": 10520132,
+  "sha256": "7535eba13e814689d23e777727ea3e6cfdb95cf16b10c363598414d08b7d0217",
+  "entries": 183,
+  "type": "Godot source, not an EXE/APK",
+  "contains_native_A_runtime": true,
+  "reference_bases_excluded": true,
+  "verified_runtime_commit": "10879bafa5ceb6eb368e0cc12e56a764bf7108fe",
+  "ci_run": 48314288958,
+  "integrity": "CRC and exact native-code inclusion checks passed"
+}

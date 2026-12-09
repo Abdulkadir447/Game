@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "rights": "User-supplied assets; original licenses not provided. Do not label as original project CC0. Source credits/permissions still required before public release.",
+  "missing": [
+    "No ZIP archive, sword or building model in source commit"
+  ],
+  "files": [
+    {
+      "file": "slime.glb",
+      "source": "models/Green Blob.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "31c46edd6306e4ab21bec4608b41003baa74f430f27d357b90c9b6401d88a584",
+      "output_sha256": "31c46edd6306e4ab21bec4608b41003baa74f430f27d357b90c9b6401d88a584",
+      "bytes": 74812,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "orc.glb",
+      "source": "models/Orc.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "fb5d9da18e16fd3bd6f066692576845d411acf19536d46c7598f5d701b6db19f",
+      "output_sha256": "fb5d9da18e16fd3bd6f066692576845d411acf19536d46c7598f5d701b6db19f",
+      "bytes": 512984,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "tree.glb",
+      "source": "models/Tree.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "2bbb3d68b88f9d05cddcc1d6d9cd1ec83c8652eda62bc26e973dee2b870415a9",
+      "output_sha256": "2bbb3d68b88f9d05cddcc1d6d9cd1ec83c8652eda62bc26e973dee2b870415a9",
+      "bytes": 2385192,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "pine.glb",
+      "source": "models/Pine.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "b2cc7f2e672f94a41925ba831af8b3db9cbe6621172fb6f2717881c81c074e18",
+      "output_sha256": "b2cc7f2e672f94a41925ba831af8b3db9cbe6621172fb6f2717881c81c074e18",
+      "bytes": 2147312,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "bush.glb",
+      "source": "models/Bush with Flowers.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "a7f0e022aa77a70a4681d4d435ddada1992b36f32c762cf6c3d0cab794dcf13a",
+      "output_sha256": "a7f0e022aa77a70a4681d4d435ddada1992b36f32c762cf6c3d0cab794dcf13a",
+      "bytes": 809728,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "fern.glb",
+      "source": "models/Fern.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "800c02671b865fd3f524a58fa72b498185a8f43dfe627ef546092027ee73d468",
+      "output_sha256": "800c02671b865fd3f524a58fa72b498185a8f43dfe627ef546092027ee73d468",
+      "bytes": 692724,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "rock.glb",
+      "source": "models/Rock Medium.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322",
+      "output_sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322",
+      "bytes": 1060940,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "pebble.glb",
+      "source": "models/Pebble Round.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "ceb6d97cca6aa8477b67e7b5cb72384b4caced0038573de9bb3ad7822b6dd075",
+      "output_sha256": "ceb6d97cca6aa8477b67e7b5cb72384b4caced0038573de9bb3ad7822b6dd075",
+      "bytes": 813872,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "mushroom.glb",
+      "source": "models/Mushroom.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "1fb94fcb913b9971e441c30799d8a60ff8277f1c0e2488bfcb7dcc9a25e4c4af",
+      "output_sha256": "1fb94fcb913b9971e441c30799d8a60ff8277f1c0e2488bfcb7dcc9a25e4c4af",
+      "bytes": 1208932,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "grass.glb",
+      "source": "models/Grass.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "aaeb71f0d56dcd7b952ea9341d222ea3cd76525b6fc0afddf0a6321502ccaab5",
+      "output_sha256": "aaeb71f0d56dcd7b952ea9341d222ea3cd76525b6fc0afddf0a6321502ccaab5",
+      "bytes": 79796,
+      "operation": "byte-identical supplied copy"
+    },
+    {
+      "file": "human.glb",
+      "source": "models/Character Base by madtrollstudio - qbDLeTtb8K.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "12aff74aa6272f35bd427253baf7661644521f7b24de1b45ec5586c24377e492",
+      "output_sha256": "6d521afd7f843c417ee017a8417657529ccde674654e97ce16612f314d211593",
+      "bytes": 233420,
+      "operation": "normalized original fitted rig / original opaque color materials / original clips"
+    },
+    {
+      "file": "forearm.glb",
+      "source": "models/Character Base by madtrollstudio - qbDLeTtb8K.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "12aff74aa6272f35bd427253baf7661644521f7b24de1b45ec5586c24377e492",
+      "output_sha256": "b48026cc1622827779a74124aae7cb7398273f2239d544ed225189c7ce418e37",
+      "bytes": 11192,
+      "operation": "extracted original arm surface / viewmodel coordinate conversion"
+    },
+    {
+      "file": "hand.glb",
+      "source": "models/Character Base by madtrollstudio - qbDLeTtb8K.glb",
+      "source_revision": "ea84f7591074111546ac52a497e27607aa1cbae1",
+      "source_sha256": "12aff74aa6272f35bd427253baf7661644521f7b24de1b45ec5586c24377e492",
+      "output_sha256": "025db745600a044fc6e039ee3f64b5aca5dc177caca30ea866674cee39f539dc",
+      "bytes": 6796,
+      "operation": "extracted original arm surface / viewmodel coordinate conversion"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomWeapon" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/room_weapon.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rust_blade.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "rust_blade"
+display_name = "Rust Blade"
+damage = 1
+reach = 38.0
+cooldown = 0.35
+texture = ExtResource("2")

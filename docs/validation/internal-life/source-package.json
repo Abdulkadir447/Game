@@ -1,0 +1,14 @@
+{
+  "runtime_revision": "1c5c2a67fcd71f495caf6d9aae2ec24d2a85c63f",
+  "note": "Package additionally contains only final documentation/docstring updates after that tested revision. No behavioural change.",
+  "package": "exports/KanoDash-Prototype.zip",
+  "bytes": 10576073,
+  "entries": 200,
+  "sha256": "71a82816136ef5642612ea005bfe11bbf474e0e5ce7f7450760a80005e153d3d",
+  "type": "Godot 4.3 source, not EXE/APK",
+  "launch_certified": false,
+  "launch_pool_minimum": 40,
+  "playtest_admission_minimum": 8,
+  "local_bridge_requires": "Python3.11+; absent interpreter or model => pending/zero credit",
+  "weights_included": false
+}

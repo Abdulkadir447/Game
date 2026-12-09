@@ -1,0 +1,415 @@
+name: Offline reincarnation prototype
+on:
+  push:
+    branches: [arena/af0fa675-game]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Assert last verified ancestor
+        run: bash tools/pre_work.sh
+      - name: Python asset/data/package tests
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Install exact Godot 4.3
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Build clean gameplay package (no editor addons)
+        run: |
+          python3 tools/package_android_project.py
+          python3 -m zipfile -e exports/KanoDash-Prototype.zip "$RUNNER_TEMP/game"
+          cp -r tests "$RUNNER_TEMP/game/KanoDash-Prototype/tests"
+      - name: Headless import and integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          GODOT=Godot_v4.3-stable_linux.x86_64
+          "$GODOT" --headless --version
+          # Fresh import must not produce script/autoload errors.
+          "$GODOT" --headless --path . --editor --import > import.log 2>&1
+          cat import.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then
+            python3 - <<'PYIMPORT'
+          from pathlib import Path
+          lines = Path('import.log').read_text(errors='replace').splitlines()
+          for i, line in enumerate(lines):
+              if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:']):
+                  print('::error::' + ' | '.join(lines[i:i+3]).replace('%', '%25')[:4000])
+          PYIMPORT
+            echo "GODOT_IMPORT_FAILED=1" >> "$GITHUB_ENV"
+            exit 1
+          fi
+          failed=0
+          for script in check_scripts_compile test_era_foundation test_era_system test_world_simulation test_product_a test_character_creation test_v1_runtime test_power_tranche test_creation_block test_recorder test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+            timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
+          done
+          timeout 20 "$GODOT" --headless --path . --quit-after 180 res://scenes/LifeCourtyard.tscn > smoke.log 2>&1
+          cat smoke.log
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
+          exit "$failed"
+      - name: Render 3D gameplay with software OpenGL (not headless)
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          failed=0
+          # 3D runs against the real production renderer, not Godot 4.3's
+          # incomplete dummy mesh storage (which can emit null-RID errors).
+          for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene test_power_tranche_scene test_creation_block_scene test_internal_life_scene test_manual_life_scene smoke_default capture_refuge_3d capture_village_demo; do
+            timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --verbose --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            cat "$script.log"
+            if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
+          done
+          exit "$failed"
+      - name: Publish engine diagnostics as check annotations
+        if: always()
+        run: |
+          python3 - <<'PYLOG'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          summaries = []
+          for path in root.glob('*.log'):
+              lines = path.read_text(errors='replace').splitlines()
+              for line in lines:
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:', 'World simulation capture:']):
+                      summaries.append(path.name + ': ' + line.replace('%', '%25'))
+              errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
+              for i in errors[:15]:
+                  text = path.name + ': ' + ' | '.join(lines[i:i+5])
+                  text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print('::error::' + text[:4000])
+          print('::notice title=Engine validation summary::' + ' | '.join(summaries))
+          PYLOG
+      - name: Publish actual internal life result
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: |
+          python3 - <<'PYLIFE'
+          import base64, json, os, zlib
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/internal-life-result.json'
+          if p.exists():
+              report = json.loads(p.read_text())
+              compact = json.dumps(report, separators=(',', ':')).encode()
+              encoded = base64.b64encode(zlib.compress(compact, 9)).decode()
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=internal-life-json-{i//3000:03d}::' + encoded[i:i+3000])
+              print('::notice title=Internal life result::' + json.dumps({
+                  'life_before': report['life_before'], 'life_after': report['life_after'],
+                  'stages': report['stages'], 'transport': report['transport'],
+                  'model_stub': report['model_stub'], 'injected_funding': report['injected_funding'],
+                  'settlement_status': report['settlement']['result']['status'],
+                  'reason': report['settlement']['result'].get('reason')}, separators=(',', ':')))
+          PYLIFE
+      - name: Publish actual funded manual life
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: |
+          python3 - <<'PYMANUAL'
+          import base64, json, os, zlib
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/manual-life-result.json'
+          if p.exists():
+              report = json.loads(p.read_text())
+              encoded = base64.b64encode(zlib.compress(json.dumps(report, separators=(',', ':')).encode(), 9)).decode()
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=manual-life-json-{i//3000:03d}::' + encoded[i:i+3000])
+              print('::notice title=Manual life result::' + json.dumps({k: report.get(k) for k in ['passed', 'failed', 'life_after', 'band_after', 'save_error', 'positive_coverage', 'debt_coverage']}, separators=(',', ':')))
+          PYMANUAL
+      - name: Publish structural review UI
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-review
+      - name: Publish atomic commit UI
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-commit
+      - name: Publish native powers game capture
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-powers
+      - name: Publish saved-luck game capture
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-luck
+      - name: Publish manual-practice game capture
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: python3 tools/publish_runtime_capture.py v1-practice
+      # Keep the current deliverable ahead of legacy images: check annotations cap at 50/job.
+      - name: Publish character creator capture for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64, hashlib, json, math
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-characters.png'
+          assert p.exists(), 'Actual world characters capture is missing'
+          original = Image.open(p).convert('RGB')
+          encoded = ''
+          for size in [(768, 432), (640, 360), (480, 270), (320, 180)]:
+              image = original.copy()
+              image.thumbnail(size)
+              for quality in [65, 45, 25, 15]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 54000:
+                      break
+              if len(encoded) <= 54000:
+                  break
+          assert len(encoded) <= 54000
+          (Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64').write_text(encoded)
+          meta = {'sha256': hashlib.sha256(out.getvalue()).hexdigest(), 'bytes': len(out.getvalue()), 'chunks': math.ceil(len(encoded) / 3000)}
+          print('::notice title=characters-preview-meta::' + json.dumps(meta))
+          # GitHub retains at most ten notices per step: metadata plus nine chunks.
+          for i in range(0, min(27000, len(encoded)), 3000):
+              print(f'::notice title=demo-characters-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish remaining character capture chunks
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64'
+          assert p.exists(), 'Character preview encoding did not complete'
+          encoded = p.read_text()
+          for i in range(27000, len(encoded), 3000):
+              print(f'::notice title=demo-characters-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish village screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-village.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((640, 360))
+              out = io.BytesIO()
+              for quality in [65, 55, 45, 35]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 27000:
+                      break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-village-%03d::%s' % (i // 3000, encoded[i:i+3000]))
+          PYPREVIEW
+      - name: Publish forest screenshot for remote visual review
+        if: always()
+        run: |
+          python3 - <<'PYPREVIEW'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          path = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-forest.png'
+          if path.exists():
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((640, 360))
+              out = io.BytesIO()
+              for quality in [65, 55, 45, 35]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 27000:
+                      break
+              if len(encoded) > 27000:
+                  image.thumbnail((480, 270))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-forest-%03d::%s' % (i // 3000, encoded[i:i+3000]))
+          PYPREVIEW
+      - name: Publish supplied model closeups for review
+        if: always()
+        run: |
+          python3 - <<'PYCLOSEUP'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          folder = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          for name in ['resident', 'goblin']:
+              path = folder / ('demo-' + name + '.png')
+              if not path.exists():
+                  continue
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((480, 480) if name == 'overview' else (512, 288))
+              for quality in [55, 40, 25]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= (24000 if name == 'overview' else 12000):
+                      break
+              if len(encoded) > (24000 if name == 'overview' else 12000):
+                  image.thumbnail((360, 360) if name == 'overview' else (320, 180))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=35)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 24000
+              for i in range(0, len(encoded), 3000):
+                  print('::notice title=demo-%s-%03d::%s' % (name, i // 3000, encoded[i:i+3000]))
+          PYCLOSEUP
+      - name: Publish academy screenshot for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-academy.png'
+          assert p.exists(), 'Actual academy capture is missing'
+          image = Image.open(p).convert('RGB')
+          image.thumbnail((640, 360))
+          out = io.BytesIO()
+          image.save(out, format='JPEG', quality=40)
+          encoded = base64.b64encode(out.getvalue()).decode()
+          if len(encoded) > 27000:
+              image.thumbnail((480, 270))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=32)
+              encoded = base64.b64encode(out.getvalue()).decode()
+          assert len(encoded) <= 27000
+          for i in range(0, len(encoded), 3000):
+              print(f'::notice title=demo-academy-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish world simulation capture for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64, hashlib, json, math
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-simulation.png'
+          assert p.exists(), 'Actual world simulation capture is missing'
+          original = Image.open(p).convert('RGB')
+          encoded = ''
+          for size in [(768, 432), (640, 360), (480, 270), (320, 180)]:
+              image = original.copy()
+              image.thumbnail(size)
+              for quality in [65, 45, 25, 15]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 54000:
+                      break
+              if len(encoded) <= 54000:
+                  break
+          assert len(encoded) <= 54000
+          (Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64').write_text(encoded)
+          meta = {'sha256': hashlib.sha256(out.getvalue()).hexdigest(), 'bytes': len(out.getvalue()), 'chunks': math.ceil(len(encoded) / 3000)}
+          print('::notice title=simulation-preview-meta::' + json.dumps(meta))
+          # GitHub retains at most ten notices per step: metadata plus nine chunks.
+          for i in range(0, min(27000, len(encoded)), 3000):
+              print(f'::notice title=demo-simulation-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish remaining simulation capture chunks
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path(os.environ['RUNNER_TEMP']) / 'world-preview.b64'
+          assert p.exists(), 'Simulation preview encoding did not complete'
+          encoded = p.read_text()
+          for i in range(27000, len(encoded), 3000):
+              print(f'::notice title=demo-simulation-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Publish overhead forest layout for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import base64, io, os
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-overview.png'
+          assert p.exists(), 'Actual Godot overhead capture is missing'
+          if p.exists():
+              image = Image.open(p).convert('RGB')
+              image.thumbnail((480, 480))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=38)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              if len(encoded) > 27000:
+                  image.thumbnail((360, 360))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=32)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 27000
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=demo-overview-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
+      - name: Upload logs and phone-import project
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot43-prototype-and-logs
+          path: |
+            ${{ runner.temp }}/game/KanoDash-Prototype/*.log
+            ${{ runner.temp }}/game/KanoDash-Prototype/refuge-3d.png
+            ${{ runner.temp }}/game/KanoDash-Prototype/demo-*.png
+            ${{ runner.temp }}/game/KanoDash-Prototype/internal-life-result.json
+            ${{ runner.temp }}/game/KanoDash-Prototype/manual-life-result.json
+            exports/KanoDash-Prototype.zip
+
+  blender43:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Blender Python module
+        run: python -m pip install bpy==4.3.0 numpy==1.26.4
+      - name: Generate and validate original prop kit
+        run: |
+          status=0
+          python -u -X faulthandler tools/blender/build_refuge_kit.py -- --out exports/blender > blender.log 2>&1 || status=$?
+          cat blender.log
+          if [[ "$status" -ne 0 ]]; then
+            python - <<'PYFAIL'
+          from pathlib import Path
+          lines = Path('blender.log').read_text(errors='replace').splitlines()
+          print('::error::' + ' | '.join(lines[-35:]).replace('%', '%25')[:12000])
+          PYFAIL
+            exit "$status"
+          fi
+          python - <<'PYBLEND'
+          from pathlib import Path
+          import json
+          root = Path('exports/blender')
+          report = json.loads((root / 'report.json').read_text())
+          assert len(report['assets']) == 5
+          assert (root / 'AshEcho_PropKit.blend').stat().st_size > 100
+          for name, entry in report['assets'].items():
+              print('::notice::Blender prop %s: %d triangles, %d bytes' % (name, entry['triangles'], entry['bytes']))
+          PYBLEND
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-refuge-prop-kit
+          if-no-files-found: error
+          path: exports/blender/

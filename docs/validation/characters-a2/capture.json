@@ -1,0 +1,16 @@
+{
+  "tested_commit": "9e9e0b5",
+  "run_id": 48246993649,
+  "job_id": 148107815424,
+  "original_window": [
+    1280,
+    720
+  ],
+  "preview_size": [
+    768,
+    432
+  ],
+  "sha256": "d24897b28032dbca873a1126980affe000b8b7467c371fcceb6a3ca3010a5e69",
+  "bytes": 37679,
+  "chunks": 17
+}

@@ -1,0 +1,112 @@
+{
+  "version": "structural-r1-r8-v1",
+  "vague_traits": [
+    "chaotic",
+    "unpredictable",
+    "mysterious",
+    "complex",
+    "random"
+  ],
+  "synonym_groups": [
+    [
+      "honest",
+      "truthful"
+    ],
+    [
+      "kind",
+      "kind-hearted",
+      "kindhearted"
+    ],
+    [
+      "brave",
+      "courageous"
+    ],
+    [
+      "generous",
+      "giving"
+    ],
+    [
+      "patient",
+      "long-suffering"
+    ],
+    [
+      "calm",
+      "composed"
+    ],
+    [
+      "impulsive",
+      "rash"
+    ],
+    [
+      "loyal",
+      "faithful"
+    ],
+    [
+      "deceitful",
+      "dishonest"
+    ],
+    [
+      "arrogant",
+      "haughty"
+    ],
+    [
+      "timid",
+      "shy"
+    ]
+  ],
+  "physical_traits": [
+    "strong",
+    "weak",
+    "tall",
+    "short",
+    "beautiful",
+    "handsome",
+    "ugly",
+    "scarred",
+    "blind",
+    "deaf",
+    "muscular",
+    "frail",
+    "athletic",
+    "healthy",
+    "sickly"
+  ],
+  "band_markers": {
+    "poverty": [
+      "poverty",
+      "poor",
+      "penniless"
+    ],
+    "common": [
+      "common",
+      "ordinary"
+    ],
+    "comfortable": [
+      "comfortable"
+    ],
+    "prosperous": [
+      "prosperous",
+      "wealthy",
+      "rich"
+    ],
+    "noble": [
+      "noble",
+      "nobility",
+      "aristocrat",
+      "duke",
+      "duchess",
+      "prince",
+      "princess"
+    ],
+    "sovereign": [
+      "sovereign",
+      "king",
+      "queen",
+      "emperor",
+      "empress",
+      "throne"
+    ]
+  },
+  "reconciliation_prefix": "Role reconciliation:",
+  "physical_reason_format": "band: reason (e.g. poverty: ordinary build; no extra stats)"
+}

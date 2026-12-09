@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "source_revision": "34b0f4c6734c3b1ef0ab01daa120372182468838",
+  "engine": "Godot 4.3 Compatibility, software OpenGL on Linux CI",
+  "run": "https://github.com/Abdulkadir447/Game/actions/runs/47963775900",
+  "result": "success",
+  "python_checks": 38,
+  "demo_engine_checks": 100,
+  "compiled_scripts": 39,
+  "broken_scripts": 0,
+  "retained_refuge_checks": 50,
+  "screenshots": [
+    "demo-village.jpg",
+    "demo-forest.jpg"
+  ],
+  "screenshot_source": "Actual 1280x720 viewport captures; resized JPEG copies recovered from CI annotations, not generated concept art.",
+  "artifact": {
+    "file": "AshEcho-TheFirstHunt-Demo.zip",
+    "bytes": 724872,
+    "sha256": "7022db405f7fb0e4c20098eba31fa56b8b7fb635b043a4831e774b6b5e71b594",
+    "type": "Godot source ZIP, not a standalone executable"
+  },
+  "limits": [
+    "No physical Windows PC playtest.",
+    "Original low-poly puppet joint animation, not skinned/mocap humans.",
+    "Numerical audio tests; no subjective listening/mix review.",
+    "Four authored encounters and nine residents, not an open-world town simulation."
+  ]
+}

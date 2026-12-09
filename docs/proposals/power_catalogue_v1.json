@@ -1,0 +1,614 @@
+{
+  "schema": 1,
+  "status": "DRAFT_CONTENT_NOT_APPROVED_NOT_RUNTIME",
+  "odds_approved": true,
+  "bucket_weights": {
+    "weak_t1": 60,
+    "strong_t1": 30,
+    "tier_2": 9,
+    "tier_3": 1
+  },
+  "content_approved": false,
+  "powers": [
+    {
+      "id": "warmth",
+      "name": "Palm warmth",
+      "bucket": "weak_t1",
+      "effect_proposal": "Warm one held tinder fragment; cannot ignite it.",
+      "persistent_limitation_proposal": "Non-living held material only; no damage or heat through containers.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "dew_bead",
+      "name": "Dew bead",
+      "bucket": "weak_t1",
+      "effect_proposal": "Condense a few drops into a held cup.",
+      "persistent_limitation_proposal": "Requires measurable local moisture; cannot draw water from bodies.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "steady_grip",
+      "name": "Steady grip",
+      "bucket": "weak_t1",
+      "effect_proposal": "Slightly steady one manual tool action.",
+      "persistent_limitation_proposal": "Work tools only; cannot improve attacks or replace manual aiming.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "hollow_tap",
+      "name": "Hollow tap",
+      "bucket": "weak_t1",
+      "effect_proposal": "Hint whether a touched thin surface is hollow.",
+      "persistent_limitation_proposal": "No contents, creatures, maps or hidden item identities revealed.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "fibre_align",
+      "name": "Fibre align",
+      "bucket": "weak_t1",
+      "effect_proposal": "Align one existing loose fibre for manual stitching.",
+      "persistent_limitation_proposal": "Cannot create fibre, bind bodies or complete a seam.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "seed_pulse",
+      "name": "Seed pulse",
+      "bucket": "weak_t1",
+      "effect_proposal": "Sense stress in one touched seedling.",
+      "persistent_limitation_proposal": "No recipe, cure or growth acceleration is supplied.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "trail_dot",
+      "name": "Trail dot",
+      "bucket": "weak_t1",
+      "effect_proposal": "Place one brief visible mark on a reachable surface.",
+      "persistent_limitation_proposal": "Only reached surfaces; no tracking creatures or souls.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "rattle_catch",
+      "name": "Rattle catch",
+      "bucket": "weak_t1",
+      "effect_proposal": "Reduce one accidental equipment rattle.",
+      "persistent_limitation_proposal": "Footsteps, speech, impacts and normal enemy detection remain.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "crack_hold",
+      "name": "Crack hold",
+      "bucket": "weak_t1",
+      "effect_proposal": "Hold one small inanimate crack closed while handled.",
+      "persistent_limitation_proposal": "No permanent repair, missing material, healing or combat shield.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "sample_glint",
+      "name": "Sample glint",
+      "bucket": "weak_t1",
+      "effect_proposal": "Briefly sharpen view of one lit held sample.",
+      "persistent_limitation_proposal": "Only visible detail; no automatic identification or discovery.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "wick_spark",
+      "name": "Wick spark",
+      "bucket": "strong_t1",
+      "effect_proposal": "Kindle a manually prepared dry wick.",
+      "persistent_limitation_proposal": "Requires wick, fuel and preparation; cannot target creatures.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "silt_settle",
+      "name": "Silt settle",
+      "bucket": "strong_t1",
+      "effect_proposal": "Help visible sediment settle in a small container.",
+      "persistent_limitation_proposal": "No sterilisation, poison removal or free water generation.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "ink_set",
+      "name": "Ink set",
+      "bucket": "strong_t1",
+      "effect_proposal": "Set freshly applied ink on one ordinary page.",
+      "persistent_limitation_proposal": "Cannot generate words, duplicate text or verify truth.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "knot_guide",
+      "name": "Knot guide",
+      "bucket": "strong_t1",
+      "effect_proposal": "Highlight the visible path of one examined rope knot.",
+      "persistent_limitation_proposal": "Does not untie it or reveal unseen ropes and traps.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "herb_wrap",
+      "name": "Herb wrap",
+      "bucket": "strong_t1",
+      "effect_proposal": "Reduce spoilage of one small wrapped herb portion briefly.",
+      "persistent_limitation_proposal": "Requires gathered material; cannot restore spoiled stock or create potency.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "balance_peg",
+      "name": "Balance peg",
+      "bucket": "strong_t1",
+      "effect_proposal": "Help balance one stationary light workpiece.",
+      "persistent_limitation_proposal": "No support for bodies, structures or moving combat equipment.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "cool_palm",
+      "name": "Cool palm",
+      "bucket": "strong_t1",
+      "effect_proposal": "Cool one held ordinary object a little.",
+      "persistent_limitation_proposal": "No freezing, living targets or thermal damage.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "chalk_edge",
+      "name": "Chalk edge",
+      "bucket": "strong_t1",
+      "effect_proposal": "Project a short visible straightedge for manual marking.",
+      "persistent_limitation_proposal": "Needs a touched surface and real chalk; no measuring unknown distances.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "grain_read",
+      "name": "Grain read",
+      "bucket": "strong_t1",
+      "effect_proposal": "Reveal visible grain direction in a prepared wood sample.",
+      "persistent_limitation_proposal": "No hidden flaws, recipes or automatic crafting success.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "split_delay",
+      "name": "Split delay",
+      "bucket": "strong_t1",
+      "effect_proposal": "Slow one noticed split in an inanimate workpiece briefly.",
+      "persistent_limitation_proposal": "Requires continuous touch; cannot reverse damage or stop attacks.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "hearth_ring",
+      "name": "Hearth ring",
+      "bucket": "tier_2",
+      "effect_proposal": "Maintain a small controlled work flame.",
+      "persistent_limitation_proposal": "Requires fuel and supervision; cannot target living bodies.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "dew_channel",
+      "name": "Dew channel",
+      "bucket": "tier_2",
+      "effect_proposal": "Guide existing surface water into a short prepared channel.",
+      "persistent_limitation_proposal": "Finite local supply; cannot create water or move it through solids.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "scaffold_brace",
+      "name": "Scaffold brace",
+      "bucket": "tier_2",
+      "effect_proposal": "Stabilise one small stationary work assembly during repairs.",
+      "persistent_limitation_proposal": "Requires contact; cannot be a moving shield or replace missing supports.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "cavity_survey",
+      "name": "Cavity survey",
+      "bucket": "tier_2",
+      "effect_proposal": "Map a bounded cavity by a slow contact survey.",
+      "persistent_limitation_proposal": "No occupants or contents identified; sound-permeable material only.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "loom_assist",
+      "name": "Loom assist",
+      "bucket": "tier_2",
+      "effect_proposal": "Hold several prepared strands during manual weaving.",
+      "persistent_limitation_proposal": "Requires a loom, fibres and manual work; no finished cloth from activation alone.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "bed_ward",
+      "name": "Bed ward",
+      "bucket": "tier_2",
+      "effect_proposal": "Support one prepared planted bed through a brief dry interval.",
+      "persistent_limitation_proposal": "Needs viable plants, soil and real stored water; no instant harvest.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "route_link",
+      "name": "Route link",
+      "bucket": "tier_2",
+      "effect_proposal": "Keep a limited chain of manually placed trail marks visible.",
+      "persistent_limitation_proposal": "Only visited marked locations; no unknown pathfinding or soul tracking.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "quiet_canopy",
+      "name": "Quiet canopy",
+      "bucket": "tier_2",
+      "effect_proposal": "Dampen stationary ordinary workshop noise in a small area.",
+      "persistent_limitation_proposal": "Speech, combat impacts and external detection are not suppressed.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "repair_lattice",
+      "name": "Repair lattice",
+      "bucket": "tier_2",
+      "effect_proposal": "Align a broken ordinary tool during a material-consuming repair.",
+      "persistent_limitation_proposal": "Needs existing parts, filler and manual work; cannot restore absent parts.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "compare_lens",
+      "name": "Compare lens",
+      "bucket": "tier_2",
+      "effect_proposal": "Assist visual comparison of two prepared material samples.",
+      "persistent_limitation_proposal": "Requires light and samples; does not unlock research or hidden properties.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "forge_sigil",
+      "name": "Forge sigil",
+      "bucket": "tier_3",
+      "effect_proposal": "Maintain a bounded high-heat work zone for a team forge session.",
+      "persistent_limitation_proposal": "Consumes fuel and requires attendance; no living targets or unattended operation.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "cistern_weave",
+      "name": "Cistern weave",
+      "bucket": "tier_3",
+      "effect_proposal": "Coordinate measured water transfer among prepared connected containers.",
+      "persistent_limitation_proposal": "Conserves total water; requires real pipes/channels and visited vessels.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "load_share",
+      "name": "Load share",
+      "bucket": "tier_3",
+      "effect_proposal": "Reduce effective weight of a bounded batch of construction materials during team handling.",
+      "persistent_limitation_proposal": "Inanimate marked loads only; no flight, infinite storage or living targets.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "resonance_atlas",
+      "name": "Resonance atlas",
+      "bucket": "tier_3",
+      "effect_proposal": "Combine repeated surveys into a bounded connected-cavity map.",
+      "persistent_limitation_proposal": "Requires separately visited anchors; no remote occupants, contents or soul data.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "tool_choir",
+      "name": "Tool choir",
+      "bucket": "tier_3",
+      "effect_proposal": "Guide up to three owned ordinary tools through a known prepared work procedure.",
+      "persistent_limitation_proposal": "No unknown recipe, free materials or autonomous research; owner must supervise.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "grove_pact",
+      "name": "Grove pact",
+      "bucket": "tier_3",
+      "effect_proposal": "Support recovery of a small cultivated plot over elapsed work/growth time.",
+      "persistent_limitation_proposal": "Must supply water and nutrients; no instant maturity or wild ecosystem conversion.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "anchor_step",
+      "name": "Anchor step",
+      "bucket": "tier_3",
+      "effect_proposal": "Move between two previously prepared, visited short-range anchors.",
+      "persistent_limitation_proposal": "Consumes charged anchors; both endpoints must pass authored safe-placement/collision checks.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "day_vault",
+      "name": "Day vault",
+      "bucket": "tier_3",
+      "effect_proposal": "Preserve a bounded sealed batch of gathered consumables for longer.",
+      "persistent_limitation_proposal": "Does not restore spoiled material, multiply food or preserve living creatures.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "work_echo",
+      "name": "Work echo",
+      "bucket": "tier_3",
+      "effect_proposal": "Repeat a short previously performed safe manual assembly motion on a prepared duplicate.",
+      "persistent_limitation_proposal": "Requires same real tools/materials; no combat playback, discovery or creation of missing inputs.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    },
+    {
+      "id": "joint_pattern",
+      "name": "Joint pattern",
+      "bucket": "tier_3",
+      "effect_proposal": "Hold a known multi-part mechanism in a verified alignment while a team assembles it.",
+      "persistent_limitation_proposal": "Requires studied blueprint, real parts and team work; no automatic new design or permanent support.",
+      "setting_fit_proposal": [
+        "forest",
+        "academy",
+        "low_tech_magic"
+      ],
+      "built": false,
+      "tested": false,
+      "eligible": false
+    }
+  ]
+}

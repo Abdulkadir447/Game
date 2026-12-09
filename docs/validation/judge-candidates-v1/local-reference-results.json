@@ -1,0 +1,17 @@
+{
+  "model": "particle-ai/particle-1:free",
+  "status": "local_reference_validation_only",
+  "hosted_calls": 0,
+  "planned_calls": 200,
+  "temperature": 0,
+  "seed": 447,
+  "case_manifest_hash": "4e14653640b8f13ab62acb65ea574fbcc1c4251c3ce2605e72b3c727c75e0472",
+  "p95_seconds": null,
+  "json_parse_rate": null,
+  "schema_and_ground_truth_rate": null,
+  "accepted": false,
+  "required_fallback_models": 3,
+  "approved_fallback_models": 0,
+  "local_reference_cases": 200,
+  "local_reference_valid": 200
+}

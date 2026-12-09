@@ -1,0 +1,11 @@
+{
+  "runtime_revision": "5de90e1e72870de78818f7cc158e85ef9f5acf21",
+  "package": "exports/KanoDash-Prototype.zip",
+  "bytes": 10556436,
+  "entries": 192,
+  "sha256": "3b2d50574f8442f636d1ca1d702f610212525e24f44f6416fec1994c989aa7e7",
+  "type": "Godot 4.3 source, not EXE/APK",
+  "launch_certified": false,
+  "launch_pool_minimum": 40,
+  "playtest_admission_minimum": 8
+}

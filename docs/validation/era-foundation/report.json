@@ -1,0 +1,41 @@
+{
+  "tested_revision": "8a5c38c7691836edca7cb2c9fb69f357b38620ab",
+  "run_url": "https://github.com/Abdulkadir447/Game/actions/runs/48154427688",
+  "result": "success",
+  "tests": {
+    "era_foundation": 73,
+    "python": 69,
+    "compiled_gdscripts": 46,
+    "broken_gdscripts": 0,
+    "village_demo": 113,
+    "forest_layout": 31,
+    "life_run": 56,
+    "courtyard": 30,
+    "refuge_3d": 50,
+    "desktop_controls": 16,
+    "prototype_loop": 51,
+    "combat_room": 37,
+    "pixel_effect_failures": 0
+  },
+  "confirmed_clarifications": {
+    "ordinary_coins_exist": true,
+    "rebirth_uses_current_world_era": true,
+    "judge_provider": "openrouter",
+    "judge_perspective": "external_observer_not_camera",
+    "values_supplier": "user"
+  },
+  "implementation": "Opt-in domain and response-validation foundation only; legacy village/save behavior preserved.",
+  "network_calls_made": false,
+  "live_judge_implemented": false,
+  "production_rulebook_configured": false,
+  "test_rule_values_are_game_defaults": false,
+  "legacy_saves_migrated": false,
+  "known_limits": [
+    "User must supply prices, rubric/trait rules and era order/triggers.",
+    "No live OpenRouter, NPC inference/LoRAs, creation UI or cheat library.",
+    "No automatic gameplay event hooks or persistent world simulation yet.",
+    "Full snapshot persistence, not production infinite database or anti-cheat.",
+    "Future witness-scoped NPC memory must not receive private cross-body lifecycle links.",
+    "Software-rendered regression captures are not target-PC performance validation."
+  ]
+}

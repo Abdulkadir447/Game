@@ -1,0 +1,19 @@
+{
+  "commands": [
+    "curl -I https://files.pythonhosted.org",
+    "curl -s \"https://pypi.org/search/?q=gguf\""
+  ],
+  "file_host": {
+    "curl_exit": 0,
+    "status": "HTTP/2 404 at host root; host answered"
+  },
+  "search": {
+    "curl_exit": 0,
+    "response": "Client Challenge HTML, not search results",
+    "discovered_weight_packages": []
+  },
+  "conclusion": "No usable GGUF acquisition lead. No bypass/guessed packages/extra acquisition. Transport closed for the rest of this cycle.",
+  "model_calls": 0,
+  "hosted_calls": 0,
+  "human_sessions": 0
+}

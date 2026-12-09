@@ -1,0 +1,31 @@
+# Godot 4
+.godot/
+*.translation
+*.import
+# Godot 3 fallback
+.godot/imported/
+# Export builds
+build/
+dist/
+exports/
+*.apk
+*.exe
+*.x86_64
+*.pck
+*.zip
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+# Python (tools)
+__pycache__/
+.venv/
+
+# Local validation output
+checker.log
+run.log
+
+# Agent-side dependencies and downloads (recreated from locks)
+node_modules/
+.cache/

@@ -1,0 +1,72 @@
+[
+  {
+    "path": "reference_assets/humans/mpfb/base.obj",
+    "source": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/3dobjs/base.obj",
+    "commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "bytes": 1749303,
+    "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/mpfb/LICENSE.ASSETS.md",
+    "source": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/LICENSE.ASSETS.md",
+    "commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "git_blob": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+    "bytes": 6962,
+    "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/mpfb/LICENSE.CODE.md",
+    "source": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/LICENSE.CODE.md",
+    "commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "git_blob": "85c7c6967647e2e085d7fb803c38695d049bc3e2",
+    "bytes": 34940,
+    "sha256": "26c03bc049c15fc5b9e52d791a06f1a6bc32f89edc8f8c701ab0aadf66e85b82",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/mpfb/LICENSE.md",
+    "source": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/LICENSE.md",
+    "commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "git_blob": "88cf832acc18dd64fd27ff2efb84625718bf2201",
+    "bytes": 3188,
+    "sha256": "5cefb60680cb9efd4550a2e65d719021cfbec9dad3658481d11d48ae863ce04d",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/blender-studio-derived/body-female.glb",
+    "source": "https://github.com/doodersrage/castcut/blob/f6b89a513ee1280d15d5927e2e8b18d85ed5c51f/public/pose-3d/body-female.glb",
+    "commit": "f6b89a513ee1280d15d5927e2e8b18d85ed5c51f",
+    "git_blob": "b97b4a39599a4942bbe20b401d163858e22a2225",
+    "bytes": 899504,
+    "sha256": "b15a91e5f89c40bb494212513843e1e07acb0bb11c633e78447b367155053956",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/blender-studio-derived/body-male.glb",
+    "source": "https://github.com/doodersrage/castcut/blob/f6b89a513ee1280d15d5927e2e8b18d85ed5c51f/public/pose-3d/body-male.glb",
+    "commit": "f6b89a513ee1280d15d5927e2e8b18d85ed5c51f",
+    "git_blob": "38e634b4a8622d7ca1c7c7e8f6888775dc89bdf8",
+    "bytes": 899716,
+    "sha256": "393470e1997b720a0ede18e71091c167c50bd1dfa692b566c67b7618580f1c88",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  },
+  {
+    "path": "reference_assets/humans/blender-studio-derived/LICENSE.md",
+    "source": "https://github.com/doodersrage/castcut/blob/f6b89a513ee1280d15d5927e2e8b18d85ed5c51f/public/pose-3d/LICENSE.md",
+    "commit": "f6b89a513ee1280d15d5927e2e8b18d85ed5c51f",
+    "git_blob": "b9b8de66058df4d176a367914758852ed24249fe",
+    "bytes": 1250,
+    "sha256": "900c5882e18288308779706f9a60c16cd29c434d2008b302c661f0a3f37140b4",
+    "retrieved_date": "2026-12-03",
+    "runtime_use": false
+  }
+]

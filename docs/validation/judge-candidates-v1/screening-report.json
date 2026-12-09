@@ -1,0 +1,70 @@
+{
+  "report_date": "2026-12-03",
+  "status": "SCREENING_AND_LOCAL_VALIDATION_ONLY",
+  "local_unit_tests": {
+    "passed": 25,
+    "failed": 0
+  },
+  "synthetic_reference_cases": {
+    "validated": 200,
+    "total": 200,
+    "model_generated": false
+  },
+  "total_hosted_inference_calls": 0,
+  "accepted_models": [],
+  "primary_and_three_fallbacks_ready": false,
+  "candidates": [
+    {
+      "id": "particle-ai/particle-1:free",
+      "observed_catalogue_slug": "particle-ai/particle-1-20261027",
+      "context_length": 1048576,
+      "listed_prompt_price": "0",
+      "listed_completion_price": "0",
+      "listed_parameters": [
+        "structured_outputs",
+        "response_format",
+        "seed",
+        "temperature"
+      ],
+      "provider": "Particle AI",
+      "privacy_screen": "Provider table lists zero retention and no training; actual route/account/terms still require verification",
+      "disposition": "provisional_not_accepted",
+      "hosted_samples": 0,
+      "p95_seconds": null,
+      "json_parse_rate": null
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "observed_catalogue_slug": "nvidia/nemotron-3.5-super-vl-20261015",
+      "context_length": 1000000,
+      "listed_prompt_price": "0",
+      "listed_completion_price": "0",
+      "listed_parameters": [
+        "structured_outputs",
+        "response_format",
+        "seed",
+        "temperature"
+      ],
+      "provider": "Nvidia",
+      "privacy_screen": "Free endpoint says use logged for product/service improvement; no verified opt-out found",
+      "disposition": "rejected_under_present_privacy_evidence",
+      "hosted_samples": 0,
+      "p95_seconds": null,
+      "json_parse_rate": null
+    }
+  ],
+  "blocking_hosted_test_setup": [
+    "Verified HTTPS server proxy",
+    "Privately provisioned provider secret and short-lived benchmark session",
+    "Verified cost/privacy/parameter/deployment preflight",
+    "Execution environment permitting proxy/OpenRouter access"
+  ],
+  "sources": [
+    "https://openrouter.ai/api/v1/models?supported_parameters=structured_outputs,seed,temperature&max_price=0",
+    "https://openrouter.ai/api/v1/models/particle-ai/particle-1:free/endpoints",
+    "https://openrouter.ai/api/v1/models/nvidia/nemotron-3.5-super-vl:free/endpoints",
+    "https://openrouter.ai/docs/guides/privacy/provider-logging",
+    "https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free"
+  ],
+  "date_caveat": "Returned catalogue/pages include entries/activity later than session date; later-dated entries and activity metrics excluded. This is not a certified historical snapshot."
+}

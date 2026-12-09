@@ -1,0 +1,5 @@
+Could not read certificate from <stdin>
+80FB25BCA97F0000:error:1608010C:STORE routines:ossl_store_handle_load_result:unsupported:../crypto/store/store_result.c:149:
+Unable to load certificate
+
+exit_code=1

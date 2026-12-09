@@ -1,0 +1,79 @@
+[
+  {
+    "path": "reference_assets/humans/blender-studio-derived/body-female.glb",
+    "primitive_modes": [
+      4,
+      4
+    ],
+    "position_accessor_vertex_sum": 15913,
+    "skin_joint_counts": [
+      19
+    ],
+    "animation_count": 0,
+    "morph_target_counts": [
+      0,
+      0
+    ],
+    "runtime_ready": false,
+    "not_verified": [
+      "A_pose",
+      "UV_nonoverlap",
+      "scale_normalization",
+      "PG_costuming",
+      "animation_retargeting"
+    ],
+    "fails": [
+      "quad_dominant_editable_topology",
+      "minimum_four_face_blends",
+      "chr_band_id_variant_naming"
+    ]
+  },
+  {
+    "path": "reference_assets/humans/blender-studio-derived/body-male.glb",
+    "primitive_modes": [
+      4,
+      4
+    ],
+    "position_accessor_vertex_sum": 15913,
+    "skin_joint_counts": [
+      19
+    ],
+    "animation_count": 0,
+    "morph_target_counts": [
+      0,
+      0
+    ],
+    "runtime_ready": false,
+    "not_verified": [
+      "A_pose",
+      "UV_nonoverlap",
+      "scale_normalization",
+      "PG_costuming",
+      "animation_retargeting"
+    ],
+    "fails": [
+      "quad_dominant_editable_topology",
+      "minimum_four_face_blends",
+      "chr_band_id_variant_naming"
+    ]
+  },
+  {
+    "path": "reference_assets/humans/mpfb/base.obj",
+    "vertices": 19158,
+    "faces": 18486,
+    "quad_faces": 18486,
+    "uv_entries": 21334,
+    "runtime_ready": false,
+    "not_verified": [
+      "A_pose",
+      "UV_nonoverlap",
+      "scale_normalization",
+      "PG_costuming"
+    ],
+    "fails": [
+      "rigging",
+      "minimum_four_face_blends",
+      "chr_band_id_variant_naming"
+    ]
+  }
+]

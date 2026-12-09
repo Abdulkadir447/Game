@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "section": "A",
+  "received_sections": [
+    "A",
+    "B"
+  ],
+  "decisions": {
+    "role_selection": "every_new_body_including_same_era",
+    "camera": "first_person_only",
+    "rating": "PG",
+    "ordinary_gameplay": "local",
+    "death_judge": "qualified_hosted_production_demo_local_after_cutoff",
+    "full_loop_requires_internet": true,
+    "human_visuals": "temporary_stylised_models_assistant_acquired_cc0_reference_bases_not_runtime_replacements",
+    "initial_authored_character_target": 500,
+    "automatic_victory_by_role": false,
+    "academy_attendance": "optional",
+    "fixed_final_ending": false,
+    "demo_local_cutoff": "2026-12-23",
+    "internet_scope": "production hosted qualification; demo-local exception after cutoff"
+  },
+  "unconfigured": {
+    "npc_inference_budget": null,
+    "judge_model_id": null
+  },
+  "items": {
+    "A1": {
+      "status": "partial",
+      "implemented": "Optional contract, free exploration and live local worker/resource/research simulation within the bounded map.",
+      "remaining": "Full open world, autonomous hero/villain/world simulation and wider player-driven outcomes."
+    },
+    "A2": {
+      "status": "implemented_prototype",
+      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval. New draft saves enforce eight selected traits and2048characters; legacy broader drafts restore for editing without truncation. Native deterministic R1–R8 diagnostics, hashed rules-only/default-applied records and free pre-first-death reopening are integrated; no semantic approval.",
+      "remaining": "Actual tokenizer/semantic reviewer and final Judge lifetime settlement integration."
+    },
+    "A3": {
+      "status": "partial",
+      "implemented": "Native Godot v1 weighted extra draw on role selection; visible pending HUD/receipt/reincarnation text; seeded/versioned receipts, FIFO resolution, retirement and same-era duplicate suppression; atomic checkpoint replay. Empty real pool grants nothing.",
+      "remaining": "Implement and test40 actual eligible powers, activation/upgrade effects and full final economy integration. Pending/draw UI and game checkpoint wiring now exist."
+    },
+    "A4": {
+      "status": "partial",
+      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points. Native v1 rulebook/trait/body/carry quote validation now runs in Godot; creator displays live conditional costs without spending legacy Faith/coins. Native quote-only atomic creation commit now persists with single-write adoption, stale rejection and idempotent replay.",
+      "remaining": "Final Judge lifetime funding/settlement and wider paid upgrade effects; legacy coins do not fund the creation bank."
+    },
+    "A5": {
+      "status": "implemented",
+      "implemented": "First-person gameplay; no gameplay third-person camera.",
+      "remaining": "Retain this constraint in future features. Overhead developer captures are not a player camera."
+    },
+    "A6": {
+      "status": "content_constraint",
+      "implemented": "PG rule and protected civilian/child combat targets retained.",
+      "remaining": "Review all future assets, dialogue, powers and model outputs; schema validation alone is not a content guarantee."
+    },
+    "A7": {
+      "status": "partial",
+      "implemented": "Manual movement, aim, sword, finite Echo and resource-consuming workshop experiments; academy enrollment gives no automatic research, skills or Faith. Optional manual blade lesson now requires real sword contacts, recovery and movement withdrawal/return, with per-body saved progress and no automatic reward.",
+      "remaining": "Directional technique depth, full spell building/combat, pills and advanced crafting; bounded material/procedure experiments now work at the workshop."
+    },
+    "A8": {
+      "status": "implemented_prototype",
+      "implemented": "Fresh bodies start on a reserved academy courtyard; stay, leave immediately or withdraw. Enrollment does not leash exploration. Existing old checkpoints remain compatible. An optional instructed blade lesson now runs through real gameplay and persists progress; enrollment is not required.",
+      "remaining": "Real academy architecture/interiors, curriculum and research activities."
+    },
+    "A9": {
+      "status": "partial_reference_assets_acquired",
+      "implemented": "Stylised placeholders retained; pinned/checksummed CC0 MPFB core quad base and two Blender Studio-derived mannequins fetched with separate asset/code notices; no runtime replacements.",
+      "remaining": "Primary Blender editable bundle, PG costume/variants, face blends, fitting/rigging/animation/UV/scale validation, realistic behaviour/presentation and old runtime asset rights."
+    },
+    "A10": {
+      "status": "amended_partial",
+      "implemented": "Local prototype; frozen Python Judge boundary and compiled CPU llama.cpp. Prescribed HF, Ollama, ModelScope acquisition failed and stopped, exact failures retained. No real inference or hosted calls.",
+      "remaining": "One real ~1B Q4_K_M transport request, Godot bridge/process packaging, verified hosted session and provider/privacy qualification, proxy auth/rate limiter/retries and isolated demo save authority."
+    },
+    "A11": {
+      "status": "partial",
+      "implemented": "500 persistent named content profiles: nine original authored identities plus 491 generated drafts; all 1,000 numbered traits referenced, searchable directory, checkpoint memory and explicit-budget nearby reused bodies.",
+      "remaining": "Review/generated content refinement, unique realistic humans/voices, deeper schedules/world distribution and actual NPC inference. These are 500 profiles, not 500 finished autonomous characters."
+    },
+    "A12": {
+      "status": "implemented_prototype",
+      "implemented": "Contract completion is a paid job, not a final ending; continuing the same life/world remains available.",
+      "remaining": "Full emergent long-term outcomes and integration of the endless approved life loop."
+    }
+  },
+  "rules_authority": "assets/rules/rulebook_v1.json",
+  "additional_design_sources": [
+    "approved_rulebook_v1_memos",
+    "user_1000_trait_catalogue",
+    "character_authoring_and_world_simulation_followups"
+  ],
+  "status_matrix": "docs/IMPLEMENTATION_STATUS.md",
+  "runtime_v1": {
+    "native_rulebook_quotes": true,
+    "seeded_extra_draw_on_role_selection": true,
+    "visible_nonblocking_pending_grants": true,
+    "luck_journal_checkpoint_replay": true,
+    "manual_blade_lesson": true,
+    "actual_eligible_power_count": 8,
+    "production_judge_settlement": false,
+    "structural_review_only": true,
+    "atomic_creation_baskets": true,
+    "player_scoped_pending": true,
+    "launch_pool_minimum": 40,
+    "playtest_admission_minimum": 8
+  }
+}

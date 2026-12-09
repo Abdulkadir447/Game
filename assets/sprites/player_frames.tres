@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/player_idle.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_run.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_jump.png" id="3"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("1")
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="run_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="run_1"]
+atlas = ExtResource("2")
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="run_2"]
+atlas = ExtResource("2")
+region = Rect2(64, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="run_3"]
+atlas = ExtResource("2")
+region = Rect2(96, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="jump_0"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 32, 48)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("idle_0")}, {"duration": 1.0, "texture": SubResource("idle_1")}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("run_0")}, {"duration": 1.0, "texture": SubResource("run_1")}, {"duration": 1.0, "texture": SubResource("run_2")}, {"duration": 1.0, "texture": SubResource("run_3")}],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("jump_0")}],
+"loop": false,
+"name": &"jump",
+"speed": 1.0
+}]

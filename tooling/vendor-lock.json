@@ -1,0 +1,1276 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-03",
+  "note": "Third-party reference material, not host instructions. Pinned source subsets; not automatically enabled in gameplay. Runtime packages are separately pinned in tooling/agent/package-lock.json.",
+  "files": [
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "LICENSE",
+      "git_blob_sha": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+      "destination": "tooling/vendor/gdas/LICENSE",
+      "size": 7652,
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/SKILL.md",
+      "git_blob_sha": "9a9a2208e19b12da96f052d4e6d656d4d226d336",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/SKILL.md",
+      "size": 5009,
+      "sha256": "a36970be522a1c5a04c5485b52ca59f179f2ec09c1d17f8f83af3b909c529ffb"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/fixtures/source/player.py",
+      "git_blob_sha": "0f6341ae5f7eab9188e7c435c41283ba6225dd0b",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/fixtures/source/player.py",
+      "size": 146,
+      "sha256": "f03b0311f8fd0375c9235d40cc071ac7b04834062b013c0a002c93fd41964f54"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/fixtures/web/config.json",
+      "git_blob_sha": "e8bda5425b022a465352f7f266b27f0922808a4d",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/fixtures/web/config.json",
+      "size": 59,
+      "sha256": "4c60b994dfd427c93d5c0d879c7500bb8bd6b20cdd35c1f35de4ac635b3be6df"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/fixtures/web/index.html",
+      "git_blob_sha": "1f3686d34987afb79cd2cbf4acdf87658342f81c",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/fixtures/web/index.html",
+      "size": 175,
+      "sha256": "1d8e00b6c458e6e21c820de0d5064c71726d310109f9165bee861c0ccd18ddc5"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/references/ledger.md",
+      "git_blob_sha": "0d73216e469229868ad3f786e2bc967c6a7315f2",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/references/ledger.md",
+      "size": 1799,
+      "sha256": "2977741a6e30919947631ff84734a98b6997ddc983dbee4a32349ac69b42b9a9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/gdas-reader/scripts/read_artifact.py",
+      "git_blob_sha": "6ec724403b0ed5ed2ee6f8bf1c049bc0040cfcde",
+      "destination": "tooling/vendor/gdas/skills/gdas-reader/scripts/read_artifact.py",
+      "size": 26693,
+      "sha256": "1b129861b933d90c4ffa39a949f3d311b6106586789b45984bbf1cfae8ac9cbd"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/SKILL.md",
+      "git_blob_sha": "d8995152ea43a26549b2179b85f40f0e3797610c",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/SKILL.md",
+      "size": 23627,
+      "sha256": "52c4b0a777c48659ff042cba46446011864a4850b985a18411df8de3294c2671"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/references/environment-and-fog.md",
+      "git_blob_sha": "df5470c91e2f4e072a4e2e910cba2098bf6a6bcb",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/references/environment-and-fog.md",
+      "size": 852,
+      "sha256": "d024cb95c4f983a6ea5ced8160577ff7a4fa340f9b9617d4cecd2a915d9d2154"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/references/gi-and-bake-recipes.md",
+      "git_blob_sha": "34bd3a7b4ee6181b88005751c16921300e3fc788",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/references/gi-and-bake-recipes.md",
+      "size": 2079,
+      "sha256": "e217b43cf2711770f9a2c335b09893adb848658fbbbb5981f69d875cba029c41"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/references/migration-notes.md",
+      "git_blob_sha": "57444ce64d2bb2925d0b0ab7b2dbbf74c0a19c02",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/references/migration-notes.md",
+      "size": 4162,
+      "sha256": "ed9c753d7369ce206254ec0522f82a357bec7bbb25627a02aa848c70ad97599f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/day_night_cycle.gd",
+      "git_blob_sha": "7bbe5f886cfe7d075faf66b099cea86870c8495e",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/day_night_cycle.gd",
+      "size": 4249,
+      "sha256": "f7a2e3d7678e0a1730b8fb6380c18e6c852d46cf5ab346a3708dd560516d6d16"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/environment_blender.gd",
+      "git_blob_sha": "2c5148c1dd026cbbade59cfd5e123fab128904d3",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/environment_blender.gd",
+      "size": 1998,
+      "sha256": "39ada82654324fbbe7b708056eb0473239d631267478a14432576d394de12670"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/fake_gi_bounce.gd",
+      "git_blob_sha": "ce2df17424ab940a3f0428154391209fa9b8f45f",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/fake_gi_bounce.gd",
+      "size": 1762,
+      "sha256": "f482744188058d6f827e7257051002267d0c742bbb71a6f36f133d52c536acb2"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/light_lod_optimizer.gd",
+      "git_blob_sha": "8e3989c7f0551b97753747ffa15c4d3531325505",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/light_lod_optimizer.gd",
+      "size": 1750,
+      "sha256": "9eb594f8656ec52c34bc830c180cf14503c81518725904b754b41e6fb76f9686"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/light_probe_manager.gd",
+      "git_blob_sha": "825894371752af74813922712cc7df3e8414e79a",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/light_probe_manager.gd",
+      "size": 2025,
+      "sha256": "1d5da84d40601e3063befb6d98603d974c8a47dc98385d6ff78eb8fb4a4b5bf6"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/light_volume_trigger.gd",
+      "git_blob_sha": "18b04c8141a1c1ad515aefe2720e1415073ba4b1",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/light_volume_trigger.gd",
+      "size": 1066,
+      "sha256": "5cbab145424a0205acd77e6399d73978ca449e21b47107338e82d5a2da37d6f3"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/lighting_manager.gd",
+      "git_blob_sha": "ea0076989969662f9181af5bd8e1e036e787282a",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/lighting_manager.gd",
+      "size": 2207,
+      "sha256": "c125905a169899bd7b3c85e52b58b176ba6f2b53372da321ce76a426ca503f8e"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/lighting_quality_manager.gd",
+      "git_blob_sha": "5dec5a6035a0b1d608ce449d93656754abd90637",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/lighting_quality_manager.gd",
+      "size": 1042,
+      "sha256": "7e7af6d47797d3562b3284645f3e5b5f80254f2e0e64b074c8213e2f0b08dffe"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/lightmap_bake_helper.gd",
+      "git_blob_sha": "3d2f383c5ea0b6bca40d56067d326cfe2b8e4a2d",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/lightmap_bake_helper.gd",
+      "size": 1650,
+      "sha256": "2b9adaef94bc86abdd6491c33221737fa2b06d0912278fd3ec1cf56f4849f20b"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/reflection_probe_manager.gd",
+      "git_blob_sha": "186323fe58bc038818f3ae9b2f151501237bff06",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/reflection_probe_manager.gd",
+      "size": 1600,
+      "sha256": "ac2ce4b4a15f904afb462240fceb525227227f2cfc1add5eac18c28e6e2d7f8f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/sdfgi_probe_manager.gd",
+      "git_blob_sha": "6917cbbf9c4a3bb435fe00e59f72f2b3357877e0",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/sdfgi_probe_manager.gd",
+      "size": 1783,
+      "sha256": "7b9de48a7717ae7002c1682907b17c350e90a1e52b39881f0fc955a37ce567fd"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/shadow_bias_tuner.gd",
+      "git_blob_sha": "6f70ce154572860d1c38a40081688951b1345398",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/shadow_bias_tuner.gd",
+      "size": 1649,
+      "sha256": "7516d4935297f803eb1d69c4795e81d25982f1fd8af36bdb10e7eec3b4cd7ad9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/shadow_cascade_tuner.gd",
+      "git_blob_sha": "d55379d2fdc2d1c3b4f528b4e10d05bc0d155ac2",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/shadow_cascade_tuner.gd",
+      "size": 1765,
+      "sha256": "c23ba8769249f6ac2fdce6fe3786efea4e61d50350b0adcae7df38b88c62534f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/spotlight_projector_setup.gd",
+      "git_blob_sha": "47dacdee0c4d2a208d3de8c1acf6f0433426f18c",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/spotlight_projector_setup.gd",
+      "size": 1459,
+      "sha256": "4cdc9b73c4ba353a6bdbaa9b0d96eeeb28400c0ecbb473eb8af3a62167e1822f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/volumetric_fog_zones.gd",
+      "git_blob_sha": "4dc20029e404ad7678442ba826fcae5e0c0b24d1",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/volumetric_fog_zones.gd",
+      "size": 1564,
+      "sha256": "3744b666576b8cf3dacbdff5fe0976bbb287da6fe1002de024accbb81a4ce51d"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-lighting/scripts/volumetric_fx.gd",
+      "git_blob_sha": "b7280de872736293383399b6641d3958123050f8",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-lighting/scripts/volumetric_fx.gd",
+      "size": 2003,
+      "sha256": "3ae3ea40a6705931385ddf8803d14a0f14445056b8bc11928e6cdcfa6b4acce0"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/SKILL.md",
+      "git_blob_sha": "e711b93f168ead074d6b14d9a578bcd637b3ea39",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/SKILL.md",
+      "size": 22257,
+      "sha256": "b15a74f1ec3277ea811589e2d21ffab2d0c37099a1c17dd9ede721ca625f2c7b"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/references/migration-notes.md",
+      "git_blob_sha": "de393be8b8c496e98058c2f23067fce178f8546b",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/references/migration-notes.md",
+      "size": 3990,
+      "sha256": "04547a5d957a1d2359f9ff99b9a6a815d0339dbf2fefd15c7c7d47ae457671aa"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/references/pbr-workflows.md",
+      "git_blob_sha": "575b7f9c85445a2fce18017f17f215f56914d205",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/references/pbr-workflows.md",
+      "size": 1489,
+      "sha256": "8f00f07e0a69eb097ccd13411db6b5c5dd952f96a7a5651ce17647df5553438f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/decal_placer_expert.gd",
+      "git_blob_sha": "2ff41dcac0cff3a61cca9324e0d7f45d42445c31",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/decal_placer_expert.gd",
+      "size": 1647,
+      "sha256": "40d593794b8eedfac064eb2f317823211b1edd67f5be7d510a4ed102ae066c82"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/depth_precision_fix.gd",
+      "git_blob_sha": "dbeada8aae4d56547aae093baa85097579e14e7b",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/depth_precision_fix.gd",
+      "size": 1490,
+      "sha256": "8ad6d16c6328cf3240dc450b3f1ed44c4ccd7bc7d7e6dee5b84ef95b8fe9d5d9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/instance_uniform_batching.gdshader",
+      "git_blob_sha": "8cd7d999fc05d0b5e789e8be16a0aa75c417eb1c",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/instance_uniform_batching.gdshader",
+      "size": 1747,
+      "sha256": "f7ec3cc3082ab89a1f8bca8d04f919ea4a362efeee231a0f90eaad22715c46a0"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/material_batcher.gd",
+      "git_blob_sha": "2cbfb646f4f0f4c21376afa6b5b56683aeaef666",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/material_batcher.gd",
+      "size": 2471,
+      "sha256": "392548c0cc82c4da8a8995938d370a0a25fad4b523721685311749f4ca69f840"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/material_fx.gd",
+      "git_blob_sha": "c37a595ad34ac2c8b5a400bba6452fe28dd73dbe",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/material_fx.gd",
+      "size": 3065,
+      "sha256": "26a097e5b2c69ad12c76c7ae257eb28680bbfbb79a5cbf5833ac20c802f170c4"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/organic_material.gd",
+      "git_blob_sha": "55656e763dd3373d43c9d2684dc1f6bae4219326",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/organic_material.gd",
+      "size": 2038,
+      "sha256": "3cb8c1d0164467ee0919aa92c5c87fd1cfbfecfec415ab1461e97a8f26c827c1"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/pbr_material_builder.gd",
+      "git_blob_sha": "eabd20f54c6be4a80dcc0d5c6997383e50f288f0",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/pbr_material_builder.gd",
+      "size": 2468,
+      "sha256": "e980769616f11f6224ea5a742c2328c4a2b730c11408a7b79b469f67f3854a7b"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/pbr_orm_packer.gd",
+      "git_blob_sha": "ced16f4638d854416817dc3832038d6d376b5287",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/pbr_orm_packer.gd",
+      "size": 1673,
+      "sha256": "3d946848418aeaf3685b0fa25dca398109f715c4ac59a895c9fbbedb7753ff63"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/shader_state_manager.gd",
+      "git_blob_sha": "691bd8ffa64303d021526e0d4516a1dc913bf966",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/shader_state_manager.gd",
+      "size": 1478,
+      "sha256": "48cff6c2fe3cf34601ecc9a614cb2bb05979343d032998bb7a22f0b4fa19dcad"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/subsurface_scattering_setup.gd",
+      "git_blob_sha": "460a89c44063d85199bd24355d7fc91e1e8b7db9",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/subsurface_scattering_setup.gd",
+      "size": 1638,
+      "sha256": "08bd208240eb94189360d955d1848c5b08b2f3e485a90a4a6bc78507b297510c"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/transparency_sorting_fix.gd",
+      "git_blob_sha": "03884b01cd39b2bbacae60d5287267d6f0474975",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/transparency_sorting_fix.gd",
+      "size": 1757,
+      "sha256": "2f6b60645b3594f4e8ab6c1b5e56508083ba7e22d7f9f6333f706ecc56c0a551"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/triplanar_world.gdshader",
+      "git_blob_sha": "48d2a07eef906db602dbe4732fd9999f04eca7e5",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/triplanar_world.gdshader",
+      "size": 1873,
+      "sha256": "56cdd0f50496c00de52a5fc60d561f2037d481bbaa00650aed16155e0f84e55b"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/triplanar_world_projection.gdshader",
+      "git_blob_sha": "e413f3c643ccdeafcb546cca0d377e79c524bae3",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/triplanar_world_projection.gdshader",
+      "size": 1537,
+      "sha256": "cbcfd617a8a916921d1e83460759429fc1d7511510e3da0e75f2d42defa587ab"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/scripts/vertex_wind_sway.gdshader",
+      "git_blob_sha": "49cf6c859a30e7b10b52624f17423fe3281218ce",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/scripts/vertex_wind_sway.gdshader",
+      "size": 1605,
+      "sha256": "b3d3047b8af8fab78f42a34d5ca82c3ee778297ccdc31643659d139b3a135271"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-materials/shaders/triplanar_smooth.gdshader",
+      "git_blob_sha": "a4e7f95debeb99fdf5d5e119adc45124e135eac8",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-materials/shaders/triplanar_smooth.gdshader",
+      "size": 1102,
+      "sha256": "ad25282836306df4920f0d51bb3f70b1d437ddef8fff4f22c71fc7171b2d51e3"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/SKILL.md",
+      "git_blob_sha": "e10f333e54b7f1c7d07b805c7384ff35d0f0155f",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/SKILL.md",
+      "size": 13205,
+      "sha256": "054199c46d9188b6b7a0e27680f088ad27d352d2b9ef2a1ae460dba99c5d8081"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/references/gridmap-and-csg.md",
+      "git_blob_sha": "5abd69642db79abf48a6b5f786292381062ada8a",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/references/gridmap-and-csg.md",
+      "size": 4250,
+      "sha256": "4d7241dd7774b2f681f100e2541dbb36e8d243293d82ed14a8ec43d9d217f535"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/references/migration-notes.md",
+      "git_blob_sha": "b23ae18d23849fbf0dae05966328c0dc00286ac5",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/references/migration-notes.md",
+      "size": 3433,
+      "sha256": "a852e6d92790c2d912da527ca52c355037649080b731a252bee948a47c27cab2"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/references/streaming-and-procgen.md",
+      "git_blob_sha": "a3613b94c1d863510a1bbe7be42528fb5f5d99b0",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/references/streaming-and-procgen.md",
+      "size": 3208,
+      "sha256": "08c0c47e33d6b7a126be8d3176ea85c0db315cf38a5b5a43e09ab42791ecb6f5"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/collision_gen.gd",
+      "git_blob_sha": "2f86d8a596a8edfdedfbccd87e48ccb30eb67ca2",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/collision_gen.gd",
+      "size": 1817,
+      "sha256": "88798b503d080a384dd5bae696e3fb013e5607247a31daf47ffcb4d7b3c0f054"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/collision_generator.gd",
+      "git_blob_sha": "3aea842b11ab6f29b5f080a145a34ea1eca2adec",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/collision_generator.gd",
+      "size": 2441,
+      "sha256": "72775f1ab00b16d3458bb447060661478f3a4f84190e5462130ea971e20954ac"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/csg_bake_tool.gd",
+      "git_blob_sha": "13e6a18b82b3c2d571be896fefd0e9c67b864316",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/csg_bake_tool.gd",
+      "size": 2242,
+      "sha256": "3668b81179171cf4074114720841b5fde622c0439de43c9aac2f9588a8ffb757"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/grid_map_logic_manager.gd",
+      "git_blob_sha": "de4950af2db5995253bd2879c8ed8fe3ce9dd368",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/grid_map_logic_manager.gd",
+      "size": 925,
+      "sha256": "344362ca1730f29e2b489c278f2b72510636b317bbe2f89fb120d6d71ec4c2ea"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/grid_map_manager.gd",
+      "git_blob_sha": "6a7311f081c8fee420b372adae4410b56b44c143",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/grid_map_manager.gd",
+      "size": 2977,
+      "sha256": "6e5da15242c9f509aa7d7a010de7af8e4757e0f2848882ebcdf0b021145406cf"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/gridmap_runtime_builder.gd",
+      "git_blob_sha": "10a8e1dabefec4a56315b8834497ddb5c4d715be",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/gridmap_runtime_builder.gd",
+      "size": 3268,
+      "sha256": "a80770494dd49f56256b5ef2b7d0da047b8cd946f50205be6b1f1646f064b5ae"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/lod_manager.gd",
+      "git_blob_sha": "59b888eb1afc31738b3f951197e3da440e5338ba",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/lod_manager.gd",
+      "size": 2043,
+      "sha256": "b370be910e95be3381c5a0c53a6d5755e76b214dbdb6263e017b638cfc0ece52"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/occlusion_setup.gd",
+      "git_blob_sha": "f4598c1ed92cff9afa4613c2212bfd4a7a7a6f70",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/occlusion_setup.gd",
+      "size": 1792,
+      "sha256": "582899d74330a828970d20da54b54e14d084d2521ed158d592de04ef5cc00a8c"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/safe_csg_baking.gd",
+      "git_blob_sha": "5bc4815b7367a28440a8f4fa6cc8020cdb062f5f",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/safe_csg_baking.gd",
+      "size": 1508,
+      "sha256": "eea21f3de78902c49bec3c3935150c5fa484dbf500c89b419fea6b9813affe38"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-3d-world-building/scripts/world_streamer.gd",
+      "git_blob_sha": "b02b859c1385acd8a6fb7019ea7ee2a2cd756295",
+      "destination": "tooling/vendor/gdas/skills/godot-3d-world-building/scripts/world_streamer.gd",
+      "size": 731,
+      "sha256": "9b61fce503e6ea3ca755004578668e5e5bb16b03e26a0a9604797b53a10b9e20"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-ai-navigation/SKILL.md",
+      "git_blob_sha": "2fcbd5a1ccff2719fd4b4acfa5cd95cec2dabb63",
+      "destination": "tooling/vendor/gdas/skills/godot-ai-navigation/SKILL.md",
+      "size": 15110,
+      "sha256": "7efc55fe6dc22ed8fce3d3f51f6a8bdf5e33fbe01da325d6d31512418dc53829"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-ai-navigation/references/ai-movement-recipes.md",
+      "git_blob_sha": "7a4723a6fb1207f15dfa082a12af534a8fb106ae",
+      "destination": "tooling/vendor/gdas/skills/godot-ai-navigation/references/ai-movement-recipes.md",
+      "size": 1992,
+      "sha256": "b8af4ef2081b79a8a61f2a8c328c07226de1cc3f7f9a2066fb58400d0f9c17ca"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-ai-navigation/references/migration-notes.md",
+      "git_blob_sha": "0b54d74fd21417315fd459451e18fecf139428a2",
+      "destination": "tooling/vendor/gdas/skills/godot-ai-navigation/references/migration-notes.md",
+      "size": 3299,
+      "sha256": "305b9442ba10cb3d6da6919f3415e6d9eabcdd8b1ac81ee5bc6306c79cda2e8f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/SKILL.md",
+      "git_blob_sha": "19a5267a6c32d0f08c8553fffcf65f8a48a48d55",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/SKILL.md",
+      "size": 14296,
+      "sha256": "da9dfafb70b7c447887e6c8192c3be8e7b1ccbaa5d45a56acb32174fb2849237"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/references/advanced-graph-recipes.md",
+      "git_blob_sha": "ba67636332a92ccb4734ef836b9520ceb84f0f28",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/references/advanced-graph-recipes.md",
+      "size": 1546,
+      "sha256": "39b5be01f85c3ecc9e9463c29b8ecb429c039f20c3cffd3447806df815dcd604"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/references/migration-notes.md",
+      "git_blob_sha": "23fb6117c4745e9aa20bb51f15b3ee00f4f61d66",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/references/migration-notes.md",
+      "size": 3439,
+      "sha256": "eb27064fad2878c088633b7a014e9da44050998fbb283d55fd4c805ee0b71edc"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/references/statemachine-and-blendspace.md",
+      "git_blob_sha": "1e2c2aea7220d443aafae706987ed33714d6b5d5",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/references/statemachine-and-blendspace.md",
+      "size": 5757,
+      "sha256": "31742e860572ce896773c8d57fb5640467677bec7693ca3f52ff690d8c1cefc4"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/advanced_transition_masking.gd",
+      "git_blob_sha": "fc3c800d0531f8cf065493ded19f50983ca10505",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/advanced_transition_masking.gd",
+      "size": 1700,
+      "sha256": "2c79ea5cdd596d1e5ff99853f5c864ba42d91a8a06faa5fc5cdc8ef3b4e1972c"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/animation_complexity_manager.gd",
+      "git_blob_sha": "f550dcba556b6168a343e7da393274740d243e4a",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/animation_complexity_manager.gd",
+      "size": 503,
+      "sha256": "a8c5dd984a857c45b0294d21bcbb69a24fcefb7dc587e0a9670b98d497aa5f4a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/animation_event_dispatcher.gd",
+      "git_blob_sha": "f0c86e765ed2a8e0e799df6680216d2c15203e1a",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/animation_event_dispatcher.gd",
+      "size": 486,
+      "sha256": "7fc34e98134df73b1afb968b0c432a98d588183058327a5c802720af590aa6be"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/blendtree_logic_mixing.gd",
+      "git_blob_sha": "0a9a91ff3983a432891dd658117a77f852c31a0e",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/blendtree_logic_mixing.gd",
+      "size": 1538,
+      "sha256": "3ad920a2bb70514e854992dcf6cfbbdd458cbb9489f2e7c9757b631f6ad25e07"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/dynamic_timescale_control.gd",
+      "git_blob_sha": "a84d04ee747b929001574a55774c85eea7bfb786",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/dynamic_timescale_control.gd",
+      "size": 1561,
+      "sha256": "7a2cbe7248eb98b29efe27f3b6be62025ddfd9a3250bb72ce606e2dd101f449d"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/nested_state_machine.gd",
+      "git_blob_sha": "2b80d257f84f679855b410c32a7280d209ce55f1",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/nested_state_machine.gd",
+      "size": 1929,
+      "sha256": "fdca876f14eef3a09896184e900b224b46e6da05d26c9bb9f489a79207ef1767"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/nested_tree_architecture.gd",
+      "git_blob_sha": "e3e5f52c8125d6aff86555f10fb8f56ed2415a35",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/nested_tree_architecture.gd",
+      "size": 1730,
+      "sha256": "7b74e351eb558246227ae8c49b2af514ba5030802fa22aa5b7fc4d42ed9193f4"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/reactive_oneshot_vfx.gd",
+      "git_blob_sha": "fa92ebcf943781b7965c09fc74a1d5afe706cfb8",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/reactive_oneshot_vfx.gd",
+      "size": 1522,
+      "sha256": "eca315c9d138095db70deca6aeb05571c5458bfb19d4c25925f39418ce22a4ff"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/root_motion_animtree_sync.gd",
+      "git_blob_sha": "6a3a48bc79d702877d670ed5991b659b19b3d196",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/root_motion_animtree_sync.gd",
+      "size": 1646,
+      "sha256": "c8d2d25fdee52657dbd27cf7b2a71c39a03886cd0fa18a4a1738ef7b3756831d"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/runtime_tree_debugging.gd",
+      "git_blob_sha": "5c31f904d7202c8ac5088d81cf98f5ed71161485",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/runtime_tree_debugging.gd",
+      "size": 1660,
+      "sha256": "f34001bb69cfb0241dbd56443cadb4325a9be6d48452725958af7bfb4dde177e"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/skeleton_ik_lookat.gd",
+      "git_blob_sha": "8d2a7d7942f5b42c9d50e766e4744c515e67a9d1",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/skeleton_ik_lookat.gd",
+      "size": 2023,
+      "sha256": "18ed9834dc8921e9771b58d5d07452a2a866a33a8ab6918f3276a83988efc667"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/statemachine_travel_code.gd",
+      "git_blob_sha": "4fca40248e5e74763c9514ab05148e787ac96ae2",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/statemachine_travel_code.gd",
+      "size": 1730,
+      "sha256": "6406b75e38a52c2ed28a0dd7b41057a0731da503e641c8c20db8206e8f15a935"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/sync_group_layering.gd",
+      "git_blob_sha": "1aaeea1e391cf2074c97ea73482642e78fd8cf67",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/sync_group_layering.gd",
+      "size": 1643,
+      "sha256": "de5ba9dac078b978239f5d5211ea65928919919a341dc7e55604685e1f4ccace"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/sync_parameter_manager.gd",
+      "git_blob_sha": "534ae8c3e2b78dcb09148b5277a81feefa9012bf",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/sync_parameter_manager.gd",
+      "size": 1882,
+      "sha256": "61d8ee614213d2753e8c947ac0377158374d3c79991905f75aca17ec35e8236e"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-animation-tree-mastery/scripts/tree_travel_manager.gd",
+      "git_blob_sha": "c5348d93308b0542e48323637b3a2a153fdc5eb4",
+      "destination": "tooling/vendor/gdas/skills/godot-animation-tree-mastery/scripts/tree_travel_manager.gd",
+      "size": 2855,
+      "sha256": "e17dc153265a284ad5f844bc572e9b239ebad733ab2600b409d084ea553e425d"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/SKILL.md",
+      "git_blob_sha": "d39cec968e2230706e5b548a3a1c983be60c93aa",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/SKILL.md",
+      "size": 12634,
+      "sha256": "6208043dc4b55c4a4b831dc3b697caa40dae2f20f296d97392efc9b14afb1ad2"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/references/elite-combat-patterns.md",
+      "git_blob_sha": "98deacbb30aee108c32c9b073acdd4002427f145",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/references/elite-combat-patterns.md",
+      "size": 2532,
+      "sha256": "2bf26df205e392d9858fed0299ac79c3ec5bb32f75016c7ec63a6e9e675dfb1a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/references/migration-notes.md",
+      "git_blob_sha": "4dfa6f11fb1cd8a3c64029342dcf43f9dea485f8",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/references/migration-notes.md",
+      "size": 2195,
+      "sha256": "f72451ce89d520a6943bf074669e3575bfa1f8bfd4aa5fc3cecc943c6e5e647c"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/combat_logger.gd",
+      "git_blob_sha": "b6dd4dc4a26d1cd9e57323f323050197a5d7eef3",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/combat_logger.gd",
+      "size": 509,
+      "sha256": "d32d0542f98d92365840e14d4cf8d3ca27a39649cdabff202c3698954085abc9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/combat_state.gd",
+      "git_blob_sha": "9bbbd5abde2b47ca147add647d338b8a0f32e2b6",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/combat_state.gd",
+      "size": 576,
+      "sha256": "39c13c6f1f3d048106ce84b412d787d724e75777c4375f26f29abd4e81407e88"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/combat_system_patterns.gd",
+      "git_blob_sha": "5526af77e4d2e0146db053def3954d7762409951",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/combat_system_patterns.gd",
+      "size": 4723,
+      "sha256": "3bea4c2e133e9d11184429a4cf1a55eec67c97da8d28135f3c1281d81042302f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/combo_system.gd",
+      "git_blob_sha": "801fd9e9a0e740d552184a3fb79b0946a63234af",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/combo_system.gd",
+      "size": 769,
+      "sha256": "7cbb4f9337faff5b5baa866e82644de7e0ae6a6a60291e5c8a0d91eeb950e76a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/damage_data.gd",
+      "git_blob_sha": "1701dd6d522bdd56e73a7d8b8c47e76231e314e4",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/damage_data.gd",
+      "size": 879,
+      "sha256": "abdc07ed2955eec62043159a7dfdce948a81462b565328f020b21eac53f7cb22"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/damage_popup.gd",
+      "git_blob_sha": "e70a787654d80bc93cd25a500414140b9e48d91d",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/damage_popup.gd",
+      "size": 394,
+      "sha256": "ec44117d34690dbbe74fe838f4a3188cb23aa08de04dc3a074e2956de5309caf"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/health_component.gd",
+      "git_blob_sha": "fb7c9a6c5b67c541afe8c2fe969b2f980c5ebdb0",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/health_component.gd",
+      "size": 1875,
+      "sha256": "79574bf5e88dd01f1634f9da19bb25e34db5316dec179603a86e8936fd11f7b9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/hitbox_component.gd",
+      "git_blob_sha": "41b31e576e57f04027fddeab88039638954e4141",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/hitbox_component.gd",
+      "size": 2396,
+      "sha256": "5b8dc567738cca2aef1cbc8dba58646119046e681e627a50b08e13471a10f19f"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/hitbox_hurtbox.gd",
+      "git_blob_sha": "d5fcb729e5f23ad4029ba24bc5ac417ab20bc8c1",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/hitbox_hurtbox.gd",
+      "size": 2403,
+      "sha256": "078dd735e31e2f517d0728474d073beb512ef08dfca73f28a9847c02fc9cdb80"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/hitbox_visualizer.gd",
+      "git_blob_sha": "87b8ba8f74b4e1862c6951158a7188ac70f02478",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/hitbox_visualizer.gd",
+      "size": 318,
+      "sha256": "e03f61867f0463190a50e39ed438a6d8cc580045e30c7b18297d103bf52acdc3"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-combat-system/scripts/networked_damage_manager.gd",
+      "git_blob_sha": "beebb3cff24ddee5c4bd39f0cc0c0115bceef8ec",
+      "destination": "tooling/vendor/gdas/skills/godot-combat-system/scripts/networked_damage_manager.gd",
+      "size": 809,
+      "sha256": "6df937720111a54da5d15801f1a5992d47235f2826ddd5d51e7fb25efc584d23"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/SKILL.md",
+      "git_blob_sha": "7483d37c17b25703c95e7197e1e8b7fd67ddace4",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/SKILL.md",
+      "size": 10038,
+      "sha256": "a39b53a596435b7210cf002932791c4026c6c481c5558f4d9f06b20d0b08063a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/references/fps-weapon-theory.md",
+      "git_blob_sha": "e2a639e960541f7f133920d1cf5fad9a787e6006",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/references/fps-weapon-theory.md",
+      "size": 3156,
+      "sha256": "d2819637674777fcd976d854f3421e25acdddfed21af56f9619446578c847259"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/references/migration-notes.md",
+      "git_blob_sha": "a0294513e5fbda781e3b899199842f733d371451",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/references/migration-notes.md",
+      "size": 3787,
+      "sha256": "ff8ddf22f0c666c5ddfefff56b547e012406e77e34969b680de188f2ce19f8d9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/advanced_fps_controller.gd",
+      "git_blob_sha": "45546f9400752e211cb8e06325443413c9683dd2",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/advanced_fps_controller.gd",
+      "size": 2332,
+      "sha256": "69b2fcea2685094ca9cd238e06dbd186b03d4aa7def9fe52a1c40a23b043fa9c"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/advanced_weapon_controller.gd",
+      "git_blob_sha": "54488f6677fd716c6a8f522c5dcf06696561d0ce",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/advanced_weapon_controller.gd",
+      "size": 4483,
+      "sha256": "bb69bfad6c055754616701264b592543de32501895c537450b16dee74cf67261"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/aim_assist.gd",
+      "git_blob_sha": "11189ff0cff66ba4d21e2171fec6c35652c36f04",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/aim_assist.gd",
+      "size": 1928,
+      "sha256": "3b4bdc6ddfa73a66a1d759fa55f9b1e2ee63bda4c8994f5f8b44c812d9ceba76"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/bullet_decal_spawner.gd",
+      "git_blob_sha": "4cb44f900f3cab32c820b56666bc786d191d47ef",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/bullet_decal_spawner.gd",
+      "size": 1748,
+      "sha256": "8e71d46b8b9e76b5f2423b0e294553b36a2e41f86bb7a28a5284b562843d902d"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/fps_camera_look.gd",
+      "git_blob_sha": "966d666ca4ee1e780e171d16669555be30aaa3f9",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/fps_camera_look.gd",
+      "size": 1726,
+      "sha256": "eda28d59211e63d8bda19cb710bfe233421a0ceecd0ae98382dae6558f5b8a47"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/fps_movement_logic.gd",
+      "git_blob_sha": "e09d222fb25021ed3b0072538005f773782abc5d",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/fps_movement_logic.gd",
+      "size": 2030,
+      "sha256": "89def00704dd31bcd73f93afa57828ffceebccfe54d2e3d6b2208319b2e25cc6"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/frame_perfect_input.gd",
+      "git_blob_sha": "67e5175defc9d64d7350c6a06e551f14c4869271",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/frame_perfect_input.gd",
+      "size": 1458,
+      "sha256": "fda29c17849ed466df7d8046adef648d37ae784939c8556a44c02d1969ce47fd"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/hitscan_weapon_logic.gd",
+      "git_blob_sha": "bfafdd985551a306b1a39eb7105f090de04c4d04",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/hitscan_weapon_logic.gd",
+      "size": 1827,
+      "sha256": "5fa32026133e7038c70f2993c4b744601b07a6017d5d3250d57f9fe08a5a7760"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/hitscan_weapon_query.gd",
+      "git_blob_sha": "23066a6d84100b060a9abec9b10a9ee1b44358a8",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/hitscan_weapon_query.gd",
+      "size": 1925,
+      "sha256": "e11b161d0dbd8f8b2da8e18c8505aa722a2eef1ad22fb78d2e5eea5bf8096c57"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/player_anim_bridge.gd",
+      "git_blob_sha": "c93d886bd966aa3d1c18e0a23f75decb94c81724",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/player_anim_bridge.gd",
+      "size": 1383,
+      "sha256": "b1af7155a343d473a2d07964f1853c502aed56026a7e10f39ae2275972346a1a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/procedural_recoil_handler.gd",
+      "git_blob_sha": "453b02d1ac20532d93f6b1229f974763f178dcb9",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/procedural_recoil_handler.gd",
+      "size": 1642,
+      "sha256": "97884d708d4df6cf69e5b2adf37c15f8a99ccdd6c0e3785df4ad732304e3a2f3"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/recoil_system.gd",
+      "git_blob_sha": "2e65b88c869a6bc7a4c75ed9b7455917f8b33aa3",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/recoil_system.gd",
+      "size": 1715,
+      "sha256": "eddac2318875827a775d167eb5d33bb3c68b4f8dfb7a0ea23ec6c9f0c46624d9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/server_projectile_instance.gd",
+      "git_blob_sha": "067d644f893d5c65819c4ebe65c3468b6146dc81",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/server_projectile_instance.gd",
+      "size": 1723,
+      "sha256": "ada937f48193302db1a87c473bb13ebbf417f7f8d8cd3bc2ca093ea544da3a03"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/weapon_bobbing_system.gd",
+      "git_blob_sha": "f33540afd077d74680768f73fce78f026d723a08",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/weapon_bobbing_system.gd",
+      "size": 1594,
+      "sha256": "b1d18cfda5bd9174edfc7a5cb17284965cd354a437146e3384d0b9212dc8eccb"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/weapon_spread_calc.gd",
+      "git_blob_sha": "82c2984fec41ae7ff1f4cb5ab38f6288b2421620",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/weapon_spread_calc.gd",
+      "size": 1460,
+      "sha256": "235fd6530b81082699e84aeb86e70ffc2924a8297e1d17d2dbea96b81ba2aef9"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-genre-shooter-fps/scripts/weapon_state_machine.gd",
+      "git_blob_sha": "6f286349e295c036edaf3458dfc2773fa24d3555",
+      "destination": "tooling/vendor/gdas/skills/godot-genre-shooter-fps/scripts/weapon_state_machine.gd",
+      "size": 1563,
+      "sha256": "ccfdd389218d70cf56d5d429af8f6074210bb7bf8b02891ad17e8a66debb9cfc"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-rea/SKILL.md",
+      "git_blob_sha": "98a7bbc7318bec90be1e9b73363d43a782b6724e",
+      "destination": "tooling/vendor/gdas/skills/godot-rea/SKILL.md",
+      "size": 7986,
+      "sha256": "980210609b120d31ffcac065c38f720adfea173ed49b0f94d223cc0bd0ef47ae"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-rea/references/ledger-contract.md",
+      "git_blob_sha": "fe94075a953736c124e5b7e6eb9ce13443daf7fb",
+      "destination": "tooling/vendor/gdas/skills/godot-rea/references/ledger-contract.md",
+      "size": 1370,
+      "sha256": "9407b074083c749f318e945b00b320411d0025722543ad28b2e7c8ba6304aa03"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-rea/references/migration-notes.md",
+      "git_blob_sha": "a7fe99743aa9700ff586cb77152f7ad21e81c925",
+      "destination": "tooling/vendor/gdas/skills/godot-rea/references/migration-notes.md",
+      "size": 3254,
+      "sha256": "a2cf22489496716ccd2498612cb31b1101aa8441b029c81c1083900f1ebca49a"
+    },
+    {
+      "repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "source_path": "skills/godot-rea/scripts/emit_project.py",
+      "git_blob_sha": "0990471c1b6c69ec07d950913189d8df18946a51",
+      "destination": "tooling/vendor/gdas/skills/godot-rea/scripts/emit_project.py",
+      "size": 9038,
+      "sha256": "d044e0acb38ad4b31e610d9d09d584db3be930c8a76446195c076b305a725976"
+    },
+    {
+      "repo": "maximilianfeix/plinkfx",
+      "revision": "7e5f6a477037679a29df9c5141e9853b1267e7d8",
+      "source_path": "LICENSE",
+      "git_blob_sha": "fc1caf70620e7a8db0d78c4f7a3bcc3c114ee24b",
+      "destination": "tooling/vendor/plinkfx/LICENSE",
+      "size": 1156,
+      "sha256": "606ec717c1e79e3388f53e9d2f3423814c5d26bef01f8a47d78abe4398b8fda8"
+    },
+    {
+      "repo": "maximilianfeix/plinkfx",
+      "revision": "7e5f6a477037679a29df9c5141e9853b1267e7d8",
+      "source_path": "LICENSE-SOUNDS",
+      "git_blob_sha": "76aa286c9f7b4c5bf24b926ef0ccf919cb004da5",
+      "destination": "tooling/vendor/plinkfx/LICENSE-SOUNDS",
+      "size": 7504,
+      "sha256": "72b1d5ed0774de33ff44487ecc4af62904048a2613eb50c8f7cab5dd402eab8a"
+    },
+    {
+      "repo": "maximilianfeix/plinkfx",
+      "revision": "7e5f6a477037679a29df9c5141e9853b1267e7d8",
+      "source_path": "skills/plinkfx/SKILL.md",
+      "git_blob_sha": "79900a9881bd2daabe7f466202bc23dc415d08f8",
+      "destination": "tooling/vendor/plinkfx/skills/plinkfx/SKILL.md",
+      "size": 6166,
+      "sha256": "f49a2313036447a798aa74afe9b320b89d412189d5d9b97f702194172080c53e"
+    },
+    {
+      "repo": "maximilianfeix/plinkfx",
+      "revision": "7e5f6a477037679a29df9c5141e9853b1267e7d8",
+      "source_path": "skills/plinkfx/reference.md",
+      "git_blob_sha": "e3c9261df7849ff3b0ea40a881b159506edd5221",
+      "destination": "tooling/vendor/plinkfx/skills/plinkfx/reference.md",
+      "size": 10631,
+      "sha256": "9eec223b60ca7317471a23ed74cbd64a245a35a7011b2613b047b9cfdc6c411f"
+    },
+    {
+      "repo": "erkamyaman/rea-games",
+      "revision": "f462b6a4550df757f586e47b3059e27ff63bec22",
+      "source_path": "LICENSE",
+      "git_blob_sha": "c4b22dbd66a8b647ba01b404ff74310b3d509191",
+      "destination": "tooling/vendor/rea-games/LICENSE",
+      "size": 1079,
+      "sha256": "4755d8a9cad6dbb533ed80c5ed4ac46b277f14d888638bd5b9fcde08457ef23b"
+    },
+    {
+      "repo": "erkamyaman/rea-games",
+      "revision": "f462b6a4550df757f586e47b3059e27ff63bec22",
+      "source_path": "NOTICE",
+      "git_blob_sha": "dd87415476545c4e9c9f6dae684cea4f91a9ffc5",
+      "destination": "tooling/vendor/rea-games/NOTICE",
+      "size": 5468,
+      "sha256": "1f7c9d2f97fdfdbba1aa4d6677eb39f2bff2d712fa52cc2f0ea64aa5a093f1ab"
+    },
+    {
+      "repo": "erkamyaman/rea-games",
+      "revision": "f462b6a4550df757f586e47b3059e27ff63bec22",
+      "source_path": "docs/game-md.md",
+      "git_blob_sha": "991cbebcbe77251b8502c2598a28ef1f4ed31d6a",
+      "destination": "tooling/vendor/rea-games/docs/game-md.md",
+      "size": 3901,
+      "sha256": "d655221c03027a41fd8e05a88df42ddec74d7a01767561889aadac31315b50ee"
+    },
+    {
+      "repo": "erkamyaman/rea-games",
+      "revision": "f462b6a4550df757f586e47b3059e27ff63bec22",
+      "source_path": "skills/rea-games/SKILL.md",
+      "git_blob_sha": "a1d44a0670b1a088870dda6ee3f04dceb1a4df22",
+      "destination": "tooling/vendor/rea-games/skills/rea-games/SKILL.md",
+      "size": 4632,
+      "sha256": "ae2e268417a2e9e0f4ac46135692c8da543f1266fe49056c35366e94e3d5781c"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "source_path": "LICENSE",
+      "git_blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "destination": "tooling/vendor/sculta/LICENSE",
+      "size": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "source_path": "SKILL.md",
+      "git_blob_sha": "1c6b870556801ce55c7444d93337f01eb2d9358f",
+      "destination": "tooling/vendor/sculta/SKILL.md",
+      "size": 13514,
+      "sha256": "906a6b87e6e1a4014a2b830030138823d9a5bbb0fd7c63512170600256738cd7"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "source_path": "docs/how-to/embed-wasm-js.md",
+      "git_blob_sha": "1278cd89c746a5d398a8f9d7b652af6cb903d899",
+      "destination": "tooling/vendor/sculta/docs/how-to/embed-wasm-js.md",
+      "size": 5536,
+      "sha256": "0c479afca45c14ef495ff0d10e32011c4d38856d8bb2f72be05d0824013fb051"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "source_path": "docs/reference/apis.md",
+      "git_blob_sha": "dad88c87299d189d253ab7dd68c261b340902a75",
+      "destination": "tooling/vendor/sculta/docs/reference/apis.md",
+      "size": 9791,
+      "sha256": "d0f5ceca8d5483f60d83223b357b3deb6d21df3bcfb1f47ce935bf97297a537e"
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "source_path": "docs/reference/cli.md",
+      "git_blob_sha": "f6ea57a305b883530b181cf95c1338c2cf6670a4",
+      "destination": "tooling/vendor/sculta/docs/reference/cli.md",
+      "size": 5820,
+      "sha256": "c5ea291aa4b7d5237f5e92f47ce06fce167732166167aec9dc84d0981df2d678"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "LICENSE",
+      "git_blob_sha": "ef2e598a02584cc83e82536e2fa5136c9450e3e3",
+      "destination": "tooling/vendor/world-taste/LICENSE",
+      "size": 1072,
+      "sha256": "bff891847be4fc98b48c3bb55f83a6dbb6e07de6745eb7a3ea6330de2bf8193c"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/SKILL.md",
+      "git_blob_sha": "29b9950cd05e3f763730b4e2dc7342ee36c329c7",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/SKILL.md",
+      "size": 15101,
+      "sha256": "f90f122f91b5866d39248f37d8f364fd7c090022f6e2a5474bb116498c5c3bc9"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/assets/lib/README.md",
+      "git_blob_sha": "0e1b118bfb7fa19c1412080fb8f1fa3dbb07c97a",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/assets/lib/README.md",
+      "size": 4353,
+      "sha256": "e2f588ea0b018a7a97d08f83bfaf801537de67eef9c35aff36e18caf855a468a"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/art-directions.md",
+      "git_blob_sha": "f0c70d91d4f747676f691fb97983c593f586e2f8",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/art-directions.md",
+      "size": 10726,
+      "sha256": "b55198807e1092dd3cee8b9b795045d057d9aa5c4685b2475ac83097b5471576"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/check.md",
+      "git_blob_sha": "3e5255fcff625509c1e5a03831be4ab54b4301e2",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/check.md",
+      "size": 6357,
+      "sha256": "e2d78dc047a9d50b3d9e9ae31bd71942ed6cc26ab5689b48101d72650bd7a73a"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/motion.md",
+      "git_blob_sha": "b0da2fe625eba814c28742d19aeeab1193a21432",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/motion.md",
+      "size": 3608,
+      "sha256": "39320ee4a14aaed34b064b2f670160acb9812adc42fbe5acb1c551faf2579402"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/observations-example.md",
+      "git_blob_sha": "32f8c0a4e43a8957b99f6505d30a3725a267470e",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/observations-example.md",
+      "size": 9665,
+      "sha256": "46ee364975904a2816cddb3ec18df2fcb0f5817de37331910b2ce4ed42239a86"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/ship.md",
+      "git_blob_sha": "45873f7eee4eedfbdad8e7d803e49f074e31d58d",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/ship.md",
+      "size": 2524,
+      "sha256": "7dcc380e3fa0445a3ceb6e8dc33373158e98ab9ce4ea00450988d8cdb115e361"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/references/systems.md",
+      "git_blob_sha": "445c9422a883bf02cc0a130f516d054d7f4b6451",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/references/systems.md",
+      "size": 21333,
+      "sha256": "bd27648c6e1661fad46547628e67e7d5b00f59f519c8ddc4a837f704be220af2"
+    },
+    {
+      "repo": "StarKnightt/world-taste",
+      "revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "source_path": "skills/world-taste/templates/valley/README.md",
+      "git_blob_sha": "6caafc8f9f9449b03d950e867a39bfd6d39663be",
+      "destination": "tooling/vendor/world-taste/skills/world-taste/templates/valley/README.md",
+      "size": 1809,
+      "sha256": "00972942329836450e5f6a94c1e0ce0e6498611ba7a06393a4a2c1ba574b269c"
+    }
+  ]
+}

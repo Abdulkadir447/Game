@@ -1,0 +1,10 @@
+{
+  "path": "exports/KanoDash-Prototype.zip",
+  "kind": "Godot source ZIP, not APK or packaged inference runtime",
+  "runtime_revision": "265eb3240193a0f80ed189d9bcb03f49ed2f7253",
+  "entries": 213,
+  "bytes": 10618350,
+  "sha256": "883eb6424947c697d8bf618e2464bd9647643c2c4d224432629350bf6b185b23",
+  "zip_integrity": "passed",
+  "contains_manual_panel_and_shared_adapter": true
+}

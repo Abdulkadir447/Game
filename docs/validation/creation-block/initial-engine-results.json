@@ -1,0 +1,138 @@
+{
+  "run_id": 48329603478,
+  "commit": "0804603a2fe2edaaa1cbec1bd45ede83da9bcf78",
+  "godot_job": 148394086988,
+  "conclusion": "failure",
+  "annotations": [
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "Process completed with exit code 1.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:915) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"reviewed\" variable because the value doesn't have a set type. |           at: GDScript::reload (res://scripts/village_demo.gd:915) | SCRIPT ERROR: Parse Error: Could not resolve external class member \"review_service\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:666) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:915) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"reviewed\" variable because the value doesn't have a set type.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Cannot infer the type of \"structural_review\" variable because the value doesn't have a set type. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:666) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"structural_review\" variable because the value doesn't have a set type. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: ERROR: Failed to load script \"res://scripts/structural_review.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"structural_review\" variable because the value doesn't have a set type.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Expected loop variable name after \"for\". |           at: GDScript::reload (res://scripts/structural_review.gd:89) | ERROR: Failed to load script \"res://scripts/structural_review.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: ERROR: Failed to load script \"res://scripts/creation_basket.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Expected loop variable name after \"for\". |           at: GDScript::reload (res://scripts/structural_review.gd:89) | ERROR: Failed to load script \"res://scripts/structural_review.gd\" with error \"Parse error\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/creation_basket.gd:62) | ERROR: Failed to load script \"res://scripts/creation_basket.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Expected loop variable name after \"for\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: ERROR: Failed to load script \"res://scripts/character_creator_panel.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/creation_basket.gd:62) | ERROR: Failed to load script \"res://scripts/creation_basket.gd\" with error \"Parse error\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "import.log: SCRIPT ERROR: Parse Error: Could not parse global class \"StructuralReview\" from \"res://scripts/structural_review.gd\". |           at: GDScript::reload (res://scripts/character_creator_panel.gd:6) | ERROR: Failed to load script \"res://scripts/character_creator_panel.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:915) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"reviewed\" variable because the value doesn't have a set type.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:666) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Cannot infer the type of \"structural_review\" variable because the value doesn't have a set type. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/village_demo.gd:41) | SCRIPT ERROR: Parse Error: Cannot infer the type of \"structural_review\" variable because the value doesn't have a set type.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "ERROR: Failed to load script \"res://scripts/structural_review.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Expected loop variable name after \"for\". |           at: GDScript::reload (res://scripts/structural_review.gd:89) | ERROR: Failed to load script \"res://scripts/structural_review.gd\" with error \"Parse error\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "ERROR: Failed to load script \"res://scripts/creation_basket.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Expected loop variable name after \"for\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error. |           at: GDScript::reload (res://scripts/creation_basket.gd:62) | ERROR: Failed to load script \"res://scripts/creation_basket.gd\" with error \"Parse error\".",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "ERROR: Failed to load script \"res://scripts/character_creator_panel.gd\" with error \"Parse error\". |    at: load (modules/gdscript/gdscript.cpp:2936) | SCRIPT ERROR: Parse Error: Could not resolve class \"StructuralReview\", because of a parser error.",
+      "annotation_level": "failure"
+    },
+    {
+      "title": "",
+      "message": "SCRIPT ERROR: Parse Error: Could not parse global class \"StructuralReview\" from \"res://scripts/structural_review.gd\". |           at: GDScript::reload (res://scripts/character_creator_panel.gd:6) | ERROR: Failed to load script \"res://scripts/character_creator_panel.gd\" with error \"Parse error\".",
+      "annotation_level": "failure"
+    }
+  ]
+}

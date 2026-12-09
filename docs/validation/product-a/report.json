@@ -1,0 +1,95 @@
+{
+  "tested_revision": "e23436905cf137c6b4f4f257240e3d9511eb6b80",
+  "run_url": "https://github.com/Abdulkadir447/Game/actions/runs/48161322047",
+  "result": "success",
+  "scope": "Only supplied section A; partial product implementation, not full A-G or open-world completion.",
+  "decisions": {
+    "role_selection": "every_new_body_including_same_era",
+    "ordinary_gameplay": "local",
+    "death_judge": "required_hosted_openrouter_future_integration",
+    "human_assets": "user_will_supply_realistic_models; current stylised placeholders retained"
+  },
+  "tests": {
+    "product_a_domain": 64,
+    "village_demo": 132,
+    "era_foundation": 73,
+    "python": 73,
+    "compiled_gdscripts": 49,
+    "broken_gdscripts": 0,
+    "forest_layout": 31,
+    "life_run": 56,
+    "courtyard": 30,
+    "refuge_3d": 50,
+    "desktop_controls": 16,
+    "prototype_loop": 51,
+    "combat_room": 37,
+    "pixel_effect_failures": 0
+  },
+  "population": {
+    "actual_authored_residents": 9,
+    "initial_target": 500,
+    "target_met": false,
+    "synthetic_capacity_fixtures": [
+      500,
+      1500
+    ],
+    "running_npc_inference": false
+  },
+  "luck": {
+    "production_policy_configured": false,
+    "production_skill_pool_configured": false,
+    "receipt_mechanism_tested": true,
+    "synthetic_policies_are_launch_odds": false
+  },
+  "forest": {
+    "supplied_trees": 1999,
+    "spatial_chunks": 69,
+    "mesh_batches": 136
+  },
+  "captures": {
+    "files": [
+      "academy.jpg",
+      "village.jpg",
+      "overview.jpg"
+    ],
+    "method": "Actual Godot engine; reduced/compressed JPEGs for review.",
+    "original_first_person_size": [
+      1280,
+      720
+    ],
+    "original_overview_size": [
+      960,
+      960
+    ]
+  },
+  "performance": {
+    "renderer": "Godot 4.3 Compatibility, CPU/software OpenGL on CI",
+    "frames": 40,
+    "mean_ms_per_frame": 903.7,
+    "target_pc_tested": false
+  },
+  "package": {
+    "path": "exports/Edenvale-Academy-ProductA-Source.zip",
+    "format": "Godot 4.3 source ZIP, not EXE/APK",
+    "files": 154,
+    "glbs": 22,
+    "bytes": 10394394,
+    "sha256": "f8762cf925c454ad5c975524f26001e79d15d7811b632abb1395eeaff12a65c6",
+    "raw_libraries_or_test_fixtures_included": false
+  },
+  "missing_sections": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "unfinished": [
+    "Full open world/autonomous hero-villain/world simulation.",
+    "At least 491 more authored residents and actual inference infrastructure.",
+    "User realistic humans, fitting and animation validation.",
+    "Production luck/skill data, manual research/spells/pills/crafting.",
+    "Approved final Faith/Judge rules and hosted provider integration."
+  ]
+}

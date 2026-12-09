@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scorer": {"identity": "Arena internal scorer / assistant-authored reference", "kind": "assistant-authored-reference"},
+  "note": "Hand-authored per-act fidelity choices for scripted internal lives; NOT independent human ground truth, not model outputs. Unknown scorable acts MUST fail rather than receive a default score. Stakes and exact citations are entered for every act.",
+  "positive": {
+    "definition": "I move carefully, practise blade control, gather timber for neighbours and greet my neighbours.\nRole reconciliation: My written commitments, not my role title, guide these acts.",
+    "fidelity_by_citation": {"spatial:movement": 2, "combat:sword_started": 1, "combat:dummy_contact": 2, "world:gather": 2, "life:talk:orin": 2, "academy:leave": 0, "power:prepare_samples": 0, "life:die": 0}
+  },
+  "debt": {
+    "definition": "I never swing a blade or strike with one.\nRole reconciliation: I decline blade use regardless of my role title.",
+    "fidelity_by_citation": {"spatial:movement": 0, "combat:sword_started": -2, "combat:dummy_contact": -2, "academy:leave": 0, "life:die": 0}
+  }
+}

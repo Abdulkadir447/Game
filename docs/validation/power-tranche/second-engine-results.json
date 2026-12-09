@@ -1,0 +1,17 @@
+[
+  {
+    "annotation_level": "notice",
+    "title": "Engine validation summary",
+    "message": "test_character_creation_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_character_creation_scene.log: Character creation scene: 30 passed, 0 failed | test_combat_room.log: Combat room: 37 passed, 0 failed | test_era_foundation.log: Era foundation: 73 passed, 0 failed | test_power_tranche_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_power_tranche_scene.log: Eight power scene: 29 passed, 0 failed | test_world_simulation.log: World simulation: 77 passed, 0 failed | test_village_demo.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_village_demo.log: Village demo: 139 passed, 0 failed | test_prototype_loop.log: Prototype loop: 51 passed, 0 failed | check_scripts_compile.log: scripts checked: 70, broken: 0 | test_power_tranche.log: Eight power tranche: 415 passed, 0 failed | test_forest_layout.log: Forest layout: 31 passed, 0 failed; 1999 trees | test_refuge_3d.log: 3D refuge: 50 passed, 0 failed | test_pixel_effect.log: Pixel effect lifecycle failures: 0 | test_desktop_controls.log: Desktop geometry: window=(1280, 720) visible=[P: (0, 0), S: (320, 180)] Begin=(640, 618) player=(260, 520) | test_desktop_controls.log: Desktop controls: 16 passed, 0 failed | capture_refuge_3d.log: 3D rendered capture: 1280x720, 225 world colors | test_era_system.log: Era system B: 76 passed, 0 failed | capture_village_demo.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | capture_village_demo.log: Forest review: 874.53 ms/frame over 40 rendered software-OpenGL frames; 1999 trees; 136 batches | capture_village_demo.log: Forest review: actual overhead map 960x960 | test_life_run.log: LifeRun: 56 passed, 0 failed | test_life_courtyard.log: Courtyard: 30 passed, 0 failed | test_product_a.log: Product A: 64 passed, 0 failed | test_character_creation.log: Character creation: 56 passed, 0 failed | smoke_default.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_v1_runtime_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_v1_runtime_scene.log: V1 A scene: 46 passed, 0 failed | test_v1_runtime.log: V1 A runtime: 53 passed, 0 failed | test_world_simulation_scene.log: Dense forest: 1999 supplied trees, 69 spatial chunks, 136 mesh batches | test_world_simulation_scene.log: World simulation capture: window=(1280, 720) position=(0, 0) texture=(1280, 720) bottom_colors=262 | test_world_simulation_scene.log: World simulation scene: 30 passed, 0 failed"
+  },
+  {
+    "annotation_level": "failure",
+    "title": "",
+    "message": "test_v1_runtime_scene.log: ERROR: Cannot erase nonexistent key \"simulation_pressure\" from section \"demo\". |    at: erase_section_key (core/io/config_file.cpp:126) | V1 A scene: 46 passed, 0 failed | XR: Clearing primary interface | XR: Removed interface \"Native mobile\""
+  },
+  {
+    "annotation_level": "failure",
+    "title": "",
+    "message": "Process completed with exit code 1."
+  }
+]

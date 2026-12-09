@@ -1,4 +1,4 @@
-> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. The eight-power gate replaces the former forty-power minimum. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. Godot 4.3 validation passed at `f89ee42` (run `48322700110`); older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. Eight replaces only the playtest admission minimum; the launch pool minimum remains forty built/tested powers. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. Godot 4.3 validation passed at `f89ee42` (run `48322700110`); older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
 
 # Edenvale rulebook v1 — approved tables, memo revisions and local-Judge results
 
@@ -209,8 +209,8 @@ NPC soul recognition. A known recipe does not recreate muscles, cultivation or m
 100% of extras receive one committed engine draw: **60% weakT1 /30% strongT1 /9% T2
 /1% T3**. Odds visible; seed/pool-version logged; no reroll or era/player duplicates.
 Only built/tested setting-fit entries qualify. `[REVISED M13]` The first playtest
-tranche is eight powers: six T1 and two T2. Forty remains a catalogue target, not
-an admission gate. The eight native implementations are described in
+tranche is eight powers: six T1 and two T2. Forty remains the launch pool minimum, not
+the current playtest admission gate. The eight native implementations are described in
 [Power tranche](POWER_TRANCHE.md); all other proposals remain ineligible. Each body
 can have at most three pending grants; the current one-draw-per-body rule already
 limits it to one, without introducing repeated free draws.

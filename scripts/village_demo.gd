@@ -38,6 +38,9 @@ var population := CharacterRoster.new()
 var character_creator := CharacterCreator.new()
 var extra_luck := V1Luck.new()
 var academy_practice := AcademyPractice.new()
+var structural_review := StructuralReview.new()
+var creation_basket: CreationBasket
+var creation_save_path: String = DEMO_SAVE
 var power_bench: PowerWorkbench
 const V1_POWER_POOL: String = "res://assets/rules/eligible_powers_v1.json"
 var character_editor: CharacterCreatorPanel
@@ -83,9 +86,10 @@ func _ready() -> void:
 	add_child(power_bench)
 	_build_demo_ui()
 	_build_character_menus()
+	_bind_creation_services()
 	_load_demo()
 	_sync_extra_luck()
-	power_bench.sync_grants(extra_luck, run.life)
+	power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
 	_spawn_encounters()
 	_sync_body()
 	_refresh_simulation_visuals()
@@ -275,7 +279,7 @@ func _physics_process(delta: float) -> void:
 	if paused:
 		player.velocity = Vector3.ZERO
 		return
-	power_bench.sync_grants(extra_luck, run.life)
+	power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
 	power_bench.tick(delta, camera)
 	_tick_simulation(delta)
 	elapsed += delta
@@ -659,10 +663,12 @@ func choose(id: String) -> void:
 		hunt = FirstHunt.new()
 		academy_start = AcademyStart.new(run.life)
 		character_creator = CharacterCreator.new(run.life)
+		structural_review = StructuralReview.new()
 		extra_luck = V1Luck.new()
+		_bind_creation_services()
 		academy_practice = AcademyPractice.new()
 		power_bench.runtime.body = 0
-		power_bench.sync_grants(extra_luck, run.life)
+		power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
 		_clear_regional_characters()
 		demo_save_error = ""
 		_spawn_encounters()
@@ -682,6 +688,8 @@ func _update_hud() -> void:
 	status.text = "  EDENVALE  /  THE FIRST HUNT\n  HP %d/%d   |   Echo %d  /  %.1fs   |   Coins %d   |   Life %d   |   Role: %s" % [run.health, run.max_health(), run.energy, run.pulse_cooldown, hunt.coins, run.life, academy_start.role if not academy_start.role.is_empty() else "choose"]
 	objective_label.text = hunt.objective()
 	var grant: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
+	if grant.get("status") == "awaiting_admission":
+		status.text += "   |   Player draw request: FIFO admission waiting"
 	if grant.get("status") == "pending":
 		status.text += "   |   Luck: pending T%d" % int(grant["original_rolled_tier"])
 	elif grant.get("status") == "granted" and is_instance_valid(power_bench):
@@ -748,7 +756,7 @@ func _save() -> void:
 		demo_save_error = "Checkpoint could not be saved. Progress is in memory for this session."
 
 
-func write_checkpoint(path: String) -> Error:
+func write_checkpoint(path: String, transaction: Dictionary = {}) -> Error:
 	if not demo_save_error.is_empty():
 		return ERR_INVALID_DATA
 	if not _sync_character_body():
@@ -759,7 +767,7 @@ func write_checkpoint(path: String) -> Error:
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
-	config.set_value("demo", "v1_features", 2)
+	config.set_value("demo", "v1_features", 3)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
 	config.set_value("demo", "start_body", saved_start.body_number)
@@ -767,10 +775,21 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "start_events", Array(saved_start.journal))
 	config.set_value("demo", "population", population.snapshot())
 	config.set_value("demo", "characters", character_creator.snapshot())
-	config.set_value("demo", "v1_luck", extra_luck.snapshot())
+	var player_luck: Dictionary = transaction.get("luck", extra_luck.snapshot())
+	var player_basket: Dictionary = transaction.get("basket", creation_basket.snapshot())
+	config.set_value("demo", "v1_luck", player_luck)
+	config.set_value("demo", "player_creation", {"owner": "player", "luck": player_luck, "review": structural_review.snapshot(), "basket": player_basket})
 	config.set_value("demo", "academy_practice", academy_practice.snapshot())
-	power_bench.sync_grants(extra_luck, run.life)
-	config.set_value("demo", "v1_powers", power_bench.snapshot())
+	power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
+	var power_state: Dictionary = power_bench.snapshot()
+	var ownership: Dictionary = {}
+	for holding: Dictionary in player_luck["holdings"]:
+		ownership[holding["power_id"]] = holding["tier"]
+	for entitlement: Dictionary in player_basket["entitlements"]:
+		if entitlement["kind"] == "power":
+			ownership[entitlement["id"]] = 1
+	power_state["runtime"]["owned"] = ownership
+	config.set_value("demo", "v1_powers", power_state)
 	config.set_value("demo", "simulation", simulation.snapshot())
 	config.set_value("demo", "simulation_clock", _simulation_clock)
 	if ambush_director.status()["active"]:
@@ -815,11 +834,14 @@ func _load_demo_candidate(path: String) -> void:
 		demo_save_error = "Unreadable checkpoint preserved. Use Replay demo to explicitly replace it."
 		return
 	if config.has_section_key("demo", "v1_features"):
-		if not config.get_value("demo", "v1_features") in [1, 2] or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
+		if not config.get_value("demo", "v1_features") in [1, 2, 3] or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
 			demo_save_error = "Missing or invalid v1 checkpoint metadata. Checkpoint preserved; no reroll."
 			return
-	if config.get_value("demo", "v1_features", 0) == 2 and not config.has_section_key("demo", "v1_powers"):
+	if config.get_value("demo", "v1_features", 0) in [2, 3] and not config.has_section_key("demo", "v1_powers"):
 		demo_save_error = "Missing required v2 native power journal metadata; no cost reset."
+		return
+	if config.get_value("demo", "v1_features", 0) == 3 and not config.has_section_key("demo", "player_creation"):
+		demo_save_error = "Missing required player creation metadata."
 		return
 	var restored: FirstHunt = FirstHunt.from_events(config.get_value("demo", "hunt_events", null))
 	var events: Variant = config.get_value("demo", "life_events", null)
@@ -890,8 +912,19 @@ func _load_demo_candidate(path: String) -> void:
 	if not roster.seed_initial_profiles():
 		demo_save_error = "Character roster enrichment failed. Checkpoint not replaced."
 		return
+	var reviewed := StructuralReview.new()
+	var basket_state: Dictionary = CreationBasket.new().snapshot()
+	if config.has_section_key("demo", "player_creation"):
+		var player: Variant = config.get_value("demo", "player_creation")
+		var validator := CreationBasket.new(saved_luck)
+		if not player is Dictionary or player.get("owner") != "player" or EraLedger.canonical(player.get("luck")) != EraLedger.canonical(config.get_value("demo", "v1_luck")) or not reviewed.restore(player.get("review")) or not validator.restore(player.get("basket")):
+			demo_save_error = "Invalid player-scoped creation record. Checkpoint preserved."
+			return
+		basket_state = validator.snapshot()
+	if life.life > 1 or life.phase != "alive":
+		reviewed.mark_first_death()
 	# Power restore validates all state in a temporary runtime before adoption.
-	if config.has_section_key("demo", "v1_powers") and not power_bench.restore(config.get_value("demo", "v1_powers"), saved_luck, life.life):
+	if config.has_section_key("demo", "v1_powers") and not power_bench.restore(config.get_value("demo", "v1_powers"), saved_luck, life.life, basket_state["entitlements"], config.get_value("demo", "v1_features", 0) < 3):
 		demo_save_error = "Invalid native power state. Checkpoint preserved."
 		return
 	# Only adopt after ALL independent journals and the simulation validate.
@@ -905,6 +938,9 @@ func _load_demo_candidate(path: String) -> void:
 	academy_start = start
 	character_creator = creator
 	extra_luck = saved_luck
+	structural_review = reviewed
+	_bind_creation_services()
+	creation_basket.restore(basket_state)
 	academy_practice = practice
 	population = roster
 	_clear_regional_characters()
@@ -936,6 +972,7 @@ func _show_academy_menu() -> void:
 
 
 func judgment() -> void:
+	structural_review.mark_first_death()
 	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
@@ -1056,6 +1093,7 @@ func _build_character_menus() -> void:
 		_save()
 		_show_academy_menu())
 	character_editor.closed.connect(_show_academy_menu)
+	character_editor.changed.connect(_save)
 	character_directory = CharacterDirectoryPanel.new()
 	panel.get_parent().add_child(character_directory)
 	character_directory.closed.connect(pause_menu)
@@ -1068,6 +1106,8 @@ func _show_character_editor() -> void:
 		return
 	show_menu("CHARACTER", "", [])
 	panel.hide()
+	character_editor.review_service = structural_review
+	character_editor.basket_service = creation_basket
 	character_editor.open(character_creator)
 
 
@@ -1167,6 +1207,8 @@ func _extra_luck_summary() -> String:
 	var receipt: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
 	if receipt.is_empty():
 		return "No extra draw for this body. Only extras receive this free draw."
+	if receipt["status"] == "awaiting_admission":
+		return "PLAYER DRAW REQUEST SAVED / waiting for pending capacity. No roll consumed. FIFO survives death and reload."
 	if receipt["status"] == "pending":
 		return "SAVED EXTRA DRAW / PENDING T%d (%s). No power awarded. This does not block exploration, academy choices or rebirth." % [int(receipt["original_rolled_tier"]), receipt["bucket"]]
 	var entry: Dictionary = PowerRuntime.catalogue().get(receipt["power_id"], {})
@@ -1177,7 +1219,7 @@ func _extra_luck_summary() -> String:
 
 
 func _show_extra_luck() -> void:
-	var lines: Array[String] = [_extra_luck_summary(), "", "One guaranteed engine draw per extra body. Odds: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Debt does not suppress or downgrade it. No reroll or duplicate power in the same player/era.", "", "Pending grants resolve FIFO on a published eligible pool before new draws. Eight-power playtest tranche: six T1 and two T2. T3 stays pending. All other catalogue proposals remain ineligible. Maximum three pending per body; the current one-draw-per-body rule is stricter. Use R to activate an awarded power, G to cycle; V holds samples at the power bench or manually marks a visited place elsewhere."]
+	var lines: Array[String] = [_extra_luck_summary(), "", "One guaranteed engine draw per extra body. Odds: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Debt does not suppress or downgrade it. No reroll or duplicate power in the same player/era.", "", "Pending grants resolve FIFO on a published eligible pool before new draws. Eight-power playtest tranche: six T1 and two T2. T3 stays pending. All other catalogue proposals remain ineligible. Maximum three committed pending grants per PLAYER, surviving death. Further unrolled admission requests remain player-owned FIFO; they do not reroll or block rebirth. Launch still requires40 built powers; eight is playtest admission only. Use R to activate an awarded power, G to cycle; V holds samples at the power bench or manually marks a visited place elsewhere."]
 	for receipt: Dictionary in extra_luck.snapshot()["receipts"]:
 		lines.append("\n%s / era %s / %s\nOriginal T%d · bucket %s · seed %d · roll %d\nOriginal pool: %s\nReason: %s" % [receipt["body_id"], receipt["era_id"], receipt["status"], int(receipt["original_rolled_tier"]), receipt["bucket"], int(receipt["seed"]), int(receipt["roll"]), receipt["original_pool_version"], receipt.get("reason", "granted")])
 	show_menu("EXTRA LUCK / SAVED DRAW RECEIPTS", "\n".join(lines), [{"id": "close", "text": "Continue this life"}, {"id": "academy_menu", "text": "Role / academy"}])
@@ -1204,7 +1246,7 @@ func _tick_academy_practice(moved: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not paused and run.phase == "alive" and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R:
-			power_bench.sync_grants(extra_luck, run.life)
+			power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
 			var result: Dictionary = power_bench.activate(camera, player, true, false)
 			notice.text = ("%s · cost %d focus · %s" % [result["id"], result["cost"], result["limitation"]]) if result.get("ok") == true else "Power: " + str(result.get("reason", "unavailable"))
 			_save()
@@ -1245,3 +1287,26 @@ func _backup_before_replay() -> bool:
 		return false
 	refused_save_backup = backup
 	return true
+
+
+func _bind_creation_services() -> void:
+	creation_basket = CreationBasket.new(extra_luck, _creation_authority, _persist_creation)
+
+
+func _creation_authority() -> Dictionary:
+	var record: Dictionary = structural_review.current(run.life)["approval"]
+	var draft: Dictionary = record.get("draft", {}).duplicate(true)
+	if is_instance_valid(character_editor) and character_editor.visible:
+		draft = character_editor.review_form()
+	else:
+		var stored: Dictionary = character_creator.current()["draft"]
+		for key: String in stored:
+			draft[key] = stored[key]
+	var draw: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
+	return {"body_id": "body_%d" % run.life, "role": academy_start.role, "era_id": simulation.status()["era_id"], "seed": int(draw.get("seed", 0)), "approval": record, "draft_hash": EraLedger.canonical(draft).sha256_text(), "era_stations": [], "sovereignty": false}
+
+
+func _persist_creation(image: Dictionary) -> Error:
+	if not persistence:
+		return ERR_UNAVAILABLE
+	return write_checkpoint(creation_save_path, image)

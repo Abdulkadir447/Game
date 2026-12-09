@@ -2,6 +2,12 @@ class_name CharacterCreatorPanel
 extends PanelContainer
 signal saved
 signal closed
+signal changed
+var review_service: StructuralReview
+var basket_service: CreationBasket
+var _band: OptionButton
+var _physical: LineEdit
+var _last_quote: Dictionary = {}
 var _book: CharacterCreator
 var _selected: Array[String] = []
 var _contexts: Dictionary = {}
@@ -13,7 +19,7 @@ var _name: LineEdit
 var _background: LineEdit
 var _definition: TextEdit
 var _context: LineEdit
-var _feedback: Label
+var _feedback: TextEdit
 var _loading: bool = false
 var _quote: Label
 var _heading: Label
@@ -36,7 +42,12 @@ func _ready() -> void:
 	add_child(margin)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	margin.add_child(box)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1000, 610)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(scroll)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	_heading = Label.new()
 	_heading.add_theme_font_size_override("font_size", 23)
 	box.add_child(_heading)
@@ -45,7 +56,7 @@ func _ready() -> void:
 	_name.max_length = 64
 	box.add_child(_name)
 	_background = LineEdit.new()
-	_background.placeholder_text = "Background (optional; not proof of powers or purchased status)"
+	_background.placeholder_text = "Optional background: each line starts [band], e.g. [poverty] Village apprentice. Structural check only."
 	_background.max_length = 2048
 	box.add_child(_background)
 	_search = LineEdit.new()
@@ -94,16 +105,33 @@ func _ready() -> void:
 	_quote.add_theme_font_size_override("font_size", 13)
 	box.add_child(_quote)
 	_definition.text_changed.connect(_refresh_quote)
-	_feedback = Label.new()
-	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_feedback.custom_minimum_size.y = 36
+	var band_row := HBoxContainer.new()
+	box.add_child(band_row)
+	_band = OptionButton.new()
+	for band: String in V1Rulebook.rules()["creation"]["band_prices"]:
+		_band.add_item(band)
+	_band.item_selected.connect(func(_i: int) -> void: _refresh_quote())
+	band_row.add_child(_band)
+	_physical = LineEdit.new()
+	_physical.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_physical.placeholder_text = "Physical reasons: trait_####=poverty: reason; ... (zero premium)"
+	band_row.add_child(_physical)
+	_feedback = TextEdit.new()
+	_feedback.editable = false
+	_feedback.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_feedback.custom_minimum_size.y = 120
 	box.add_child(_feedback)
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	_button(buttons, "Save draft & return", _save)
-	_button(buttons, "Check review availability", func() -> void:
-		_feedback.text = "V1 rules are approved; the hosted semantic reviewer and v1 review/default flow are not connected. Saving a draft is not approval.")
+	_button(buttons, "Structural review / R1–R8", _review)
+	_button(buttons, "Re-open once / free", _reopen)
 	_button(buttons, "Cancel / return", func() -> void: closed.emit())
+	var commit_row := HBoxContainer.new()
+	box.add_child(commit_row)
+	_button(commit_row, "Quote body basket", _quote_basket)
+	_button(commit_row, "Commit displayed quote", _commit_basket)
+	_button(commit_row, "Quote free draw only", _quote_draw)
 	hide()
 
 
@@ -119,9 +147,18 @@ func open(book: CharacterCreator) -> void:
 	_book = book
 	var entry: Dictionary = book.current()
 	var draft: Dictionary = entry["draft"]
+	if review_service != null:
+		var review_state: Dictionary = review_service.current(book.current_body())
+		if not review_state["approval"].is_empty():
+			draft = review_state["approval"]["draft"]
+		elif not review_state["submissions"].is_empty():
+			draft = review_state["submissions"].back()["draft"]
 	_selected.clear()
 	for id: String in draft.get("traits", []):
 		_selected.append(id)
+	_physical.text = ""
+	for id: String in draft.get("physical_reasons", {}):
+		_physical.text += id + "=" + str(draft["physical_reasons"][id]) + ";"
 	_contexts = draft.get("contexts", {}).duplicate(true)
 	_name.text = draft.get("name", "")
 	_background.text = draft.get("background", "")
@@ -132,7 +169,7 @@ func open(book: CharacterCreator) -> void:
 	_context.text = ""
 	_refresh_available()
 	_refresh_chosen()
-	_feedback.text = "DRAFT ONLY — select traits, add context and define your character. Saving is not AI approval. No Faith weights or automatic good/bad classifications."
+	_feedback.text = "STRUCTURAL ONLY — 2–8 traits for review. Add a line beginning Role reconciliation: followed by your clause. Background uses [selected-band] text. No semantic, PG or tokenizer certification. A missing item uses an empty quoted insertion anchor."
 	show()
 	_name.grab_focus()
 
@@ -194,3 +231,70 @@ func _refresh_quote() -> void:
 		_quote.text = "V1 rulebook unavailable; no quote or approval."
 		return
 	_quote.text = "V1 QUOTE ONLY · %d/8 traits · %d/2,048 characters · Personality premium %d Faith\nPoverty %d / Common %d / Comfortable %d. Physical premium 0. Higher bands require certified era stations. This is not a purchase; old demo Faith/coins cannot fund v1. Tokenizer + semantic review still pending." % [_selected.size(), _definition.text.length(), premium, poverty["cost"], common["cost"], comfortable["cost"]]
+
+
+func review_form() -> Dictionary:
+	var reasons: Dictionary = {}
+	if is_instance_valid(_physical):
+		for piece: String in _physical.text.split(";", false):
+			var pair: PackedStringArray = piece.split("=", true, 1)
+			if pair.size() == 2:
+				reasons[pair[0].strip_edges()] = pair[1].strip_edges()
+	return {"name": _name.text, "background": _background.text, "definition": _definition.text, "traits": _selected.duplicate(), "contexts": _contexts.duplicate(true), "physical_reasons": reasons}
+
+
+func _review() -> void:
+	if review_service == null:
+		_feedback.text = "Structural review unavailable; no approval written."
+		return
+	var result: Dictionary = review_service.submit(_book.current_body(), _book.current()["role"], review_form(), _band.get_item_text(_band.selected))
+	var output: Array[String] = ["STRUCTURAL ONLY / semantic_approval=false"]
+	for error: Dictionary in result.get("errors", []):
+		output.append("%s / %s line %d / %s" % [error["code"], error["field"], int(error["line"]), JSON.stringify(error["text"])])
+	if not result.get("approval", {}).is_empty():
+		var record: Dictionary = result["approval"]
+		_definition.text = record["draft"]["definition"]
+		var stored: Dictionary = record["draft"].duplicate(true)
+		stored.erase("physical_reasons")
+		_book.save_draft(stored)
+		output.append("source=%s / definition=%s / rules=%s" % [record["source"], record["definition_hash"], record["rules_version_hash"]])
+		if not str(record["notice"]).is_empty():
+			output.append(record["notice"])
+	else:
+		output.append(str(result.get("error", "Revise the enumerated fields and resubmit.")))
+	_feedback.text = "\n".join(output)
+	_last_quote = {}
+	changed.emit()
+
+
+func _reopen() -> void:
+	if review_service != null and review_service.reopen(_book.current_body()):
+		_feedback.text = "Prior record voided. One free reopening consumed. No semantic approval."
+		_last_quote = {}
+		changed.emit()
+	else:
+		_feedback.text = "Reopening unavailable: requires a current record, unused free reopening and no first death."
+
+
+func _quote_basket() -> void:
+	if basket_service == null:
+		return
+	basket_service.refresh_quotes()
+	var body: String = "body_%d" % _book.current_body()
+	_last_quote = basket_service.quote([{"kind": "body", "body_id": body, "band": _band.get_item_text(_band.selected), "personality_count": _selected.size()}])
+	_feedback.text = JSON.stringify(_last_quote, "  ") + "\nSTRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Quote lifetime60s."
+
+
+func _quote_draw() -> void:
+	if basket_service != null:
+		basket_service.refresh_quotes()
+		_last_quote = basket_service.quote([{"kind": "draw", "body_id": "body_%d" % _book.current_body()}])
+		_feedback.text = JSON.stringify(_last_quote, "  ")
+
+
+func _commit_basket() -> void:
+	if basket_service == null or _last_quote.is_empty():
+		_feedback.text = "Quote a basket first. No write occurred."
+		return
+	var result: Dictionary = basket_service.commit(_last_quote)
+	_feedback.text = JSON.stringify(result, "  ") + "\nNo semantic approval or Judge inference."

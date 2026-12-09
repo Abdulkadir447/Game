@@ -3,6 +3,8 @@
 
 Uses only Python stdlib. No addons, keys, downloads, caches or Git metadata.
 """
+import argparse
+import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -42,6 +44,23 @@ def build(output=OUTPUT):
     return output
 
 
+def launch_pool_ready(pool=None):
+    if pool is None:
+        pool = json.loads((ROOT / 'assets/rules/eligible_powers_v1.json').read_text())
+    required = json.loads((ROOT / 'assets/rules/rulebook_v1.json').read_text())['luck']['minimum_launch_pool']
+    entries = pool.get('entries', [])
+    ids = [e.get('id') for e in entries]
+    return (len(entries) >= required and len(set(ids)) == len(ids)
+            and all(isinstance(i, str) and i for i in ids)
+            and all(e.get('built') is True and e.get('tested') is True and e.get('setting_fit') is True
+                    and e.get('implementation') and e.get('test_receipt') for e in entries))
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--launch', action='store_true', help='enforce the forty-power launch gate, not playtest admission')
+    args = parser.parse_args()
+    if args.launch and not launch_pool_ready():
+        parser.error('Launch blocked: requires at least40 unique built/tested setting-fit powers. Eight admits playtest only.')
     path = build()
     print(f'{path.relative_to(ROOT)}: {path.stat().st_size:,} bytes (Godot source, not APK)')

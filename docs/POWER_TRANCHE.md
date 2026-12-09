@@ -1,8 +1,7 @@
 # Eight-power native playtest tranche
 
-This tranche replaces the former 40-power admission minimum with **eight built
-implementations: six T1 and two T2**. Forty remains a catalogue target, not a gate
-blocking this tranche. Other proposal rows are not eligible. Engine validation
+This tranche lowers only the playtest admission minimum to **eight built
+implementations: six T1 and two T2**. Forty remains the binding launch pool minimum; it does not block admission of this eight-power tranche to playtest. Other proposal rows are not eligible. Engine validation
 for this revision is tracked separately from the earlier runtime-A evidence.
 
 | Power | Tier/bucket | Focus | Cooldown | Max uses in First Hunt | Effect duration |

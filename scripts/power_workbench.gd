@@ -57,7 +57,7 @@ static func _cube(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color
 	return node
 
 
-func sync_grants(luck: V1Luck, body_number: int) -> void:
+func sync_grants(luck: V1Luck, body_number: int, paid: Array = []) -> void:
 	if runtime.body != body_number:
 		runtime = PowerRuntime.new()
 		runtime.body = body_number
@@ -71,8 +71,11 @@ func sync_grants(luck: V1Luck, body_number: int) -> void:
 		for node: Node in effects.get_children():
 			node.queue_free()
 	for holding: Dictionary in luck.snapshot()["holdings"]:
-		if holding["body_id"] == "body_%d" % body_number:
-			runtime.grant(holding["power_id"], int(holding["tier"]))
+		runtime.grant(holding["power_id"], int(holding["tier"]))
+
+	for line: Dictionary in paid:
+		if line.get("kind") == "power":
+			runtime.grant(line["id"], 1)
 
 
 func selected_id() -> String:
@@ -174,15 +177,24 @@ func snapshot() -> Dictionary:
 	return {"schema": 1, "runtime": runtime.snapshot(), "chalk": chalk, "fuel": fuel, "temperature": temperature, "held": held, "marks": marks}
 
 
-func restore(value: Variant, luck: V1Luck, body_number: int) -> bool:
+func restore(value: Variant, luck: V1Luck, body_number: int, paid: Array = [], legacy_owner_scope: bool = false) -> bool:
 	if not value is Dictionary or value.get("schema") != 1 or not value.get("held") is bool or not value.get("marks") is Array or value["marks"].size() > 4:
 		return false
 	var grants: Dictionary = {}
 	for holding: Dictionary in luck.snapshot()["holdings"]:
-		if holding["body_id"] == "body_%d" % body_number:
-			grants[holding["power_id"]] = holding["tier"]
+		grants[holding["power_id"]] = holding["tier"]
+	for line: Dictionary in paid:
+		if line.get("kind") == "power":
+			grants[line["id"]] = 1
+	var saved_runtime: Variant = value.get("runtime")
+	if legacy_owner_scope and saved_runtime is Dictionary and saved_runtime.get("owned") is Dictionary:
+		saved_runtime = saved_runtime.duplicate(true)
+		for id: String in saved_runtime["owned"]:
+			if grants.get(id) != saved_runtime["owned"][id]:
+				return false
+		saved_runtime["owned"] = grants.duplicate()
 	var candidate := PowerRuntime.new()
-	if not candidate.restore(value.get("runtime"), grants, body_number):
+	if not candidate.restore(saved_runtime, grants, body_number):
 		return false
 	var used_chalk: int = 0
 	var used_fuel: int = 0

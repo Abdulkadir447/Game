@@ -35,7 +35,19 @@
     "default_retains_submitted_traits": true,
     "default_new_definition_version": 1,
     "free_reopen_before_first_death": 1,
-    "unpaid_background_grants_forbidden": true
+    "unpaid_background_grants_forbidden": true,
+    "minimum_traits": 2,
+    "mode": "deterministic_structural_only",
+    "rejection_codes": {
+      "R1": "length_over_2048",
+      "R2": "more_than_8_traits",
+      "R3": "fewer_than_2_traits",
+      "R4": "vague_trait",
+      "R5": "missing_role_reconciliation_clause",
+      "R6": "background_outside_purchased_band",
+      "R7": "duplicate_or_synonym_collision",
+      "R8": "physical_trait_without_band_reason"
+    }
   },
   "faith": {
     "fidelity_values": [
@@ -225,7 +237,10 @@
     "demo_tranche_tiers": {
       "1": 6,
       "2": 2
-    }
+    },
+    "minimum_launch_pool": 40,
+    "playtest_admission_minimum": 8,
+    "maximum_pending_per_player": 3
   },
   "judge": {
     "interface_version": "edenvale-judge-v1",
@@ -334,6 +349,10 @@
       "id": "M13",
       "path": "luck",
       "change": "External-playtest tranche8, sixT1 and twoT2, remaining catalogue ineligible; pending cap3perbody. Rules-only creation approval and single-function basket commit authorized."
+    },
+    {
+      "id": "M14",
+      "change": "Eight is the playtest admission gate only; launch pool remains40. Player-owned pending survives death. Structural-only R1–R8 review, default-applied source and quote-only atomic commit; prescribed50-call transport measurements after weight acquisition."
     }
   ],
   "open_execution_details": [
@@ -346,5 +365,5 @@
       "detail": "Exact role-expects clause needs a creation-time immutable expectation reference; never let death Judge invent role duties."
     }
   ],
-  "revision": 3
+  "revision": 4
 }

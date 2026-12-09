@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "version": "edenvale-rulebook-v1",
+  "approval_status": "approved_with_memo_revisions",
+  "source": "User approval memo following draft v1",
+  "runtime_integration": "new_adapter_and_reference_domain_only_not_legacy_gameplay",
+  "roles": {
+    "scoring_axis": false,
+    "title_and_reaction_only": true,
+    "definition_silence_no_role_score": true,
+    "explicit_definition_claims_scored": true
+  },
+  "review": {
+    "personality_premiums_only": true,
+    "personality_scope": [
+      "habits",
+      "beliefs",
+      "manner",
+      "social_posture",
+      "self_description"
+    ],
+    "physical_attributes_bought_by_band": true,
+    "physical_deviations_must_fit_band": true,
+    "physical_deviation_premium": 0,
+    "physical_deviations_grant_no_stats_by_assertion": true,
+    "maximum_traits": 8,
+    "maximum_definition_characters": 2048,
+    "token_envelope_check_required": true,
+    "exact_text_and_rulebook_hash_lock": true,
+    "edits_reopen_review": true,
+    "earlier_actions_retain_versions": true,
+    "rejection_round_cap": 3,
+    "default_notice_verbatim": "Definition not approved after three rounds. The reviewer has retained your submitted traits and inserted the reconciliation clause 'does what the role expects, and little else' in place of the missing one. This text is now the approved definition at version 1 and is the version that will be scored. Review may be re-opened once, at no cost, before the first death.",
+    "default_reconciliation_clause": "does what the role expects, and little else",
+    "default_retains_submitted_traits": true,
+    "default_new_definition_version": 1,
+    "free_reopen_before_first_death": 1,
+    "unpaid_background_grants_forbidden": true
+  },
+  "faith": {
+    "fidelity_values": [
+      -2,
+      0,
+      1,
+      2
+    ],
+    "stakes_multipliers": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "per_act_formula": "fidelity * stakes",
+    "citations_required": true,
+    "uncited_scores": "discard_and_retry",
+    "temperature": 0,
+    "impact_raw": {
+      "none": 0,
+      "local": 1,
+      "community": 3,
+      "historical": 6
+    },
+    "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+    "lifetime_impact_cap": 12,
+    "historical_bonus_floor": 3,
+    "historical_formula_status": "resolved_by_memo_2",
+    "losses": {
+      "unclaused_contradiction": 2,
+      "meta_gaming": 4,
+      "power_cost_violation": 6
+    },
+    "no_duplicate_breach_fine": true,
+    "passivity": {
+      "interval_active_seconds": 1200,
+      "cap": 6,
+      "anchor": "unanswered_available_defining_opportunity",
+      "reset_on_defining_opportunity_taken": true,
+      "exclude": [
+        "pause",
+        "menus",
+        "reading",
+        "loading",
+        "forced_helplessness",
+        "awaiting_judgment",
+        "no_available_opportunity"
+      ]
+    },
+    "repeated_breach_count": 3,
+    "repeated_breach_distinct_decisions": true,
+    "repeated_breach_forces_negative_settlement": true,
+    "uneventful_award": 0,
+    "zero_does_not_clear_debt": true,
+    "impact_formula": {
+      "F": "fidelity_base * stakes",
+      "B": "remaining normal lifetime impact allowance, initially 12",
+      "nonpositive_F": "I=0",
+      "normal": "I=min(table_value,F,B)",
+      "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+      "floor_uses_per_life": 1,
+      "floor_consumes_normal_B": false,
+      "floor_overrides_net_lifetime_fidelity_cap": true,
+      "normal_ceiling": 12,
+      "absolute_ceiling": 15,
+      "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+      "order": "immutable engine event order, never model response order",
+      "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately"
+    },
+    "normal_impact_uses_net_lifetime_fidelity_cap": true
+  },
+  "creation": {
+    "band_prices": {
+      "poverty": 0,
+      "common": 8,
+      "comfortable": 20,
+      "prosperous": 45,
+      "noble": 90,
+      "sovereign": 200
+    },
+    "personality_trait_marginal_prices": [
+      0,
+      1,
+      1,
+      4,
+      7,
+      10,
+      13,
+      16
+    ],
+    "maximum_traits": 8,
+    "era_gate_bands": [
+      "prosperous",
+      "noble",
+      "sovereign"
+    ],
+    "sovereign_requires_sovereignty": true,
+    "basket": "validate_all_then_single_atomic_commit",
+    "expire_positive_remainder_on_commit": true,
+    "failed_basket_spends_nothing": true
+  },
+  "debt": {
+    "allowed_band": "poverty",
+    "blocks_purchases": true,
+    "blocks_upgrades": true,
+    "blocks_free_extra_draw": false,
+    "rolled_tier_downgrade": false
+  },
+  "cheats": {
+    "incremental_prices": {
+      "1": 20,
+      "2": 45,
+      "3": 90
+    },
+    "tier_2_meaningful_uses": 12,
+    "tier_2_distinct_scenes": 3,
+    "tier_3_certified_research_or_creation": true,
+    "tier_3_same_field_required": true,
+    "rolled_grants_start_exactly_at_tier": true,
+    "persistent_checkable_limitation_required": true,
+    "activation_cost_required": true,
+    "tier_1_cannot_resolve_scene_alone": true
+  },
+  "carry": {
+    "free_slotless": [
+      "facts",
+      "languages",
+      "recipes",
+      "maps",
+      "theory",
+      "tactics"
+    ],
+    "paid": [
+      "muscle_memory",
+      "physique",
+      "cultivation_base",
+      "titles",
+      "contacts",
+      "wealth",
+      "artifacts"
+    ],
+    "maximum_slots": 2,
+    "slot_prices": {
+      "1": [
+        10,
+        15
+      ],
+      "2": [
+        24,
+        34
+      ],
+      "3": [
+        50,
+        74
+      ]
+    },
+    "titles_contacts_require_world_continuity": true,
+    "npc_soul_recognition": false
+  },
+  "luck": {
+    "extra_draw_chance_percent": 100,
+    "bucket_weights": {
+      "weak_t1": 60,
+      "strong_t1": 30,
+      "tier_2": 9,
+      "tier_3": 1
+    },
+    "engine_resolved_seeded_logged": true,
+    "reroll": false,
+    "minimum_built_tested_setting_fit_pool": 8,
+    "weak_t1_uses_per_scene": 1,
+    "weak_t1_visible_cost": true,
+    "no_duplicates_per_player_era": true,
+    "pending_visible_at_reincarnation": true,
+    "pending_blocks_reincarnation": false,
+    "pending_resolves_next_pool_build_fifo": true,
+    "pending_before_new_draws": true,
+    "save_original_pool_version": true,
+    "retired_tier": "one_adjacent_step_lower_on_tie_no_cascade",
+    "equidistant_retired_tier_tie_break": "lower",
+    "retirement_maximum_steps": 1,
+    "retired_lower_tier": "if selected adjacent tier is also retired return pending; no cascade",
+    "preserve_original_rolled_tier": true,
+    "retirement_changes_existing_holders": false,
+    "full_catalogue_target": 40,
+    "maximum_pending_per_body": 3,
+    "demo_tranche_tiers": {
+      "1": 6,
+      "2": 2
+    }
+  },
+  "judge": {
+    "interface_version": "edenvale-judge-v1",
+    "hosted_primary": {
+      "minimum_context_tokens": 32768,
+      "temperature": 0,
+      "fixed_seed_required": true,
+      "test_calls": 200,
+      "p95_seconds_strictly_less_than": 8,
+      "json_success_strictly_greater_than": 0.99,
+      "privacy": "provider_contractual_zero_retention_or_documented_opt_out_verified_from_upstream_terms",
+      "aggregator_directory_is_proof": false,
+      "particle_1_status": "provisional_benchmark_authorized_after_verified_session",
+      "nemotron_status": "rejected_unless_upstream_compliant_opt_out"
+    },
+    "substitutes": {
+      "count": 2,
+      "may_be_local": true,
+      "provisional": true
+    },
+    "unavailable": "pending_no_default_award",
+    "backoff_retry_count": 3,
+    "after_retries": "local_provisional",
+    "server_side_proxy_and_secret_store": true,
+    "short_lived_client_session": true,
+    "per_session_rate_limit": true,
+    "telemetry": "request_hashes_not_bodies",
+    "bounded_rulebook_slice_not_full_context": true,
+    "demo_local_if_no_verified_session_at_next_sprint_end": true,
+    "sprint_end_date": "2026-12-23",
+    "hosted_is_launch_gate": true,
+    "demo_local_after_cutoff": true
+  },
+  "memo_revisions": [
+    {
+      "id": "M1",
+      "path": "review",
+      "change": "Personality/claims only premiums; physical features from band, no physical premium."
+    },
+    {
+      "id": "M2a",
+      "path": "faith.passivity",
+      "change": "Opportunity-anchored, resets on a defining choice; not a travel/reading clock tax."
+    },
+    {
+      "id": "M2b",
+      "path": "faith.historical_bonus_floor",
+      "change": "Historical floor 3; preserve upper-bound wording, flag unresolved edge cases."
+    },
+    {
+      "id": "M3a",
+      "path": "creation.era_gate_bands",
+      "change": "Prosperous and above require era station; sovereign needs sovereignty."
+    },
+    {
+      "id": "M3b",
+      "path": "creation.maximum_traits",
+      "change": "Hard cap eight personality traits."
+    },
+    {
+      "id": "M4",
+      "path": "cheats.tier_3_same_field_required",
+      "change": "Certified achievement must match power field."
+    },
+    {
+      "id": "M5",
+      "path": "carry.slot_prices",
+      "change": "Tier1 10/15, tier2 24/34, tier3 50/74."
+    },
+    {
+      "id": "M6",
+      "path": "review.default_notice_verbatim",
+      "change": "Exact user wording retained; no invented default traits; one free pre-death reopen."
+    },
+    {
+      "id": "M7",
+      "path": "luck",
+      "change": "Visible non-blocking saved pending roll; FIFO next build; nearest surviving retired tier."
+    },
+    {
+      "id": "M8",
+      "path": "debt.blocks_free_extra_draw",
+      "change": "Debt blocks purchases/upgrades, not free draws or rolled tier."
+    },
+    {
+      "id": "M9",
+      "path": "judge",
+      "change": "One qualified hosted primary +two provisional possibly-local substitutes; upstream contractual privacy; freeze adapter; local demo cutoff and hosted launch gate."
+    },
+    {
+      "id": "M10",
+      "path": "faith.impact_formula",
+      "change": "Exact F/I/B formula, certified historical floor3 once/life outside normal allowance; absolute lifetime impact ceiling15."
+    },
+    {
+      "id": "M11",
+      "path": "luck",
+      "change": "Retirement tie lower, at most one step, no cascade, original rolled tier retained; holders unchanged."
+    },
+    {
+      "id": "M12",
+      "path": "judge.sprint_end_date",
+      "change": "Cutoff23December2026; one ~1B Q4_K_M smoke authorised for transport only, not quality."
+    },
+    {
+      "id": "M13",
+      "path": "luck",
+      "change": "External-playtest tranche8, sixT1 and twoT2, remaining catalogue ineligible; pending cap3perbody. Rules-only creation approval and single-function basket commit authorized."
+    }
+  ],
+  "open_execution_details": [
+    {
+      "id": "default_invalid_basis",
+      "detail": "Verbatim clause fixes missing reconciliation only; it cannot automatically make >8 traits, overlength, PG violations, unpaid station or power claims valid."
+    },
+    {
+      "id": "default_role_reference",
+      "detail": "Exact role-expects clause needs a creation-time immutable expectation reference; never let death Judge invent role duties."
+    }
+  ],
+  "revision": 3
+}

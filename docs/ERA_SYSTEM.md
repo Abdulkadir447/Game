@@ -127,3 +127,7 @@ were updated for that decision.
 
 The validation counts above predate the live world simulation. Its implementation,
 prototype tunings and dedicated suites are described in [World simulation](WORLD_SIMULATION.md).
+
+Live simulation validated at `fe89dd2`: **77 domain + 30 scene checks**, 139 village
+checks and 89 Python checks passed; 55 scripts / 0 broken.
+[Actual engine evidence](validation/world-simulation/README.md).

@@ -135,5 +135,8 @@ valid complete local history.
   no model/secret dependency or final-price replacement.
 - Existing A/B/forest/combat/checkpoint suites remain in CI.
 
-Actual engine results are recorded separately once validated; syntax checks alone
-are not a gameplay validation claim.
+Validated revision `fe89dd2`: **77 simulation-domain + 30 real-scene checks**,
+**139 retained village checks, 89 Python checks, 55 GDScripts / 0 broken**.
+Full workflow: https://github.com/Abdulkadir447/Game/actions/runs/48238337183
+[Actual capture, evidence and limitations](https://github.com/Abdulkadir447/Game/tree/arena/af0fa675-game/docs/validation/world-simulation).
+These results validate this bounded prototype, not completion of all A/B features.

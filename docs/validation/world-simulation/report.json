@@ -1,0 +1,81 @@
+{
+  "tested_revision": "fe89dd21c9208eda017e6e56a71e18b4f8039885",
+  "workflow_run_id": 48238337183,
+  "workflow_url": "https://github.com/Abdulkadir447/Game/actions/runs/48238337183",
+  "conclusion": "success",
+  "engine": "Godot 4.3 stable",
+  "jobs": {
+    "godot43": "success",
+    "blender43": "success"
+  },
+  "checks_passed": {
+    "python": 89,
+    "world_simulation": 77,
+    "world_simulation_scene": 30,
+    "village_demo": 139,
+    "era_system_b": 76,
+    "era_foundation": 73,
+    "product_a": 64,
+    "forest_layout": 31,
+    "life_run": 56,
+    "courtyard": 30,
+    "combat_room": 37,
+    "prototype_loop": 51,
+    "refuge_3d": 50,
+    "desktop_controls": 16
+  },
+  "failures": 0,
+  "gdscript_compilation": {
+    "checked": 55,
+    "broken": 0
+  },
+  "pixel_effect_lifecycle_failures": 0,
+  "capture": {
+    "path": "chronicle.jpg",
+    "kind": "actual_engine_render_of_controlled_integration_test_state",
+    "source_dimensions": [
+      1280,
+      720
+    ],
+    "review_dimensions": [
+      768,
+      432
+    ],
+    "sha256": "d76d8d83e21e99811200cb221ec57bec3ea7c531e445d185030bc74d709c93a3",
+    "bytes": 39675,
+    "chunks": 18
+  },
+  "render_diagnostic": {
+    "renderer": "software OpenGL under Xvfb",
+    "forest_trees": 1999,
+    "spatial_chunks": 69,
+    "mesh_batches": 136,
+    "frames": 40,
+    "milliseconds_per_frame": 723.89,
+    "target_pc_benchmark": false
+  },
+  "scope": {
+    "prototype_only": true,
+    "adult_workers": 7,
+    "authored_residents": 9,
+    "total_sites": 3,
+    "possible_material_procedure_combinations": 45,
+    "live_death_gate_bridge": true,
+    "simulation_pressure_persistence": true,
+    "complete_civilisation": false,
+    "judge_provider_connected": false,
+    "judge_era_names_live": false,
+    "production_rules_approved": false,
+    "traversable_dimensions": false,
+    "navmesh_pathfinding": false
+  },
+  "source_package": {
+    "path": "exports/Edenvale-LivingWorld-Prototype-Source.zip",
+    "type": "Godot 4.3 source, not EXE/APK/web build",
+    "files": 161,
+    "glb_files": 22,
+    "bytes": 10419857,
+    "sha256": "b0e2ff9e38ddc741f07babb3b5cabfd161eeaea05d5ca967bec38c62e2b374f4"
+  },
+  "note": "Subsequent documentation/evidence edits do not change tested runtime logic. Archive contains updated guides, not tests or CI images."
+}

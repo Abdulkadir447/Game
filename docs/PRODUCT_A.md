@@ -83,3 +83,7 @@ that change; they do not certify completion of B or autonomous world simulation.
 working adult NPC resource/research/adoption/founding, manual experiments and the
 scene death-gate bridge. This advances A1/A7/A12, but is not the complete open world,
 500-character population, unrestricted invention or approved hosted Judge economy.
+
+Latest world-simulation validation (`fe89dd2`) retains **139 village / 64 A checks**,
+plus **77 simulation domain / 30 simulation scene / 89 Python checks**, all passing.
+[Results and actual capture](validation/world-simulation/README.md).

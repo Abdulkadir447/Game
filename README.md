@@ -1,5 +1,7 @@
 > **Creation block update:** Native R1–R8 structural-only review and quote-only atomic commit are implemented. Pending grants are player-scoped across death. Eight powers admit playtest only; forty remains the launch minimum. [Details, limitations and three-source acquisition failures](docs/CREATION_BLOCK.md).
 
+> **Internal life run:** Local frozen adapter wired at death, always provisional. The real scene run reached pending/zero-credit settlement, refused an unfunded paid basket, then committed the existing draw and rebirthed without losing the receipt. [Actual run, TLS diagnosis and breakpoints](docs/validation/internal-life/README.md).
+
 # Edenvale — Godot 4.3 village / forest prototype
 
 A first-person, strict-PG PC prototype with a real village, dense forest, nine
@@ -20,7 +22,9 @@ It is not the complete open-world/reincarnation product.
 Native awarded powers: **R** activate · **G** cycle · **V** prepare samples/mark visited place.
 Settings contains controls, sensitivity, FOV and invert-Y. No on-screen gameplay
 buttons. Authoring/settings menus are separate from ordinary first-person play.
-No user-PC Node, Blender, model install or API key is needed for the current demo.
+No user-PC Node, Blender, model install or API key is needed to play the current demo.
+The optional local death bridge needs Python3.11+; missing Python/model leaves
+settlement pending with zero credit, not a score from a fallback.
 
 [Walkthrough, saving and limitations](docs/3D_PROTOTYPE.md).
 The source ZIP is **not** an EXE, APK or web build.

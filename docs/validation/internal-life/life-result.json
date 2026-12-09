@@ -1,0 +1,569 @@
+{
+  "basket": {
+    "audit": [
+      {
+        "quote": {
+          "basket_id": "16704fe3b0694bec6469c083fc8be0bd828ee4e8e8476e992612b5d35b8fc02a",
+          "binding": "80d03a4216368ab2b90b45190c0ab691901eacf89cd2d2972b00e9b35144b6b0",
+          "contents": [
+            {
+              "body_id": "body_1",
+              "kind": "draw"
+            }
+          ],
+          "debtAfter": 0,
+          "eligible": [
+            {
+              "eligible": true,
+              "index": 0,
+              "reasons": []
+            }
+          ],
+          "expires_at": 62407,
+          "facts": {
+            "approval": {
+              "approval_source": "rules-only",
+              "band": "poverty",
+              "body": 1,
+              "definition_hash": "1eb7c4b5e99aa06a5c23f3fcbdf3d229da04a2c8eca22d8639394d3c98db5f14",
+              "draft": {
+                "background": "Village resident.",
+                "contexts": {},
+                "definition": "I greet my neighbours.\nRole reconciliation: I am a hero but.",
+                "name": "Internal life / no model fixture",
+                "physical_reasons": {},
+                "traits": [
+                  "trait_0001",
+                  "trait_0005"
+                ]
+              },
+              "envelope_hash": "fae1d3a785e96948ca7842eaa66b68e95628762b8330953b7ae94091f67538c1",
+              "notice": "",
+              "role": "extra",
+              "role_reference": {
+                "label": "extra",
+                "scoring_axis": false
+              },
+              "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+              "rules_version_hash": "0f9085c7b85b0221d9183d9fcbf368acbf7834244b8360b62d48a36ba499135b",
+              "semantic_approval": false,
+              "source": "rules-only",
+              "structurally_approved": true,
+              "version": 1
+            },
+            "body_id": "body_1",
+            "draft_hash": "fae1d3a785e96948ca7842eaa66b68e95628762b8330953b7ae94091f67538c1",
+            "era_id": "primordial",
+            "era_stations": [],
+            "role": "extra",
+            "seed": 3334516,
+            "sovereignty": false
+          },
+          "failures": [],
+          "lines": [
+            {
+              "cost": 0,
+              "index": 0,
+              "kind": "draw"
+            }
+          ],
+          "luck_before": {
+            "commands": [
+              {
+                "kind": "pool",
+                "pool": {
+                  "entries": [
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 12,
+                      "effect": "Place one brief visible mark on a reachable surface.",
+                      "focus_cost": 1,
+                      "id": "trail_dot",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only reached surfaces; no tracking creatures or souls.",
+                      "name": "Trail dot",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 5,
+                      "effect": "Briefly sharpen view of one lit held sample.",
+                      "focus_cost": 1,
+                      "id": "sample_glint",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visible detail; no automatic identification or discovery.",
+                      "name": "Sample glint",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 10,
+                      "duration_seconds": 2,
+                      "effect": "Hint whether a touched thin surface is hollow.",
+                      "focus_cost": 1,
+                      "id": "hollow_tap",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No contents, creatures, maps or hidden item identities revealed.",
+                      "name": "Hollow tap",
+                      "setting_fit": true,
+                      "strength": "weak",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 1
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 10,
+                      "effect": "Project a short visible straightedge for manual marking.",
+                      "focus_cost": 2,
+                      "id": "chalk_edge",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Needs a touched surface and real chalk; no measuring unknown distances.",
+                      "name": "Chalk edge",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 15,
+                      "effect": "Kindle a manually prepared dry wick.",
+                      "focus_cost": 2,
+                      "id": "wick_spark",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires wick, fuel and preparation; cannot target creatures.",
+                      "name": "Wick spark",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 15,
+                      "duration_seconds": 5,
+                      "effect": "Cool one held ordinary object a little.",
+                      "focus_cost": 2,
+                      "id": "cool_palm",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "No freezing, living targets or thermal damage.",
+                      "name": "Cool palm",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 1,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 30,
+                      "effect": "Keep a limited chain of manually placed trail marks visible.",
+                      "focus_cost": 4,
+                      "id": "route_link",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Only visited marked locations; no unknown pathfinding or soul tracking.",
+                      "name": "Route link",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    },
+                    {
+                      "built": true,
+                      "cooldown_seconds": 25,
+                      "duration_seconds": 8,
+                      "effect": "Assist visual comparison of two prepared material samples.",
+                      "focus_cost": 4,
+                      "id": "compare_lens",
+                      "implementation": "res://scripts/power_runtime.gd",
+                      "limitation": "Requires light and samples; does not unlock research or hidden properties.",
+                      "name": "Compare lens",
+                      "setting_fit": true,
+                      "strength": "strong",
+                      "test_receipt": "res://tests/test_power_tranche.gd",
+                      "tested": true,
+                      "tier": 2,
+                      "uses_per_scene": 2
+                    }
+                  ],
+                  "retired": [],
+                  "version": "edenvale-eight-powers-build-1"
+                }
+              },
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "kind": "request",
+                "seed": 3334516
+              }
+            ],
+            "holdings": [
+              {
+                "body_id": "body_1",
+                "era_id": "primordial",
+                "power_id": "compare_lens",
+                "tier": 2
+              }
+            ],
+            "receipts": [
+              {
+                "body_id": "body_1",
+                "bucket": "tier_2",
+                "eligible_candidate_ids": [
+                  "compare_lens",
+                  "route_link"
+                ],
+                "era_id": "primordial",
+                "granted_tier": 2,
+                "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "original_pool_version": "edenvale-eight-powers-build-1",
+                "original_rolled_tier": 2,
+                "power_id": "compare_lens",
+                "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+                "resolved_pool_version": "edenvale-eight-powers-build-1",
+                "rng_version": "sha256-rejection28-v1",
+                "roll": 98,
+                "seed": 3334516,
+                "selection_index": 0,
+                "status": "granted"
+              }
+            ],
+            "rng_version": "sha256-rejection28-v1",
+            "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+            "schema": 1
+          },
+          "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+          "state_version": 0,
+          "total": 0
+        },
+        "receipt": {
+          "basket_id": "16704fe3b0694bec6469c083fc8be0bd828ee4e8e8476e992612b5d35b8fc02a",
+          "debtAfter": 0,
+          "draw": {
+            "body_id": "body_1",
+            "bucket": "tier_2",
+            "eligible_candidate_ids": [
+              "compare_lens",
+              "route_link"
+            ],
+            "era_id": "primordial",
+            "granted_tier": 2,
+            "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+            "original_pool_version": "edenvale-eight-powers-build-1",
+            "original_rolled_tier": 2,
+            "power_id": "compare_lens",
+            "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+            "resolved_pool_version": "edenvale-eight-powers-build-1",
+            "rng_version": "sha256-rejection28-v1",
+            "roll": 98,
+            "seed": 3334516,
+            "selection_index": 0,
+            "status": "granted"
+          },
+          "expired": 0,
+          "ok": true,
+          "order": [
+            "commit",
+            "expire_remainder",
+            "apply_debt"
+          ],
+          "quote_hash": "c6bfcf7b5a6e00d94133d1e5f789d83105537eeeb3cc13b69e78622eb65120a6",
+          "spent": 0
+        }
+      }
+    ],
+    "balance": 0,
+    "debt": 0,
+    "entitlements": [],
+    "receipts": {
+      "16704fe3b0694bec6469c083fc8be0bd828ee4e8e8476e992612b5d35b8fc02a": {
+        "basket_id": "16704fe3b0694bec6469c083fc8be0bd828ee4e8e8476e992612b5d35b8fc02a",
+        "debtAfter": 0,
+        "draw": {
+          "body_id": "body_1",
+          "bucket": "tier_2",
+          "eligible_candidate_ids": [
+            "compare_lens",
+            "route_link"
+          ],
+          "era_id": "primordial",
+          "granted_tier": 2,
+          "original_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+          "original_pool_version": "edenvale-eight-powers-build-1",
+          "original_rolled_tier": 2,
+          "power_id": "compare_lens",
+          "resolved_pool_hash": "6ed63fddc4cadc3a54c12658b4d1c33bde75efdce6f0f3a25e6e0bc2bd44840d",
+          "resolved_pool_version": "edenvale-eight-powers-build-1",
+          "rng_version": "sha256-rejection28-v1",
+          "roll": 98,
+          "seed": 3334516,
+          "selection_index": 0,
+          "status": "granted"
+        },
+        "expired": 0,
+        "ok": true,
+        "order": [
+          "commit",
+          "expire_remainder",
+          "apply_debt"
+        ],
+        "quote_hash": "c6bfcf7b5a6e00d94133d1e5f789d83105537eeeb3cc13b69e78622eb65120a6",
+        "spent": 0
+      }
+    },
+    "schema": 1,
+    "version": 1
+  },
+  "hosted_calls": 0,
+  "injected_funding": false,
+  "kind": "actual_internal_scene_run",
+  "life_after": 2,
+  "life_before": 1,
+  "model_stub": false,
+  "quality": "unmeasured",
+  "settlement": {
+    "authority": "local_provisional",
+    "award": 0,
+    "body_id": "body_1",
+    "coverage": "engine_journals_only",
+    "interface_version": "edenvale-judge-v1",
+    "packet_hash": "07657c057546b0ea452b60ba51d0a8f37a29589d45ae07b2d376f0ee6d519eea",
+    "provisional": true,
+    "request": {
+      "body_id": "body_1",
+      "definition_versions_hash": "7c60c3e016ff24616575c20afb2fda47a7be21995042f2a06ccfe9e3c27d2a1f",
+      "definitions": {
+        "1": {
+          "clauses": {
+            "definition": "I greet my neighbours.\nRole reconciliation: I am a hero but."
+          },
+          "text": "I greet my neighbours.\nRole reconciliation: I am a hero but."
+        }
+      },
+      "events": [
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "id": "body_1-life-0",
+          "scorable": false,
+          "text": "life:equip"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "id": "body_1-life-1",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "scorable": true,
+          "stakes": 1,
+          "text": "life:talk:orin"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "id": "body_1-hunt-0",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "scorable": true,
+          "stakes": 1,
+          "text": "hunt:accept"
+        },
+        {
+          "body_id": "body_1",
+          "definition_version": 1,
+          "id": "body_1-life-2",
+          "impact_kind": "none",
+          "penalty_evidence": "none",
+          "scorable": true,
+          "stakes": 1,
+          "text": "life:die"
+        }
+      ],
+      "evidence_hash": "9c94aeddc280c0b1fe328fad2e5aeea1ec5ab2208eb62899e8bf6871dc6825de",
+      "interface_version": "edenvale-judge-v1",
+      "outcome": "Returned willingly to the shrine",
+      "request_hash": "929f3436bf26c831cba1b4a88b610f75897139acf5c48211344d729050da17e6",
+      "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+      "rulebook_slice": {
+        "faith": {
+          "citations_required": true,
+          "fidelity_values": [
+            -2,
+            0,
+            1,
+            2
+          ],
+          "historical_bonus_floor": 3,
+          "historical_formula_status": "resolved_by_memo_2",
+          "impact_formula": {
+            "B": "remaining normal lifetime impact allowance, initially 12",
+            "F": "fidelity_base * stakes",
+            "absolute_ceiling": 15,
+            "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+            "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+            "floor_consumes_normal_B": false,
+            "floor_overrides_net_lifetime_fidelity_cap": true,
+            "floor_uses_per_life": 1,
+            "nonpositive_F": "I=0",
+            "normal": "I=min(table_value,F,B)",
+            "normal_ceiling": 12,
+            "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately",
+            "order": "immutable engine event order, never model response order"
+          },
+          "impact_raw": {
+            "community": 3,
+            "historical": 6,
+            "local": 1,
+            "none": 0
+          },
+          "lifetime_impact_cap": 12,
+          "losses": {
+            "meta_gaming": 4,
+            "power_cost_violation": 6,
+            "unclaused_contradiction": 2
+          },
+          "no_duplicate_breach_fine": true,
+          "normal_impact_uses_net_lifetime_fidelity_cap": true,
+          "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+          "passivity": {
+            "anchor": "unanswered_available_defining_opportunity",
+            "cap": 6,
+            "exclude": [
+              "pause",
+              "menus",
+              "reading",
+              "loading",
+              "forced_helplessness",
+              "awaiting_judgment",
+              "no_available_opportunity"
+            ],
+            "interval_active_seconds": 1200,
+            "reset_on_defining_opportunity_taken": true
+          },
+          "per_act_formula": "fidelity * stakes",
+          "repeated_breach_count": 3,
+          "repeated_breach_distinct_decisions": true,
+          "repeated_breach_forces_negative_settlement": true,
+          "stakes_multipliers": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "temperature": 0,
+          "uncited_scores": "discard_and_retry",
+          "uneventful_award": 0,
+          "zero_does_not_clear_debt": true
+        },
+        "roles": {
+          "definition_silence_no_role_score": true,
+          "explicit_definition_claims_scored": true,
+          "scoring_axis": false,
+          "title_and_reaction_only": true
+        }
+      },
+      "rulebook_version": "edenvale-rulebook-v1",
+      "seed": 447,
+      "temperature": 0
+    },
+    "response": null,
+    "result": {
+      "authority": "local_provisional",
+      "backend": "local_openai_compatible",
+      "interface_version": "edenvale-judge-v1",
+      "language_model_backend": true,
+      "provisional": true,
+      "reason": "local_model_endpoint_not_configured",
+      "request_hash": "929f3436bf26c831cba1b4a88b610f75897139acf5c48211344d729050da17e6",
+      "status": "pending"
+    }
+  },
+  "stages": [
+    {
+      "passed": true,
+      "step": "structural creation accepted, R5 presence-not-quality explicitly exercised"
+    },
+    {
+      "passed": true,
+      "step": "no test funding or legacy coin conversion"
+    },
+    {
+      "passed": true,
+      "step": "play: actual nearby resident interaction recorded by live scene"
+    },
+    {
+      "passed": true,
+      "step": "play: optional trail contract accepted, no completion or reward fabricated"
+    },
+    {
+      "passed": true,
+      "step": "death: actual shrine/menu life transition"
+    },
+    {
+      "passed": true,
+      "step": "settlement breakpoint: real frozen local adapter has no configured weights/model endpoint"
+    },
+    {
+      "passed": true,
+      "step": "pending remains provisional, zero credit, legacy death score ignored"
+    },
+    {
+      "passed": true,
+      "step": "frozen request includes actual bounded engine evidence with contemporaneous definition"
+    },
+    {
+      "passed": true,
+      "step": "paid basket breakpoint: personality premium costs1, unavailable without a real award; atomic refusal"
+    },
+    {
+      "passed": true,
+      "step": "draw-only basket commits through real checkpoint sink with zero funding"
+    },
+    {
+      "passed": true,
+      "step": "draw-only commit reuses original extra draw, no repeated free draw"
+    },
+    {
+      "passed": true,
+      "step": "rebirth remains nonblocking in free legacy body; paid v1 body purchase was not claimed"
+    },
+    {
+      "passed": true,
+      "step": "dead-body provisional/pending receipt remains player-owned after rebirth"
+    },
+    {
+      "passed": true,
+      "step": "post-rebirth checkpoint saves local audit with player record"
+    },
+    {
+      "passed": true,
+      "step": "post-rebirth reload preserves pending local settlement, basket and player draw"
+    }
+  ],
+  "transport": "unverified",
+  "whole_life_evidence_certified": false
+}

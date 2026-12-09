@@ -1,7 +1,8 @@
 """Frozen edenvale-judge-v1 request/result interface for local and hosted backends.
 
 No provider key, no model weights, no automatic production/launch authority. This
-Python boundary is independently testable; it is not yet a Godot/native integration.
+Python boundary is independently testable. tools/local_death_settlement.py now
+connects it to Godot through a private local subprocess; the frozen payload stays unchanged.
 """
 import copy
 import json

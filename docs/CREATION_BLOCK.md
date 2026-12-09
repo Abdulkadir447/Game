@@ -101,7 +101,9 @@ planner, not a second price formula.
   as placeholders. Paid power entitlements feed native activation ownership.
 - Old demo coins and old fixed Faith rewards **cannot fund** this bank. Live bank
   begins at0; tests explicitly inject engine-funded balances and are labelled
-  fixtures. Verified v1 lifetime settlement is a separate unfinished integration.
+  fixtures. The local frozen adapter is now connected provisionally at death; no configured
+  model means pending/zero credit. Final qualified lifetime settlement remains
+  unfinished. See `validation/internal-life/README.md` for the actual run and breaks.
 
 The UI shows a compact quote (ID, line costs, individual eligibility/reasons,
 expiry, total and debtAfter), then commits the displayed object. It does not
@@ -134,7 +136,12 @@ This distinction keeps rebirth nonblocking without exceeding the rolled-pending
 cap or losing a dead body's owed draw. Unrolled requests are inspectable in the
 saved command journal; their origin/seed is immutable on replay.
 
-## Prescribed acquisition — stopped after three failures
+## Original prescribed acquisition — stopped after three failures
+
+The original attempts below are retained as history, not diagnosed as three
+independent host failures. A subsequent authorised TLS diagnosis, same-order retry,
+pip fallback installation and actual internal life are recorded in
+[the internal run report](validation/internal-life/README.md).
 
 Executed in order using real tools, with complete command/failure text in
 `validation/creation-block/acquisition.json`:

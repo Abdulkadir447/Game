@@ -1,4 +1,4 @@
-> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. The eight-power gate replaces the former forty-power minimum. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. New Godot CI validation is pending; older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. The eight-power gate replaces the former forty-power minimum. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. Godot 4.3 validation passed at `f89ee42` (run `48322700110`); older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
 
 # Approved rules versus active runtime — 3 December 2026
 
@@ -34,7 +34,7 @@ Nothing here marks missing implementation as done or asks to reapprove settled n
 
 - Wire v1 creation/review/default/version flow into Godot with actual tokenizer and
   whole-life evidence coverage, then migrate economy/save authority explicitly.
-- Validate the eight-power native tranche, then expand only built/tested implementations;
+- Expand beyond the now-validated eight-power native tranche only with built/tested implementations;
   complete paid upgrades and broader effects. Godot pending/FIFO receipt UI and replay exist;
   do not enable the remaining proposal catalogue.
 - Obtain permitted-source verified ~1B Q4_K_M weights and run **one** real frozen-

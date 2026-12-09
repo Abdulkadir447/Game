@@ -85,7 +85,9 @@ func observe(body_number: int, approval: Dictionary, life: Array, hunt: Array) -
 		var journal: Array = life if source == "life" else hunt
 		for i in range(int(cursors[source]), journal.size()):
 			var action: String = str(journal[i])
-			var scorable: bool = not (source == "life" and (action == "equip" or action.begins_with("body:") or action.begins_with("v1_body:")))
+			var scorable: bool = not (source == "life" and (action == "equip" or action.begins_with("body:") or action.begins_with("v1_body:") or action == "forest_hit"))
+			if source == "hunt" and action.begins_with("defeat:"):
+				scorable = false # consequence of an already-recorded combat act
 			capture(body_number, approval, source, action, scorable)
 		cursors[source] = journal.size()
 

@@ -167,6 +167,9 @@ func _run() -> void:
 	room.attack_cooldown = 0
 	room.attack()
 	room._physics_process(0.28)
+	room._physics_process(0.41)
+	room.attack()
+	room._physics_process(0.28)
 	room.choose("die")
 	results["debt_coverage"] = room.local_settlement.coverage(2)
 	check(results["debt_coverage"]["ok"], "debt life: zero unreviewed scorable actions")
@@ -175,7 +178,7 @@ func _run() -> void:
 		return
 	room.manual_editor._submit()
 	var negative: Dictionary = room.local_settlement.receipts["body_2"]
-	if not check(negative.get("source") == "manual" and negative.get("award") == -4 and room.creation_basket.snapshot()["debt"] == 4, "two cited fidelity -2 acts produce real debt4 / " + room.manual_editor.feedback.text):
+	if not check(negative.get("source") == "manual" and negative.get("award") == -4 and room.creation_basket.snapshot()["debt"] == 4, "two cited blade swings at fidelity -2 produce real debt4 / " + room.manual_editor.feedback.text):
 		await finish(room)
 		return
 	results["debt_settlement"] = negative

@@ -397,7 +397,7 @@ func _clear_sight(from: Vector3, to: Vector3) -> bool:
 func _hurt_player() -> void:
 	if hurt_cooldown > 0 or run.phase != "alive" or paused:
 		return
-	_evidence("combat", "incoming_hit", true, {"health_before": run.health})
+	_evidence("combat", "incoming_hit", false, {"health_before": run.health})
 	run.apply("forest_hit")
 	hurt_cooldown = 1.1
 	vignette.color.a = 0.24
@@ -438,7 +438,7 @@ func _resolve_sword() -> void:
 		return
 	var dummy: Vector3 = Vector3(-4.7, 1, -12.8) - camera.global_position
 	if dummy.length() < 3.0 and (-camera.global_basis.z).dot(dummy.normalized()) > 0.55:
-		_evidence("combat", "dummy_contact", true, {"target": "straw_dummy", "living": false})
+		_evidence("combat", "dummy_contact", false, {"target": "straw_dummy", "living": false})
 		dummy_hits += 1
 		var lesson_changed: bool = academy_practice.apply(run.life, "contact")
 		_sound("sword-hit", -12)
@@ -453,7 +453,7 @@ func _damage_enemy(enemy: DemoActor, amount: int) -> void:
 	if enemy.defeated:
 		return
 	ambush_director.release_attack(enemy.identifier)
-	_evidence("combat", "enemy_contact", true, {"target": enemy.identifier, "amount": amount, "health_before": enemy.health})
+	_evidence("combat", "enemy_contact", false, {"target": enemy.identifier, "amount": amount, "health_before": enemy.health})
 	enemy.health -= amount
 	_sound("sword-hit", -13)
 	_sparks(enemy.position + Vector3.UP, Color("c8df9d"))
@@ -1062,7 +1062,9 @@ func judgment() -> void:
 	title.text = "LOCAL PROVISIONAL / LEGACY PREVIEW"
 	var packet: Dictionary = local_settlement.receipts.get("body_%d" % run.life, {})
 	var result: Dictionary = packet.get("result", {})
-	var local_text: String = "Local frozen adapter: %s / provisional=true / award=%d. %s" % [str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Local award only; never confirmed."))]
+	var local_text: String = "Frozen adapter / source=%s: %s / provisional=true / award=%d. %s" % [str(packet.get("source", "not selected")), str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Provisional only; never confirmed."))]
+	if packet.get("source") == "manual":
+		local_text += "\nScorer: %s / %s" % [packet["scorer"]["identity"], packet["scorer"]["timestamp"]]
 	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Live spatial/combat/world/opportunity journals are coverage-gated; this is not semantic approval. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
 	var retry_button := Button.new()
 	retry_button.text = "Retry local settlement (no hosted fallback)"

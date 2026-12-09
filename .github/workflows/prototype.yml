@@ -199,15 +199,20 @@ jobs:
           import os, io, base64
           p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-simulation.png'
           assert p.exists(), 'Actual world simulation capture is missing'
-          image = Image.open(p).convert('RGB')
-          image.thumbnail((640, 360))
-          for quality in [65, 50, 35, 25]:
-              out = io.BytesIO()
-              image.save(out, format='JPEG', quality=quality)
-              encoded = base64.b64encode(out.getvalue()).decode()
-              if len(encoded) <= 27000:
+          original = Image.open(p).convert('RGB')
+          encoded = ''
+          for size in [(768, 432), (640, 360), (480, 270), (320, 180)]:
+              image = original.copy()
+              image.thumbnail(size)
+              for quality in [65, 45, 25, 15]:
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=quality)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+                  if len(encoded) <= 60000:
+                      break
+              if len(encoded) <= 60000:
                   break
-          assert len(encoded) <= 27000
+          assert len(encoded) <= 60000
           for i in range(0, len(encoded), 3000):
               print(f'::notice title=demo-simulation-{i//3000:03d}::' + encoded[i:i+3000])
           PY

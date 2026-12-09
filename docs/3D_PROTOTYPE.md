@@ -1,5 +1,13 @@
 # Edenvale — The First Hunt (playable 3D demo)
 
+> **Character authoring update:** all 1,000 supplied trait entries are installed.
+> Choose a role, then use Pause → This body / character & traits to write a draft.
+> Pause → Character directory browses 500 persistent profiles (nine original,
+> 491 generated drafts), not 500 unique models or trained NPC AIs.
+> [Creator guide and limits](CHARACTERS_A2.md) ·
+> [Review checklist awaiting approval](CHARACTER_REVIEW_DRAFT.md).
+> The hosted semantic review is not connected; saving is not approval.
+
 > **New live world sandbox:** adult NPCs now gather resources, experiment, adopt
 > improvements and fund communities while you explore. Use **E** at the Workshop
 > or Fieldwork stations, and read the Board/Pause chronicle. The displayed world
@@ -79,7 +87,7 @@ existing separate file. Godot's user-data folder is OS-specific.
 Supplied stylized low-poly skinned characters, not photorealistic or
 motion-captured humans. The human base uses a new fitted rig; creatures retain
 their supplied motions. See [replacement details](models/REPLACEMENT.md). Nine residents follow simple authored roles
-and routes, not a simulated town economy. Four authored beginner encounters,
+and routes; the separate seven-adult worker sandbox runs resource/research decisions. The other generated profiles are not fully simulated economy agents. Four authored beginner encounters,
 no respawning farm, no loot inventory/shop/crafting, house interiors, multiplayer,
 voice acting or future region. Demo coins/badge are a completion reward only.
 Sound is baked CC0 plinkfx audio; no generative service at runtime.

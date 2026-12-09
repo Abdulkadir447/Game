@@ -32,6 +32,7 @@ func _run() -> void:
 	check(editor.visible and room.paused, "real creator opens as paused menu")
 	check(editor._available.item_count == 1000, "all 1,000 descriptors accessible in UI")
 	editor._search.text = "impulsive"
+	editor._search.text_changed.emit(editor._search.text)
 	check(editor._available.item_count == 2, "UI preserves source-numbered exact duplicates")
 	editor._name.text = "Aren of Linden"
 	editor._background.text = "A local traveller, not a claim to purchased powers."

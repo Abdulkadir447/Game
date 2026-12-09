@@ -36,7 +36,7 @@ def build(output=OUTPUT):
         info = ZipInfo('KanoDash-Prototype/README.md', date_time=(2026, 12, 3, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
         readme = (ROOT / 'docs/3D_PROTOTYPE.md').read_text()
-        for guide in ['DEMO_DESIGN.md', 'REFUGE_PROTOTYPE.md', 'models/REPLACEMENT.md', 'FOREST_REFERENCE.md', 'models/ARCHIVE_REPLACEMENT.md', 'PRODUCT_A.md', 'ERA_SYSTEM.md', 'WORLD_SIMULATION.md']:
+        for guide in ['DEMO_DESIGN.md', 'REFUGE_PROTOTYPE.md', 'models/REPLACEMENT.md', 'FOREST_REFERENCE.md', 'models/ARCHIVE_REPLACEMENT.md', 'PRODUCT_A.md', 'ERA_SYSTEM.md', 'WORLD_SIMULATION.md', 'CHARACTERS_A2.md', 'CHARACTER_REVIEW_DRAFT.md']:
             readme = readme.replace('](' + guide + ')', '](docs/' + guide + ')')
         archive.writestr(info, readme.encode())
     return output

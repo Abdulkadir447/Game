@@ -51,10 +51,12 @@ ban high birth or a throne. What the world *expects* is not yet a fixed Judge we
 
 Player-authored definitions use explicit, judgeable traits and prewritten criteria;
 review must approve them before spawning. Vague definitions must be revised.
-The 1,000-trait catalogue, contradictions between traits, role expectation vs
-individual definition, and other unapproved trait details need rules. Same-era role reselection is now confirmed.
+The supplied 1,000-trait catalogue is now installed, preserving numbered duplicates.
+Contradictions, role expectation versus individual definition and scoring still need
+approved rules. Same-era role reselection is confirmed.
 **The foundation accepts an approved-definition ID from a trusted future reviewer;
-it does not pretend to perform that review or supply a trait list.**
+it does not pretend to perform hosted semantic review. The local creator now supplies
+the user’s trait list and draft authoring; see [A2 characters](CHARACTERS_A2.md).**
 
 ### 2. Life, achievement, threat, death and rebirth
 
@@ -125,7 +127,8 @@ original or appropriately licensed. PG applies to costs and presentation too.
 
 Planned NPC architecture: nearby-NPC scheduler, shared base inference, external
 memory, per-character personality/mask data, with only a bounded active set.
-The user's 500 masks are an intended roster, not a trained asset bank that exists.
+500 persistent content profiles now exist (nine original authored identities plus
+491 generated drafts). They are not a trained asset bank or 500 finished autonomous agents.
 A personality prompt is not a LoRA. True adapter training/hot-swapping, Qwen size,
 quantisation, concurrency, hardware and hosting need separate choices and evidence.
 Free hosted APIs do not establish that 500 custom LoRAs or 24-hour uptime are feasible.
@@ -161,8 +164,11 @@ The existing offline legacy demo continues to function independently.
 Prewritten rulebook → direct traits → proposed definition → explicit review →
 approve/spawn or reject/edit/resubmit. Review criteria must exist before a character
 is judged against them. The model must not improvise a new criterion retrospectively.
-Actual creation/review UI, a trait catalogue and a policy for approvals are future
-steps; nonempty definition IDs in the domain API are not proof that AI review exists.
+The local creator UI, full user catalogue and injected-policy receipt validation
+now exist. The [review policy proposal](CHARACTER_REVIEW_DRAFT.md) is unapproved,
+and hosted semantic review remains unconnected. Nonempty definition IDs or saved
+drafts are not proof that AI review exists. Exploration currently permits draft
+characters as a clearly labelled prototype preview, not the final approval/spawn gate.
 
 ### 8. Era ladder
 

@@ -60,7 +60,9 @@ func _run() -> void:
 	check(not room.paused and room.academy_start.membership == "enrolled" and room.run.score == 0, "optional enrollment gives no automatic Faith")
 	room.choose("academy_leave")
 	check(room.academy_start.membership == "withdrawn" and room.hunt.coins == 0, "withdrawal has no coin penalty")
+	# Explicit TEST reset of the creation fixture, not a playable same-body role change.
 	room.academy_start = AcademyStart.new(room.run.life)
+	room.character_creator = CharacterCreator.new(room.run.life)
 	room.choose("start_role:extra")
 	check(room.academy_start.extra_luck_status() == "awaiting_approved_chance_and_skill_pool", "extra luck not invented or confused with starter Echo")
 	room.choose("academy_leave")

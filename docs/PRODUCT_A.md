@@ -60,7 +60,10 @@ No silent v1 migration, provisional production award or hidden reroll was added.
 
 ## Evidence
 
-Current Python/reference/parser/acquisition evidence:
+Current native game/renderer evidence: [runtime-A](validation/runtime-a/README.md),
+53 native +42 scene checks, exactGodot4.3,66scripts/0broken.
+
+Earlier Python/reference/parser/acquisition evidence:
 [resolved-v1](validation/resolved-v1/README.md).
 [Human source rights and remaining production work](models/HUMAN_BASE_LICENSE_REGISTER.md).
 

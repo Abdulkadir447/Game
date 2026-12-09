@@ -63,7 +63,7 @@ func _resolve(receipt: Dictionary) -> void:
 		return
 	# Gate on published implementations, not surviving tiers: retirement must
 	# not disable an otherwise built tranche or change the rolled tier.
-	if _pool["entries"].size() < int(V1Rulebook.rules()["luck"]["minimum_built_tested_setting_fit_pool"]):
+	if _pool["entries"].size() < int(V1Rulebook.rules()["luck"]["playtest_admission_minimum"]):
 		receipt["reason"] = "insufficient_built_tested_pool"
 		return
 	var held: Dictionary = {}
@@ -120,7 +120,7 @@ func _serve_requests() -> void:
 			admitted = admitted or receipt["body_id"] == request["body_id"]
 		if admitted:
 			continue
-		if pending_count() >= 3:
+		if pending_count() >= int(V1Rulebook.rules()["luck"]["maximum_pending_per_player"]):
 			break # No roll consumed. Owed requests persist FIFO; rebirth is not blocked.
 		_admit(request["body_id"], request["era_id"], int(request["seed"]))
 

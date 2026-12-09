@@ -217,7 +217,7 @@
     },
     "engine_resolved_seeded_logged": true,
     "reroll": false,
-    "minimum_built_tested_setting_fit_pool": 8,
+    "minimum_built_tested_setting_fit_pool": 40,
     "weak_t1_uses_per_scene": 1,
     "weak_t1_visible_cost": true,
     "no_duplicates_per_player_era": true,
@@ -233,7 +233,6 @@
     "preserve_original_rolled_tier": true,
     "retirement_changes_existing_holders": false,
     "full_catalogue_target": 40,
-    "maximum_pending_per_body": 3,
     "demo_tranche_tiers": {
       "1": 6,
       "2": 2

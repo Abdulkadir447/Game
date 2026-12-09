@@ -1,3 +1,5 @@
+> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. The eight-power gate replaces the former forty-power minimum. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. New Godot CI validation is pending; older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+
 # Approved rules versus active runtime — 3 December 2026
 
 **Rules authority:** [v1 resolved revision2](RULEBOOK_V1.md), machine source

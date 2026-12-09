@@ -69,6 +69,16 @@ class ResolvedImpactTests(unittest.TestCase):
         self.assertEqual(result['impact_bonus'], 3)
         self.assertEqual(result['net_fidelity'], -15)
 
+    def test_second_historical_act_gets_no_second_floor_and_is_net_capped(self):
+        req, res = life([(1, 1, 'historical', 3), (1, 1, 'historical', 1),
+                         (-2, 8, 'none', 0)])
+        res['total_score'] = -11
+        result = assess(res, req)
+        self.assertEqual(result['net_fidelity'], -14)
+        self.assertEqual(result['impact_bonus'], 3)
+        self.assertEqual([a['impact_candidate'] for a in result['assessments']], [3, 1, 0])
+        # The second act's candidate 1 settles to zero; only the once/life floor survives.
+
     def test_ordinary_impact_still_net_fidelity_capped(self):
         req, res = life([(2, 4, 'community', 3), (-2, 8, 'none', 0)])
         res['total_score'] = -8

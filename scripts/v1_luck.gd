@@ -59,12 +59,10 @@ func _resolve(receipt: Dictionary) -> void:
 	if tier == 0:
 		receipt["reason"] = "adjacent_tier_retired_no_cascade"
 		return
-	var active: int = 0
-	for entry: Dictionary in _pool["entries"]:
-		if not int(entry["tier"]) in _pool["retired"]:
-			active += 1
-	if active < int(V1Rulebook.rules()["luck"]["minimum_built_tested_setting_fit_pool"]):
-		receipt["reason"] = "fewer_than_40_built_tested_powers"
+	# Gate on published implementations, not surviving tiers: retirement must
+	# not disable an otherwise built tranche or change the rolled tier.
+	if _pool["entries"].size() < int(V1Rulebook.rules()["luck"]["minimum_built_tested_setting_fit_pool"]):
+		receipt["reason"] = "insufficient_built_tested_pool"
 		return
 	var held: Dictionary = {}
 	for holding: Dictionary in _holdings:
@@ -102,6 +100,13 @@ func receipt_for(body: String) -> Dictionary:
 func draw(body: String, era: String, seed_value: int) -> Dictionary:
 	if body.is_empty() or era.is_empty() or seed_value < 0 or seed_value > 2147483647 or _pool.is_empty() or V1Rulebook.rules().is_empty():
 		return {"ok": false, "error": "invalid_draw_or_pool"}
+	# One committed draw per body is stricter than the explicit cap of three.
+	var pending: int = 0
+	for saved: Dictionary in _receipts:
+		if saved["body_id"] == body and saved["status"] == "pending":
+			pending += 1
+	if pending >= int(V1Rulebook.rules()["luck"]["maximum_pending_per_body"]):
+		return {"ok": false, "error": "pending_body_cap"}
 	var previous: Dictionary = receipt_for(body)
 	if not previous.is_empty():
 		return {"ok": previous["era_id"] == era and int(previous["seed"]) == seed_value, "receipt": previous}

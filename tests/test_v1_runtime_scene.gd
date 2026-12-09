@@ -24,10 +24,11 @@ func _run() -> void:
 	room.set_physics_process(false)
 	check(room.extra_luck.snapshot()["receipts"].is_empty(), "unselected role gets no roll")
 	room.choose("start_role:extra")
+	room.power_bench.sync_grants(room.extra_luck, room.run.life)
 	var receipt: Dictionary = room.extra_luck.receipt_for("body_1")
-	check(not receipt.is_empty() and receipt["status"] == "pending", "actual role selection commits guaranteed extra roll")
-	check(room.extra_luck.snapshot()["holdings"].is_empty(), "empty real pool gives no fake award")
-	check(room.status.text.contains("Luck: pending T"), "pending visible in real HUD")
+	check(not receipt.is_empty(), "actual role selection commits guaranteed extra roll")
+	check(receipt["status"] == "pending" or PowerRuntime.catalogue().has(receipt["power_id"]), "real pool awards only a built native power")
+	check(room.status.text.contains("Luck: pending T") if receipt["status"] == "pending" else room.power_bench.runtime.owned.has(receipt["power_id"]), "native grant or pending state reaches actual gameplay")
 	room.choose("extra_luck")
 	check(room.title.text.contains("SAVED DRAW") and room.story.text.contains("seed %d" % int(receipt["seed"])), "saved receipt readable in game menu")
 	await _capture(room, "demo-v1-luck.png")
@@ -98,7 +99,7 @@ func _run() -> void:
 	room.persistence = false
 	check(room.academy_practice.stage(1) == "complete", "actual checkpoint retains manual lesson")
 	room.choose("die")
-	check(room.story.text.contains("PENDING T") and room.run.phase == "judgment", "pending visible at actual reincarnation menu")
+	check(room.run.phase == "judgment" and room.story.text.contains("Saved extra") if receipt["status"] == "granted" else room.story.text.contains("PENDING T"), "draw state visible at actual reincarnation menu")
 	room.choose("body:wanderer")
 	check(room.run.life == 2 and room.run.phase == "alive" and room.academy_start.role.is_empty(), "pending does not block real rebirth or fresh role")
 	check(room.academy_practice.stage(2) == "not_started", "new body is not auto-trained by past lesson")
@@ -120,12 +121,22 @@ func _run() -> void:
 	room.persistence = false
 	check(room.extra_luck.snapshot() == before and room.run == old_run and room.character_creator == old_creator, "corrupt luck rejects whole load atomically")
 	check(room.demo_save_error.contains("luck"), "corrupt roll reported, not rerolled")
+	check(FileAccess.get_file_as_bytes(room.refused_save_backup) == FileAccess.get_file_as_bytes(path), "refused checkpoint backed up byte-for-byte before replacement")
+	check(room.demo_save_error.contains("v1_features=2") and room.demo_save_error.contains("Backup:"), "refusal UI includes stamp, reason and backup path")
+	check(room.write_checkpoint(path) == ERR_INVALID_DATA, "direct checkpoint write cannot bypass refusal")
 	var verify := ConfigFile.new()
 	verify.load(path)
 	check(verify.get_value("demo", "v1_luck") == invalid, "bad checkpoint file preserved")
 	room.demo_save_error = ""
 	room.write_checkpoint(path)
 	config.load(path)
+	for optional: String in ["simulation_clock", "simulation", "simulation_pressure", "population"]:
+		config.erase_section_key("demo", optional)
+	config.save(path)
+	room.persistence = true
+	room._load_demo(path)
+	room.persistence = false
+	check(room.demo_save_error.is_empty() and room.run.life == 2, "valid feature stamp loads with absent optional fields")
 	config.erase_section_key("demo", "v1_luck")
 	config.save(path)
 	room.persistence = true
@@ -143,7 +154,7 @@ func _run() -> void:
 	room.choose("die")
 	room.choose("body:wanderer")
 	room.choose("start_role:extra")
-	check(room.extra_luck.receipt_for("body_3")["status"] == "pending", "later extra body receives its own logged roll")
+	check(not room.extra_luck.receipt_for("body_3").is_empty(), "later extra body receives its own logged roll")
 	var after: Dictionary = room.extra_luck.snapshot()
 	room.choose("reset")
 	check(room.extra_luck.snapshot()["receipts"].is_empty() and not after["receipts"].is_empty(), "only explicit replay clears luck history")

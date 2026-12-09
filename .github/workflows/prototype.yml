@@ -48,7 +48,7 @@ jobs:
             exit 1
           fi
           failed=0
-          for script in check_scripts_compile test_era_foundation test_era_system test_world_simulation test_product_a test_character_creation test_v1_runtime test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
+          for script in check_scripts_compile test_era_foundation test_era_system test_world_simulation test_product_a test_character_creation test_v1_runtime test_power_tranche test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
@@ -68,7 +68,7 @@ jobs:
           failed=0
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
-          for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene smoke_default capture_refuge_3d capture_village_demo; do
+          for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene test_power_tranche_scene smoke_default capture_refuge_3d capture_village_demo; do
             timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --verbose --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi

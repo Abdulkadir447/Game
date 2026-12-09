@@ -205,7 +205,7 @@
     },
     "engine_resolved_seeded_logged": true,
     "reroll": false,
-    "minimum_built_tested_setting_fit_pool": 40,
+    "minimum_built_tested_setting_fit_pool": 8,
     "weak_t1_uses_per_scene": 1,
     "weak_t1_visible_cost": true,
     "no_duplicates_per_player_era": true,
@@ -219,7 +219,13 @@
     "retirement_maximum_steps": 1,
     "retired_lower_tier": "if selected adjacent tier is also retired return pending; no cascade",
     "preserve_original_rolled_tier": true,
-    "retirement_changes_existing_holders": false
+    "retirement_changes_existing_holders": false,
+    "full_catalogue_target": 40,
+    "maximum_pending_per_body": 3,
+    "demo_tranche_tiers": {
+      "1": 6,
+      "2": 2
+    }
   },
   "judge": {
     "interface_version": "edenvale-judge-v1",
@@ -323,6 +329,11 @@
       "id": "M12",
       "path": "judge.sprint_end_date",
       "change": "Cutoff23December2026; one ~1B Q4_K_M smoke authorised for transport only, not quality."
+    },
+    {
+      "id": "M13",
+      "path": "luck",
+      "change": "External-playtest tranche8, sixT1 and twoT2, remaining catalogue ineligible; pending cap3perbody. Rules-only creation approval and single-function basket commit authorized."
     }
   ],
   "open_execution_details": [
@@ -335,5 +346,5 @@
       "detail": "Exact role-expects clause needs a creation-time immutable expectation reference; never let death Judge invent role duties."
     }
   ],
-  "revision": 2
+  "revision": 3
 }

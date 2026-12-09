@@ -1,3 +1,5 @@
+> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. The eight-power gate replaces the former forty-power minimum. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. New Godot CI validation is pending; older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+
 # Edenvale rulebook v1 — approved tables, memo revisions and local-Judge results
 
 **Version:** `edenvale-rulebook-v1`, resolved revision **2** (3 December 2026)

@@ -38,6 +38,7 @@ var population := CharacterRoster.new()
 var character_creator := CharacterCreator.new()
 var extra_luck := V1Luck.new()
 var academy_practice := AcademyPractice.new()
+var power_bench: PowerWorkbench
 const V1_POWER_POOL: String = "res://assets/rules/eligible_powers_v1.json"
 var character_editor: CharacterCreatorPanel
 var character_directory: CharacterDirectoryPanel
@@ -62,6 +63,8 @@ var elapsed: float = 0.0
 var dummy_hits: int = 0
 var step_clock: float = 0.0
 var demo_save_error: String = ""
+var refused_save_backup: String = ""
+var checkpoint_stamp: String = ""
 
 
 func _ready() -> void:
@@ -75,10 +78,13 @@ func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_ui()
+	power_bench = PowerWorkbench.new()
+	add_child(power_bench)
 	_build_demo_ui()
 	_build_character_menus()
 	_load_demo()
 	_sync_extra_luck()
+	power_bench.sync_grants(extra_luck, run.life)
 	_spawn_encounters()
 	_sync_body()
 	_refresh_simulation_visuals()
@@ -268,6 +274,8 @@ func _physics_process(delta: float) -> void:
 	if paused:
 		player.velocity = Vector3.ZERO
 		return
+	power_bench.sync_grants(extra_luck, run.life)
+	power_bench.tick(delta, camera)
 	_tick_simulation(delta)
 	elapsed += delta
 	attack_cooldown = maxf(0, attack_cooldown - delta)
@@ -649,6 +657,8 @@ func choose(id: String) -> void:
 		character_creator = CharacterCreator.new(run.life)
 		extra_luck = V1Luck.new()
 		academy_practice = AcademyPractice.new()
+		power_bench.runtime.body = 0
+		power_bench.sync_grants(extra_luck, run.life)
 		_clear_regional_characters()
 		demo_save_error = ""
 		_spawn_encounters()
@@ -733,6 +743,8 @@ func _save() -> void:
 
 
 func write_checkpoint(path: String) -> Error:
+	if not demo_save_error.is_empty():
+		return ERR_INVALID_DATA
 	if not _sync_character_body():
 		return ERR_INVALID_DATA
 	_sync_simulation_body()
@@ -741,7 +753,7 @@ func write_checkpoint(path: String) -> Error:
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
-	config.set_value("demo", "v1_features", 1)
+	config.set_value("demo", "v1_features", 2)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
 	config.set_value("demo", "start_body", saved_start.body_number)
@@ -751,6 +763,8 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "characters", character_creator.snapshot())
 	config.set_value("demo", "v1_luck", extra_luck.snapshot())
 	config.set_value("demo", "academy_practice", academy_practice.snapshot())
+	power_bench.sync_grants(extra_luck, run.life)
+	config.set_value("demo", "v1_powers", power_bench.snapshot())
 	config.set_value("demo", "simulation", simulation.snapshot())
 	config.set_value("demo", "simulation_clock", _simulation_clock)
 	if ambush_director.status()["active"]:
@@ -766,14 +780,38 @@ func write_checkpoint(path: String) -> Error:
 func _load_demo(path: String = DEMO_SAVE) -> void:
 	if not persistence or not FileAccess.file_exists(path):
 		return
+	# Copy bytes BEFORE ConfigFile parsing, validation, migration, adoption or writes.
+	# A valid candidate's temporary backup is removed only after full validation.
+	var backup: String = path + ".refused-%d-%d.bak" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
+	if DirAccess.copy_absolute(path, backup) != OK:
+		demo_save_error = "Checkpoint backup failed; loading and replacement blocked. Original untouched."
+		return
+	var config := ConfigFile.new()
+	var parsed: Error = config.load(backup)
+	checkpoint_stamp = "version=%s / v1_features=%s" % [str(config.get_value("demo", "version", "missing")), str(config.get_value("demo", "v1_features", "legacy"))] if parsed == OK else "unreadable stamp"
+	demo_save_error = ""
+	_load_demo_candidate(backup)
+	if not demo_save_error.is_empty():
+		refused_save_backup = backup
+		demo_save_error = "Refused checkpoint [%s]. %s Backup: %s" % [checkpoint_stamp, demo_save_error, backup]
+	else:
+		DirAccess.remove_absolute(backup)
+
+
+func _load_demo_candidate(path: String) -> void:
+	if not persistence or not FileAccess.file_exists(path):
+		return
 	var config := ConfigFile.new()
 	if config.load(path) != OK or config.get_value("demo", "version", 0) != 1:
 		demo_save_error = "Unreadable checkpoint preserved. Use Replay demo to explicitly replace it."
 		return
 	if config.has_section_key("demo", "v1_features"):
-		if config.get_value("demo", "v1_features") != 1 or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
+		if not config.get_value("demo", "v1_features") in [1, 2] or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
 			demo_save_error = "Missing or invalid v1 checkpoint metadata. Checkpoint preserved; no reroll."
 			return
+	if config.get_value("demo", "v1_features", 0) == 2 and not config.has_section_key("demo", "v1_powers"):
+		demo_save_error = "Missing required v2 native power journal metadata; no cost reset."
+		return
 	var restored: FirstHunt = FirstHunt.from_events(config.get_value("demo", "hunt_events", null))
 	var events: Variant = config.get_value("demo", "life_events", null)
 	if restored == null or not events is Array or events.size() > LifeRun.MAX_EVENTS:
@@ -842,6 +880,10 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 			return
 	if not roster.seed_initial_profiles():
 		demo_save_error = "Character roster enrichment failed. Checkpoint not replaced."
+		return
+	# Power restore validates all state in a temporary runtime before adoption.
+	if config.has_section_key("demo", "v1_powers") and not power_bench.restore(config.get_value("demo", "v1_powers"), saved_luck, life.life):
+		demo_save_error = "Invalid native power state. Checkpoint preserved."
 		return
 	# Only adopt after ALL independent journals and the simulation validate.
 	simulation = world
@@ -1122,7 +1164,7 @@ func _extra_luck_summary() -> String:
 
 
 func _show_extra_luck() -> void:
-	var lines: Array[String] = [_extra_luck_summary(), "", "One guaranteed engine draw per extra body. Odds: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Debt does not suppress or downgrade it. No reroll or duplicate power in the same player/era.", "", "Pending grants resolve FIFO on a published eligible pool before new draws. Minimum 40 built/tested, setting-fit powers. The current pool has zero; proposal catalogue rows are not implementations."]
+	var lines: Array[String] = [_extra_luck_summary(), "", "One guaranteed engine draw per extra body. Odds: 60% weak T1 / 30% strong T1 / 9% T2 / 1% T3. Debt does not suppress or downgrade it. No reroll or duplicate power in the same player/era.", "", "Pending grants resolve FIFO on a published eligible pool before new draws. Eight-power playtest tranche: six T1 and two T2. T3 stays pending. All other catalogue proposals remain ineligible. Maximum three pending per body; the current one-draw-per-body rule is stricter. Use R to activate an awarded power, G to cycle; V holds samples at the power bench or manually marks a visited place elsewhere."]
 	for receipt: Dictionary in extra_luck.snapshot()["receipts"]:
 		lines.append("\n%s / era %s / %s\nOriginal T%d · bucket %s · seed %d · roll %d\nOriginal pool: %s\nReason: %s" % [receipt["body_id"], receipt["era_id"], receipt["status"], int(receipt["original_rolled_tier"]), receipt["bucket"], int(receipt["seed"]), int(receipt["roll"]), receipt["original_pool_version"], receipt.get("reason", "granted")])
 	show_menu("EXTRA LUCK / SAVED DRAW RECEIPTS", "\n".join(lines), [{"id": "close", "text": "Continue this life"}, {"id": "academy_menu", "text": "Role / academy"}])
@@ -1144,3 +1186,28 @@ func _tick_academy_practice(moved: bool) -> void:
 		if academy_practice.apply(run.life, "retreat"):
 			notice.text = academy_practice.instructions(run.life)
 			_save()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not paused and run.phase == "alive" and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_R:
+			power_bench.sync_grants(extra_luck, run.life)
+			var result: Dictionary = power_bench.activate(camera, player, true, false)
+			notice.text = ("%s · cost %d focus · %s" % [result["id"], result["cost"], result["limitation"]]) if result.get("ok") == true else "Power: " + str(result.get("reason", "unavailable"))
+			_save()
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_G:
+			notice.text = "Selected power: %s · focus %d/12 per body (no recharge)" % [power_bench.select_next(), power_bench.runtime.focus]
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_V:
+			notice.text = power_bench.prepare(player.global_position)
+			_save()
+			get_viewport().set_input_as_handled()
+			return
+	super._unhandled_input(event)
+
+
+func controls_text() -> String:
+	return super.controls_text() + "\nR — activate awarded native power (aim within 2.5 m; costs/cooldowns apply)\nG — cycle awarded powers\nV — hold/replace prepared samples at power bench; elsewhere mark visited place\nPower bench: beside village workshop. Focus: 12/body, no recharge. Uses limited per First Hunt scene."

@@ -74,3 +74,10 @@ class WorldSimulationRulesTests(unittest.TestCase):
         self.assertIn('Seven named adult workers', doc)
         self.assertIn('not fully emergent', doc)
         self.assertIn('not the approved final', doc)
+
+    def test_capture_transport_has_integrity_metadata_and_notice_budget(self):
+        workflow = (ROOT / '.github/workflows/prototype.yml').read_text()
+        self.assertIn('simulation-preview-meta', workflow)
+        self.assertIn('Publish remaining simulation capture chunks', workflow)
+        self.assertIn('min(27000, len(encoded))', workflow)
+        self.assertIn("hashlib.sha256(out.getvalue()).hexdigest()", workflow)

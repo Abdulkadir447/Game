@@ -32,12 +32,15 @@ func _ready() -> void:
 	# Different visible strips, not hidden-property identification.
 	_cube(sample_a, Vector3(0, 0.08, 0), Vector3(0.25, 0.015, 0.05), Color("394b45"))
 	_cube(sample_b, Vector3(0, 0.08, 0), Vector3(0.05, 0.015, 0.25), Color("d7c29a"))
+	_cube(sample_a, Vector3(0, 0, 0.155), Vector3(0.24, 0.08, 0.012), Color("394b45"))
+	_cube(sample_b, Vector3(0, 0, 0.155), Vector3(0.04, 0.1, 0.012), Color("d7c29a"))
 	effects = Node3D.new()
 	add_child(effects)
 	var label := Label3D.new()
-	label.text = "POWER BENCH / PREPARED SAMPLES, WICK, HOLLOW BOARD\nV: hold/replace samples nearby; elsewhere: mark visited place\nR: activate awarded power · G: select awarded power"
+	label.text = "POWER BENCH / PREPARED APPARATUS\n[R] awarded power · [G] cycle · [V] hold samples\nCosts/limits: Esc > Extra luck"
 	label.font_size = 22
-	label.position = apparatus.position + Vector3(0, 2.1, 0)
+	label.pixel_size = 0.002
+	label.position = apparatus.position + Vector3(0, 1.65, 0)
 	add_child(label)
 
 
@@ -151,12 +154,12 @@ func apply_effect(id: String, context: Dictionary, duration: float) -> void:
 			# Enlarge exactly the existing visible meshes/patterns, not a model answer.
 			var first: Node3D = sample_a.duplicate()
 			group.add_child(first)
-			first.global_position = apparatus.global_position + Vector3(-0.5, 1.7, 0)
+			first.global_position = apparatus.global_position + Vector3(-0.5, 1.2, 0)
 			first.scale = Vector3.ONE * 2.5
 			if id == "compare_lens":
 				var second: Node3D = sample_b.duplicate()
 				group.add_child(second)
-				second.global_position = apparatus.global_position + Vector3(0.5, 1.7, 0)
+				second.global_position = apparatus.global_position + Vector3(0.5, 1.2, 0)
 				second.scale = Vector3.ONE * 2.5
 		"route_link":
 			for at: Vector3 in visited_marks:

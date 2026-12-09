@@ -31,6 +31,8 @@ func _run() -> void:
 	check(room.status.text.contains("Luck: pending T") if receipt["status"] == "pending" else room.power_bench.runtime.owned.has(receipt["power_id"]), "native grant or pending state reaches actual gameplay")
 	room.choose("extra_luck")
 	check(room.title.text.contains("SAVED DRAW") and room.story.text.contains("seed %d" % int(receipt["seed"])), "saved receipt readable in game menu")
+	if receipt["status"] == "granted":
+		check(room.story.text.contains("Limitation:") and room.story.text.contains("cooldown") and room.story.text.contains("focus"), "awarded power costs/cooldown/limitation declared before use")
 	await _capture(room, "demo-v1-luck.png")
 	room.choose("close")
 	check(not room.paused and room.run.phase == "alive", "pending never blocks ordinary play")

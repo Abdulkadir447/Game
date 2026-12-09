@@ -14,7 +14,7 @@ def runtime_files():
     files = [ROOT / name for name in [
         'project.godot', 'default_bus_layout.tres', 'icon.svg',
         'tools/blender/build_refuge_kit.py', 'docs/BLENDER_PIPELINE.md',
-        'docs/DEMO_DESIGN.md', 'docs/REFUGE_PROTOTYPE.md',
+        'docs/DEMO_DESIGN.md', 'docs/REFUGE_PROTOTYPE.md', 'docs/POWER_TRANCHE.md',
         'docs/models/REPLACEMENT.md', 'docs/FOREST_REFERENCE.md',
         'docs/models/ARCHIVE_REPLACEMENT.md', 'docs/SYSTEMS_RULEBOOK.md', 'docs/PRODUCT_A.md', 'docs/ERA_SYSTEM.md', 'docs/WORLD_SIMULATION.md', 'docs/CHARACTERS_A2.md', 'docs/CHARACTER_REVIEW_DRAFT.md', 'docs/RULEBOOK_V1.md', 'docs/IMPLEMENTATION_STATUS.md', 'docs/models/HUMAN_BASE_LICENSE_REGISTER.md',
     ]]

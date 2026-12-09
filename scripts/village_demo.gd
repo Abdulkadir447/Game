@@ -680,6 +680,8 @@ func _update_hud() -> void:
 	var grant: Dictionary = extra_luck.receipt_for("body_%d" % run.life)
 	if grant.get("status") == "pending":
 		status.text += "   |   Luck: pending T%d" % int(grant["original_rolled_tier"])
+	elif grant.get("status") == "granted" and is_instance_valid(power_bench):
+		status.text += "\n  POWER %s / T%d · Focus %d/12 · [R] activate · [G] cycle · [Esc] saved grant details" % [grant["power_id"], int(grant["granted_tier"]), power_bench.runtime.focus]
 	var world_state: Dictionary = simulation.overview()
 	if academy_start.starts_on_campus() and player.position.distance_to(ACADEMY_CENTER) < 18:
 		objective_label.text = "LINDEN ACADEMY  /  attendance optional\n[E] Academy: stay or leave. Walk north to explore the village."
@@ -1160,7 +1162,11 @@ func _extra_luck_summary() -> String:
 		return "No extra draw for this body. Only extras receive this free draw."
 	if receipt["status"] == "pending":
 		return "SAVED EXTRA DRAW / PENDING T%d (%s). No power awarded. This does not block exploration, academy choices or rebirth." % [int(receipt["original_rolled_tier"]), receipt["bucket"]]
-	return "Saved extra grant: %s / T%d." % [receipt["power_id"], int(receipt["granted_tier"])]
+	var entry: Dictionary = PowerRuntime.catalogue().get(receipt["power_id"], {})
+	var summary: String = "Saved extra grant: %s / T%d." % [receipt["power_id"], int(receipt["granted_tier"])]
+	if not entry.is_empty():
+		summary += "\n%s\nLimitation: %s\nCost %d focus / cooldown %ds / duration %ds / max %d use(s) in First Hunt. Focus 12 per body, no recharge. Aim within 2.5 m; no living targets." % [entry["effect"], entry["limitation"], int(entry["focus_cost"]), int(entry["cooldown_seconds"]), int(entry["duration_seconds"]), int(entry["uses_per_scene"])]
+	return summary
 
 
 func _show_extra_luck() -> void:

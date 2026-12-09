@@ -71,7 +71,7 @@ func _run() -> void:
 	check(room.world_builder.forest.batch_count < 180, "forest is batched, not one draw node per tree")
 	check(room.world_builder.house_count == 12, "ten village cottages and two camp huts")
 
-	check(room.world_builder.archive_prop_count == 24, "supplied cottages, props and temporary academy exterior")
+	check(room.world_builder.archive_prop_count == 26, "original 24 supplied props plus two simulation workstations")
 	check(room.sword_pivot.get_child_count() == 1 and room.sword_pivot.has_node("SuppliedSword"), "supplied sword replaces all old block sword geometry")
 	var sword_bounds: AABB = SuppliedArt.bounds(room.sword_pivot.get_node("SuppliedSword"))
 	check(sword_bounds.size.y > 0.85 and sword_bounds.size.y < 0.96, "held sword is meter-scale, not source centimeters")

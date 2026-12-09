@@ -1,8 +1,17 @@
 {
   "schema": 1,
   "section": "A",
-  "received_sections": ["A", "B"],
-  "missing_sections": ["C", "D", "E", "F", "G"],
+  "received_sections": [
+    "A",
+    "B"
+  ],
+  "missing_sections": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
   "decisions": {
     "role_selection": "every_new_body_including_same_era",
     "camera": "first_person_only",
@@ -16,19 +25,72 @@
     "academy_attendance": "optional",
     "fixed_final_ending": false
   },
-  "unconfigured": {"extra_luck_policy": null, "starting_skill_pool": null, "npc_inference_budget": null, "judge_model_id": null},
+  "unconfigured": {
+    "extra_luck_policy": null,
+    "starting_skill_pool": null,
+    "npc_inference_budget": null,
+    "judge_model_id": null
+  },
   "items": {
-    "A1": {"status": "partial", "implemented": "Optional contract, free exploration and live local worker/resource/research simulation within the bounded map.", "remaining": "Full open world, autonomous hero/villain/world simulation and wider player-driven outcomes."},
-    "A2": {"status": "implemented_prototype", "implemented": "Hero/villain/extra selection per body with checkpoint replay; no past-role restriction.", "remaining": "Final character-definition review and integration with the approved Judge economy."},
-    "A3": {"status": "partial", "implemented": "Single-per-body replayable luck-draw mechanism with an explicitly approved probability/pool; fail-closed when unconfigured.", "remaining": "User-approved launch probability, prebuilt skill catalogue and actual skill activation. No real draw is enabled by default."},
-    "A4": {"status": "partial", "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points.", "remaining": "Approved prices, powers and live economy integration."},
-    "A5": {"status": "implemented", "implemented": "First-person gameplay; no gameplay third-person camera.", "remaining": "Retain this constraint in future features. Overhead developer captures are not a player camera."},
-    "A6": {"status": "content_constraint", "implemented": "PG rule and protected civilian/child combat targets retained.", "remaining": "Review all future assets, dialogue, powers and model outputs; schema validation alone is not a content guarantee."},
-    "A7": {"status": "partial", "implemented": "Manual movement, aim, sword, finite Echo and resource-consuming workshop experiments; academy enrollment gives no automatic research, skills or Faith.", "remaining": "Directional technique depth, full spell building/combat, pills and advanced crafting; bounded material/procedure experiments now work at the workshop."},
-    "A8": {"status": "implemented_prototype", "implemented": "Fresh bodies start on a reserved academy courtyard; stay, leave immediately or withdraw. Enrollment does not leash exploration. Existing old checkpoints remain compatible.", "remaining": "Real academy architecture/interiors, curriculum and research activities."},
-    "A9": {"status": "awaiting_user_assets", "implemented": "Existing working models preserved and explicitly identified as temporary stylised placeholders.", "remaining": "User-provided realistic humans, fitting/rigging/animation validation, human behaviour and production presentation."},
-    "A10": {"status": "amended_partial", "implemented": "Local ordinary prototype; architecture explicitly requires hosted OpenRouter for the future death Judge, per user clarification.", "remaining": "Actual provider adapter, private credentials, approved rubric/model, consent, outage/retry handling. No live cloud request is made yet."},
-    "A11": {"status": "partial", "implemented": "Persistent roster and caller-budgeted proximity selection tested at 500 and 1500 synthetic profiles. Nine authored residents are registered in the live scene; no dummy people are presented as finished content.", "remaining": "At least 491 more authored residents, models/voices/schedules, world distribution and actual NPC inference. A data registry is not a finished population."},
-    "A12": {"status": "implemented_prototype", "implemented": "Contract completion is a paid job, not a final ending; continuing the same life/world remains available.", "remaining": "Full emergent long-term outcomes and integration of the endless approved life loop."}
+    "A1": {
+      "status": "partial",
+      "implemented": "Optional contract, free exploration and live local worker/resource/research simulation within the bounded map.",
+      "remaining": "Full open world, autonomous hero/villain/world simulation and wider player-driven outcomes."
+    },
+    "A2": {
+      "status": "implemented_prototype",
+      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval.",
+      "remaining": "User approval of proposed review checklist, hosted semantic reviewer/provider integration and final Judge economy. A2 final approval loop is not complete."
+    },
+    "A3": {
+      "status": "partial",
+      "implemented": "Single-per-body replayable luck-draw mechanism with an explicitly approved probability/pool; fail-closed when unconfigured.",
+      "remaining": "User-approved launch probability, prebuilt skill catalogue and actual skill activation. No real draw is enabled by default."
+    },
+    "A4": {
+      "status": "partial",
+      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points.",
+      "remaining": "Approved prices, powers and live economy integration."
+    },
+    "A5": {
+      "status": "implemented",
+      "implemented": "First-person gameplay; no gameplay third-person camera.",
+      "remaining": "Retain this constraint in future features. Overhead developer captures are not a player camera."
+    },
+    "A6": {
+      "status": "content_constraint",
+      "implemented": "PG rule and protected civilian/child combat targets retained.",
+      "remaining": "Review all future assets, dialogue, powers and model outputs; schema validation alone is not a content guarantee."
+    },
+    "A7": {
+      "status": "partial",
+      "implemented": "Manual movement, aim, sword, finite Echo and resource-consuming workshop experiments; academy enrollment gives no automatic research, skills or Faith.",
+      "remaining": "Directional technique depth, full spell building/combat, pills and advanced crafting; bounded material/procedure experiments now work at the workshop."
+    },
+    "A8": {
+      "status": "implemented_prototype",
+      "implemented": "Fresh bodies start on a reserved academy courtyard; stay, leave immediately or withdraw. Enrollment does not leash exploration. Existing old checkpoints remain compatible.",
+      "remaining": "Real academy architecture/interiors, curriculum and research activities."
+    },
+    "A9": {
+      "status": "awaiting_user_assets",
+      "implemented": "Existing working models preserved and explicitly identified as temporary stylised placeholders.",
+      "remaining": "User-provided realistic humans, fitting/rigging/animation validation, human behaviour and production presentation."
+    },
+    "A10": {
+      "status": "amended_partial",
+      "implemented": "Local ordinary prototype; architecture explicitly requires hosted OpenRouter for the future death Judge, per user clarification.",
+      "remaining": "Actual provider adapter, private credentials, approved rubric/model, consent, outage/retry handling. No live cloud request is made yet."
+    },
+    "A11": {
+      "status": "partial",
+      "implemented": "500 persistent named content profiles: nine original authored identities plus 491 generated drafts; all 1,000 numbered traits referenced, searchable directory, checkpoint memory and explicit-budget nearby reused bodies.",
+      "remaining": "Review/generated content refinement, unique realistic humans/voices, deeper schedules/world distribution and actual NPC inference. These are 500 profiles, not 500 finished autonomous characters."
+    },
+    "A12": {
+      "status": "implemented_prototype",
+      "implemented": "Contract completion is a paid job, not a final ending; continuing the same life/world remains available.",
+      "remaining": "Full emergent long-term outcomes and integration of the endless approved life loop."
+    }
   }
 }

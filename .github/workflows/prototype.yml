@@ -36,7 +36,17 @@ jobs:
           # Fresh import must not produce script/autoload errors.
           "$GODOT" --headless --path . --editor --import > import.log 2>&1
           cat import.log
-          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then exit 1; fi
+          if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' import.log; then
+            python3 - <<'PYIMPORT'
+          from pathlib import Path
+          lines = Path('import.log').read_text(errors='replace').splitlines()
+          for i, line in enumerate(lines):
+              if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:']):
+                  print('::error::' + ' | '.join(lines[i:i+3]).replace('%', '%25')[:4000])
+          PYIMPORT
+            echo "GODOT_IMPORT_FAILED=1" >> "$GITHUB_ENV"
+            exit 1
+          fi
           failed=0
           for script in check_scripts_compile test_era_foundation test_era_system test_world_simulation test_product_a test_character_creation test_forest_layout test_life_run test_life_courtyard test_combat_room test_prototype_loop test_pixel_effect test_desktop_controls; do
             timeout 50 "$GODOT" --headless --verbose --path . --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
@@ -48,7 +58,7 @@ jobs:
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
           exit "$failed"
       - name: Render 3D gameplay with software OpenGL (not headless)
-        if: always()
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"

@@ -3,6 +3,7 @@ extends PanelContainer
 ## Blank per-act inputs, not an auto-scorer. Same frozen validator as local/model.
 signal submitted(submission: Dictionary)
 signal closed
+const SCOPE_NOTICE: String = "PASSIVITY OUT OF SCOPE: the eligible-opportunity penalty clock is not wired. Opportunity logs are context only. Do not invent or score passivity penalties. Positive awards repay debt first; only the remainder enters the bank. Paid purchases stay blocked while debt remains."
 var _identity: LineEdit
 var _timestamp: LineEdit
 var _kind: OptionButton
@@ -29,7 +30,7 @@ func _ready() -> void:
 	_list.add_child(title)
 	scope_notice = Label.new()
 	scope_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	scope_notice.text = "PASSIVITY OUT OF SCOPE: the eligible-opportunity penalty clock is not wired. Opportunity logs are context only. Do not invent or score passivity penalties. Positive awards repay debt first; only the remainder enters the bank. Paid purchases stay blocked while debt remains."
+	scope_notice.text = SCOPE_NOTICE
 	_list.add_child(scope_notice)
 	_identity = LineEdit.new()
 	_identity.placeholder_text = "Scorer identity (required; stored in receipt)"
@@ -50,6 +51,7 @@ func _ready() -> void:
 func open(request: Dictionary) -> void:
 	_timestamp.text = Time.get_datetime_string_from_system(true) + "Z"
 	_request = request.duplicate(true)
+	scope_notice.text = SCOPE_NOTICE + "\nFrozen journal: %d / %d events (includes non-scoring context)." % [request["events"].size(), LocalLifeSettlement.MAX_BODY_EVENTS]
 	for child: Node in _list.get_children():
 		if child.has_meta("act_row"):
 			_list.remove_child(child)

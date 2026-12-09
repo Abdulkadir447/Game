@@ -741,6 +741,9 @@ func _update_hud() -> void:
 	region_label.text = region + "\nSIM PROTOTYPE / Day %d\nEra %d / %d findings\n%d communities%s" % [world_state["day"], world_state["era_number"], world_state["findings"], world_state["settlements"], " / era ready" if world_state["pending"] else ""]
 	var id: String = nearest()
 	prompt.text = "[E] " + id if not id.is_empty() else ("Left mouse: sword  ·  Right mouse: Echo  ·  Watch for attack tells" if player.position.z < -21 else "North gate → Imani's contract  ·  Esc: settings / controls")
+	var journal: Dictionary = local_settlement.bodies.get("body_%d" % run.life, {})
+	if int(journal.get("dropped", 0)) > 0:
+		notice.text = "SETTLEMENT BLOCKED: journal overflow (%d omitted events). Checkpoint retained; no partial-life award." % int(journal["dropped"])
 	if not demo_save_error.is_empty():
 		notice.text = demo_save_error
 
@@ -780,7 +783,9 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "character_creator", "text": "This body / character & traits"}, {"id": "character_directory", "text": "Character directory / 500 profiles"}, {"id": "extra_luck", "text": "Extra luck / saved grants"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
+	var journal: Dictionary = local_settlement.bodies.get("body_%d" % run.life, {})
+	var recorder_status: String = "Journal: %d / %d events; overflow: %d. Passivity penalties OUT OF SCOPE (clock not wired)." % [journal.get("events", []).size(), LocalLifeSettlement.MAX_BODY_EVENTS, int(journal.get("dropped", 0))]
+	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + recorder_status + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "character_creator", "text": "This body / character & traits"}, {"id": "character_directory", "text": "Character directory / 500 profiles"}, {"id": "extra_luck", "text": "Extra luck / saved grants"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
 
 
 func _save() -> void:

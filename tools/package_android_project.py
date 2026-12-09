@@ -26,8 +26,9 @@ def runtime_files():
                      and '__pycache__' not in p.parts)
     # Include the audited manual reference and failure/transport evidence. The
     # package manifest hashes this ZIP externally, so never include it in itself.
-    files.extend(p for p in (ROOT / 'docs/validation/manual-life').rglob('*')
-                 if p.is_file() and p.name != 'source-package.json')
+    for evidence in ['manual-life', 'player-readiness']:
+        files.extend(p for p in (ROOT / 'docs/validation' / evidence).rglob('*')
+                     if p.is_file() and p.name != 'source-package.json')
     return sorted(files)
 
 

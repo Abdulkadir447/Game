@@ -56,7 +56,7 @@ func _ready() -> void:
 	_name.max_length = 64
 	box.add_child(_name)
 	_background = LineEdit.new()
-	_background.placeholder_text = "Optional background: each line starts [band], e.g. [poverty] Village apprentice. Structural check only."
+	_background.placeholder_text = "Optional background: band-neutral text or [band] text; no unpaid station claims. Structural only."
 	_background.max_length = 2048
 	box.add_child(_background)
 	_search = LineEdit.new()
@@ -170,11 +170,15 @@ func open(book: CharacterCreator) -> void:
 	_refresh_available()
 	_refresh_chosen()
 	_feedback.text = "STRUCTURAL ONLY — 2–8 traits for review. Add a line beginning Role reconciliation: followed by your clause. Background uses [selected-band] text. No semantic, PG or tokenizer certification. A missing item uses an empty quoted insertion anchor."
+	_set_locked(_locked())
 	show()
 	_name.grab_focus()
 
 
 func add_trait(id: String) -> void:
+	if _locked():
+		_feedback.text = "Re-open the prior record before editing. No semantic approval."
+		return
 	if TraitCatalogue.has(id) and not id in _selected:
 		if _selected.size() >= 8:
 			_feedback.text = "V1 permits at most eight personality traits. Remove one before adding another."
@@ -184,6 +188,9 @@ func add_trait(id: String) -> void:
 
 
 func remove_trait(id: String) -> void:
+	if _locked():
+		_feedback.text = "Re-open the prior record before editing. No semantic approval."
+		return
 	_selected.erase(id)
 	_contexts.erase(id)
 	if _active_trait == id:
@@ -258,6 +265,7 @@ func _review() -> void:
 		var stored: Dictionary = record["draft"].duplicate(true)
 		stored.erase("physical_reasons")
 		_book.save_draft(stored)
+		_set_locked(true)
 		output.append("source=%s / definition=%s / rules=%s" % [record["source"], record["definition_hash"], record["rules_version_hash"]])
 		if not str(record["notice"]).is_empty():
 			output.append(record["notice"])
@@ -270,6 +278,7 @@ func _review() -> void:
 
 func _reopen() -> void:
 	if review_service != null and review_service.reopen(_book.current_body()):
+		_set_locked(false)
 		_feedback.text = "Prior record voided. One free reopening consumed. No semantic approval."
 		_last_quote = {}
 		changed.emit()
@@ -309,3 +318,15 @@ func _quote_text(q: Dictionary) -> String:
 		lines.append("%s / line %d" % [failure["code"], int(failure["index"]) + 1])
 	lines.append("STRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Commit takes this exact quote.")
 	return "\n".join(lines)
+
+
+func _locked() -> bool:
+	return review_service != null and _book != null and not review_service.current(_book.current_body())["approval"].is_empty()
+
+
+func _set_locked(value: bool) -> void:
+	_definition.editable = not value
+	_name.editable = not value
+	_background.editable = not value
+	_physical.editable = not value
+	_band.disabled = value

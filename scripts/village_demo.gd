@@ -984,7 +984,7 @@ func judgment() -> void:
 	_ambush_goals.clear()
 	super.judgment()
 	title.text = "LEGACY JUDGMENT PREVIEW"
-	story.text = "The final life loop requires an OpenRouter Judge. No hosted model or approved new rubric is connected; this is the old offline test economy, not a silent provider fallback.\n\n" + _extra_luck_summary() + "\n\nSimulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
+	story.text = "The final life loop requires an OpenRouter Judge. No hosted Judge is connected; structural review is not semantic review or final scoring. This is the old offline test economy, not a silent provider fallback.\n\n" + _extra_luck_summary() + "\n\nSimulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
 
 
 func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:

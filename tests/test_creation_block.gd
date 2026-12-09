@@ -75,6 +75,8 @@ func _run() -> void:
 	bad["definition"] = "I tell the truth."
 	check(codes(StructuralReview.inspect(bad, "common")).has("R5"), "R5 missing explicit reconciliation line")
 	bad = draft.duplicate(true)
+	bad["background"] = "A village apprentice."
+	check(StructuralReview.inspect(bad, "common").is_empty(), "band-neutral background does not require a new authoring restriction")
 	bad["background"] = "[noble] I was born to nobility."
 	errors = StructuralReview.inspect(bad, "common")
 	check(errors[0] == {"code": "R6", "field": "background", "line": 1, "text": bad["background"]}, "R6 exact background line outside selected band")

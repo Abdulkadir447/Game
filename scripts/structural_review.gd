@@ -65,14 +65,14 @@ static func inspect(draft: Dictionary, band: String) -> Array:
 		if raw.strip_edges().is_empty():
 			continue
 		var invalid: bool = false
-		# Structured band declaration is mandatory for each background line.
-		if not raw.begins_with("[" + band + "] "):
+		# Optional explicit band tags and finite station markers; not semantic inference.
+		if raw.begins_with("[") and not raw.begins_with("[" + band + "] "):
 			invalid = true
 		var text_words := RegEx.new()
 		text_words.compile("[\\p{L}]+")
 		for found: RegExMatch in text_words.search_all(raw.to_lower()):
 			for claimed_band: String in words["band_markers"]:
-				if claimed_band != band and found.get_string() in words["band_markers"][claimed_band]:
+				if int(V1Rulebook.rules()["creation"]["band_prices"][claimed_band]) > int(V1Rulebook.rules()["creation"]["band_prices"][band]) and found.get_string() in words["band_markers"][claimed_band]:
 					invalid = true
 		if invalid:
 			errors.append(_error("R6", "background", i + 1, raw))

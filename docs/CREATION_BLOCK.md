@@ -21,7 +21,7 @@ address those text fields. Source-number IDs and repeated entries remain intact.
 |R3|Fewer than two selected traits; insertion anchor reported|
 |R4|Exact case-normalised vague labels: chaotic, unpredictable, mysterious, complex, random|
 |R5|No nonempty definition line beginning `Role reconciliation:`|
-|R6|A nonempty background line not tagged `[selected-band] `, or containing an explicitly enumerated other-band station marker|
+|R6|An explicit mismatched band tag, or an explicitly enumerated station marker above the proposed purchased band|
 |R7|Repeated spelling or collision in the explicit versioned synonym groups|
 |R8|A declared physical label without a `selected-band: nonempty reason` entry|
 
@@ -32,7 +32,7 @@ I tell the truth to friends.
 Role reconciliation: My definition states how I choose to meet public expectations.
 ```
 
-An optional background line can be `[poverty] Village apprentice.`. Physical
+Band-neutral background text is permitted without a tag. An optional tagged background line can be `[poverty] Village apprentice.`. Physical
 reasons use the UI field `trait_0691=poverty: ordinary build, no extra stats;`.
 The proposed band is still subject to the basket's price/era/debt checks. A review
 record alone does not buy it. Physical labels do not inflate the personality

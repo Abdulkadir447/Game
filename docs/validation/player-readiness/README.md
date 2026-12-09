@@ -1,5 +1,30 @@
 # Player-readiness corrections (after accepted ce3e3bd)
 
+## Current human-session gate (supersedes the earlier free-play handoff)
+
+User-accepted delivery `9829094`, runtime green at `6aff266`, remains the session
+build. **No new build or runtime/budget change for this protocol update.**
+Follow the [six-stage35-minute protocol](HUMAN_PLAYTEST.md), record in the
+[blank report](SESSION_REPORT_TEMPLATE.md), and measure [settlement bytes](SETTLEMENT_BYTES.md).
+Cold start3m → creation7m → Extra5m → play10m → death/manual6m → spend/rebirth/reload4m.
+No coaching beyond controls/stage prompts; no mid-session fixes. Prefer a scorer
+other than the player; otherwise blind self-score, disclosing any prior total exposure.
+Record the player's prediction and own explanation before revealing the computed award.
+
+Every stage needs actual clock/elapsed time, verbatim confusion and error strings,
+and progress-blocking status. At settlement retain journal bytes **and full request
+bytes as tested by the unchanged16KiB model guard**, plus the fit/over-budget flag.
+The manual1MiB success rate must not be mistaken for model compatibility. Measure
+all events and metadata, never a selected slice. Unknown bytes stay unknown.
+
+The session passes only on rebirth without an unrecoverable block and none of the
+specified failure conditions. Unexplained settlement block, uncoded basket refusal,
+save corruption, cap overflow in a normal35-minute life, or inability to explain
+one's own score fails the gate. The last is a **feedback failure, not player blame**.
+One real result, reviewed, then B1 only if passed; failures become the next block,
+and incomplete evidence never counts as passing. **No human session result yet.**
+Transport remains closed; production humans, era naming and the50-call run unstarted.
+
 ## Runtime changes and regression scope
 
 - Positive settlement **repays debt first**, then credits only the remainder to
@@ -47,8 +72,8 @@ for the rest of this cycle.** Weights/model/hosted calls remain0.
 
 ## Human playtest gate
 
-The next result must be **one actual human, unscripted,30–40 minutes, eight powers,
-manual settlement, no staging teleports**. No agent run substitutes for it.
+The next result must be **one actual human,35 minutes in the six prescribed stages,
+eight-power eligible pool, manual settlement, no staging teleports**. No agent run substitutes for it.
 See [playtest handoff](HUMAN_PLAYTEST.md). Recruitment and human play have not
 happened in this sandbox. B1 faction simulation waits for that run's result.
 Production humans, era naming and the50-call run remain unstarted.

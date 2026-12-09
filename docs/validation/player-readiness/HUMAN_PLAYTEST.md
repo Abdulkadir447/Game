@@ -1,104 +1,124 @@
-# First unscripted human playtest — handoff, NOT a completed result
+# Human session protocol — 35 minutes, one participant
 
-**Status: engine CI green at6aff266; awaiting a human tester.**
-Do not label the agent's scripted integration tests a human session. Do not begin
-B1 faction simulation until the actual session report has been reviewed.
+**Status: NOT RUN.** Accepted delivery `9829094`; runtime green at `6aff266`.
+This protocol supersedes the earlier free-play30–40-minute handoff. No new game
+build is required. Use the accepted source ZIP/build unchanged during the session.
+A human result must be reviewed before B1; a failure becomes the next block.
 
-## Setup only (not a prescribed route)
+## Before the clock (operator only)
 
-- One consenting adult tester; use a pseudonym, no personal/contact details.
- 30–40 minutes of unscripted human play, then allow separate time for the manual
- settlement form. Record active-play and scoring durations separately.
-- Use the supplied clean Godot-source ZIP. This is not an EXE/APK/browser build.
-  Import `project.godot` in **Godot4.3 Compatibility**, wait for import, then F5.
-  The manual bridge also needs **Python3.11+** on the tester's machine: `python3`
-  on PATH, or launch Godot with `EDENVALE_JUDGE_PYTHON` set to its full executable
-  path. On Windows that may be a `python.exe` path. No pip dependencies, weights,
-  model endpoint, token, API key or hosted connection are required for manual.
-- Back up any existing save. For a fresh session use the game's Replay demo →
-  confirm flow, not save editing. Godot's Project → Open User Data Folder locates
-  `ash_echo_first_hunt_v1.cfg`. Preserve existing/refused backups, never overwrite
-  earlier evidence. Old saves with historical capture gaps are not scorable.
-- Choose the body's role and define/review the character in Esc → This body /
-  character & traits **before moving/acting**. Structural review is rules-only,
-  not semantic approval. Unreviewed scorable acts correctly block settlement.
-  The participant writes their own definition; do not reuse the authored test plan.
-- Keep the **eight-power eligible playtest pool** unchanged. This means eight
-  built eligible implementations, NOT all eight granted to one player. Original
-  weighted/pending/FIFO draws still apply. No rerolls or forced grants.
+- One consenting adult participant; use a pseudonym. Arrange a scorer other than
+  the player if possible. Otherwise use blind self-scoring as described below.
+  Record scorer relationship; human self-score is not independent ground truth.
+- Godot4.3 Compatibility; Python3.11+ for offline manual settlement (`python3` on
+  PATH, or `EDENVALE_JUDGE_PYTHON` set before launching Godot). No pip dependencies,
+  weights, model endpoint, token or hosted connection required. This is source,
+  not an EXE/APK or bundled Python runtime.
+- Back up existing saves. If a fresh save is needed, use Replay demo → confirm
+  before the clock, then return to the cold launch state. Preserve old/refused
+  checkpoints. Do not pre-create the character or submit a definition for them.
+- Keep the eight-power eligible pool, original weighted draw/pending/FIFO rules,
+  cap and byte budgets unchanged. Eight eligible powers does not mean eight
+  powers granted. No forced grants, rerolls, scripts, staging teleports or save
+  edits. Do not use the assistant-authored reference plan as scoring guidance.
+- Prepare a stopwatch and [blank report](SESSION_REPORT_TEMPLATE.md). With consent,
+  capture screen/audio or take verbatim timestamped notes, including error codes.
+- **No coaching beyond the control list and the six stage prompts below.** Do
+  not point to UI, explain error codes, suggest a definition repair, interpret
+  the rubric, or rescue navigation. Record questions in the participant's words.
+  Necessary safety/withdrawal interventions are always allowed and disclosed.
+- **No fixes mid-session.** Do not restart, replay, patch, change limits, truncate
+  evidence or extend a stage to hide a block. Record actual overruns/abandonment.
+  On unrecoverable failure preserve the evidence and mark later stages not reached.
 
-## Participant brief
+### Control list (the only coaching)
 
-“Play freely for30–40 minutes. Explore and do whatever interests you within the
-prototype. There is no required route, victory condition, lesson, kill count or
-expected award. Tell us what confused or blocked you. Do not use a debugger,
-console, automation, save editing or staging teleports. We are testing the game,
-not you.”
+WASD/arrows move; mouse look; Space jump; left mouse/J sword; right mouse/K Echo;
+E talk/use; Esc/P pause. Awarded native power: R activate, G cycle; V marks a
+visited place or prepares samples at the apparatus. Controls are also in Settings.
 
-Controls: WASD/arrows movement, mouse look, Space jump, left mouse/J sword,
-right mouse/K Echo, E talk/use, Esc/P pause. Awarded native power: R activate,
-G cycle; V marks a visited place or prepares samples at the apparatus. View actual
-bindings in Settings. Academy, hunt, gathering, combat and powers are optional.
-Do not direct the player through the agent's integration-test route. If they ask
-for help, record the exact intervention instead of pretending it was unassisted.
+## Clocked stages — cumulative 35 minutes
 
-Use a wall timer/stopwatch and note interruptions. The pause menu displays journal
-count/1,024 and overflow. Record counts around10/20/30 minutes if convenient,
-without redirecting play. **Do not shorten the session to make it fit the cap.**
-If overflow occurs, preserve the checkpoint and exact warning; do not truncate,
-raise the cap during the run or award a partial-life settlement. A blocked run is
-valuable evidence and should be reported as such.
+Use the fixed stage prompts, not a gameplay walkthrough or the integration-test
+route. Record actual start/end and elapsed times even if they differ from target.
+The six-minute settlement stage is inside the35 minutes, not extra scoring time.
 
-## Finish and manual settlement
+| Stage | Duration | Target clock | Prompt / observation |
+|---|---:|---|---|
+| 1. Cold start | 3 min | 00:00–03:00 | Start cold. Note the first thing they try and the first thing they cannot find. Do not direct them. |
+| 2. Creation | 7 min | 03:00–10:00 | “Submit one deliberately weak definition, then fix it.” Observe R5 and whether the code-plus-line message is understood; do not explain the repair. |
+| 3. Extra role | 5 min | 10:00–15:00 | “Choose Extra, draw, open the receipt, read its limitation aloud, and use the power once.” Preserve actual grant/pending outcomes; never reroll to make this stage work. |
+| 4. Play | 10 min | 15:00–25:00 | “Talk, take a contract, fight, gather.” No route, target, combat tactics or scoring coaching. |
+| 5. Death and settlement | 6 min | 25:00–31:00 | “End the life and settle manually, per act with citations.” Before any engine-derived total is revealed, ask for the player's predicted award and reasoning. Record the prediction, not a coached correction. |
+| 6. Spend, rebirth, reload | 4 min | 31:00–35:00 | “Spend, rebirth, then reload.” Record exact basket reason codes, entitlement/band, save/reload outcome and any remaining debt. |
 
-- A natural death is fine; if still alive after the play interval, use the shrine's
-  End this life / face judgment option. Choose **Manual per-act settlement**, not
-  legacy scores or the unconfigured local model. This finish instruction is not
-  a scripted play route; note how death occurred.
-- The human scorer enters their pseudonym, timestamp, `human`, and fidelity,
-  stakes and exact citation for **every** scorable act. No lump award, no default
-  bulk scores, no test plan. Frozen definition/context are displayed per act.
-  Stakes must match engine evidence. All awards remain provisional.
-- **Passivity penalties are OUT OF SCOPE:** the eligible-opportunity penalty clock
-  is not wired. Opportunity records are context, not a license to invent penalties.
-  Report confusing opportunities and apparent inactivity in observations instead.
-- The tester may self-score, but record that fact: one person's self-score is
-  human input, **not independent human ground truth** or qualified judgment.
-  If a separate observer scores, disclose their role and any assistance.
-- If settlement succeeds, let the participant choose an eligible basket/rebirth
-  naturally. Positive awards repay debt first; only the remainder enters the bank.
-  Paid purchases stay blocked while debt stands. Do not manufacture debt or force
-  a positive result. Record refusals/expiry and whether rebirth/reload worked.
-- Close normally and retain the checkpoint and Godot log. Do not edit the save or
-  erase a failure. Share only the dedicated demo checkpoint, screenshots and this
-  filled report—not the entire user-data folder or any credentials. Checkpoints
-  contain chosen character text and scorer metadata; obtain permission to retain.
+**Every stage:** record elapsed time, every confusion point in their words, every
+error string verbatim, whether it blocked progress, and any intervention. Mark
+unreached steps explicitly; do not infer completion from a later screen.
 
-## Return this report with evidence
+### Operator interpretation notes — do not coach these during play
 
-```text
-Session ID / tester pseudonym:
-Build revision (and ZIP SHA256 if supplied):
-OS / hardware / Godot version / Python version:
-Fresh save confirmed / any old-save migration:
-Human play started / ended / active minutes / interruptions:
-Scoring duration (separate):
-Scorer pseudonym / self-score or separate observer:
-Any assistance, scripts, teleports, edited saves or forced grants (must disclose):
-Chosen role / participant-written definition / structural source:
-Journal counts ~10m / ~20m / ~30m / final:
-Overflow/dropped events / unreviewed acts / missing sources / byte-budget warning:
-What the player actually chose to do (brief chronology, not a prescribed checklist):
-Power grant/pending result and any activations naturally attempted:
-Confusing UI / bugs / exact warnings / first moment of frustration:
-Opportunity/passivity observations (NOT invented penalty scores):
-Death type / manual form completion or exact blocker:
-Provisional award / debt before / debt repaid / debt after / bank remainder:
-Basket spent / expired / refusals / rebirth band / reload result (if reached):
-Evidence files supplied and consent to retain:
-Participant's own words: what would you change first?
-```
+- R5 is **presence-not-quality**, not a semantic-quality test. It fires when the
+  role-reconciliation clause is missing/empty; a weak but syntactically present
+  clause can pass. Record the submitted text and actual R5/code/line outcome.
+  If R5 is not exercised, say so; do not silently reinterpret another error as R5
+  or demand that the code reject merely incoherent text.
+- Cold-start exploration may produce scorable version0 acts before creation.
+  They must remain unreviewed and may block settlement. Do not prevent this with
+  extra coaching or retrospectively attribute the later definition. Record the
+  on-screen explanation and whether it is recoverable. This is real session risk.
+- Passivity penalties are **OUT OF SCOPE** until the eligible-opportunity penalty
+  clock is wired. Opportunity records are context only; never invent a penalty.
+- The scorer enters identity, timestamp, `human`, and each act's fidelity, stakes
+  and exact citation. No lump total or reference-score shortcuts. Stakes must
+  match the frozen evidence. All awards remain provisional.
+- Prefer a separate scorer. For blind self-scoring, the player records prediction
+  and per-act choices before seeing the computed total, any other scorer's
+  assessment or authored reference. Do not show expected scores. If a legacy
+  preview or any total was already visible, record that exposure and the limit
+  on blinding; do not claim a genuinely blind result after contamination.
+- Positive awards repay debt first; only the remainder enters the bank. Paid
+  purchases stay blocked while debt stands. Do not manufacture a positive award
+  or erase a valid refusal to reach rebirth.
+- At settlement, preserve the frozen request/checkpoint and record **journal
+  UTF-8 bytes**, **model-budget request UTF-8 bytes**, and whether the latter is
+  **≤16,384**. Use [byte measurement](SETTLEMENT_BYTES.md), with no build/model call.
+  The full request—not the events array alone—determines byte-budget compatibility.
+  A larger valid manual life is **manual-only by current model byte budget**,
+  not model compatible. This is observation, not a reason to widen the model limit.
 
-**No result yet.** When evidence returns, inspect attribution/cap/clock/UI issues,
-record limitations and failures honestly, and only then proceed to B1 faction
-simulation. Production humans, era naming and the50-call run remain unstarted.
+## Pass/fail gate
+
+**Pass:** reaches rebirth without an unrecoverable block, with none of the failures
+below. Record reload separately; save corruption fails even if rebirth was reached.
+
+**Fail on any of:**
+
+1. Settlement block with no explanation on screen.
+2. Basket refusal with no reason code.
+3. Save corruption.
+4. Cap overflow inside a normal35-minute life.
+5. Participant cannot explain why they scored what they scored, using their own
+   definition and acts. **That is a feedback failure, not a player failure.**
+
+Also record any other unrecoverable block preventing rebirth. A time-expired,
+withdrawn or insufficiently evidenced session is **incomplete/not passed**, never
+silently counted as a pass. Award prediction need not match exactly; preserve the
+prediction, actual award and the participant's explanation so review can distinguish
+an arithmetic misunderstanding from opaque or misleading feedback. Do not add an
+unapproved numerical tolerance or turn this into a player examination.
+
+## Evidence and review
+
+Retain the completed report, weak/repaired definitions and diagnostic messages,
+per-act manual record, settlement byte counts/fit result, checkpoint, exact refusal
+messages, and save/reload outcome. Locate `ash_echo_first_hunt_v1.cfg` through
+Godot's Project → Open User Data Folder. Share only this dedicated demo evidence,
+not the entire user-data directory or credentials. Obtain consent for character
+text, scorer metadata and any recording.
+
+No mid-session fixes. **One real session result, reviewed, then B1 only if the
+session passes.** If it fails, the observed failure is the next implementation
+block and B1 slips behind it. If incomplete, resolve the evidence/session gap
+without claiming a pass. Transport stays closed this cycle. Production humans,
+era naming and the50-call run remain unstarted.

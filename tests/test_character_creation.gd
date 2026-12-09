@@ -128,8 +128,8 @@ func _test_roster() -> void:
 	for id: String in ids:
 		var person: Dictionary = roster.profile(id)
 		names[person["name"]] = true
-		for trait: Dictionary in person["traits"]:
-			used_traits[trait["trait_id"]] = true
+		for descriptor: Dictionary in person["traits"]:
+			used_traits[descriptor["trait_id"]] = true
 	check(names.size() == 500 and used_traits.size() == 1000, "all named profiles distinct; every user descriptor referenced")
 	check(roster.profile("Nia")["appearance"]["kind"] == "child", "existing protected child identity retained")
 	check(roster.search("seed keeper").size() > 0, "directory search includes occupations")

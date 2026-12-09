@@ -546,8 +546,8 @@ func use_nearest() -> void:
 	elif _regional_bodies.has(id):
 		var person: Dictionary = population.profile(id)
 		var lines: Array[String] = [person["biography"], "", "My current aim: " + str(person["goals"][0]), "", "Contextual personality (generated draft, no scores):"]
-		for trait: Dictionary in person["traits"]:
-			lines.append(TraitCatalogue.caption(trait["trait_id"]) + " / " + trait["context"])
+		for descriptor: Dictionary in person["traits"]:
+			lines.append(TraitCatalogue.caption(descriptor["trait_id"]) + " / " + descriptor["context"])
 		population.remember(id, "Spoke with a traveller at %s on simulated day %d." % [person["home"], simulation.current_day()])
 		show_menu(person["name"] + " / " + person["occupation"], "\n".join(lines), [back])
 	_save()

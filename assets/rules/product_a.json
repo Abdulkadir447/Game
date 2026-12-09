@@ -21,8 +21,6 @@
     "internet_scope": "production hosted qualification; demo-local exception after cutoff"
   },
   "unconfigured": {
-    "extra_luck_policy": null,
-    "starting_skill_pool": null,
     "npc_inference_budget": null,
     "judge_model_id": null
   },
@@ -34,8 +32,8 @@
     },
     "A2": {
       "status": "implemented_prototype",
-      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval. New draft saves enforce eight selected traits and2048characters; legacy broader drafts restore for editing without truncation.",
-      "remaining": "Godot v1 semantic reviewer/tokenizer/default/reopen flow, creation history and final Judge economy integration; approved v1 rules do not require reapproval."
+      "implemented": "Hero/villain/extra per new body; searchable 1,000-entry user trait catalogue, contextual custom definition editor, persistent per-body history and strict injected-policy review receipt boundary. Saving is a draft, not approval. New draft saves enforce eight selected traits and2048characters; legacy broader drafts restore for editing without truncation. Native deterministic R1–R8 diagnostics, hashed rules-only/default-applied records and free pre-first-death reopening are integrated; no semantic approval.",
+      "remaining": "Actual tokenizer/semantic reviewer and final Judge lifetime settlement integration."
     },
     "A3": {
       "status": "partial",
@@ -44,8 +42,8 @@
     },
     "A4": {
       "status": "partial",
-      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points. Native v1 rulebook/trait/body/carry quote validation now runs in Godot; creator displays live conditional costs without spending legacy Faith/coins.",
-      "remaining": "Approved v1 prices exist; finish actual powers, purchase UI, runtime/save migration and Judge wiring."
+      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points. Native v1 rulebook/trait/body/carry quote validation now runs in Godot; creator displays live conditional costs without spending legacy Faith/coins. Native quote-only atomic creation commit now persists with single-write adoption, stale rejection and idempotent replay.",
+      "remaining": "Final Judge lifetime funding/settlement and wider paid upgrade effects; legacy coins do not fund the creation bank."
     },
     "A5": {
       "status": "implemented",
@@ -74,7 +72,7 @@
     },
     "A10": {
       "status": "amended_partial",
-      "implemented": "Local prototype retained. Frozen independent Python Judge boundary, CPU llama.cpp server built, tested cutoff calendar policy; required real model smoke blocked by weight-host redirect. Hosted0.",
+      "implemented": "Local prototype; frozen Python Judge boundary and compiled CPU llama.cpp. Prescribed HF, Ollama, ModelScope acquisition failed and stopped, exact failures retained. No real inference or hosted calls.",
       "remaining": "One real ~1B Q4_K_M transport request, Godot bridge/process packaging, verified hosted session and provider/privacy qualification, proxy auth/rate limiter/retries and isolated demo save authority."
     },
     "A11": {
@@ -101,7 +99,12 @@
     "visible_nonblocking_pending_grants": true,
     "luck_journal_checkpoint_replay": true,
     "manual_blade_lesson": true,
-    "actual_eligible_power_count": 0,
-    "production_judge_settlement": false
+    "actual_eligible_power_count": 8,
+    "production_judge_settlement": false,
+    "structural_review_only": true,
+    "atomic_creation_baskets": true,
+    "player_scoped_pending": true,
+    "launch_pool_minimum": 40,
+    "playtest_admission_minimum": 8
   }
 }

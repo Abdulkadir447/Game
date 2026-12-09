@@ -51,10 +51,12 @@ signed or anti-cheat save format.
 Weights stay60/30/9/1. T2 implementations can only enter a T2 candidate list and
 require an exact T2 grant at activation. T3 remains pending. Same-era duplicate
 powers are forbidden; exhaustion does not renormalise, substitute or reroll.
-A body's existing receipt is returned unchanged. **One draw per body is already
-stricter than the requested maximum three pending per body**; no repeat draws
-were invented to fill that cap. Existing pending receipts resolve FIFO when a
-new eligible pool is published, before new-body admission. Retirement does not
+A body's existing receipt is returned unchanged. **Pending belongs to the player,
+not the body:** death/rebirth does not remove it. At most three rolled pending
+grants are admitted per player; later bodies retain durable unrolled admission
+requests. On pool rebuild, old pending resolves FIFO before owed requests and
+new draws. One request/draw per extra body remains; no repeated free draws. See
+[creation block](CREATION_BLOCK.md) for replay and migration details. Retirement does not
 reduce the published-built count or strip existing holdings.
 
 ## Save refusal
@@ -63,8 +65,8 @@ Every existing save is byte-copied to a unique preflight `.bak` **before parsing
 Validation reads the copy; failed candidates are not adopted. On refusal the backup
 is retained and the UI shows version/feature stamp, reason and backup path. Direct
 checkpoint writes are also blocked until explicit replay. Valid preflight copies
-are removed only after validation. New feature stamp2 requires luck, practice and
-power journals; optional world clock/simulation/pressure/population may be absent.
+are removed only after validation. Feature stamp3 additionally requires the player creation record; stamp2 requires
+luck, practice and power journals; optional world clock/simulation/pressure/population may be absent.
 Feature stamp1 continues to require luck/practice; incompatible rulebook-hash
 journals are refused with a backup rather than silently rerolled/migrated.
 

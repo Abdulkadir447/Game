@@ -46,7 +46,7 @@ The source ZIP is **not** an EXE, APK or web build.
 
 ## Rules authority — one v1 source, not competing prototypes
 
-**[Approved rulebook v1, resolved revision 3](docs/RULEBOOK_V1.md)** and
+**[Approved rulebook v1, resolved revision 4](docs/RULEBOOK_V1.md)** and
 `assets/rules/rulebook_v1.json` are the single approved authority for definition,
 Faith, creation prices, debt, powers/carry, luck and Judge policy. Earlier system
 notes, proposals and village prototype rules are **reference-only where conflicting**.
@@ -55,7 +55,11 @@ this project is not waiting for “B–G” before continuing unrelated work.
 
 **Rule approval is not runtime migration.** The village still executes legacy
 Faith/economy mechanics. Native Godot v1 extra draws, pending receipts and checkpoint
-replay now run in the village; creator menus also use native v1 price quotes.
+replay now run in the village. Native R1–R8 structural review and quote-only atomic
+creation commit are integrated; see [creation block](docs/CREATION_BLOCK.md).
+Review records are structural-only, never semantic approval. Pending grants live
+on the player record through death, resolving FIFO before new draws. Eight powers
+admit playtest only; the launch pool minimum remains forty.
 Eight native support powers now have costs, cooldowns, scene limits and in-world effects;
 T3/exhausted draws stay pending. The final Judge/settlement loop and broader catalogue
 remain unfinished. New creator drafts now enforce 8 selected traits /2,048
@@ -75,8 +79,9 @@ and [A1–A12 implementation status](docs/PRODUCT_A.md). No “all A complete”
   retain original tier/pool/seed, and existing holders retain holdings.
 - **200/200 reference fixtures now score**, including all20 former historical holds.
   Reference/mocked tests are not language-model results.
-- llama.cpp CPU server compiled successfully. Real weight download failed on the
-  redirected release host: **0 real model requests/completions; 0 hosted calls**.
+- llama.cpp CPU server compiled successfully. The ordered Hugging Face → Ollama → ModelScope acquisition failed
+  at all three sources and stopped (exact failures in
+  `docs/validation/creation-block/acquisition.json`): **0 real model requests/completions; 0 hosted calls**.
   The requested one ~1B Q4_K_M transport smoke remains blocked, not completed.
   Model memory, p95, JSON reliability and quality remain unmeasured.
 - Hosted stays blocked until a verified session and required qualification/privacy

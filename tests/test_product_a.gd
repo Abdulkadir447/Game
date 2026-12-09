@@ -30,7 +30,7 @@ func _run() -> void:
 	check(spec["rules_authority"] == "assets/rules/rulebook_v1.json", "approved v1 supersedes old prototype rules")
 	check(spec["decisions"]["full_loop_requires_internet"], "required hosted Judge is not called fully offline")
 	check(spec["decisions"]["human_visuals"].contains("not_runtime_replacements"), "CC0 sources are not finished realistic humans")
-	check(spec["unconfigured"]["extra_luck_policy"] == null, "runtime luck remains unconfigured pending built powers, not missing odds approval")
+	check(spec["runtime_v1"]["actual_eligible_power_count"] == 8 and spec["runtime_v1"]["launch_pool_minimum"] == 40, "eight real powers admit playtest; forty remains launch minimum")
 	for role: String in AcademyStart.ROLES:
 		var start := AcademyStart.new(1)
 		check(start.starts_on_campus(), "fresh body begins on campus " + role)

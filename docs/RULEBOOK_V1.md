@@ -1,9 +1,9 @@
-> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. Eight replaces only the playtest admission minimum; the launch pool minimum remains forty built/tested powers. See [tranche details](POWER_TRANCHE.md) for costs, limits, controls and save handling. Godot 4.3 validation passed at `f89ee42` (run `48322700110`); older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+**Creation block update:** Native deterministic R1–R8 structural review, exact diagnostic UI, default/reopen history and quote-only atomic creation commit are implemented. These records are `rules-only` / `default-applied`, never semantic approval. Pending grants are player-scoped across death; eight admits playtest only, forty remains the launch minimum. See [creation block](CREATION_BLOCK.md) for boundaries and the stopped three-source acquisition report.
 
 # Edenvale rulebook v1 — approved tables, memo revisions and local-Judge results
 
-**Version:** `edenvale-rulebook-v1`, resolved revision **3** (3 December 2026)
-**Canonical SHA-256:** `aa3765612eb0dc8b6669772ccf9ea64a3e25f2ee852ed17bd6a5d660aeeaad0d`
+**Version:** `edenvale-rulebook-v1`, resolved revision **4** (3 December 2026)
+**Canonical SHA-256:** `a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa`
 **Machine source:** `assets/rules/rulebook_v1.json` + `rulebook_v1.sha256`
 
 Your latest memo approves these tables and revises the earlier draft. `[REVISED M#]`
@@ -13,8 +13,9 @@ a new version/hash; do not overwrite old definitions or event version references
 
 **Implementation boundary:** a new Python reference engine and local/hosted Judge
 adapter exist and are tested independently. The legacy Godot gameplay/economy/save
-loop has **not** been migrated to them in this delivery. This is not a new playable
-build or a claim that all of A3/A4/A12 is finished.
+loop retains legacy settlement, while native structural review, atomic creation
+baskets and player-scoped luck now run in the playable source project. This is
+not a claim that all of A3/A4/A12 or semantic Judge integration is finished.
 
 ## Authority and current evidence
 
@@ -25,7 +26,7 @@ turn existing village mechanics into migrated v1 gameplay. See the exact
 [today-binding vs reference-only matrix](IMPLEMENTATION_STATUS.md).
 
 Revisions 1 and 2 are retained by their original hashes under `assets/rules/history/`;
-requests/approvals locked to those hashes must not be silently relabelled revision 3.
+requests/approvals locked to those hashes must not be silently relabelled revision 4.
 The adapter schema and frozen contract hash remain unchanged. Stale prose inside
 the frozen contract about unset dates is superseded by M12 here, not by changing
 the frozen schema or pretending a release switch is already wired into Godot.
@@ -33,7 +34,8 @@ the frozen schema or pretending a release switch is already wired into Godot.
 - **200/200 reference fixtures scored**, including all 20 formerly held historical cases.
 - Reference/mocked tests are not language-model inference or semantic qualification.
 - llama.cpp CPU `llama-server` successfully compiled from pinned source `b7300`.
-- Weight retrieval failed at GitHub's redirected release-asset host. No weights loaded;
+- Ordered HF/Ollama/ModelScope retrieval failed at all three steps and stopped.
+  Exact commands/failures: `validation/creation-block/acquisition.json`. No weights loaded;
   **0 real transport smoke calls / 0 model completions / 0 hosted calls**.
 - The required **one ~1B Q4_K_M transport-only smoke remains blocked**, not waived.
   A 4GB sandbox is not itself evidence that this model cannot fit. Model resident
@@ -65,12 +67,11 @@ the frozen schema or pretending a release switch is already wired into Godot.
 
 > Definition not approved after three rounds. The reviewer has retained your submitted traits and inserted the reconciliation clause 'does what the role expects, and little else' in place of the missing one. This text is now the approved definition at version 1 and is the version that will be scored. Review may be re-opened once, at no cost, before the first death.
 
-The one free pre-death reopening and version-1 default are recorded in the rulebook.
-The insertion/UI flow itself is not yet implemented. Two safety details remain:
-this clause cannot fix unrelated invalid content, >8 traits, overlength or an unpaid
-background; and "what the role expects" needs a creation-time frozen reference,
-not duties invented by the death Judge. Default cases without that reference remain
-pending in the adapter. Your wording is preserved, not replaced with my old template.
+The native structural insertion/UI flow and one free pre-first-death reopening
+are implemented; record source is `default-applied`, never semantic approval.
+The default clause cannot fix unrelated R1–R4/R6–R8 failures or overflow the length
+cap. The creation-time role reference is frozen with scoring_axis=false, rather
+than permitting the death Judge to invent new duties. See [implementation details](CREATION_BLOCK.md).
 
 ## 2. Faith
 
@@ -211,9 +212,11 @@ NPC soul recognition. A known recipe does not recreate muscles, cultivation or m
 Only built/tested setting-fit entries qualify. `[REVISED M13]` The first playtest
 tranche is eight powers: six T1 and two T2. Forty remains the launch pool minimum, not
 the current playtest admission gate. The eight native implementations are described in
-[Power tranche](POWER_TRANCHE.md); all other proposals remain ineligible. Each body
-can have at most three pending grants; the current one-draw-per-body rule already
-limits it to one, without introducing repeated free draws.
+[Power tranche](POWER_TRANCHE.md); all other proposals remain ineligible. At most
+three committed pending grants are held **per player**, not per body. Pending
+persists across death and rebirth, resolving FIFO before new draws. Additional
+body entitlements wait as durable unrolled admission requests when the cap is full;
+one request/draw per extra body remains unchanged, with no repeated free draws.
 
 `[REVISED M7]` Pending grant:
 

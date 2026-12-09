@@ -19,13 +19,13 @@ Machine-readable decisions/status: `assets/rules/product_a.json`.
 
 | Item | Decision / implementation | Not finished |
 |---|---|---|
-| A1 | Optional contract and free exploration retained; roles do not determine a guaranteed winner. | Full open world, autonomous hero/villain simulation and emergent outcomes. The finite village/forest is still a prototype. |
+| A1 | Optional contract and free exploration retained; roles do not determine a guaranteed winner. | Full open world, autonomous hero/villain simulation and emergent outcomes. A live local worker/resource/research sandbox now runs, but the finite village/forest is still a prototype. |
 | A2 | Hero/villain/extra selection now appears in the playable start UI, is journalled per body, and resets on rebirth—even in the same era. Past roles impose no restriction. | Final trait-definition approval/creation and new economy integration. Selecting a label alone does not create full role-specific world AI. |
 | A3 | Configured, once-per-body luck mechanism implemented. An approved versioned probability and explicit uniform skill pool are required; draw receipt replays without reroll and changed-policy saves fail validation. Award starts at tier 1. | Production probability/pool, prepared skills and actual activation are unconfigured. No real draw occurs in the village yet. Existing starter Echo is test equipment, **not** an extra's luck reward. |
 | A4 | Previous `EraLedger` foundation permits all three roles to buy approved cheat items if affordable, with no moral-history restriction. | Approved prices, skill catalogue and live Judge/economy wiring. |
 | A5 | First-person gameplay remains unchanged. | Preserve it in later features; overhead CI review images are not a player camera. |
 | A6 | Strict PG design retained; civilians/children are not player combat targets. | Every new asset, dialogue, voice and model response still requires content review. A schema check cannot guarantee PG language. |
-| A7 | Movement, aim, sword contact/recovery and finite Echo remain player-operated. Academy enrollment gives no automatic Faith/research/techniques. | Full technique depth, manual research, spell creation, pills and crafting. Old Orin scoring is labelled **legacy**; it is not a finished manual-research system. |
+| A7 | Movement, aim, sword contact/recovery and finite Echo remain player-operated. Academy enrollment gives no automatic Faith/research/techniques. | Full technique depth, spell creation/combat, pills and advanced crafting. Manual material/procedure experiments now work in the local sandbox. Old Orin scoring is labelled **legacy**; it is not a finished manual-research system. |
 | A8 | Fresh bodies start in a real academy courtyard/exterior on the current map. Stay/enroll voluntarily, withdraw without a fee, or walk away immediately. Enrolled students can explore without automatic expulsion. No lesson gates the hunt. | School interiors, curriculum, actual instruction/research and final academy-specific assets. Current exterior reuses a supplied cottage mesh. |
 | A9 | Existing models explicitly identified as temporary. | User-provided realistic humans, rights review, fitting/rigging/animation work and believable behaviour/presentation. No photoreal humans are claimed. |
 | A10 | Architecture now explicitly records local ordinary play plus **required** hosted Judge. Current new rules stay unconfigured. | Provider integration, approved rubric/model, private credentials, consent, outages/retries. No embedded key, paid service or hosted NPC inference is added. |
@@ -78,3 +78,8 @@ Validated revision `e234369`: **64 Product A domain checks, 132 village checks,
 Section B decisions and the separate era/tactical foundation are now recorded in
 [Era system](ERA_SYSTEM.md). The A validation counts above are historical, before
 that change; they do not certify completion of B or autonomous world simulation.
+
+**Live simulation update:** [World simulation](WORLD_SIMULATION.md) now documents
+working adult NPC resource/research/adoption/founding, manual experiments and the
+scene death-gate bridge. This advances A1/A7/A12, but is not the complete open world,
+500-character population, unrestricted invention or approved hosted Judge economy.

@@ -1,3 +1,10 @@
+> **Live prototype update:** [World simulation](WORLD_SIMULATION.md) now runs in the
+> village: real resources, seven adult workers, material-property experiments,
+> adoption, community founding and simulated achievements. Its displayed world era
+> follows real player death/rebirth. This supersedes older "no simulator" statements
+> below. Rules are explicitly sandbox-only; final Faith/Judge/creation integration
+> and fully emergent civilisation remain unfinished.
+
 # Edenvale — systems rulebook and implementation boundary
 
 > **Section A update:** [Product A decisions/status](PRODUCT_A.md) confirms role
@@ -60,8 +67,8 @@ requirement; exactly which learned abilities need a Faith purchase is unresolved
 Threat timers, offline/world clock progression, achievement taxonomy and transition
 triggers are not fabricated from event counts. Events have ordering, not invented
 hours of survival. The Section B foundation now validates injected achievement evidence and has an
-opt-in bounded tactical director. No autonomous achievement/world-tick generator
-or approved production threat curve exists; the default village does not enable it.
+opt-in bounded tactical director. The village now has a bounded day-step worker/research simulator and explicit
+prototype pressure settings; approved production criteria/curve remain unset.
 
 ### 3. Faith and ordinary money
 
@@ -94,7 +101,8 @@ copy-safe exports, validated replay, atomic separate save/load, and refuses to
 roll back an already-active history. This is a small full-snapshot persistence
 foundation, **not** a production infinite database, chunked streaming, automatic
 write-ahead logging or an anti-cheat server. Callers must record and save events;
-the current village has not yet been rewired to that API. Disk corruption/lost
+the village uses a separate replayable simulation command log and shared
+EraProgression kernel, not the full EraLedger/Judge API. Disk corruption/lost
 storage cannot be made impossible by calling a record “permanent.” Large worlds
 will require segmented storage, backups, migrations and crash-recovery work.
 
@@ -163,8 +171,8 @@ technology/magic, modern society, dimensional gates and other worlds. Section B
 revises the timing to **achievement then current-player death** for the whole world.
 The old arbitrary `advance_world()` API is removed. The domain derives an era
 identity/descriptor from recorded world evidence; that is **not civilisation
-simulation or generated playable content**. Fully emergent discovery remains a
-large unfinished system. Dimension flags are not traversable portals.
+simulation or generated playable content**. A bounded property-combination/adoption sandbox now works; fully emergent
+open-ended civilisation remains a large unfinished system. Dimension flags are not traversable portals.
 
 The user replaced the twelve-label draft: **the Judge names each era from world
 history when it starts**. There is no fixed count/name list or hidden tech tree.
@@ -185,9 +193,10 @@ or bypass the player-death gate. See [Section B](ERA_SYSTEM.md).
 | Live OpenRouter Judge / API authentication | **Not implemented or called** |
 | NPC LoRA bank, voice/text generation, witness memory DB | **Not implemented** |
 | Achievement/death era gate, discovery registry, dimension flags | Opt-in `era_progression.gd`; not autonomous simulation or portals |
-| Tactical hostility | Opt-in `ambush_director.gd` + village adapter, disabled without approved policy |
-| Cheats catalogue, autonomous research/world simulation, creation UI | **Not implemented** |
-| Wiring new foundation to the playable village / migration | **Not done pending rules** |
+| Tactical hostility | Director + village adapter with explicit sandbox tuning; current-player simulation achievements activate it; active simulation pressure persists |
+| Local autonomous workers/research/adoption/founding | Live bounded prototype; see `world_simulation.gd` and the simulation guide |
+| Cheats catalogue, fully emergent civilisation, creation UI | **Not implemented** |
+| Playable simulation bridge / migration | Real death/new-body events drive shared era kernel; old checkpoints gain day-zero simulation; final economy/Judge integration remains unfinished |
 
 The existing `LifeRun` and `FirstHunt` scenes are preserved as **legacy prototypes**
 with their existing save formats. They still run their old small scoring loop;

@@ -190,6 +190,27 @@ jobs:
           for i in range(0, len(encoded), 3000):
               print(f'::notice title=demo-academy-{i//3000:03d}::' + encoded[i:i+3000])
           PY
+      - name: Publish world simulation capture for review
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os, io, base64
+          p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/demo-simulation.png'
+          assert p.exists(), 'Actual world simulation capture is missing'
+          image = Image.open(p).convert('RGB')
+          image.thumbnail((640, 360))
+          for quality in [65, 50, 35, 25]:
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=quality)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              if len(encoded) <= 27000:
+                  break
+          assert len(encoded) <= 27000
+          for i in range(0, len(encoded), 3000):
+              print(f'::notice title=demo-simulation-{i//3000:03d}::' + encoded[i:i+3000])
+          PY
       - name: Publish overhead forest layout for review
         if: always()
         run: |

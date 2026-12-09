@@ -223,7 +223,7 @@ func _build_demo_ui() -> void:
 	region_label.position = Vector2(1020, 24)
 	region_label.size.x = 235
 	region_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	region_label.add_theme_font_size_override("font_size", 19)
+	region_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(region_label)
 	vignette = ColorRect.new()
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -612,7 +612,7 @@ func _update_hud() -> void:
 		region = "VILLAGE WOODLAND\nSafe outskirts"
 	if player.position.distance_to(ACADEMY_CENTER) < 14:
 		region = "LINDEN ACADEMY\nOptional training grounds"
-	region_label.text = region + "\nWORLD SIM PROTOTYPE / Day %d / Era %d\n%d findings / %d communities%s" % [world_state["day"], world_state["era_number"], world_state["findings"], world_state["settlements"], " / change prepared" if world_state["pending"] else ""]
+	region_label.text = region + "\nSIM PROTOTYPE / Day %d\nEra %d / %d findings\n%d communities%s" % [world_state["day"], world_state["era_number"], world_state["findings"], world_state["settlements"], " / era ready" if world_state["pending"] else ""]
 	var id: String = nearest()
 	prompt.text = "[E] " + id if not id.is_empty() else ("Left mouse: sword  ·  Right mouse: Echo  ·  Watch for attack tells" if player.position.z < -21 else "North gate → Imani's contract  ·  Esc: settings / controls")
 	if not demo_save_error.is_empty():

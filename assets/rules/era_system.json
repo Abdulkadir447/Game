@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "edenvale-section-b-2",
-  "status": "partial_foundation_not_live_era_simulation",
+  "status": "live_bounded_prototype_simulation_not_full_civilisation",
   "decisions": {
     "initial_era": "primordial",
     "presentation": "PG",
@@ -35,5 +35,12 @@
     "foundation_schema": 2,
     "foundation_schema_1": "refuse_requires_explicit_migration",
     "legacy_village_checkpoint": "unchanged"
+  },
+  "prototype_enabled": {
+    "local_worker_resource_simulation": true,
+    "property_experiments_and_adoption": true,
+    "resource_funded_communities": true,
+    "player_death_gated_world_era": true,
+    "simulation_pressure_persistence": true
   }
 }

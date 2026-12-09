@@ -236,7 +236,10 @@ func step() -> void:
 	_player_actions = 0
 	for site: String in _nodes:
 		for resource: String in _nodes[site]:
-			_nodes[site][resource] = mini(int(_rules["resource_capacity"]), int(_nodes[site][resource]) + int(_rules["daily_regrowth"]))
+			var growth: int = int(_rules["daily_regrowth"])
+			if resource == "food" and _settlements.has(site):
+				growth += _bonus(site, "cultivation")
+			_nodes[site][resource] = mini(int(_rules["resource_capacity"]), int(_nodes[site][resource]) + growth)
 	for actor: String in _agents:
 		var agent: Dictionary = _agents[actor]
 		var site: String = agent["site"]

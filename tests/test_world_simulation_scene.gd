@@ -66,6 +66,15 @@ func _run() -> void:
 	check(room.world_builder.layout.tree_positions.size() == 1999, "simulation does not remove authored dense forest")
 	room._show_world_report()
 	check(room.story.text.contains("Human power") and room.story.text.contains("PROTOTYPE"), "chronicle shows real state and prototype label")
+	room.player.position = Vector3(0, 0.1, 14)
+	room.player.rotation = Vector3.ZERO
+	room._camera_update()
+	room._update_hud()
+	for _frame in range(3):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var capture: Image = root.get_texture().get_image()
+	check(capture != null and not capture.is_empty() and capture.save_png("res://demo-simulation.png") == OK, "real renderer captures live world chronicle")
 	var world_era: String = room.simulation.status()["era_id"]
 	room.choose("die")
 	check(room.simulation.status()["era_id"] != world_era, "real death UI consumes prepared era transition")
@@ -97,7 +106,6 @@ func _run() -> void:
 	# Older checkpoints start the new simulator at the existing body's phase.
 	var old := ConfigFile.new()
 	old.set_value("demo", "version", 1)
-	old.set_value("demo", "life_events", ["die", "body:wanderer"])
 	# Use the real accepted journal instead of guessing a legacy event spelling.
 	var legacy := LifeRun.new()
 	legacy.apply("die")

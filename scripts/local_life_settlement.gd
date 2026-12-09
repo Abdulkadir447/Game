@@ -38,7 +38,7 @@ static func verify(packet: Dictionary) -> bool:
 
 
 const REQUIRED_SOURCES: Array[String] = ["life", "hunt", "spatial", "combat", "world", "opportunity", "practice", "power", "academy"]
-const MAX_BODY_EVENTS: int = 256
+const MAX_BODY_EVENTS: int = 1024
 
 
 func _version(body_number: int, approval: Dictionary) -> int:

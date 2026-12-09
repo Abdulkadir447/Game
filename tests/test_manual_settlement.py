@@ -114,3 +114,48 @@ class ManualSettlementTests(TestCase):
         packet = evaluate(value)
         self.assertEqual(packet['scorer'], value['manual']['scorer'])
         self.assertTrue(verify(packet))
+
+    def test_manual_cannot_invent_passivity_from_opportunity_context(self):
+        value = envelope()
+        value['manual']['rows'][0]['penalty_kind'] = 'passivity'
+        packet = evaluate(value)
+        self.assertEqual(packet['award'], 0)
+        self.assertEqual(packet['result']['reason'], 'unsupported_integrity_penalty')
+
+    def test_full_1024_act_manual_life_scored_and_replayed_without_model_budget_change(self):
+        from edenvale_judge.adapter import validate_request, MODEL_REQUEST_BYTES, MANUAL_REQUEST_BYTES
+        from edenvale_judge.rules import canonical
+        value = envelope()
+        event, row = value['events'][0], value['manual']['rows'][0]
+        value['events'] = [dict(event, id=f'act-{i}', detail={'target': 'dummy', 'distance': '1.234567'}) for i in range(1024)]
+        value['manual']['rows'] = [dict(row, event_id=f'act-{i}', match=0) for i in range(1024)]
+        request = compile_request(value, manual=True)
+        self.assertGreater(len(canonical(request).encode()), MODEL_REQUEST_BYTES)
+        with self.assertRaisesRegex(RuleError, 'bounded_evidence_slice_required'):
+            validate_request(request)  # frozen model transport remains16KiB
+        value['manual']['request_hash'] = request['request_hash']
+        with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('no network')):
+            packet = evaluate(value)
+            self.assertEqual(packet['result']['status'], 'provisional')
+            self.assertTrue(verify(packet))
+        self.assertEqual(len(packet['response']['assessments']), 1024)
+        self.assertEqual(packet['award'], 0)
+        validate_request(packet['request'], maximum_bytes=MANUAL_REQUEST_BYTES)
+        # A real Godot bridge round trip must also accept the >512KiB replay packet.
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as temp:
+            src, dst = Path(temp) / 'in.json', Path(temp) / 'out.json'
+            src.write_text(json.dumps(packet))
+            self.assertGreater(src.stat().st_size, 512 * 1024)
+            subprocess.run([sys.executable, 'tools/local_death_settlement.py', '--verify', '--input', str(src), '--output', str(dst)], check=True)
+            self.assertEqual(json.loads(dst.read_text()), {'verified': True})
+
+    def test_offline_manual_budget_is_still_bounded(self):
+        from edenvale_judge.adapter import MANUAL_REQUEST_BYTES
+        value = envelope()
+        value['events'][0]['detail'] = {'oversize': 'x' * MANUAL_REQUEST_BYTES}
+        self.assertEqual(evaluate(value)['result']['reason'], 'bounded_evidence_slice_required')

@@ -9,6 +9,7 @@ var _kind: OptionButton
 var _rows: Array = []
 var _request: Dictionary = {}
 var _list: VBoxContainer
+var scope_notice: Label
 var feedback: Label
 
 
@@ -26,6 +27,10 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "MANUAL / PROVISIONAL — no model or network. Enter EACH act, not a lump total."
 	_list.add_child(title)
+	scope_notice = Label.new()
+	scope_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scope_notice.text = "PASSIVITY OUT OF SCOPE: the eligible-opportunity penalty clock is not wired. Opportunity logs are context only. Do not invent or score passivity penalties. Positive awards repay debt first; only the remainder enters the bank. Paid purchases stay blocked while debt remains."
+	_list.add_child(scope_notice)
 	_identity = LineEdit.new()
 	_identity.placeholder_text = "Scorer identity (required; stored in receipt)"
 	_list.add_child(_identity)

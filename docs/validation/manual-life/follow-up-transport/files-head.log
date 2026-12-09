@@ -1,0 +1,23 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0    10    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+HTTP/2 404 
+server: Varnish
+retry-after: 0
+content-type: text/plain; charset=UTF-8
+accept-ranges: bytes
+date: Wed, 09 Dec 2026 21:25:01 GMT
+x-served-by: cache-bfi-kbfi7400114-BFI
+x-cache: MISS
+x-cache-hits: 0
+x-timer: S1796851502.604441,VS0,VE0
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-frame-options: deny
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+x-permitted-cross-domain-policies: none
+x-robots-header: noindex
+content-length: 10
+
+
+curl_exit=0

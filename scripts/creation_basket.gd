@@ -166,9 +166,13 @@ func credit_provisional(packet: Dictionary) -> Dictionary:
 	if int(_state["balance"]) != 0:
 		return {"ok": false, "error": "unspent_previous_settlement"}
 	var next: Dictionary = _state.duplicate(true)
-	var net: int = int(packet["award"]) - int(next["debt"])
-	next["balance"] = maxi(0, net)
-	next["debt"] = maxi(0, -net)
+	# Settle debt FIRST. A positive award is never credited alongside old debt.
+	# A negative award increases debt; zero leaves it unchanged. One durable image.
+	var award: int = int(packet["award"])
+	var old_debt: int = int(next["debt"])
+	var repaid: int = mini(maxi(0, award), old_debt)
+	next["debt"] = old_debt - repaid + maxi(0, -award)
+	next["balance"] = maxi(0, award) - repaid
 	if not next.has("fundings"):
 		next["fundings"] = []
 	next["fundings"].append({"before_version": next["version"], "packet": packet.duplicate(true)})

@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from edenvale_judge.adapter import (JudgeAdapter, LocalOpenAIBackend, make_request,
-                                   assess, validate_request, INTERFACE, ManualBackend, response_from_manual_rows)
+                                   assess, validate_request, INTERFACE, ManualBackend, response_from_manual_rows, MODEL_REQUEST_BYTES, MANUAL_REQUEST_BYTES)
 from edenvale_judge.rules import RuleError, canonical, digest
 
 
@@ -28,7 +28,7 @@ class RecordingLocalBackend(LocalOpenAIBackend):
         return self.response
 
 
-def compile_request(envelope):
+def compile_request(envelope, *, manual=False):
     if not isinstance(envelope, dict) or envelope.get('schema') != 1:
         raise RuleError('invalid_life_envelope')
     if envelope.get('coverage') != 'live-instrumented-v2':
@@ -46,7 +46,8 @@ def compile_request(envelope):
     for event in events:
         if event.get('definition_version') == 0 and not event.get('scorable'):
             event['definition_version'] = 1  # explicitly non-scoring setup context
-    return make_request(envelope.get('body_id'), definitions, events, envelope.get('outcome'))
+    return make_request(envelope.get('body_id'), definitions, events, envelope.get('outcome'),
+                        maximum_bytes=MANUAL_REQUEST_BYTES if manual else MODEL_REQUEST_BYTES)
 
 
 def scorer_metadata(value):
@@ -70,7 +71,7 @@ def evaluate(envelope, backend=None):
             'source': 'manual' if manual is not None else 'local',
             'authority': 'manual_provisional' if manual is not None else 'local_provisional', 'award': 0}
     try:
-        request = compile_request(envelope)
+        request = compile_request(envelope, manual=manual is not None)
         if manual is not None:
             if envelope.get('coverage') != 'live-instrumented-v2':
                 raise RuleError('manual_requires_widened_recorder')
@@ -111,14 +112,15 @@ def verify(packet):
         if digest(sealed) != seal:
             return False
         request, result = packet['request'], packet['result']
-        validate_request(request)
+        manual = packet.get('source') == 'manual'
+        maximum_bytes = MANUAL_REQUEST_BYTES if manual else MODEL_REQUEST_BYTES
+        validate_request(request, maximum_bytes=maximum_bytes)
         if (packet['interface_version'] != INTERFACE or packet['body_id'] != request['body_id']
                 or packet['provisional'] is not True
                 or packet['coverage'] not in ('engine_journals_only', 'live-instrumented-v2')
                 or result['status'] != 'provisional' or result['provisional'] is not True
                 or result['request_hash'] != request['request_hash']):
             return False
-        manual = packet.get('source') == 'manual'
         authority = 'manual_provisional' if manual else 'local_provisional'
         if (packet['authority'] != authority or result['authority'] != authority
                 or result['language_model_backend'] is not (not manual)):
@@ -130,7 +132,7 @@ def verify(packet):
                     or gate.get('ok') is not True or gate.get('unreviewed') != []
                     or gate.get('missing_sources') != [] or gate.get('dropped') != 0):
                 return False
-        computed = assess(packet['response'], request)
+        computed = assess(packet['response'], request, maximum_bytes=maximum_bytes)
         return (canonical(computed) == canonical(result['assessment'])
                 and type(packet['award']) is int and packet['award'] == computed['total_score'])
     except (KeyError, TypeError, ValueError, RuleError):
@@ -144,14 +146,14 @@ def main():
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
     try:
-        if args.input.stat().st_size > 512 * 1024:
+        if args.input.stat().st_size > 8 * 1024 * 1024:
             raise ValueError('oversize')
         value = json.loads(args.input.read_text())
         if args.verify:
             result = {'verified': verify(value)}
         elif value.get('operation') == 'prepare':
             try:
-                result = {'ok': True, 'request': compile_request(value)}
+                result = {'ok': True, 'request': compile_request(value, manual=True)}
             except RuleError as exc:
                 result = {'ok': False, 'reason': str(exc)}
         else:

@@ -57,6 +57,7 @@ func fill_manual(room: Node, key: String) -> bool:
 	var editor: ManualSettlementPanel = room.manual_editor
 	if not check(editor.visible and not editor._rows.is_empty(), key + ": manual form opens after coverage gate / " + room.notice.text):
 		return false
+	check(editor.scope_notice.visible and editor.scope_notice.text.contains("PASSIVITY OUT OF SCOPE") and editor.scope_notice.text.contains("repay debt first"), key + ": persistent manual scope and repayment warning visible")
 	editor._identity.text = plan["scorer"]["identity"]
 	editor._kind.select(1) # do not impersonate an independent human scorer
 	for row: Dictionary in editor._rows:

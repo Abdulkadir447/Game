@@ -1074,7 +1074,7 @@ func judgment() -> void:
 	var local_text: String = "Frozen adapter / source=%s: %s / provisional=true / award=%d. %s" % [str(packet.get("source", "not selected")), str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Provisional only; never confirmed."))]
 	if packet.get("source") == "manual":
 		local_text += "\nScorer: %s / %s" % [packet["scorer"]["identity"], packet["scorer"]["timestamp"]]
-	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Live spatial/combat/world/opportunity journals are coverage-gated; this is not semantic approval. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
+	story.text = local_text + "\nPositive awards repay debt first; only the remainder credits the v1 bank. Paid purchases are blocked while debt remains. No model means pending and zero credit, never legacy-score substitution. Live spatial/combat/world/opportunity journals are coverage-gated; this is not semantic approval. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
 	var retry_button := Button.new()
 	retry_button.text = "Retry local settlement (no hosted fallback)"
 	retry_button.pressed.connect(func() -> void: choose("local_settle"))

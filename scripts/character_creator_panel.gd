@@ -323,7 +323,7 @@ func _quote_text(q: Dictionary) -> String:
 		lines.append("Line %d / %s / cost %d / eligible=%s / %s" % [i + 1, q["lines"][i]["kind"], int(q["lines"][i]["cost"]), str(q["eligible"][i]["eligible"]), JSON.stringify(q["eligible"][i]["reasons"])])
 	for failure: Dictionary in q["failures"]:
 		lines.append("%s / line %d" % [failure["code"], int(failure["index"]) + 1])
-	lines.append("STRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Commit takes this exact quote.")
+	lines.append("Positive settlement repays debt first; only the remainder credits this bank. Paid purchases stay blocked while debt remains.\nSTRUCTURAL ONLY. Legacy coins and Faith cannot fund this bank. Commit takes this exact quote.")
 	return "\n".join(lines)
 
 

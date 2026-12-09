@@ -50,6 +50,21 @@ func bank(balance: int = 100, debt: int = 0) -> CreationBasket:
 	return result
 
 
+func manual_unit_packet(body: String, fidelity: int, count: int) -> Dictionary:
+	# Explicit UNIT scores, not independent-human or unscripted play evidence.
+	var envelope: Dictionary = {"schema": 1, "body_id": body, "coverage": "live-instrumented-v2", "coverage_gate": {"ok": true, "missing_sources": [], "unreviewed": [], "dropped": 0}, "definitions": {"1": {"text": "I greet neighbours.", "clauses": {"definition": "I greet neighbours."}}}, "events": [], "outcome": "Unit life ended"}
+	var rows: Array = []
+	for i in range(count):
+		var event_id: String = "unit-act-%d" % i
+		envelope["events"].append({"id": event_id, "body_id": body, "text": "Unit greeting", "definition_version": 1, "scorable": true, "stakes": 1, "impact_kind": "none", "penalty_evidence": "none"})
+		rows.append({"event_id": event_id, "definition_version": 1, "clause_id": "definition", "match": fidelity, "stakes": 1, "penalty_kind": "none", "citation": "Unit greeting"})
+	envelope["operation"] = "prepare"
+	var prepared: Dictionary = LocalLifeSettlement.bridge(envelope)
+	envelope.erase("operation")
+	envelope["manual"] = {"request_hash": prepared.get("request", {}).get("request_hash", ""), "scorer": {"identity": "UNIT / assistant-authored", "timestamp": "2026-12-03T00:00:00Z", "kind": "assistant-authored-reference"}, "rows": rows}
+	return LocalLifeSettlement.bridge(envelope)
+
+
 func _run() -> void:
 	var draft: Dictionary = form()
 	check(StructuralReview.inspect(draft, "common").is_empty(), "deterministic structural pass")
@@ -202,6 +217,22 @@ func _run() -> void:
 	var funded_quote: Dictionary = funded.quote([{"kind": "draw", "body_id": "body_1"}])
 	check(funded.commit(funded_quote).get("ok") and funded.snapshot()["balance"] == 0, "unit-only local funding flows through shared basket planner and expires remainder")
 	check(funded_reload.restore(JSON.parse_string(JSON.stringify(funded.snapshot()))), "unit-only funding plus basket audit replay through same credit and quote/commit functions")
+	var debt_packet: Dictionary = manual_unit_packet("unit_debt", -2, 2)
+	check(debt_packet.get("award") == -4, "unit debt originates from two validated per-act scores")
+	for award: int in [0, 2, 4, 6, -2]:
+		var repayment: CreationBasket = bank(0)
+		check(repayment.credit_provisional(debt_packet).get("ok") and repayment.snapshot()["debt"] == 4, "unit credit creates real audited debt4")
+		var packet: Dictionary = manual_unit_packet("unit_repayment", -2 if award < 0 else (0 if award == 0 else 2), maxi(1, absi(award) >> 1))
+		var prior: String = EraLedger.canonical(repayment.snapshot())
+		written = writes
+		fail_write = true
+		check(not repayment.credit_provisional(packet).get("ok") and EraLedger.canonical(repayment.snapshot()) == prior and writes == written, "repayment sink failure preserves debt and bank atomically")
+		fail_write = false
+		var paid: Dictionary = repayment.credit_provisional(packet)
+		check(paid.get("ok") and paid["debtAfter"] == maxi(0, 4 - award) and paid["balance"] == maxi(0, award - 4), "award%d against debt4: debt%d bank%d" % [award, maxi(0, 4 - award), maxi(0, award - 4)])
+		check(repayment.credit_provisional(packet).get("duplicate") and writes == written + 1, "repayment retry cannot clear debt or credit twice")
+		var repaid_reload := CreationBasket.new(repayment._luck)
+		check(repaid_reload.restore(JSON.parse_string(JSON.stringify(repayment.snapshot()))) and EraLedger.canonical(repaid_reload.snapshot()) == EraLedger.canonical(repayment.snapshot()), "debt repayment audit replays across reload")
 	check(not b._luck.launch_ready(), "eight powers admit playtest, never satisfy launch minimum40")
 	print("Creation block: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)

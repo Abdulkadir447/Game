@@ -65,6 +65,7 @@ var step_clock: float = 0.0
 var demo_save_error: String = ""
 var refused_save_backup: String = ""
 var checkpoint_stamp: String = ""
+var _refused_save_path: String = ""
 
 
 func _ready() -> void:
@@ -648,6 +649,9 @@ func choose(id: String) -> void:
 	elif id == "reset_confirm":
 		show_menu("Replay The First Hunt?", "This replaces only this demo's checkpoint. The older refuge and 2D saves stay untouched.", [{"id": "reset", "text": "Start a fresh demo"}, {"id": "close", "text": "Cancel"}])
 	elif id == "reset":
+		if not _backup_before_replay():
+			notice.text = demo_save_error
+			return
 		run = LifeRun.new()
 		simulation = WorldSimulation.new()
 		_simulation_clock = 0
@@ -786,6 +790,7 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	# A valid candidate's temporary backup is removed only after full validation.
 	var backup: String = path + ".refused-%d-%d.bak" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
 	if DirAccess.copy_absolute(path, backup) != OK:
+		_refused_save_path = path
 		demo_save_error = "Checkpoint backup failed; loading and replacement blocked. Original untouched."
 		return
 	var config := ConfigFile.new()
@@ -795,8 +800,10 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	_load_demo_candidate(backup)
 	if not demo_save_error.is_empty():
 		refused_save_backup = backup
+		_refused_save_path = path
 		demo_save_error = "Refused checkpoint [%s]. %s Backup: %s" % [checkpoint_stamp, demo_save_error, backup]
 	else:
+		_refused_save_path = ""
 		DirAccess.remove_absolute(backup)
 
 
@@ -1217,3 +1224,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func controls_text() -> String:
 	return super.controls_text() + "\nR — activate awarded native power (aim within 2.5 m; costs/cooldowns apply)\nG — cycle awarded powers\nV — hold/replace prepared samples at power bench; elsewhere mark visited place\nPower bench: beside village workshop. Focus: 12/body, no recharge. Uses limited per First Hunt scene."
+
+
+func _backup_before_replay() -> bool:
+	# Even explicit replay cannot destroy a refused file after a failed backup.
+	if _refused_save_path.is_empty() or not FileAccess.file_exists(_refused_save_path):
+		return true
+	if FileAccess.file_exists(refused_save_backup) and FileAccess.get_sha256(refused_save_backup) == FileAccess.get_sha256(_refused_save_path):
+		return true
+	var backup: String = _refused_save_path + ".refused-replay-%d.bak" % Time.get_ticks_usec()
+	if DirAccess.copy_absolute(_refused_save_path, backup) != OK:
+		demo_save_error = "Replay blocked: refused checkpoint backup still cannot be secured. Original untouched."
+		return false
+	refused_save_backup = backup
+	return true

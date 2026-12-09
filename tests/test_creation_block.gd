@@ -53,6 +53,9 @@ func bank(balance: int = 100, debt: int = 0) -> CreationBasket:
 func _run() -> void:
 	var draft: Dictionary = form()
 	check(StructuralReview.inspect(draft, "common").is_empty(), "deterministic structural pass")
+	var weak_clause: Dictionary = draft.duplicate(true)
+	weak_clause["definition"] = "Role reconciliation: I am a hero but."
+	check(not codes(StructuralReview.inspect(weak_clause, "common")).has("R5"), "R5 is presence-not-quality, not a claim of actual reconciliation")
 	var bad: Dictionary = draft.duplicate(true)
 	bad["definition"] = "x".repeat(2049)
 	var errors: Array = StructuralReview.inspect(bad, "common")
@@ -182,6 +185,23 @@ func _run() -> void:
 	malformed_luck["commands"].append("not a command")
 	var prior_luck: String = EraLedger.canonical(replay.snapshot())
 	check(not replay.restore(malformed_luck) and EraLedger.canonical(replay.snapshot()) == prior_luck, "malformed luck command fails closed before typed access without changing player state")
+	var bank_before: String = EraLedger.canonical(b.snapshot())
+	check(not b.credit_provisional({"provisional": true, "award": 999, "result": {"status": "pending"}}).get("ok") and EraLedger.canonical(b.snapshot()) == bank_before, "pending/unverified settlement cannot credit bank; zero writes or mutation")
+	# Synthetic HTTP unit receipt ONLY: never used by the real internal life run.
+	var unit_packet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/local_adapter_http_unit_only.json"))
+	var funded: CreationBasket = bank(0)
+	var funding_before: String = EraLedger.canonical(funded.snapshot())
+	written = writes
+	fail_write = true
+	check(not funded.credit_provisional(unit_packet).get("ok") and EraLedger.canonical(funded.snapshot()) == funding_before and writes == written, "unit-only local credit: sink failure leaves bank byte-identical")
+	fail_write = false
+	check(funded.credit_provisional(unit_packet).get("ok") and funded.snapshot()["balance"] == 1 and writes == written + 1, "unit-only validated local award funds bank provisionally once")
+	check(funded.credit_provisional(unit_packet).get("duplicate") and writes == written + 1, "unit-only local award replay never credits or writes twice")
+	var funded_reload := CreationBasket.new(funded._luck)
+	check(funded_reload.restore(JSON.parse_string(JSON.stringify(funded.snapshot()))), "unit-only local funding replays frozen validator without another model call")
+	var funded_quote: Dictionary = funded.quote([{"kind": "draw", "body_id": "body_1"}])
+	check(funded.commit(funded_quote).get("ok") and funded.snapshot()["balance"] == 0, "unit-only local funding flows through shared basket planner and expires remainder")
+	check(funded_reload.restore(JSON.parse_string(JSON.stringify(funded.snapshot()))), "unit-only funding plus basket audit replay through same credit and quote/commit functions")
 	check(not b._luck.launch_ready(), "eight powers admit playtest, never satisfy launch minimum40")
 	print("Creation block: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)

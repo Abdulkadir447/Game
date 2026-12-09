@@ -50,6 +50,7 @@ static func inspect(draft: Dictionary, band: String) -> Array:
 			var reason: String = str(physical.get(raw, ""))
 			if not reason.begins_with(band + ":") or reason.trim_prefix(band + ":").strip_edges().is_empty():
 				errors.append(_error("R8", "traits", i + 1, exact))
+	# R5 checks presence, never quality/coherence: even "I am a hero but." passes.
 	var reconciliation: bool = false
 	var definition_lines: PackedStringArray = definition.split("\n", true)
 	for line: String in definition_lines:

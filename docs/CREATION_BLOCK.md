@@ -20,7 +20,7 @@ address those text fields. Source-number IDs and repeated entries remain intact.
 |R2|Selected trait rows after the eighth|
 |R3|Fewer than two selected traits; insertion anchor reported|
 |R4|Exact case-normalised vague labels: chaotic, unpredictable, mysterious, complex, random|
-|R5|No nonempty definition line beginning `Role reconciliation:`|
+|R5|Presence only: no nonempty definition line beginning `Role reconciliation:`; does not judge whether the clause reconciles anything|
 |R6|An explicit mismatched band tag, or an explicitly enumerated station marker above the proposed purchased band|
 |R7|Repeated spelling or collision in the explicit versioned synonym groups|
 |R8|A declared physical label without a `selected-band: nonempty reason` entry|
@@ -44,6 +44,10 @@ The complete finite marker/synonym/physical-label vocabulary is versioned in
 `assets/rules/structural_review_v1.json` and hashed into `rules_version_hash`.
 This is deliberately a **structural grammar and finite lexicon**, not a semantic
 classifier or claim that arbitrary disguised background claims can be understood.
+R5 is **presence-not-quality**. For example, `Role reconciliation: I am a hero but.`
+passes R5 even though it explains nothing. A pass does not establish reconciliation
+quality, coherence or honesty.
+
 A differently worded reconciliation must use the explicit marker; no moral
 opposite pairs or role-alignment scoring were invented.
 

@@ -155,18 +155,48 @@ func commit(issued_quote: Dictionary) -> Dictionary:
 	return receipt.duplicate(true)
 
 
+func credit_provisional(packet: Dictionary) -> Dictionary:
+	# Only a replay-verified response from the frozen local adapter may fund v1.
+	# Legacy fixed scores, fixture backends and pending transport cannot fund it.
+	if not LocalLifeSettlement.verify(packet):
+		return {"ok": false, "error": "unverified_local_settlement"}
+	for funding: Dictionary in _state.get("fundings", []):
+		if funding["packet"]["body_id"] == packet["body_id"]:
+			return {"ok": funding["packet"] == packet, "provisional": true, "duplicate": true}
+	if int(_state["balance"]) != 0:
+		return {"ok": false, "error": "unspent_previous_settlement"}
+	var next: Dictionary = _state.duplicate(true)
+	var net: int = int(packet["award"]) - int(next["debt"])
+	next["balance"] = maxi(0, net)
+	next["debt"] = maxi(0, -net)
+	if not next.has("fundings"):
+		next["fundings"] = []
+	next["fundings"].append({"before_version": next["version"], "packet": packet.duplicate(true)})
+	if _sink.is_valid() and _sink.call({"basket": next, "luck": _luck.snapshot()}) != OK:
+		return {"ok": false, "error": "atomic_write_failed"}
+	_state = next
+	return {"ok": true, "provisional": true, "balance": next["balance"], "debtAfter": next["debt"]}
+
+
 func snapshot() -> Dictionary:
 	return _state.duplicate(true)
 
 
 func restore(value: Variant) -> bool:
-	if not value is Dictionary or value.size() != 7 or value.get("schema") != 1 or not JudgeContract.whole(value.get("balance")) or int(value["balance"]) < 0 or not JudgeContract.whole(value.get("debt")) or int(value["debt"]) < 0 or not JudgeContract.whole(value.get("version")) or int(value["version"]) < 0 or not value.get("receipts") is Dictionary or not value.get("entitlements") is Array or not value.get("audit") is Array:
+	if not value is Dictionary or not value.size() in [7, 8] or value.get("schema") != 1 or not JudgeContract.whole(value.get("balance")) or int(value["balance"]) < 0 or not JudgeContract.whole(value.get("debt")) or int(value["debt"]) < 0 or not JudgeContract.whole(value.get("version")) or int(value["version"]) < 0 or not value.get("receipts") is Dictionary or not value.get("entitlements") is Array or not value.get("audit") is Array:
 		return false
 	if int(value["balance"]) > 0 and int(value["debt"]) > 0:
 		return false
 	if value["audit"].size() != int(value["version"]) or value["receipts"].size() != value["audit"].size():
 		return false
-	if not value["audit"].is_empty():
+	var fundings: Variant = value.get("fundings", [])
+	if not fundings is Array or (value.size() == 8 and not value.has("fundings")):
+		return false
+	var funding_pos: int = 0
+	for funding: Variant in fundings:
+		if not funding is Dictionary or funding.size() != 2 or not funding.get("packet") is Dictionary or not JudgeContract.whole(funding.get("before_version")) or int(funding["before_version"]) < 0 or int(funding["before_version"]) > value["audit"].size():
+			return false
+	if not value["audit"].is_empty() or not fundings.is_empty():
 		var replay_state: Dictionary = {}
 		var replay_luck: Dictionary = {}
 		for event: Variant in value["audit"]:
@@ -184,16 +214,32 @@ func restore(value: Variant) -> bool:
 			var verifier := CreationBasket.new(luck, func() -> Dictionary: return saved_facts, Callable(), func() -> int: return issued_time)
 			if replay_state.is_empty():
 				replay_state = verifier.snapshot()
-				replay_state["balance"] = int(r["spent"]) + int(r["expired"])
-				replay_state["debt"] = int(r["debtAfter"])
+				if fundings.is_empty() or int(fundings[0]["before_version"]) > 0:
+					replay_state["balance"] = int(r["spent"]) + int(r["expired"])
+					replay_state["debt"] = int(r["debtAfter"])
 			verifier._state = replay_state.duplicate(true)
+			while funding_pos < fundings.size() and int(fundings[funding_pos]["before_version"]) == int(verifier._state["version"]):
+				if verifier.credit_provisional(fundings[funding_pos]["packet"]).get("ok") != true:
+					return false
+				funding_pos += 1
 			# Reuse the SAME quote function and commit planner during replay.
 			var checked: Dictionary = verifier.quote(q["contents"])
 			if EraLedger.canonical(checked) != EraLedger.canonical(q) or EraLedger.canonical(verifier.commit(checked)) != EraLedger.canonical(r):
 				return false
 			replay_state = verifier.snapshot()
 			replay_luck = luck.snapshot()
-		if not _luck_extends(replay_luck, _luck.snapshot()):
+		if replay_state.is_empty():
+			replay_state = CreationBasket.new().snapshot()
+		while funding_pos < fundings.size() and int(fundings[funding_pos]["before_version"]) == int(replay_state["version"]):
+			var verifier := CreationBasket.new(_luck)
+			verifier._state = replay_state.duplicate(true)
+			if verifier.credit_provisional(fundings[funding_pos]["packet"]).get("ok") != true:
+				return false
+			replay_state = verifier.snapshot()
+			funding_pos += 1
+		if funding_pos != fundings.size():
+			return false
+		if not replay_luck.is_empty() and not _luck_extends(replay_luck, _luck.snapshot()):
 			return false
 		if EraLedger.canonical(replay_state) != EraLedger.canonical(value):
 			return false

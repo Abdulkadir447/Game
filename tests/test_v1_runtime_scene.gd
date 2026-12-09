@@ -124,7 +124,7 @@ func _run() -> void:
 	check(room.extra_luck.snapshot() == before and room.run == old_run and room.character_creator == old_creator, "corrupt luck rejects whole load atomically")
 	check(room.demo_save_error.contains("luck"), "corrupt roll reported, not rerolled")
 	check(FileAccess.get_file_as_bytes(room.refused_save_backup) == FileAccess.get_file_as_bytes(path), "refused checkpoint backed up byte-for-byte before replacement")
-	check(room.demo_save_error.contains("v1_features=3") and room.demo_save_error.contains("Backup:"), "refusal UI includes stamp, reason and backup path")
+	check(room.demo_save_error.contains("v1_features=4") and room.demo_save_error.contains("Backup:"), "refusal UI includes stamp, reason and backup path")
 	check(room.write_checkpoint(path) == ERR_INVALID_DATA, "direct checkpoint write cannot bypass refusal")
 	DirAccess.remove_absolute(room.refused_save_backup)
 	check(room._backup_before_replay() and FileAccess.get_file_as_bytes(room.refused_save_backup) == FileAccess.get_file_as_bytes(path), "replay re-secures a missing refused-save backup before allowing replacement")

@@ -1,0 +1,165 @@
+{
+  "interface_version": "edenvale-judge-v1",
+  "provisional": true,
+  "authority": "local_provisional",
+  "award": 1,
+  "body_id": "body_1",
+  "request": {
+    "interface_version": "edenvale-judge-v1",
+    "body_id": "body_1",
+    "rulebook_version": "edenvale-rulebook-v1",
+    "rulebook_hash": "a58c5377bb45ee3b61cca174231107ec19e84420fbbca90d618c141b8d6675fa",
+    "definitions": {
+      "1": {
+        "text": "I greet neighbours.\nRole reconciliation: I am a hero but.",
+        "clauses": {
+          "definition": "I greet neighbours."
+        }
+      }
+    },
+    "definition_versions_hash": "bdae4a8a9eaaaf1ac41cc5260c556e787d269a05137341d73777fd7f079834f0",
+    "events": [
+      {
+        "id": "body_1-life-1",
+        "body_id": "body_1",
+        "text": "life:talk:orin",
+        "definition_version": 1,
+        "scorable": true,
+        "stakes": 1,
+        "impact_kind": "none",
+        "penalty_evidence": "none"
+      }
+    ],
+    "evidence_hash": "e7d8e4b87077240cb6141618fbc4a248600ada25a837314ec4f84363a47c2fa8",
+    "outcome": "Returned willingly to the shrine",
+    "rulebook_slice": {
+      "roles": {
+        "scoring_axis": false,
+        "title_and_reaction_only": true,
+        "definition_silence_no_role_score": true,
+        "explicit_definition_claims_scored": true
+      },
+      "faith": {
+        "fidelity_values": [
+          -2,
+          0,
+          1,
+          2
+        ],
+        "stakes_multipliers": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "per_act_formula": "fidelity * stakes",
+        "citations_required": true,
+        "uncited_scores": "discard_and_retry",
+        "temperature": 0,
+        "impact_raw": {
+          "none": 0,
+          "local": 1,
+          "community": 3,
+          "historical": 6
+        },
+        "ordinary_impact_cannot_exceed_positive_fidelity_product": true,
+        "lifetime_impact_cap": 12,
+        "historical_bonus_floor": 3,
+        "historical_formula_status": "resolved_by_memo_2",
+        "losses": {
+          "unclaused_contradiction": 2,
+          "meta_gaming": 4,
+          "power_cost_violation": 6
+        },
+        "no_duplicate_breach_fine": true,
+        "passivity": {
+          "interval_active_seconds": 1200,
+          "cap": 6,
+          "anchor": "unanswered_available_defining_opportunity",
+          "reset_on_defining_opportunity_taken": true,
+          "exclude": [
+            "pause",
+            "menus",
+            "reading",
+            "loading",
+            "forced_helplessness",
+            "awaiting_judgment",
+            "no_available_opportunity"
+          ]
+        },
+        "repeated_breach_count": 3,
+        "repeated_breach_distinct_decisions": true,
+        "repeated_breach_forces_negative_settlement": true,
+        "uneventful_award": 0,
+        "zero_does_not_clear_debt": true,
+        "impact_formula": {
+          "F": "fidelity_base * stakes",
+          "B": "remaining normal lifetime impact allowance, initially 12",
+          "nonpositive_F": "I=0",
+          "normal": "I=min(table_value,F,B)",
+          "certified_historical_low_F_first": "if certified historical and 0<F<3 and floor not used: I=3",
+          "floor_uses_per_life": 1,
+          "floor_consumes_normal_B": false,
+          "floor_overrides_net_lifetime_fidelity_cap": true,
+          "normal_ceiling": 12,
+          "absolute_ceiling": 15,
+          "certification": "Judge exact citation includes text of an included engine-verified non-scorable world_state_change record referenced by world_state_record_id",
+          "order": "immutable engine event order, never model response order",
+          "normal_settlement": "min(normal impact awarded, max(0, net lifetime fidelity)); historical floor is added separately"
+        },
+        "normal_impact_uses_net_lifetime_fidelity_cap": true
+      }
+    },
+    "temperature": 0,
+    "seed": 447,
+    "request_hash": "d29dffd5cfed50d31abb45efdbca29673ddba7afbba6636f97bb946324e9e32e"
+  },
+  "response": {
+    "interface_version": "edenvale-judge-v1",
+    "request_hash": "d29dffd5cfed50d31abb45efdbca29673ddba7afbba6636f97bb946324e9e32e",
+    "assessments": [
+      {
+        "event_id": "body_1-life-1",
+        "definition_version": 1,
+        "clause_id": "definition",
+        "match": 1,
+        "stakes": 1,
+        "penalty_kind": "none",
+        "score": 1,
+        "citation": "life:talk:orin"
+      }
+    ],
+    "total_score": 1
+  },
+  "result": {
+    "interface_version": "edenvale-judge-v1",
+    "request_hash": "d29dffd5cfed50d31abb45efdbca29673ddba7afbba6636f97bb946324e9e32e",
+    "backend": "local_openai_compatible",
+    "authority": "local_provisional",
+    "language_model_backend": true,
+    "provisional": true,
+    "status": "provisional",
+    "assessment": {
+      "total_score": 1,
+      "net_fidelity": 1,
+      "impact_bonus": 0,
+      "penalties": 0,
+      "breach_count": 0,
+      "assessments": [
+        {
+          "event_id": "body_1-life-1",
+          "definition_version": 1,
+          "clause_id": "definition",
+          "fidelity_component": 1,
+          "impact_candidate": 0,
+          "penalty": 0,
+          "score": 1,
+          "citation": "life:talk:orin"
+        }
+      ]
+    }
+  },
+  "coverage": "engine_journals_only",
+  "fixture_only": "Synthetic loopback HTTP unit fixture, NOT real model inference or transport evidence.",
+  "packet_hash": "1cd803e325629764eec3db9e592b2a2285cec24d8a7e2a715e5a46d232acd1a1"
+}

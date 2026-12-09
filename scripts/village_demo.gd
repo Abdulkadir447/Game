@@ -39,6 +39,7 @@ var character_creator := CharacterCreator.new()
 var extra_luck := V1Luck.new()
 var academy_practice := AcademyPractice.new()
 var structural_review := StructuralReview.new()
+var local_settlement := LocalLifeSettlement.new()
 var creation_basket: CreationBasket
 var creation_save_path: String = DEMO_SAVE
 var power_bench: PowerWorkbench
@@ -267,6 +268,7 @@ func _build_demo_ui() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_observe_local_life()
 	_camera_update()
 	for actor: DemoActor in villagers:
 		actor.freeze(paused)
@@ -586,8 +588,12 @@ func use_nearest() -> void:
 
 
 func choose(id: String) -> void:
+	_observe_local_life()
 	var prior_life: int = run.life
-	if id == "character_creator":
+	if id == "local_settle":
+		_settle_local_life(true)
+		judgment()
+	elif id == "character_creator":
 		_show_character_editor()
 	elif id == "character_directory":
 		_show_character_directory()
@@ -664,6 +670,7 @@ func choose(id: String) -> void:
 		academy_start = AcademyStart.new(run.life)
 		character_creator = CharacterCreator.new(run.life)
 		structural_review = StructuralReview.new()
+		local_settlement = LocalLifeSettlement.new()
 		extra_luck = V1Luck.new()
 		_bind_creation_services()
 		academy_practice = AcademyPractice.new()
@@ -748,6 +755,7 @@ func pause_menu() -> void:
 
 
 func _save() -> void:
+	_observe_local_life()
 	_sync_character_body()
 	_sync_simulation_body()
 	if not persistence or not demo_save_error.is_empty():
@@ -768,7 +776,7 @@ func write_checkpoint(path: String, transaction: Dictionary = {}) -> Error:
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
 	config.set_value("demo", "version", 1)
-	config.set_value("demo", "v1_features", 3)
+	config.set_value("demo", "v1_features", 4)
 	config.set_value("demo", "hunt_events", Array(hunt.journal))
 	config.set_value("demo", "life_events", Array(run.journal))
 	config.set_value("demo", "start_body", saved_start.body_number)
@@ -779,7 +787,7 @@ func write_checkpoint(path: String, transaction: Dictionary = {}) -> Error:
 	var player_luck: Dictionary = transaction.get("luck", extra_luck.snapshot())
 	var player_basket: Dictionary = transaction.get("basket", creation_basket.snapshot())
 	config.set_value("demo", "v1_luck", player_luck)
-	config.set_value("demo", "player_creation", {"owner": "player", "luck": player_luck, "review": structural_review.snapshot(), "basket": player_basket})
+	config.set_value("demo", "player_creation", {"owner": "player", "luck": player_luck, "review": structural_review.snapshot(), "basket": player_basket, "local_settlement": local_settlement.snapshot()})
 	config.set_value("demo", "academy_practice", academy_practice.snapshot())
 	if transaction.is_empty():
 		power_bench.sync_grants(extra_luck, run.life, creation_basket.snapshot()["entitlements"] if creation_basket != null else [])
@@ -836,13 +844,13 @@ func _load_demo_candidate(path: String) -> void:
 		demo_save_error = "Unreadable checkpoint preserved. Use Replay demo to explicitly replace it."
 		return
 	if config.has_section_key("demo", "v1_features"):
-		if not config.get_value("demo", "v1_features") in [1, 2, 3] or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
+		if not config.get_value("demo", "v1_features") in [1, 2, 3, 4] or not config.has_section_key("demo", "v1_luck") or not config.has_section_key("demo", "academy_practice"):
 			demo_save_error = "Missing or invalid v1 checkpoint metadata. Checkpoint preserved; no reroll."
 			return
-	if config.get_value("demo", "v1_features", 0) in [2, 3] and not config.has_section_key("demo", "v1_powers"):
+	if config.get_value("demo", "v1_features", 0) in [2, 3, 4] and not config.has_section_key("demo", "v1_powers"):
 		demo_save_error = "Missing required v2 native power journal metadata; no cost reset."
 		return
-	if config.get_value("demo", "v1_features", 0) == 3 and not config.has_section_key("demo", "player_creation"):
+	if config.get_value("demo", "v1_features", 0) in [3, 4] and not config.has_section_key("demo", "player_creation"):
 		demo_save_error = "Missing required player creation metadata."
 		return
 	var restored: FirstHunt = FirstHunt.from_events(config.get_value("demo", "hunt_events", null))
@@ -918,6 +926,7 @@ func _load_demo_candidate(path: String) -> void:
 	if not roster.seed_initial_profiles():
 		demo_save_error = "Character roster enrichment failed. Checkpoint not replaced."
 		return
+	var local_judge := LocalLifeSettlement.new()
 	var reviewed := StructuralReview.new()
 	var basket_state: Dictionary = CreationBasket.new().snapshot()
 	if config.has_section_key("demo", "player_creation"):
@@ -926,6 +935,13 @@ func _load_demo_candidate(path: String) -> void:
 		if not player is Dictionary or player.get("owner") != "player" or EraLedger.canonical(player.get("luck")) != EraLedger.canonical(config.get_value("demo", "v1_luck")) or not reviewed.restore(player.get("review")) or not validator.restore(player.get("basket")):
 			demo_save_error = "Invalid player-scoped creation record. Checkpoint preserved."
 			return
+		if config.get_value("demo", "v1_features", 0) == 4 and (not local_judge.restore(player.get("local_settlement")) or int(local_judge.cursors["life"]) > life.journal.size() or int(local_judge.cursors["hunt"]) > restored.journal.size()):
+			demo_save_error = "Invalid local provisional settlement record. Checkpoint preserved."
+			return
+		for funding: Dictionary in validator.snapshot().get("fundings", []):
+			if local_judge.receipts.get(funding["packet"]["body_id"]) != funding["packet"]:
+				demo_save_error = "Local funding receipt missing from player journal."
+				return
 		basket_state = validator.snapshot()
 	if life.life > 1 or life.phase != "alive":
 		reviewed.mark_first_death()
@@ -945,6 +961,7 @@ func _load_demo_candidate(path: String) -> void:
 	character_creator = creator
 	extra_luck = saved_luck
 	structural_review = reviewed
+	local_settlement = local_judge
 	_bind_creation_services()
 	creation_basket.restore(basket_state)
 	academy_practice = practice
@@ -977,14 +994,42 @@ func _show_academy_menu() -> void:
 	show_menu("LINDEN ACADEMY  /  OPTIONAL", text, choices)
 
 
+func _observe_local_life() -> void:
+	local_settlement.observe(run.life, structural_review.current(run.life)["approval"], Array(run.journal), Array(hunt.journal))
+
+
+func _settle_local_life(retry: bool = false) -> void:
+	if run.phase != "judgment":
+		return
+	_observe_local_life()
+	var packet: Dictionary = local_settlement.settle(run.life, run.death_reason, retry)
+	if packet.get("result", {}).get("status") == "provisional":
+		var credited: Dictionary = creation_basket.credit_provisional(packet)
+		if not credited.get("ok", false):
+			notice.text = "Local provisional result not credited: " + str(credited.get("error"))
+	_save()
+
+
 func judgment() -> void:
 	structural_review.mark_first_death()
 	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
+	_settle_local_life()
 	super.judgment()
-	title.text = "LEGACY JUDGMENT PREVIEW"
-	story.text = "The final life loop requires an OpenRouter Judge. No hosted Judge is connected; structural review is not semantic review or final scoring. This is the old offline test economy, not a silent provider fallback.\n\n" + _extra_luck_summary() + "\n\nSimulation world: era %d / %s.\n\n" % [simulation.status()["era_number"], simulation.status()["era_name"]] + story.text
+	title.text = "LOCAL PROVISIONAL / LEGACY PREVIEW"
+	var packet: Dictionary = local_settlement.receipts.get("body_%d" % run.life, {})
+	var result: Dictionary = packet.get("result", {})
+	var local_text: String = "Local frozen adapter: %s / provisional=true / award=%d. %s" % [str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Local award only; never confirmed."))]
+	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Evidence covers engine journals only, not complete whole-life semantics. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nLEGACY ONLY:\n" + story.text
+	var retry_button := Button.new()
+	retry_button.text = "Retry local settlement (no hosted fallback)"
+	retry_button.pressed.connect(func() -> void: choose("local_settle"))
+	options.add_child(retry_button)
+	var basket_button := Button.new()
+	basket_button.text = "V1 creation basket / provisional bank"
+	basket_button.pressed.connect(func() -> void: choose("character_creator"))
+	options.add_child(basket_button)
 
 
 func activate_achievement_pressure(ledger: EraLedger, certificate_id: String, approved_pressure_policy: Dictionary) -> bool:
@@ -1100,6 +1145,7 @@ func _build_character_menus() -> void:
 		_show_academy_menu())
 	character_editor.closed.connect(_show_academy_menu)
 	character_editor.changed.connect(_save)
+	character_editor.before_review.connect(_observe_local_life)
 	character_directory = CharacterDirectoryPanel.new()
 	panel.get_parent().add_child(character_directory)
 	character_directory.closed.connect(pause_menu)

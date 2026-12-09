@@ -3,6 +3,7 @@ extends PanelContainer
 signal saved
 signal closed
 signal changed
+signal before_review
 var review_service: StructuralReview
 var basket_service: CreationBasket
 var _band: OptionButton
@@ -169,7 +170,7 @@ func open(book: CharacterCreator) -> void:
 	_context.text = ""
 	_refresh_available()
 	_refresh_chosen()
-	_feedback.text = "STRUCTURAL ONLY — 2–8 traits for review. Add a line beginning Role reconciliation: followed by your clause. Background uses [selected-band] text. No semantic, PG or tokenizer certification. A missing item uses an empty quoted insertion anchor."
+	_feedback.text = "STRUCTURAL ONLY — 2–8 traits for review. Add a line beginning Role reconciliation: followed by your clause. R5 checks presence, not quality or actual reconciliation. Background may be band-neutral. No semantic, PG or tokenizer certification. A missing item uses an empty quoted insertion anchor."
 	_set_locked(_locked())
 	show()
 	_name.grab_focus()
@@ -255,6 +256,7 @@ func _review() -> void:
 	if review_service == null:
 		_feedback.text = "Structural review unavailable; no approval written."
 		return
+	before_review.emit()
 	var result: Dictionary = review_service.submit(_book.current_body(), _book.current()["role"], review_form(), _band.get_item_text(_band.selected))
 	var output: Array[String] = ["STRUCTURAL ONLY / semantic_approval=false"]
 	for error: Dictionary in result.get("errors", []):
@@ -277,6 +279,7 @@ func _review() -> void:
 
 
 func _reopen() -> void:
+	before_review.emit()
 	if review_service != null and review_service.reopen(_book.current_body()):
 		_set_locked(false)
 		_feedback.text = "Prior record voided. One free reopening consumed. No semantic approval."

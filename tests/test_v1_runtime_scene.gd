@@ -131,7 +131,8 @@ func _run() -> void:
 	room.write_checkpoint(path)
 	config.load(path)
 	for optional: String in ["simulation_clock", "simulation", "simulation_pressure", "population"]:
-		config.erase_section_key("demo", optional)
+		if config.has_section_key("demo", optional):
+			config.erase_section_key("demo", optional)
 	config.save(path)
 	room.persistence = true
 	room._load_demo(path)

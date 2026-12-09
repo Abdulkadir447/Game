@@ -43,6 +43,9 @@ func _run() -> void:
 		bad = good_context()
 		bad["paused"] = true
 		check(power.activate(id, "test-scene", bad).get("ok") == false, id + " pause blocks activation")
+		bad = good_context()
+		bad["temperature"] = []
+		check(power.activate(id, "test-scene", bad).get("reason") == "invalid_engine_context" and power.snapshot() == before, id + " malformed replay context fails closed")
 		var result: Dictionary = power.activate(id, "test-scene", good_context())
 		check(result.get("ok") == true and power.focus == 12 - int(e["focus_cost"]) and result["duration"] == e["duration_seconds"], id + " activation spends declared finite focus")
 		before = power.snapshot()

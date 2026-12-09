@@ -2,8 +2,8 @@
 
 # Edenvale rulebook v1 — approved tables, memo revisions and local-Judge results
 
-**Version:** `edenvale-rulebook-v1`, resolved revision **2** (3 December 2026)
-**Canonical SHA-256:** `eb38d1c2ccdede08d06c0d55f8c398747a6b49a649260bd0443fe1a4c56ee7e4`
+**Version:** `edenvale-rulebook-v1`, resolved revision **3** (3 December 2026)
+**Canonical SHA-256:** `aa3765612eb0dc8b6669772ccf9ea64a3e25f2ee852ed17bd6a5d660aeeaad0d`
 **Machine source:** `assets/rules/rulebook_v1.json` + `rulebook_v1.sha256`
 
 Your latest memo approves these tables and revises the earlier draft. `[REVISED M#]`
@@ -24,8 +24,8 @@ where they conflict. This does not erase Section B's historical/era requirements
 turn existing village mechanics into migrated v1 gameplay. See the exact
 [today-binding vs reference-only matrix](IMPLEMENTATION_STATUS.md).
 
-Revision 1 is retained by its original hash under `assets/rules/history/`;
-requests/approvals locked to that hash must not be silently relabelled revision 2.
+Revisions 1 and 2 are retained by their original hashes under `assets/rules/history/`;
+requests/approvals locked to those hashes must not be silently relabelled revision 3.
 The adapter schema and frozen contract hash remain unchanged. Stale prose inside
 the frozen contract about unset dates is superseded by M12 here, not by changing
 the frozen schema or pretending a release switch is already wired into Godot.
@@ -208,8 +208,12 @@ NPC soul recognition. A known recipe does not recreate muscles, cultivation or m
 
 100% of extras receive one committed engine draw: **60% weakT1 /30% strongT1 /9% T2
 /1% T3**. Odds visible; seed/pool-version logged; no reroll or era/player duplicates.
-Only built/tested setting-fit entries qualify; minimum demo pool40. The existing
-40-power proposal remains unbuilt/untested, not magically qualified by rule approval.
+Only built/tested setting-fit entries qualify. `[REVISED M13]` The first playtest
+tranche is eight powers: six T1 and two T2. Forty remains a catalogue target, not
+an admission gate. The eight native implementations are described in
+[Power tranche](POWER_TRANCHE.md); all other proposals remain ineligible. Each body
+can have at most three pending grants; the current one-draw-per-body rule already
+limits it to one, without introducing repeated free draws.
 
 `[REVISED M7]` Pending grant:
 
@@ -223,10 +227,10 @@ Only built/tested setting-fit entries qualify; minimum demo pool40. The existing
    pending grants can use the original tier if it returns. Retirement changes the
    eligible pool only: existing holders retain their granted holdings.
 
-`edenvale_judge/luck.py` now tests seeded receipts, pool eligibility, FIFO pending
-resolution, retirement and duplicate suppression. It is an independent domain, not
-a migrated/persistent Godot luck UI or forty implemented powers. `snapshot()` is a
-copy for inspection, not a production save/replay migration API. Legacy
+`scripts/v1_luck.gd` implements the native seeded receipts, original rolls,
+FIFO pending resolution, retirement and duplicate suppression, with checkpoint
+replay and real game menus. `edenvale_judge/luck.py` remains an independent tested
+reference. Neither enables the rest of the proposal catalogue. Legacy
 `AcademyStart` uniform test policies are superseded as rules, not rewritten saves.
 
 ## 6. Judge interface and release policy

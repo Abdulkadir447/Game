@@ -2,7 +2,7 @@
 
 # Approved rules versus active runtime — 3 December 2026
 
-**Rules authority:** [v1 resolved revision2](RULEBOOK_V1.md), machine source
+**Rules authority:** [v1 resolved revision3](RULEBOOK_V1.md), machine source
 `assets/rules/rulebook_v1.json`. Rulebook scope includes the approved tables and
 memo resolutions; it supersedes conflicting prototype/proposal rules. Section B's
 current-era, historical emergence and death-gate requirements remain requirements.
@@ -18,8 +18,8 @@ Nothing here marks missing implementation as done or asks to reapprove settled n
 | Fidelity / impact | F=base×stakes; ordinary min(table,F,B), net-lifetime-fidelity bound; one cited historical floor3 for0<F<3 outside caps; max15 | Python adapter/reference domain; all20 formerly held fixtures released; lifetime/citation/breach regressions | Godot `LifeRun`/legacy Judge mechanics have not migrated. Reference fixtures are not AI quality results |
 | Passivity | Opportunity-anchored −1/20 eligible active minutes, cap−6; no idle/travel tax | Python clock snapshot/validation tests | No new Godot opportunity-clock wiring |
 | Purchases/debt/carry | Approved band/trait/cheat/slot prices, atomic basket, debt blocks paid purchases/upgrades but not free draw | Native Godot price/eligibility validators and live creator quotes; Python basket/domain tests; prior `EraLedger` foundation | Legacy prices/save receipts cannot be silently relabelled v1; Godot purchase UI/integration/migration unfinished |
-| Powers | Built/tested setting-fit powers only; costs/limits, T2 paid-use gate, same-field T3 research | Existing blade/Echo and bounded manual experiments remain playable | Forty proposed catalogue rows are **unbuilt**, not forty eligible powers; activation/effects/tests still needed |
-| Extra luck | Guaranteed60/30/9/1 draw, ≥40 eligible powers, no era duplicates/reroll, pending visible/nonblocking/FIFO | Native Godot weighted draw on role selection, original roll/tier/pool receipts, HUD/menu/reincarnation pending display, FIFO and checkpoint replay; separate Python tests retained | Legacy `AcademyStart` uniform test pool is not the v1 draw. Live v1 eligible pool is empty: no real powers/activation, production catalogue or segmented/authenticated persistence yet |
+| Powers | First tranche eight: six T1/two T2; other proposals ineligible; costs/limits and exact-tier activation | Eight native support effects at the village power apparatus, focus/cooldowns/use caps and replay; existing blade/Echo remain separate | Wider catalogue, paid upgrade paths, full research/crafting/combat integration remain unfinished |
+| Extra luck | Guaranteed60/30/9/1 draw, eight-power first tranche, no era duplicates/reroll, pending cap3/body/nonblocking/FIFO | Native Godot weighted draw on role selection, original roll/tier/pool receipts, HUD/menu/reincarnation pending display, FIFO and checkpoint replay; separate Python tests retained | Legacy `AcademyStart` uniform test pool is not the v1 draw. Live eligible pool contains eight native powers; T3/exhausted buckets remain pending. Broader production catalogue and authenticated persistence remain unfinished |
 | Tier retirement | One adjacent step, lower tie, no cascade; pending if selected adjacent retired; original tier retained; holders unchanged | Native Godot and Python helper/queue regression tests; replayed v1 receipts | Not a migration/reinterpretation of old legacy holdings |
 | Judge transport | Frozen `edenvale-judge-v1`, bounded evidence, exact citations/hashes; invalid response awards nothing | Python local/proxy boundary and mocked tests; pinned CPU llama-server compiled | No verified weights loaded; **required real smoke0/1**. No model p95/JSON reliability/quality result |
 | Hosted/privacy | Qualified hosted+2 possibly-local provisional substitutes; verified session; upstream contractual zero-retention/opt-out; no paid fallback | Fail-closed boundary; **0 hosted calls** | Enabled connected-app toggles are not deployed proxy/session/rate-limit/qualification evidence |
@@ -34,8 +34,9 @@ Nothing here marks missing implementation as done or asks to reapprove settled n
 
 - Wire v1 creation/review/default/version flow into Godot with actual tokenizer and
   whole-life evidence coverage, then migrate economy/save authority explicitly.
-- Implement, activate and test at least40 real powers; build the eligible pool and
-  real power activation/upgrade effects. Godot pending/FIFO receipt UI and replay now exist; do not enable the proposal catalogue.
+- Validate the eight-power native tranche, then expand only built/tested implementations;
+  complete paid upgrades and broader effects. Godot pending/FIFO receipt UI and replay exist;
+  do not enable the remaining proposal catalogue.
 - Obtain permitted-source verified ~1B Q4_K_M weights and run **one** real frozen-
   adapter transport smoke. Binary release redirects currently fail in this sandbox.
 - Finish local process packaging, authenticated secret proxy/session/rate limiter,

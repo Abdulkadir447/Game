@@ -46,6 +46,8 @@ func activate(id: String, scene_id: String, context: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "scene_use_limit"}
 	if focus < int(e["focus_cost"]):
 		return {"ok": false, "reason": "insufficient_focus"}
+	if not _valid_context(context):
+		return {"ok": false, "reason": "invalid_engine_context"}
 	var reason: String = _limitation(id, context)
 	if not reason.is_empty():
 		return {"ok": false, "reason": reason}
@@ -55,6 +57,24 @@ func activate(id: String, scene_id: String, context: Dictionary) -> Dictionary:
 	var result: Dictionary = {"ok": true, "id": id, "tier": e["tier"], "cost": e["focus_cost"], "duration": e["duration_seconds"], "effect": id, "limitation": e["limitation"]}
 	journal.append({"clock": clock, "scene": scene_id, "context": context.duplicate(true), "result": result.duplicate(true)})
 	return result
+
+
+static func _valid_context(c: Dictionary) -> bool:
+	for key: String in ["alive", "paused", "living", "surface", "prepared_sample", "lit", "thin_surface", "prepared_wick", "dry", "ordinary_object"]:
+		if not c.get(key) is bool:
+			return false
+	for key: String in ["distance", "temperature"]:
+		if not (c.get(key) is int or c.get(key) is float) or not is_finite(float(c[key])):
+			return false
+	for key: String in ["chalk", "fuel", "samples", "visited_marks"]:
+		if not JudgeContract.whole(c.get(key)) or int(c[key]) < 0:
+			return false
+	if not c.get("target") is Array or c["target"].size() != 3:
+		return false
+	for number: Variant in c["target"]:
+		if not (number is int or number is float) or not is_finite(float(number)):
+			return false
+	return true
 
 
 static func _limitation(id: String, c: Dictionary) -> String:
@@ -87,7 +107,7 @@ func snapshot() -> Dictionary:
 
 
 func restore(value: Variant, grants: Dictionary, expected_body: int) -> bool:
-	if not value is Dictionary or value.get("schema") != 1 or value.get("body") != expected_body or not value.get("journal") is Array or not (value.get("clock") is float or value.get("clock") is int) or not is_finite(float(value["clock"])) or float(value["clock"]) < 0:
+	if not value is Dictionary or value.get("schema") != 1 or value.get("body") != expected_body or not value.get("journal") is Array or value["journal"].size() > 16 or not (value.get("clock") is float or value.get("clock") is int) or not is_finite(float(value["clock"])) or float(value["clock"]) < 0:
 		return false
 	var candidate := PowerRuntime.new()
 	candidate.body = expected_body
@@ -95,7 +115,7 @@ func restore(value: Variant, grants: Dictionary, expected_body: int) -> bool:
 		if not candidate.grant(id, int(grants[id])):
 			return false
 	for event: Variant in value["journal"]:
-		if not event is Dictionary or not event.get("context") is Dictionary or not event.get("result") is Dictionary or not event.get("scene") is String or not (event.get("clock") is float or event.get("clock") is int) or float(event["clock"]) < candidate.clock:
+		if not event is Dictionary or not event.get("context") is Dictionary or not event.get("result") is Dictionary or not event.get("scene") is String or not (event.get("clock") is float or event.get("clock") is int) or not is_finite(float(event["clock"])) or float(event["clock"]) < candidate.clock:
 			return false
 		candidate.tick(float(event["clock"]) - candidate.clock)
 		if candidate.activate(str(event["result"].get("id", "")), event["scene"], event["context"]) != event["result"]:

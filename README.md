@@ -17,6 +17,7 @@ It is not the complete open-world/reincarnation product.
 
 **WASD/arrows** move · **mouse** look · **Space** jump · **left mouse/J** sword ·
 **right mouse/K** Echo · **E** talk/use · **Esc/P** pause/release mouse.
+Native awarded powers: **R** activate · **G** cycle · **V** prepare samples/mark visited place.
 Settings contains controls, sensitivity, FOV and invert-Y. No on-screen gameplay
 buttons. Authoring/settings menus are separate from ordinary first-person play.
 No user-PC Node, Blender, model install or API key is needed for the current demo.
@@ -45,7 +46,7 @@ The source ZIP is **not** an EXE, APK or web build.
 
 ## Rules authority — one v1 source, not competing prototypes
 
-**[Approved rulebook v1, resolved revision 2](docs/RULEBOOK_V1.md)** and
+**[Approved rulebook v1, resolved revision 3](docs/RULEBOOK_V1.md)** and
 `assets/rules/rulebook_v1.json` are the single approved authority for definition,
 Faith, creation prices, debt, powers/carry, luck and Judge policy. Earlier system
 notes, proposals and village prototype rules are **reference-only where conflicting**.
@@ -55,7 +56,9 @@ this project is not waiting for “B–G” before continuing unrelated work.
 **Rule approval is not runtime migration.** The village still executes legacy
 Faith/economy mechanics. Native Godot v1 extra draws, pending receipts and checkpoint
 replay now run in the village; creator menus also use native v1 price quotes.
-The final Judge/settlement loop and forty actual powers are still unfinished. New creator drafts now enforce 8 selected traits /2,048
+Eight native support powers now have costs, cooldowns, scene limits and in-world effects;
+T3/exhausted draws stay pending. The final Judge/settlement loop and broader catalogue
+remain unfinished. New creator drafts now enforce 8 selected traits /2,048
 characters; legacy broader drafts restore for editing without truncation. Actual
 review-time tokenizer checking and semantic approval remain separate integration work.
 

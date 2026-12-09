@@ -63,6 +63,8 @@ func sync_grants(luck: V1Luck, body_number: int) -> void:
 		temperature = 35
 		held = false
 		visited_marks.clear()
+		_lifetimes.clear()
+		last_effect.clear()
 		for node: Node in effects.get_children():
 			node.queue_free()
 	for holding: Dictionary in luck.snapshot()["holdings"]:
@@ -197,6 +199,10 @@ func restore(value: Variant, luck: V1Luck, body_number: int) -> bool:
 			if not (number is int or number is float) or not is_finite(float(number)) or absf(float(number)) > 10000:
 				return false
 		marks.append(Vector3(float(xyz[0]), float(xyz[1]), float(xyz[2])))
+	for child: Node in effects.get_children():
+		child.queue_free()
+	_lifetimes.clear()
+	last_effect.clear()
 	runtime = candidate
 	chalk = int(value["chalk"])
 	fuel = int(value["fuel"])

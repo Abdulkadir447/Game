@@ -1,0 +1,30 @@
+{
+  "diagnostic_order": [
+    "curl verbose HEAD",
+    "openssl certificate issuer/subject",
+    "CA install only if a nonpublic issuer is actually observed",
+    "requests GET",
+    "pip install"
+  ],
+  "dns": "resolved huggingface.co to 99.86.101.39",
+  "tcp": "connected to port443",
+  "tls_stage": "peer closed after outgoing TLS ClientHello, before ServerHello/certificate",
+  "curl_exit": 35,
+  "openssl": "unexpected EOF, no certificate",
+  "issuer": null,
+  "verify_failure_observed": false,
+  "ca_installed": false,
+  "ca_reason": "No peer certificate/issuer was received. Installing an invented CA or disabling verification would not diagnose this stage.",
+  "requests_initial": "requests module initially absent; not a network result",
+  "requests_after_pip": "TLS EOF at handshake",
+  "pip_requests_install": "success, verified HTTPS through package registry",
+  "pip_llama_cpp_python_install": "success",
+  "llama_cpp_python_version": "0.3.16",
+  "interpretation": "Shared environment-level direct-HTTPS/TLS handshake failure; package-registry egress works. Consistent with egress filtering/interception, not proof of a trust-store error: failure occurs before certificate verification. Not model behaviour.",
+  "ordered_retry": "../creation-block/acquisition-after-tls-diagnosis.json",
+  "transport": "unverified",
+  "quality": "unmeasured",
+  "weights_acquired": false,
+  "model_calls": 0,
+  "hosted_calls": 0
+}

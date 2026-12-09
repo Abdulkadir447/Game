@@ -1021,7 +1021,7 @@ func judgment() -> void:
 	var packet: Dictionary = local_settlement.receipts.get("body_%d" % run.life, {})
 	var result: Dictionary = packet.get("result", {})
 	var local_text: String = "Local frozen adapter: %s / provisional=true / award=%d. %s" % [str(result.get("status", "pending")), int(packet.get("award", 0)), str(result.get("reason", "Local award only; never confirmed."))]
-	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Evidence covers engine journals only, not complete whole-life semantics. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nLEGACY ONLY:\n" + story.text
+	story.text = local_text + "\nNo model means pending and zero credit, never legacy-score substitution. Evidence covers engine journals only, not complete whole-life semantics. Old test economy is shown separately below; it cannot fund the v1 basket.\n\n" + _extra_luck_summary() + "\n\nSimulation: " + str(simulation.status()["era_name"]) + "\n\nLEGACY ONLY:\n" + story.text
 	var retry_button := Button.new()
 	retry_button.text = "Retry local settlement (no hosted fallback)"
 	retry_button.pressed.connect(func() -> void: choose("local_settle"))

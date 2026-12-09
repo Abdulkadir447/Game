@@ -76,7 +76,7 @@ func settle(body_number: int, outcome: String, retry: bool = false) -> Dictionar
 	var state: Dictionary = bodies.get(body, {"definitions": {}, "events": []})
 	var envelope: Dictionary = {"schema": 1, "body_id": body, "definitions": state["definitions"], "events": state["events"], "outcome": outcome, "coverage": "engine_journals_only"}
 	var packet: Dictionary = bridge(envelope)
-	if packet.is_empty():
+	if packet.get("body_id") != body or packet.get("provisional") != true or not packet.get("result") is Dictionary:
 		packet = {"body_id": body, "provisional": true, "award": 0, "result": {"status": "pending", "provisional": true, "reason": "local_python_bridge_unavailable"}}
 	receipts[body] = packet.duplicate(true)
 	return packet

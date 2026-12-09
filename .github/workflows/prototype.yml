@@ -98,12 +98,21 @@ jobs:
         if: always() && env.GODOT_IMPORT_FAILED != '1'
         run: |
           python3 - <<'PYLIFE'
-          import os
+          import base64, json, os, zlib
           from pathlib import Path
           p = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype/internal-life-result.json'
           if p.exists():
-              text = p.read_text().replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print('::notice title=Internal life result::' + text)
+              report = json.loads(p.read_text())
+              compact = json.dumps(report, separators=(',', ':')).encode()
+              encoded = base64.b64encode(zlib.compress(compact, 9)).decode()
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title=internal-life-json-{i//3000:03d}::' + encoded[i:i+3000])
+              print('::notice title=Internal life result::' + json.dumps({
+                  'life_before': report['life_before'], 'life_after': report['life_after'],
+                  'stages': report['stages'], 'transport': report['transport'],
+                  'model_stub': report['model_stub'], 'injected_funding': report['injected_funding'],
+                  'settlement_status': report['settlement']['result']['status'],
+                  'reason': report['settlement']['result'].get('reason')}, separators=(',', ':')))
           PYLIFE
       - name: Publish structural review UI
         if: always() && env.GODOT_IMPORT_FAILED != '1'

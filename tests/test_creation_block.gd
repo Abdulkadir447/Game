@@ -139,7 +139,7 @@ func _run() -> void:
 	clock_ms += 100000
 	check(b.commit(q) == result and before == EraLedger.canonical(b.snapshot()) and writes == written + 1, "double commit returns first receipt unchanged, including after expiry")
 	var copy := CreationBasket.new(b._luck)
-	check(copy.restore(JSON.parse_string(JSON.stringify(b.snapshot()))) and copy.commit(q) == result, "same receipt idempotent across reload")
+	check(copy.restore(JSON.parse_string(JSON.stringify(b.snapshot()))) and EraLedger.canonical(copy.commit(q)) == EraLedger.canonical(result), "same receipt idempotent across reload")
 	clock_ms = 1000
 	b = bank()
 	q = b.quote(contents)
@@ -172,7 +172,7 @@ func _run() -> void:
 	check(pending_copy.restore(JSON.parse_string(JSON.stringify(pending_player.snapshot()))) and pending_copy.receipt_for("body_5")["status"] == "awaiting_admission", "unrolled FIFO requests also persist across save")
 	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/legacy_pending_rev3.json"))
 	var migration := V1Luck.new()
-	check(migration.restore(old) and migration.receipt_for("body_1") == old["receipts"][0], "accepted revision3 pending migrates without changing seed, tier or original receipt")
+	check(migration.restore(old) and EraLedger.canonical(migration.receipt_for("body_1")) == EraLedger.canonical(old["receipts"][0]), "accepted revision3 pending migrates without changing seed, tier or original receipt")
 	var replay := V1Luck.new()
 	check(replay.restore(migration.snapshot()) and replay.snapshot() == migration.snapshot(), "explicit old-to-current migration journal replays")
 	check(not b._luck.launch_ready(), "eight powers admit playtest, never satisfy launch minimum40")

@@ -95,7 +95,7 @@ func quote(contents: Array) -> Dictionary:
 		failures.append({"index": -1, "code": "empty_basket"})
 	if total > int(_state["balance"]):
 		failures.append({"index": -1, "code": "insufficient_balance"})
-	var result: Dictionary = {"basket_id": id, "contents": contents.duplicate(true), "lines": lines, "total": total, "debtAfter": int(_state["debt"]), "eligible": eligible, "failures": failures, "binding": binding, "state_version": _state["version"], "expires_at": now_ms() + QUOTE_LIFETIME_MS, "rulebook_hash": V1Rulebook.rule_hash()}
+	var result: Dictionary = {"basket_id": id, "contents": contents.duplicate(true), "facts": facts.duplicate(true), "luck_before": _luck.snapshot(), "lines": lines, "total": total, "debtAfter": int(_state["debt"]), "eligible": eligible, "failures": failures, "binding": binding, "state_version": _state["version"], "expires_at": now_ms() + QUOTE_LIFETIME_MS, "rulebook_hash": V1Rulebook.rule_hash()}
 	_issued[id] = result
 	_seals[id] = EraLedger.canonical(result)
 	return result
@@ -166,21 +166,35 @@ func restore(value: Variant) -> bool:
 		return false
 	if value["audit"].size() != int(value["version"]) or value["receipts"].size() != value["audit"].size():
 		return false
-	var entitlements: Array = []
-	var seen: Dictionary = {}
-	for event: Variant in value["audit"]:
-		if not event is Dictionary or not event.get("quote") is Dictionary or not event.get("receipt") is Dictionary:
+	if not value["audit"].is_empty():
+		var replay_state: Dictionary = {}
+		var replay_luck: Dictionary = {}
+		for event: Variant in value["audit"]:
+			if not event is Dictionary or event.size() != 2 or not event.get("quote") is Dictionary or not event.get("receipt") is Dictionary:
+				return false
+			var q: Dictionary = event["quote"]
+			var r: Dictionary = event["receipt"]
+			if not q.get("contents") is Array or q["contents"].is_empty() or not q.get("facts") is Dictionary or not q.get("luck_before") is Dictionary or not JudgeContract.whole(q.get("expires_at")) or not JudgeContract.whole(r.get("spent")) or int(r["spent"]) < 0 or not JudgeContract.whole(r.get("expired")) or int(r["expired"]) < 0 or not JudgeContract.whole(r.get("debtAfter")) or int(r["debtAfter"]) < 0:
+				return false
+			var luck := V1Luck.new()
+			if not luck.restore(q["luck_before"]) or (not replay_luck.is_empty() and EraLedger.canonical(luck.snapshot()) != EraLedger.canonical(replay_luck)):
+				return false
+			var saved_facts: Dictionary = q["facts"]
+			var issued_time: int = int(q["expires_at"]) - QUOTE_LIFETIME_MS
+			var verifier := CreationBasket.new(luck, func() -> Dictionary: return saved_facts, Callable(), func() -> int: return issued_time)
+			if replay_state.is_empty():
+				replay_state = verifier.snapshot()
+				replay_state["balance"] = int(r["spent"]) + int(r["expired"])
+				replay_state["debt"] = int(r["debtAfter"])
+			verifier._state = replay_state.duplicate(true)
+			# Reuse the SAME quote function and commit planner during replay.
+			var checked: Dictionary = verifier.quote(q["contents"])
+			if EraLedger.canonical(checked) != EraLedger.canonical(q) or EraLedger.canonical(verifier.commit(checked)) != EraLedger.canonical(r):
+				return false
+			replay_state = verifier.snapshot()
+			replay_luck = luck.snapshot()
+		if EraLedger.canonical(replay_state) != EraLedger.canonical(value):
 			return false
-		var q: Dictionary = event["quote"]
-		var r: Dictionary = event["receipt"]
-		if not q.get("contents") is Array or q.get("basket_id") != basket_id(q["contents"]) or r.get("basket_id") != q["basket_id"] or r.get("quote_hash") != EraLedger.canonical(q).sha256_text() or value["receipts"].get(q["basket_id"]) != r or seen.has(q["basket_id"]) or r.get("ok") != true or r.get("spent") != q.get("total") or r.get("debtAfter") != q.get("debtAfter") or not JudgeContract.whole(r.get("expired")) or int(r["expired"]) < 0:
-			return false
-		seen[q["basket_id"]] = true
-		for line: Dictionary in q["contents"]:
-			if line.get("kind") != "draw":
-				entitlements.append(line)
-	if EraLedger.canonical(entitlements) != EraLedger.canonical(value["entitlements"]):
-		return false
 	_state = value.duplicate(true)
 	_issued.clear()
 	_seals.clear()

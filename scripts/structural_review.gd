@@ -86,8 +86,8 @@ func current(body: int) -> Dictionary:
 func submit(body: int, role: String, draft: Dictionary, band: String) -> Dictionary:
 	if body < 1 or not role in AcademyStart.ROLES or not V1Rulebook.rules()["creation"]["band_prices"].has(band) or not draft.get("definition") is String or not draft.get("background") is String or not draft.get("traits") is Array or not draft.get("physical_reasons", {}) is Dictionary:
 		return {"ok": false, "error": "invalid_review_envelope", "semantic_approval": false}
-	for trait: Variant in draft["traits"]:
-		if not trait is String or not TraitCatalogue.has(trait):
+	for trait_value: Variant in draft["traits"]:
+		if not trait_value is String or not TraitCatalogue.has(trait_value):
 			return {"ok": false, "error": "unknown_trait_id", "semantic_approval": false}
 	var state: Dictionary = current(body)
 	if not state["approval"].is_empty():

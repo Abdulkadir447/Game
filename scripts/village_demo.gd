@@ -871,3 +871,11 @@ func _refresh_simulation_visuals() -> void:
 		label.font_size = 24
 		marker.add_child(label)
 		_simulation_visuals[site] = marker
+
+
+func show_menu(heading: String, text: String, choices: Array, page: String = "dialogue") -> void:
+	super.show_menu(heading, text, choices, page)
+	# Six material choices must not push controls below a 720p window. The
+	# description remains scrollable; discard the previous menu's grown minimum.
+	story_scroll.custom_minimum_size.y = 120 if choices.size() > 4 else 205
+	panel.size = Vector2(660, 425)

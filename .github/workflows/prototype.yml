@@ -75,7 +75,7 @@ jobs:
           for path in root.glob('*.log'):
               lines = path.read_text(errors='replace').splitlines()
               for line in lines:
-                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:']):
+                  if any(key in line for key in ['passed,', 'lifecycle failures:', 'Leaked instance:', 'Resource still in use:', 'scripts checked:', 'Desktop geometry:', '3D rendered capture:', 'Dense forest:', 'Forest layout:', 'Forest review:', 'World simulation capture:']):
                       summaries.append(path.name + ': ' + line.replace('%', '%25'))
               errors = [i for i, line in enumerate(lines) if any(key in line for key in ['SCRIPT ERROR', 'Parse Error:', 'ERROR:', 'FAIL '])]
               for i in errors[:15]:

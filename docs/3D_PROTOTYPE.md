@@ -1,5 +1,12 @@
 # Edenvale — The First Hunt (playable 3D demo)
 
+> **New live world sandbox:** adult NPCs now gather resources, experiment, adopt
+> improvements and fund communities while you explore. Use **E** at the Workshop
+> or Fieldwork stations, and read the Board/Pause chronicle. The displayed world
+> era changes only after a qualifying simulated achievement **and your body's
+> death**. [World simulation guide and limits](WORLD_SIMULATION.md).
+> This remains a local prototype; the required future hosted Judge is not connected.
+
 > **Updated start:** fresh bodies begin at Linden Academy with optional role/
 > attendance choices. Old saves retain village entry. Hunt completion is now a
 > contract receipt, not a final ending. See [Section A status](PRODUCT_A.md) for
@@ -13,16 +20,16 @@ is in [Refuge prototype](REFUGE_PROTOTYPE.md).
 
 ## Open and play
 
-1. Extract **AshEcho-TheFirstHunt-Demo.zip** into a fresh folder. Do not mix with
+1. Extract the supplied **Edenvale source ZIP** into a fresh folder. Do not mix with
    an older source folder containing editor addons.
 2. Import its `project.godot` using **Godot 4.3**, wait for asset import, then **F5**.
-3. Choose **Enter Linden Vale**. Walk north along the central path.
+3. Choose a role or explore first, then leave the optional academy. Walk north into Linden Vale.
 4. Talk to **Ranger Imani** near the timber gate with **E** and accept the contract.
 5. Optionally try the straw dummy west of the gate. Walk into Bramblewood.
 6. Clear **two slimes**, then **two orcs**, along the main trail. Watch enemy
    wind-up and step back; strike while they recover. Don't just hold the button.
-7. Return to Imani and claim **12 coins + Trailkeeper**. The explicit demo-complete
-   screen ends the contract; you can continue exploring or replay from pause.
+7. Return to Imani and claim **12 coins + Trailkeeper**. The contract receipt
+   records completion; you can continue exploring or replay from pause.
 
 **This ZIP is Godot source, not a standalone EXE, APK or web build.** No Node,
 Blender, agent toolkit, API key or network service is needed to play in Godot.

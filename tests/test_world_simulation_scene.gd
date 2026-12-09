@@ -70,11 +70,23 @@ func _run() -> void:
 	room.player.rotation = Vector3.ZERO
 	room._camera_update()
 	room._update_hud()
-	for _frame in range(3):
+	# Keep the real GL window entirely on the Xvfb desktop before readback;
+	# off-desktop back-buffer pixels are undefined on some software drivers.
+	root.mode = Window.MODE_WINDOWED
+	root.position = Vector2i.ZERO
+	root.size = Vector2i(1280, 720)
+	for _frame in range(5):
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var capture: Image = root.get_texture().get_image()
 	check(capture != null and not capture.is_empty() and capture.save_png("res://demo-simulation.png") == OK, "real renderer captures live world chronicle")
+	var bottom_colors: Dictionary = {}
+	if capture != null:
+		for y in range(capture.get_height() / 2, capture.get_height(), 24):
+			for x in range(0, capture.get_width(), 24):
+				bottom_colors[capture.get_pixel(x, y).to_html()] = true
+	check(bottom_colors.size() > 8, "capture contains real rendered content below the fold, not an offscreen gray buffer")
+	print("World simulation capture: window=%s position=%s texture=%s bottom_colors=%d" % [root.size, root.position, capture.get_size() if capture != null else Vector2i.ZERO, bottom_colors.size()])
 	var world_era: String = room.simulation.status()["era_id"]
 	room.choose("die")
 	check(room.simulation.status()["era_id"] != world_era, "real death UI consumes prepared era transition")

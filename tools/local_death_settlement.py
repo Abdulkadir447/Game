@@ -34,8 +34,13 @@ def evaluate(envelope, backend=None):
     try:
         if not isinstance(envelope, dict) or envelope.get('schema') != 1:
             raise RuleError('invalid_life_envelope')
-        if envelope.get('coverage') != 'engine_journals_only':
+        if envelope.get('coverage') not in ('engine_journals_only', 'live-instrumented-v2'):
             raise RuleError('unknown_evidence_coverage')
+        if envelope.get('coverage') == 'live-instrumented-v2':
+            gate = envelope.get('coverage_gate', {})
+            if (gate.get('ok') is not True or gate.get('missing_sources') != []
+                    or gate.get('unreviewed') != [] or gate.get('dropped') != 0):
+                raise RuleError('recorder_coverage_gate_failed')
         # An action without a contemporaneous structural definition is not
         # retroactively attributed to whatever text exists at death.
         if any(e.get('definition_version') == 0 and e.get('scorable')
@@ -55,7 +60,7 @@ def evaluate(envelope, backend=None):
         result.pop('elapsed_seconds', None)
         packet = {**base, 'body_id': request['body_id'], 'request': request,
                   'response': getattr(backend, 'response', None), 'result': result,
-                  'coverage': 'engine_journals_only'}
+                  'coverage': envelope['coverage']}
         if result['status'] == 'provisional' and result['provisional'] is True:
             packet['award'] = result['assessment']['total_score']
         packet['packet_hash'] = digest(packet)
@@ -82,7 +87,7 @@ def verify(packet):
         validate_request(request)
         if (packet['interface_version'] != INTERFACE or packet['body_id'] != request['body_id']
                 or packet['provisional'] is not True or packet['authority'] != 'local_provisional'
-                or packet['coverage'] != 'engine_journals_only'
+                or packet['coverage'] not in ('engine_journals_only', 'live-instrumented-v2')
                 or result['status'] != 'provisional' or result['provisional'] is not True
                 or result['authority'] != 'local_provisional'
                 or result['language_model_backend'] is not True

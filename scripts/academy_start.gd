@@ -1,5 +1,6 @@
 class_name AcademyStart
 extends RefCounted
+signal evidence_recorded(action: String)
 ## Per-body optional-school state, independent of Faith and the old life journal.
 const ROLES: Array[String] = ["hero", "villain", "extra"]
 var body_number: int
@@ -40,6 +41,7 @@ func apply(event: String) -> bool:
 	else:
 		return false
 	journal.append(event)
+	evidence_recorded.emit(event)
 	return true
 
 

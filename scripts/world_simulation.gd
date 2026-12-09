@@ -1,5 +1,6 @@
 class_name WorldSimulation
 extends RefCounted
+signal evidence_recorded(event: Dictionary)
 ## Local strategic simulation. Prototype tunings are separate from the final rulebook.
 ## Agents act from needs/resources. Research combines material properties; no tech ladder.
 const RULES_PATH: String = "res://assets/rules/world_simulation.json"
@@ -86,6 +87,7 @@ func body_id() -> String:
 
 func _emit(kind: String, data: Dictionary) -> void:
 	_events.append({"sequence": _events.size() + 1, "day": _day, "era": _era, "kind": kind, "data": data.duplicate(true)})
+	evidence_recorded.emit(_events.back().duplicate(true))
 
 
 func _fact(kind: String, details: Dictionary) -> String:

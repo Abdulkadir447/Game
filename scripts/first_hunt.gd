@@ -1,5 +1,6 @@
 class_name FirstHunt
 extends RefCounted
+signal action_recorded
 ## Small deterministic contract model. Rewards are local coins, never Faith.
 const ENCOUNTERS: Dictionary = {
 	"slime_1": {"kind": "slime", "at": Vector3(-3, 0.1, -31)},
@@ -34,6 +35,7 @@ func apply(event: String) -> bool:
 	else:
 		return false
 	journal.append(event)
+	action_recorded.emit()
 	return true
 
 

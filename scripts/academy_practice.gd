@@ -1,5 +1,6 @@
 class_name AcademyPractice
 extends RefCounted
+signal evidence_recorded(event: Dictionary)
 ## Optional manual blade lesson. No Faith, paid power, stats or auto-training.
 ## Only scene-confirmed sword contacts/movement advance it; menus cannot complete it.
 var _events: Array = []
@@ -27,6 +28,7 @@ func apply(body: int, action: String) -> bool:
 		return false
 	_stages[str(body)] = next
 	_events.append({"body": body, "action": action})
+	evidence_recorded.emit(_events.back().duplicate(true))
 	return true
 
 

@@ -1,5 +1,6 @@
 class_name PowerRuntime
 extends RefCounted
+signal evidence_recorded(event: Dictionary)
 ## Eight real support powers. Engine context, not player text, supplies target facts.
 ## Tuning is an explicit first-playtest tranche, not Faith or final balance.
 var clock: float = 0.0
@@ -56,6 +57,7 @@ func activate(id: String, scene_id: String, context: Dictionary) -> Dictionary:
 	ready_at[id] = clock + float(e["cooldown_seconds"])
 	var result: Dictionary = {"ok": true, "id": id, "tier": e["tier"], "cost": e["focus_cost"], "duration": e["duration_seconds"], "effect": id, "limitation": e["limitation"]}
 	journal.append({"clock": clock, "scene": scene_id, "context": context.duplicate(true), "result": result.duplicate(true)})
+	evidence_recorded.emit(journal.back().duplicate(true))
 	return result
 
 

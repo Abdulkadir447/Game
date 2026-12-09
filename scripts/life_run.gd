@@ -1,5 +1,6 @@
 class_name LifeRun
 extends RefCounted
+signal action_recorded
 ## Deterministic, offline domain model. Only accepted events enter the journal.
 ## Score/world memory are derived by replay, not trusted from saved numbers.
 
@@ -46,6 +47,7 @@ func apply(event: String) -> bool:
 	if not _apply_event(event):
 		return false
 	journal.append(event)
+	action_recorded.emit()
 	return true
 
 

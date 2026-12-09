@@ -40,6 +40,10 @@ var extra_luck := V1Luck.new()
 var academy_practice := AcademyPractice.new()
 var structural_review := StructuralReview.new()
 var local_settlement := LocalLifeSettlement.new()
+var _spatial_anchor := Vector3.ZERO
+var _spatial_ready: bool = false
+var _opportunity_elapsed: float = 0.0
+var _opportunity_target: String = ""
 var creation_basket: CreationBasket
 var creation_save_path: String = DEMO_SAVE
 var power_bench: PowerWorkbench
@@ -296,6 +300,8 @@ func _physics_process(delta: float) -> void:
 	if not player.is_on_floor():
 		player.velocity.y -= delta * 22
 	player.move_and_slide()
+	_sample_spatial()
+	_tick_opportunity(delta, direction.length() > 0.1 or swing_elapsed >= 0)
 	_tick_academy_practice(direction.length() > 0.1)
 	if player.position.y < -5:
 		player.position = Vector3(0, 0.1, 14)
@@ -390,6 +396,7 @@ func _clear_sight(from: Vector3, to: Vector3) -> bool:
 func _hurt_player() -> void:
 	if hurt_cooldown > 0 or run.phase != "alive" or paused:
 		return
+	_evidence("combat", "incoming_hit", true, {"health_before": run.health})
 	run.apply("forest_hit")
 	hurt_cooldown = 1.1
 	vignette.color.a = 0.24
@@ -404,6 +411,7 @@ func _hurt_player() -> void:
 func attack() -> bool:
 	if paused or attack_cooldown > 0 or not run.armed:
 		return false
+	_evidence("combat", "sword_started", true, {"focus_cost": 0})
 	attack_cooldown = 0.68
 	swing_elapsed = 0
 	swing_contact = false
@@ -429,6 +437,7 @@ func _resolve_sword() -> void:
 		return
 	var dummy: Vector3 = Vector3(-4.7, 1, -12.8) - camera.global_position
 	if dummy.length() < 3.0 and (-camera.global_basis.z).dot(dummy.normalized()) > 0.55:
+		_evidence("combat", "dummy_contact", true, {"target": "straw_dummy", "living": false})
 		dummy_hits += 1
 		var lesson_changed: bool = academy_practice.apply(run.life, "contact")
 		_sound("sword-hit", -12)
@@ -443,6 +452,7 @@ func _damage_enemy(enemy: DemoActor, amount: int) -> void:
 	if enemy.defeated:
 		return
 	ambush_director.release_attack(enemy.identifier)
+	_evidence("combat", "enemy_contact", true, {"target": enemy.identifier, "amount": amount, "health_before": enemy.health})
 	enemy.health -= amount
 	_sound("sword-hit", -13)
 	_sparks(enemy.position + Vector3.UP, Color("c8df9d"))
@@ -588,6 +598,8 @@ func use_nearest() -> void:
 
 
 func choose(id: String) -> void:
+	_flush_spatial()
+	_close_opportunity()
 	_observe_local_life()
 	var prior_life: int = run.life
 	if id == "local_settle":
@@ -726,6 +738,8 @@ func _sync_body() -> void:
 	if academy_start.body_number != run.life:
 		academy_start = AcademyStart.new(run.life)
 	player.position = ACADEMY_SPAWN if academy_start.starts_on_campus() else Vector3(0, 0.1, 15)
+	_spatial_anchor = player.position
+	_spatial_ready = true
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0, PI if academy_start.starts_on_campus() else 0.0, 0)
 	look_pitch = 0
@@ -995,6 +1009,8 @@ func _show_academy_menu() -> void:
 
 
 func _observe_local_life() -> void:
+	_bind_recorders()
+	local_settlement.bind_sources(run.life, structural_review.current(run.life)["approval"])
 	local_settlement.observe(run.life, structural_review.current(run.life)["approval"], Array(run.journal), Array(hunt.journal))
 
 
@@ -1011,6 +1027,8 @@ func _settle_local_life(retry: bool = false) -> void:
 
 
 func judgment() -> void:
+	_flush_spatial()
+	_close_opportunity()
 	structural_review.mark_first_death()
 	_sync_simulation_body()
 	ambush_director.stop()
@@ -1126,6 +1144,8 @@ func _refresh_simulation_visuals() -> void:
 
 
 func show_menu(heading: String, text: String, choices: Array, page: String = "dialogue") -> void:
+	_flush_spatial()
+	_close_opportunity()
 	if is_instance_valid(character_editor):
 		character_editor.hide()
 	if is_instance_valid(character_directory):
@@ -1145,7 +1165,7 @@ func _build_character_menus() -> void:
 		_show_academy_menu())
 	character_editor.closed.connect(_show_academy_menu)
 	character_editor.changed.connect(_save)
-	character_editor.before_review.connect(_observe_local_life)
+	character_editor.before_review.connect(_before_definition_change)
 	character_directory = CharacterDirectoryPanel.new()
 	panel.get_parent().add_child(character_directory)
 	character_directory.closed.connect(pause_menu)
@@ -1344,6 +1364,7 @@ func _backup_before_replay() -> bool:
 
 func _bind_creation_services() -> void:
 	creation_basket = CreationBasket.new(extra_luck, _creation_authority, _persist_creation)
+	_bind_recorders()
 
 
 func _creation_authority() -> Dictionary:
@@ -1363,3 +1384,87 @@ func _persist_creation(image: Dictionary) -> Error:
 	if not persistence:
 		return ERR_UNAVAILABLE
 	return write_checkpoint(creation_save_path, image)
+
+
+func _bind_recorders() -> void:
+	if not run.action_recorded.is_connected(_observe_local_life):
+		run.action_recorded.connect(_observe_local_life)
+	if not hunt.action_recorded.is_connected(_observe_local_life):
+		hunt.action_recorded.connect(_observe_local_life)
+	if not simulation.evidence_recorded.is_connected(_world_evidence):
+		simulation.evidence_recorded.connect(_world_evidence)
+	if not academy_start.evidence_recorded.is_connected(_academy_evidence):
+		academy_start.evidence_recorded.connect(_academy_evidence)
+	if not academy_practice.evidence_recorded.is_connected(_practice_evidence):
+		academy_practice.evidence_recorded.connect(_practice_evidence)
+	if is_instance_valid(power_bench):
+		if not power_bench.runtime.evidence_recorded.is_connected(_power_evidence):
+			power_bench.runtime.evidence_recorded.connect(_power_evidence)
+		if not power_bench.evidence_recorded.is_connected(_power_evidence):
+			power_bench.evidence_recorded.connect(_power_evidence)
+
+
+func _evidence(source: String, action: String, scorable: bool = true, detail: Dictionary = {}) -> void:
+	local_settlement.capture(run.life, structural_review.current(run.life)["approval"], source, action, scorable, detail)
+
+
+func _world_evidence(event: Dictionary) -> void:
+	var data: Dictionary = event["data"]
+	var is_player: bool = str(data.get("actor", "")) == "body_%d" % run.life or data.get("achiever_kind") == "player"
+	_evidence("world", event["kind"], is_player, event)
+
+
+func _academy_evidence(action: String) -> void:
+	_evidence("academy", action, not action.begins_with("role:"))
+
+
+func _practice_evidence(event: Dictionary) -> void:
+	# Outcome/context of already-recorded sword/movement actions, not a second award.
+	_evidence("practice", str(event["action"]), false, event)
+
+
+func _power_evidence(event: Dictionary) -> void:
+	_evidence("power", str(event.get("action", "activation")), true, event)
+
+
+func _before_definition_change() -> void:
+	_flush_spatial()
+	_close_opportunity()
+	_observe_local_life()
+
+
+func _sample_spatial() -> void:
+	if not _spatial_ready:
+		_spatial_anchor = player.position
+		_spatial_ready = true
+	if player.position.distance_to(_spatial_anchor) >= 1.0:
+		_flush_spatial()
+
+
+func _flush_spatial() -> void:
+	if not _spatial_ready or not is_instance_valid(player) or player.position.distance_to(_spatial_anchor) < 0.001:
+		return
+	var at: Vector3 = player.position
+	_evidence("spatial", "movement", true, {"from": [_spatial_anchor.x, _spatial_anchor.y, _spatial_anchor.z], "to": [at.x, at.y, at.z], "distance": _spatial_anchor.distance_to(at)})
+	_spatial_anchor = at
+
+
+func _tick_opportunity(delta: float, active: bool) -> void:
+	# Only active, unpaused play within an offered interaction. Idle/travel outside
+	# range and time in menus never become passivity evidence.
+	var target: String = nearest() if active and not paused and run.phase == "alive" else ""
+	if target != _opportunity_target:
+		_close_opportunity()
+		if not target.is_empty():
+			_opportunity_target = target
+			_evidence("opportunity", "offered", false, {"target": target})
+	if not _opportunity_target.is_empty() and is_finite(delta) and delta > 0:
+		_opportunity_elapsed += minf(delta, 1.0) # stalls are not active play
+
+
+func _close_opportunity() -> void:
+	if _opportunity_target.is_empty():
+		return
+	_evidence("opportunity", "closed", false, {"target": _opportunity_target, "eligible_active_seconds": _opportunity_elapsed})
+	_opportunity_elapsed = 0
+	_opportunity_target = ""

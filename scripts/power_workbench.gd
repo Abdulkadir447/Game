@@ -1,5 +1,6 @@
 class_name PowerWorkbench
 extends Node3D
+signal evidence_recorded(event: Dictionary)
 ## Actual in-world prepared apparatus. No discoveries, combat damage or stat grants.
 var runtime := PowerRuntime.new()
 var chalk: int = 2
@@ -92,10 +93,12 @@ func select_next() -> String:
 func prepare(at: Vector3) -> String:
 	if at.distance_to(apparatus.global_position) <= 2.5:
 		held = not held
+		evidence_recorded.emit({"action": "prepare_samples", "held": held})
 		return "Prepared samples held." if held else "Samples replaced on the bench."
 	if visited_marks.size() == 4:
 		visited_marks.pop_front()
 	visited_marks.append(at)
+	evidence_recorded.emit({"action": "visited_mark", "at": [at.x, at.y, at.z]})
 	return "Visited mark %d/4 recorded here; no unknown path is revealed." % visited_marks.size()
 
 

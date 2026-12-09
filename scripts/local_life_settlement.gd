@@ -36,34 +36,80 @@ static func verify(packet: Dictionary) -> bool:
 	return bridge(packet, true).get("verified") == true
 
 
-func observe(body_number: int, approval: Dictionary, life: Array, hunt: Array) -> void:
+const REQUIRED_SOURCES: Array[String] = ["life", "hunt", "spatial", "combat", "world", "opportunity", "practice", "power", "academy"]
+const MAX_BODY_EVENTS: int = 256
+
+
+func _version(body_number: int, approval: Dictionary) -> int:
 	var body: String = "body_%d" % body_number
 	if not bodies.has(body):
-		bodies[body] = {"definitions": {}, "hashes": [], "events": []}
+		bodies[body] = {"definitions": {}, "hashes": [], "events": [], "sources": [], "dropped": 0}
 	var state: Dictionary = bodies[body]
-	var version: int = 0
-	if not approval.is_empty():
-		var hash_value: String = str(approval["envelope_hash"])
-		if not hash_value in state["hashes"]:
-			state["hashes"].append(hash_value)
-			var definition: Dictionary = {"text": approval["draft"]["definition"], "clauses": {"definition": approval["draft"]["definition"]}}
-			if approval["source"] == "default-applied":
-				definition["default_applied"] = true
-				definition["frozen_role_expectation_reference"] = approval["role_reference"]
-			state["definitions"][str(state["hashes"].size())] = definition
-		version = state["hashes"].find(hash_value) + 1
+	if approval.is_empty():
+		return 0
+	var hash_value: String = str(approval["envelope_hash"])
+	if not hash_value in state["hashes"]:
+		state["hashes"].append(hash_value)
+		var definition: Dictionary = {"text": approval["draft"]["definition"], "clauses": {"definition": approval["draft"]["definition"]}}
+		if approval["source"] == "default-applied":
+			definition["default_applied"] = true
+			definition["frozen_role_expectation_reference"] = approval["role_reference"]
+		state["definitions"][str(state["hashes"].size())] = definition
+	return state["hashes"].find(hash_value) + 1
+
+
+func bind_sources(body_number: int, approval: Dictionary) -> void:
+	_version(body_number, approval)
+	bodies["body_%d" % body_number]["sources"] = REQUIRED_SOURCES.duplicate()
+
+
+func capture(body_number: int, approval: Dictionary, source: String, text: String, scorable: bool = true, detail: Dictionary = {}) -> void:
+	var version: int = _version(body_number, approval)
+	var body: String = "body_%d" % body_number
+	var state: Dictionary = bodies[body]
+	if state["events"].size() >= MAX_BODY_EVENTS:
+		state["dropped"] = int(state.get("dropped", 0)) + 1
+		return # Capacity is a settlement-blocking fault, never silent underscoring.
+	var event: Dictionary = {"id": "%s-%s-%d" % [body, source, state["events"].size()], "body_id": body, "text": source + ":" + text, "definition_version": version, "scorable": scorable, "source": source, "recorded_at": Time.get_datetime_string_from_system(true) + "Z", "detail": detail.duplicate(true)}
+	if scorable:
+		event.merge({"stakes": 1, "impact_kind": "none", "penalty_evidence": "none"})
+		if detail.has("passivity_units"):
+			event["penalty_evidence"] = "passivity"
+			event["passivity_units"] = detail["passivity_units"]
+	state["events"].append(event)
+
+
+func observe(body_number: int, approval: Dictionary, life: Array, hunt: Array) -> void:
+	_version(body_number, approval)
 	for source: String in ["life", "hunt"]:
 		var journal: Array = life if source == "life" else hunt
 		for i in range(int(cursors[source]), journal.size()):
 			var action: String = str(journal[i])
-			var scorable: bool = not (source == "life" and (action == "equip" or action.begins_with("body:")))
-			var event: Dictionary = {"id": "%s-%s-%d" % [body, source, i], "body_id": body, "text": source + ":" + action, "definition_version": version, "scorable": scorable}
-			if scorable:
-				# Ordinary action, no inferred achievement, danger multiplier or legacy score.
-				event.merge({"stakes": 1, "impact_kind": "none", "penalty_evidence": "none"})
-			state["events"].append(event)
+			var scorable: bool = not (source == "life" and (action == "equip" or action.begins_with("body:") or action.begins_with("v1_body:")))
+			capture(body_number, approval, source, action, scorable)
 		cursors[source] = journal.size()
-	bodies[body] = state
+
+
+func coverage(body_number: int) -> Dictionary:
+	var state: Dictionary = bodies.get("body_%d" % body_number, {})
+	var missing: Array = []
+	for source: String in REQUIRED_SOURCES:
+		if not source in state.get("sources", []):
+			missing.append(source)
+	var unreviewed: Array = []
+	var counts: Dictionary = {}
+	for event: Dictionary in state.get("events", []):
+		var source: String = event.get("source", "legacy")
+		counts[source] = int(counts.get(source, 0)) + 1
+		if event["scorable"] and (int(event["definition_version"]) == 0 or not state["definitions"].has(str(int(event["definition_version"])))):
+			unreviewed.append(event["id"])
+	return {"ok": missing.is_empty() and unreviewed.is_empty() and int(state.get("dropped", 0)) == 0, "missing_sources": missing, "unreviewed": unreviewed, "dropped": state.get("dropped", 0), "counts": counts}
+
+
+func envelope(body_number: int, outcome: String) -> Dictionary:
+	var body: String = "body_%d" % body_number
+	var state: Dictionary = bodies.get(body, {"definitions": {}, "events": []})
+	return {"schema": 1, "body_id": body, "definitions": state["definitions"], "events": state["events"], "outcome": outcome, "coverage": "live-instrumented-v2", "coverage_gate": coverage(body_number)}
 
 
 func settle(body_number: int, outcome: String, retry: bool = false) -> Dictionary:
@@ -74,8 +120,7 @@ func settle(body_number: int, outcome: String, retry: bool = false) -> Dictionar
 	if receipts.has(body) and receipts[body].get("result", {}).get("status") == "provisional":
 		return receipts[body].duplicate(true)
 	var state: Dictionary = bodies.get(body, {"definitions": {}, "events": []})
-	var envelope: Dictionary = {"schema": 1, "body_id": body, "definitions": state["definitions"], "events": state["events"], "outcome": outcome, "coverage": "engine_journals_only"}
-	var packet: Dictionary = bridge(envelope)
+	var packet: Dictionary = bridge(envelope(body_number, outcome))
 	if packet.get("body_id") != body or packet.get("provisional") != true or not packet.get("result") is Dictionary:
 		packet = {"body_id": body, "provisional": true, "award": 0, "result": {"status": "pending", "provisional": true, "reason": "local_python_bridge_unavailable"}}
 	receipts[body] = packet.duplicate(true)

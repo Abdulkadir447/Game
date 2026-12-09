@@ -222,6 +222,13 @@ func _view_track(animation: Animation, target: String, values: Array, times: Arr
 
 
 func _build_demo_ui() -> void:
+	# Pause/review receipts must stay readable over animated labels and foliage.
+	var surface := StyleBoxFlat.new()
+	surface.bg_color = Color(0.045, 0.065, 0.065, 1.0)
+	surface.border_color = Color(0.36, 0.49, 0.43, 1.0)
+	surface.set_border_width_all(1)
+	surface.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", surface)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	# Lower layer than menu; non-interactive gameplay readouts only.

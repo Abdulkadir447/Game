@@ -159,7 +159,12 @@ func _run() -> void:
 
 
 func _capture(room: Node, filename: String) -> void:
-	for _frame in range(2):
+	root.mode = Window.MODE_WINDOWED
+	root.position = Vector2i.ZERO
+	root.size = Vector2i(1280, 720)
+	for _frame in range(4):
 		await process_frame
+	await RenderingServer.frame_post_draw
 	var image: Image = room.get_viewport().get_texture().get_image()
+	check(image.get_width() == 1280 and image.get_height() == 720, "full viewport renderer capture " + filename)
 	check(image.save_png("res://" + filename) == OK, "real renderer capture " + filename)

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "traits_source": "user_supplied_1000_entries",
+  "duplicate_spellings": "preserve_distinct_numbered_ids",
+  "scope": "500_persistent_npc_profiles_and_player_creator",
+  "definition_review_decision": "draft_rules_for_user_approval",
+  "review_policy": {"approved": false, "version": "PROPOSED-NOT-APPROVED-1", "criteria": []},
+  "faith_weights": null,
+  "automatic_moral_classification": false,
+  "semantic_opposite_pairs": null,
+  "default_definition_state": "draft_not_ai_approved",
+  "prototype_streaming": {"radius_metres": 12, "maximum_extra_bodies": 2, "refresh_seconds": 1},
+  "notes": "Streaming limits are explicit prototype rendering budgets, not a final NPC inference policy. The nine existing bodies remain. Generated profiles and reused temporary bodies are not trained AIs or 500 unique realistic models."
+}

@@ -35,6 +35,12 @@ var _experiment_second: String = ""
 var hunt := FirstHunt.new()
 var academy_start := AcademyStart.new()
 var population := CharacterRoster.new()
+var character_creator := CharacterCreator.new()
+var character_editor: CharacterCreatorPanel
+var character_directory: CharacterDirectoryPanel
+var _regional_bodies: Dictionary = {}
+var _population_clock: float = 0.0
+var _character_settings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rules/character_creation.json"))
 var ambush_director := AmbushDirector.new()
 var _ambush_goals: Dictionary = {}
 var villagers: Array[DemoActor] = []
@@ -67,6 +73,7 @@ func _ready() -> void:
 	_build_player()
 	_build_ui()
 	_build_demo_ui()
+	_build_character_menus()
 	_load_demo()
 	_spawn_encounters()
 	_sync_body()
@@ -96,6 +103,8 @@ func _build_world() -> void:
 	world_builder.label("WORKSHOP / [E] / EXPERIMENT", POINTS["Workshop"] + Vector3(0, 2.3, 0), 22)
 	world_builder.archive_prop(SuppliedArt.CRATE, POINTS["Fieldwork"], 0, Vector3(0.8, 0.6, 0.8))
 	world_builder.label("FIELDWORK / [E] / GATHER", POINTS["Fieldwork"] + Vector3(0, 2.3, 0), 22)
+	if not population.seed_initial_profiles():
+		push_error("Initial character content failed validation")
 	# Village rebirth shrine, kept away from children's routes.
 	world_builder.cylinder(self, POINTS["Shrine"] + Vector3(0, 0.4, 0), 1.0, 0.8, Color("a4b5ac"))
 	world_builder.label("SHRINE  /  [E]", POINTS["Shrine"] + Vector3(0, 2.2, 0), 25)
@@ -239,6 +248,8 @@ func _physics_process(delta: float) -> void:
 	for enemy: DemoActor in enemies:
 		if is_instance_valid(enemy):
 			enemy.freeze(paused)
+	for actor: DemoActor in _regional_bodies.values():
+		actor.freeze(paused)
 	view_animator.speed_scale = 0 if paused else 1
 	if paused:
 		player.velocity = Vector3.ZERO
@@ -276,6 +287,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			actor.tick_villager(delta)
 		population.move(actor.actor_name, actor.position)
+	_tick_regional_characters(delta)
 	_refresh_ambush(delta)
 	for enemy: DemoActor in enemies:
 		if is_instance_valid(enemy):
@@ -482,6 +494,13 @@ func nearest() -> String:
 		if offset.length() < distance:
 			result = actor.actor_name
 			distance = offset.length()
+	for id: String in _regional_bodies:
+		var actor: DemoActor = _regional_bodies[id]
+		var offset: Vector3 = actor.position - player.position
+		offset.y = 0
+		if offset.length() < distance:
+			result = id
+			distance = offset.length()
 	return result
 
 
@@ -524,12 +543,23 @@ func use_nearest() -> void:
 		if not memories.is_empty():
 			recall = "\n\nCommunity record: " + str(memories.back()) + " We know the deeds, not a stranger's soul."
 		show_menu(id, LINES[id] + recall, choices)
+	elif _regional_bodies.has(id):
+		var person: Dictionary = population.profile(id)
+		var lines: Array[String] = [person["biography"], "", "My current aim: " + str(person["goals"][0]), "", "Contextual personality (generated draft, no scores):"]
+		for trait: Dictionary in person["traits"]:
+			lines.append(TraitCatalogue.caption(trait["trait_id"]) + " / " + trait["context"])
+		population.remember(id, "Spoke with a traveller at %s on simulated day %d." % [person["home"], simulation.current_day()])
+		show_menu(person["name"] + " / " + person["occupation"], "\n".join(lines), [back])
 	_save()
 
 
 func choose(id: String) -> void:
 	var prior_life: int = run.life
-	if id == "world_report":
+	if id == "character_creator":
+		_show_character_editor()
+	elif id == "character_directory":
+		_show_character_directory()
+	elif id == "world_report":
 		_show_world_report()
 	elif id.begins_with("sim_gather:"):
 		if player.position.distance_to(POINTS["Fieldwork"]) <= 3 and simulation.player_gather(id.trim_prefix("sim_gather:")):
@@ -554,6 +584,7 @@ func choose(id: String) -> void:
 			notice.text = "Experiment unavailable: already known, insufficient materials/work, or too far from the workshop."
 	elif id.begins_with("start_role:"):
 		if academy_start.apply("role:" + id.trim_prefix("start_role:")):
+			_sync_character_body()
 			_show_academy_menu()
 	elif id == "academy_menu":
 		_show_academy_menu()
@@ -587,6 +618,8 @@ func choose(id: String) -> void:
 		_clear_simulation_visuals()
 		hunt = FirstHunt.new()
 		academy_start = AcademyStart.new(run.life)
+		character_creator = CharacterCreator.new(run.life)
+		_clear_regional_characters()
 		demo_save_error = ""
 		_spawn_encounters()
 		_sync_body()
@@ -620,6 +653,7 @@ func _update_hud() -> void:
 
 
 func _sync_body() -> void:
+	_sync_character_body()
 	_sync_simulation_body()
 	ambush_director.stop()
 	_ambush_goals.clear()
@@ -651,10 +685,11 @@ func pause_menu() -> void:
 		judgment()
 		return
 	_save()
-	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
+	show_menu("THE FIRST HUNT / PAUSED", "Village → contract → forest → hunt → return\n\nControls are view-only in Settings, with live sensitivity, FOV and invert-Y. No gameplay touch buttons.\n\nProgress saves to a separate demo checkpoint. Loading places you safely at your academy/village start; cleared encounters and rewards persist.\n\n" + hunt.objective() + "\n\n" + demo_save_error, [{"id": "close", "text": "Resume"}, {"id": "world_report", "text": "World simulation / chronicle"}, {"id": "academy_menu", "text": "Role / academy"}, {"id": "character_creator", "text": "This body / character & traits"}, {"id": "character_directory", "text": "Character directory / 500 profiles"}, {"id": "settings", "text": "Settings"}, {"id": "reset_confirm", "text": "Replay demo..."}], "pause")
 
 
 func _save() -> void:
+	_sync_character_body()
 	_sync_simulation_body()
 	if not persistence or not demo_save_error.is_empty():
 		return
@@ -663,6 +698,8 @@ func _save() -> void:
 
 
 func write_checkpoint(path: String) -> Error:
+	if not _sync_character_body():
+		return ERR_INVALID_DATA
 	_sync_simulation_body()
 	var saved_start: AcademyStart = academy_start if academy_start.body_number == run.life else AcademyStart.new(run.life)
 	var config := ConfigFile.new()
@@ -673,6 +710,7 @@ func write_checkpoint(path: String) -> Error:
 	config.set_value("demo", "start_legacy", saved_start.legacy_entry)
 	config.set_value("demo", "start_events", Array(saved_start.journal))
 	config.set_value("demo", "population", population.snapshot())
+	config.set_value("demo", "characters", character_creator.snapshot())
 	config.set_value("demo", "simulation", simulation.snapshot())
 	config.set_value("demo", "simulation_clock", _simulation_clock)
 	if ambush_director.status()["active"]:
@@ -734,6 +772,16 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 		if not pressure.restore(config.get_value("demo", "simulation_pressure")) or not pressure.status()["active"] or not world.status()["body_alive"] or pressure.status()["target_body"] != world.body_id() or achievement.get("achiever_kind") != "player" or achievement.get("achiever_id") != world.body_id():
 			demo_save_error = "Invalid simulation pressure preserved. Checkpoint not replaced."
 			return
+	var creator := CharacterCreator.new(life.life)
+	if config.has_section_key("demo", "characters"):
+		if not creator.restore(config.get_value("demo", "characters")) or creator.current_body() != life.life or creator.current()["role"] != start.role:
+			demo_save_error = "Invalid per-body character definition preserved. Checkpoint not replaced."
+			return
+	elif not start.role.is_empty():
+		creator.set_role(start.role)
+	if not roster.seed_initial_profiles():
+		demo_save_error = "Character roster enrichment failed. Checkpoint not replaced."
+		return
 	# Only adopt after ALL independent journals and the simulation validate.
 	simulation = world
 	ambush_director = pressure
@@ -743,8 +791,9 @@ func _load_demo(path: String = DEMO_SAVE) -> void:
 	hunt = restored
 	run = life
 	academy_start = start
-	if config.has_section_key("demo", "population"):
-		population = roster
+	character_creator = creator
+	population = roster
+	_clear_regional_characters()
 
 
 func _show_entry_menu() -> void:
@@ -758,7 +807,7 @@ func _show_academy_menu() -> void:
 	if academy_start.role.is_empty():
 		_show_entry_menu()
 		return
-	var choices: Array = [{"id": "close", "text": "Return to exploration"}]
+	var choices: Array = [{"id": "character_creator", "text": "Define this character / traits"}, {"id": "close", "text": "Return to exploration"}]
 	if academy_start.membership == "undecided":
 		choices.push_front({"id": "academy_leave", "text": "Leave immediately / no fee"})
 		choices.push_front({"id": "academy_enroll", "text": "Stay / enroll voluntarily"})
@@ -767,7 +816,7 @@ func _show_academy_menu() -> void:
 	var text: String = "Role: %s · Academy: %s\n\nYou control your path. Staying enrolls you; it does not award Faith, research or techniques. You can explore while enrolled and explicitly withdraw later.\n\nThis prototype offers movement and sword practice. Property-based experiments are available at the village workshop. Full classes, player spell combat, pills and advanced crafting are not built yet. The displayed school exterior is a temporary supplied building mesh." % [academy_start.role, academy_start.membership]
 	if academy_start.role == "extra":
 		text += "\n\nExtra luck: awaiting approved chance and prebuilt skill pool. Existing demo Echo is starter test equipment, not the extra's luck draw."
-	text += "\n\nResidents: %d authored / %d initial target. No hosted NPC inference is running." % [population.report()["authored"], CharacterRoster.INITIAL_TARGET]
+	text += "\n\nResidents: %d persistent profiles (%d generated drafts, %d existing authored). Bodies reuse temporary models; no hosted NPC inference is running. Character definitions remain drafts pending approved review rules." % [population.report()["registered"], population.report()["generated"], population.report()["authored"]]
 	show_menu("LINDEN ACADEMY  /  OPTIONAL", text, choices)
 
 
@@ -874,8 +923,103 @@ func _refresh_simulation_visuals() -> void:
 
 
 func show_menu(heading: String, text: String, choices: Array, page: String = "dialogue") -> void:
+	if is_instance_valid(character_editor):
+		character_editor.hide()
+	if is_instance_valid(character_directory):
+		character_directory.hide()
 	super.show_menu(heading, text, choices, page)
 	# Six material choices must not push controls below a 720p window. The
 	# description remains scrollable; discard the previous menu's grown minimum.
 	story_scroll.custom_minimum_size.y = 120 if choices.size() > 4 else 205
 	panel.size = Vector2(660, 425)
+
+
+func _build_character_menus() -> void:
+	character_editor = CharacterCreatorPanel.new()
+	panel.get_parent().add_child(character_editor)
+	character_editor.saved.connect(func() -> void:
+		_save()
+		_show_academy_menu())
+	character_editor.closed.connect(_show_academy_menu)
+	character_directory = CharacterDirectoryPanel.new()
+	panel.get_parent().add_child(character_directory)
+	character_directory.closed.connect(pause_menu)
+
+
+func _show_character_editor() -> void:
+	_sync_character_body()
+	if academy_start.role.is_empty():
+		_show_entry_menu()
+		return
+	show_menu("CHARACTER", "", [])
+	panel.hide()
+	character_editor.open(character_creator)
+
+
+func _show_character_directory() -> void:
+	show_menu("CHARACTER DIRECTORY", "", [])
+	panel.hide()
+	character_directory.open(population)
+
+
+func _sync_character_body() -> bool:
+	if character_creator.current_body() != run.life:
+		if not character_creator.begin_body(run.life):
+			return false
+	if academy_start.body_number == run.life and not academy_start.role.is_empty():
+		return character_creator.set_role(academy_start.role)
+	return character_creator.current()["role"].is_empty()
+
+
+func _clear_regional_characters() -> void:
+	for actor: DemoActor in _regional_bodies.values():
+		if is_instance_valid(actor):
+			actor.queue_free()
+	_regional_bodies.clear()
+	_population_clock = 0
+
+
+func _tick_regional_characters(delta: float) -> void:
+	if paused:
+		return
+	_population_clock += delta
+	var budget: Dictionary = _character_settings["prototype_streaming"]
+	if _population_clock >= float(budget["refresh_seconds"]):
+		_population_clock = 0
+		var selected: Array[String] = []
+		# Filter existing nine identities before applying the explicit extra-body budget.
+		for id: String in population.nearby(player.position, float(budget["radius_metres"]), int(population.report()["registered"])):
+			if id in ["Imani", "Mira", "Orin", "Tavi", "Edda", "Nia", "Ben", "Sefu", "Lale"]:
+				continue
+			selected.append(id)
+			if selected.size() >= int(budget["maximum_extra_bodies"]):
+				break
+		for id: String in _regional_bodies.keys():
+			if not id in selected:
+				_regional_bodies[id].queue_free()
+				_regional_bodies.erase(id)
+		for id: String in selected:
+			if _regional_bodies.has(id):
+				continue
+			var person: Dictionary = population.profile(id)
+			var at: Array = person["position"]
+			var actor := DemoActor.new()
+			actor.name = id
+			actor.identifier = id
+			add_child(actor)
+			actor.position = Vector3(at[0], at[1], at[2])
+			actor.home = actor.position
+			actor.setup(person["appearance"]["kind"], person["name"], Color.from_hsv(float(person["appearance"]["palette"]) / 12.0, 0.22, 0.65))
+			actor.route = [actor.home, actor.home + Vector3(0.7, 0, 0.5)]
+			_regional_bodies[id] = actor
+	for actor: DemoActor in _regional_bodies.values():
+		actor.tick_villager(delta)
+		population.move(actor.identifier, actor.position)
+
+
+func close_menu() -> void:
+	if is_instance_valid(character_editor):
+		character_editor.hide()
+	if is_instance_valid(character_directory):
+		character_directory.hide()
+	super.close_menu()

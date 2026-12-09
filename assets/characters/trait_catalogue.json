@@ -1,0 +1,5010 @@
+{
+  "schema": 1,
+  "version": "user-traits-1000-v1",
+  "source": "User-supplied numbered list; line N in traits.user.txt is source entry N.",
+  "source_sha256": "a45e4f84e15d96a1383ebde1acd96d8acc3ab3caa0be1bf391d7713d58b343cd",
+  "semantic_rules_approved": false,
+  "scoring_weights": null,
+  "traits": [
+    {
+      "id": "trait_0001",
+      "source_index": 1,
+      "label": "honest"
+    },
+    {
+      "id": "trait_0002",
+      "source_index": 2,
+      "label": "deceptive"
+    },
+    {
+      "id": "trait_0003",
+      "source_index": 3,
+      "label": "kind"
+    },
+    {
+      "id": "trait_0004",
+      "source_index": 4,
+      "label": "cruel"
+    },
+    {
+      "id": "trait_0005",
+      "source_index": 5,
+      "label": "patient"
+    },
+    {
+      "id": "trait_0006",
+      "source_index": 6,
+      "label": "impatient"
+    },
+    {
+      "id": "trait_0007",
+      "source_index": 7,
+      "label": "reliable"
+    },
+    {
+      "id": "trait_0008",
+      "source_index": 8,
+      "label": "unreliable"
+    },
+    {
+      "id": "trait_0009",
+      "source_index": 9,
+      "label": "curious"
+    },
+    {
+      "id": "trait_0010",
+      "source_index": 10,
+      "label": "indifferent"
+    },
+    {
+      "id": "trait_0011",
+      "source_index": 11,
+      "label": "courageous"
+    },
+    {
+      "id": "trait_0012",
+      "source_index": 12,
+      "label": "cowardly"
+    },
+    {
+      "id": "trait_0013",
+      "source_index": 13,
+      "label": "generous"
+    },
+    {
+      "id": "trait_0014",
+      "source_index": 14,
+      "label": "selfish"
+    },
+    {
+      "id": "trait_0015",
+      "source_index": 15,
+      "label": "empathetic"
+    },
+    {
+      "id": "trait_0016",
+      "source_index": 16,
+      "label": "callous"
+    },
+    {
+      "id": "trait_0017",
+      "source_index": 17,
+      "label": "disciplined"
+    },
+    {
+      "id": "trait_0018",
+      "source_index": 18,
+      "label": "undisciplined"
+    },
+    {
+      "id": "trait_0019",
+      "source_index": 19,
+      "label": "creative"
+    },
+    {
+      "id": "trait_0020",
+      "source_index": 20,
+      "label": "unimaginative"
+    },
+    {
+      "id": "trait_0021",
+      "source_index": 21,
+      "label": "humble"
+    },
+    {
+      "id": "trait_0022",
+      "source_index": 22,
+      "label": "arrogant"
+    },
+    {
+      "id": "trait_0023",
+      "source_index": 23,
+      "label": "loyal"
+    },
+    {
+      "id": "trait_0024",
+      "source_index": 24,
+      "label": "disloyal"
+    },
+    {
+      "id": "trait_0025",
+      "source_index": 25,
+      "label": "fair"
+    },
+    {
+      "id": "trait_0026",
+      "source_index": 26,
+      "label": "biased"
+    },
+    {
+      "id": "trait_0027",
+      "source_index": 27,
+      "label": "forgiving"
+    },
+    {
+      "id": "trait_0028",
+      "source_index": 28,
+      "label": "resentful"
+    },
+    {
+      "id": "trait_0029",
+      "source_index": 29,
+      "label": "optimistic"
+    },
+    {
+      "id": "trait_0030",
+      "source_index": 30,
+      "label": "pessimistic"
+    },
+    {
+      "id": "trait_0031",
+      "source_index": 31,
+      "label": "punctual"
+    },
+    {
+      "id": "trait_0032",
+      "source_index": 32,
+      "label": "tardy"
+    },
+    {
+      "id": "trait_0033",
+      "source_index": 33,
+      "label": "attentive"
+    },
+    {
+      "id": "trait_0034",
+      "source_index": 34,
+      "label": "distracted"
+    },
+    {
+      "id": "trait_0035",
+      "source_index": 35,
+      "label": "cooperative"
+    },
+    {
+      "id": "trait_0036",
+      "source_index": 36,
+      "label": "obstructive"
+    },
+    {
+      "id": "trait_0037",
+      "source_index": 37,
+      "label": "decisive"
+    },
+    {
+      "id": "trait_0038",
+      "source_index": 38,
+      "label": "indecisive"
+    },
+    {
+      "id": "trait_0039",
+      "source_index": 39,
+      "label": "adaptable"
+    },
+    {
+      "id": "trait_0040",
+      "source_index": 40,
+      "label": "rigid"
+    },
+    {
+      "id": "trait_0041",
+      "source_index": 41,
+      "label": "diligent"
+    },
+    {
+      "id": "trait_0042",
+      "source_index": 42,
+      "label": "lazy"
+    },
+    {
+      "id": "trait_0043",
+      "source_index": 43,
+      "label": "thoughtful"
+    },
+    {
+      "id": "trait_0044",
+      "source_index": 44,
+      "label": "thoughtless"
+    },
+    {
+      "id": "trait_0045",
+      "source_index": 45,
+      "label": "sincere"
+    },
+    {
+      "id": "trait_0046",
+      "source_index": 46,
+      "label": "insincere"
+    },
+    {
+      "id": "trait_0047",
+      "source_index": 47,
+      "label": "respectful"
+    },
+    {
+      "id": "trait_0048",
+      "source_index": 48,
+      "label": "disrespectful"
+    },
+    {
+      "id": "trait_0049",
+      "source_index": 49,
+      "label": "calm"
+    },
+    {
+      "id": "trait_0050",
+      "source_index": 50,
+      "label": "volatile"
+    },
+    {
+      "id": "trait_0051",
+      "source_index": 51,
+      "label": "responsible"
+    },
+    {
+      "id": "trait_0052",
+      "source_index": 52,
+      "label": "irresponsible"
+    },
+    {
+      "id": "trait_0053",
+      "source_index": 53,
+      "label": "resourceful"
+    },
+    {
+      "id": "trait_0054",
+      "source_index": 54,
+      "label": "wasteful"
+    },
+    {
+      "id": "trait_0055",
+      "source_index": 55,
+      "label": "confident"
+    },
+    {
+      "id": "trait_0056",
+      "source_index": 56,
+      "label": "insecure"
+    },
+    {
+      "id": "trait_0057",
+      "source_index": 57,
+      "label": "modest"
+    },
+    {
+      "id": "trait_0058",
+      "source_index": 58,
+      "label": "boastful"
+    },
+    {
+      "id": "trait_0059",
+      "source_index": 59,
+      "label": "open-minded"
+    },
+    {
+      "id": "trait_0060",
+      "source_index": 60,
+      "label": "dogmatic"
+    },
+    {
+      "id": "trait_0061",
+      "source_index": 61,
+      "label": "supportive"
+    },
+    {
+      "id": "trait_0062",
+      "source_index": 62,
+      "label": "unsupportive"
+    },
+    {
+      "id": "trait_0063",
+      "source_index": 63,
+      "label": "trustworthy"
+    },
+    {
+      "id": "trait_0064",
+      "source_index": 64,
+      "label": "untrustworthy"
+    },
+    {
+      "id": "trait_0065",
+      "source_index": 65,
+      "label": "playful"
+    },
+    {
+      "id": "trait_0066",
+      "source_index": 66,
+      "label": "humorless"
+    },
+    {
+      "id": "trait_0067",
+      "source_index": 67,
+      "label": "assertive"
+    },
+    {
+      "id": "trait_0068",
+      "source_index": 68,
+      "label": "passive"
+    },
+    {
+      "id": "trait_0069",
+      "source_index": 69,
+      "label": "ambitious"
+    },
+    {
+      "id": "trait_0070",
+      "source_index": 70,
+      "label": "aimless"
+    },
+    {
+      "id": "trait_0071",
+      "source_index": 71,
+      "label": "careful"
+    },
+    {
+      "id": "trait_0072",
+      "source_index": 72,
+      "label": "careless"
+    },
+    {
+      "id": "trait_0073",
+      "source_index": 73,
+      "label": "transparent"
+    },
+    {
+      "id": "trait_0074",
+      "source_index": 74,
+      "label": "secretive"
+    },
+    {
+      "id": "trait_0075",
+      "source_index": 75,
+      "label": "warm"
+    },
+    {
+      "id": "trait_0076",
+      "source_index": 76,
+      "label": "cold"
+    },
+    {
+      "id": "trait_0077",
+      "source_index": 77,
+      "label": "encouraging"
+    },
+    {
+      "id": "trait_0078",
+      "source_index": 78,
+      "label": "discouraging"
+    },
+    {
+      "id": "trait_0079",
+      "source_index": 79,
+      "label": "grateful"
+    },
+    {
+      "id": "trait_0080",
+      "source_index": 80,
+      "label": "ungrateful"
+    },
+    {
+      "id": "trait_0081",
+      "source_index": 81,
+      "label": "tactful"
+    },
+    {
+      "id": "trait_0082",
+      "source_index": 82,
+      "label": "tactless"
+    },
+    {
+      "id": "trait_0083",
+      "source_index": 83,
+      "label": "principled"
+    },
+    {
+      "id": "trait_0084",
+      "source_index": 84,
+      "label": "unprincipled"
+    },
+    {
+      "id": "trait_0085",
+      "source_index": 85,
+      "label": "flexible"
+    },
+    {
+      "id": "trait_0086",
+      "source_index": 86,
+      "label": "stubborn"
+    },
+    {
+      "id": "trait_0087",
+      "source_index": 87,
+      "label": "focused"
+    },
+    {
+      "id": "trait_0088",
+      "source_index": 88,
+      "label": "scattered"
+    },
+    {
+      "id": "trait_0089",
+      "source_index": 89,
+      "label": "organized"
+    },
+    {
+      "id": "trait_0090",
+      "source_index": 90,
+      "label": "messy"
+    },
+    {
+      "id": "trait_0091",
+      "source_index": 91,
+      "label": "resilient"
+    },
+    {
+      "id": "trait_0092",
+      "source_index": 92,
+      "label": "fragile"
+    },
+    {
+      "id": "trait_0093",
+      "source_index": 93,
+      "label": "charitable"
+    },
+    {
+      "id": "trait_0094",
+      "source_index": 94,
+      "label": "stingy"
+    },
+    {
+      "id": "trait_0095",
+      "source_index": 95,
+      "label": "perceptive"
+    },
+    {
+      "id": "trait_0096",
+      "source_index": 96,
+      "label": "oblivious"
+    },
+    {
+      "id": "trait_0097",
+      "source_index": 97,
+      "label": "prudent"
+    },
+    {
+      "id": "trait_0098",
+      "source_index": 98,
+      "label": "reckless"
+    },
+    {
+      "id": "trait_0099",
+      "source_index": 99,
+      "label": "dependable"
+    },
+    {
+      "id": "trait_0100",
+      "source_index": 100,
+      "label": "fickle"
+    },
+    {
+      "id": "trait_0101",
+      "source_index": 101,
+      "label": "courteous"
+    },
+    {
+      "id": "trait_0102",
+      "source_index": 102,
+      "label": "rude"
+    },
+    {
+      "id": "trait_0103",
+      "source_index": 103,
+      "label": "impartial"
+    },
+    {
+      "id": "trait_0104",
+      "source_index": 104,
+      "label": "partial"
+    },
+    {
+      "id": "trait_0105",
+      "source_index": 105,
+      "label": "clearheaded"
+    },
+    {
+      "id": "trait_0106",
+      "source_index": 106,
+      "label": "muddled"
+    },
+    {
+      "id": "trait_0107",
+      "source_index": 107,
+      "label": "openhearted"
+    },
+    {
+      "id": "trait_0108",
+      "source_index": 108,
+      "label": "guarded"
+    },
+    {
+      "id": "trait_0109",
+      "source_index": 109,
+      "label": "spontaneous"
+    },
+    {
+      "id": "trait_0110",
+      "source_index": 110,
+      "label": "calculating"
+    },
+    {
+      "id": "trait_0111",
+      "source_index": 111,
+      "label": "selfless"
+    },
+    {
+      "id": "trait_0112",
+      "source_index": 112,
+      "label": "self-centered"
+    },
+    {
+      "id": "trait_0113",
+      "source_index": 113,
+      "label": "eager"
+    },
+    {
+      "id": "trait_0114",
+      "source_index": 114,
+      "label": "apathetic"
+    },
+    {
+      "id": "trait_0115",
+      "source_index": 115,
+      "label": "graceful"
+    },
+    {
+      "id": "trait_0116",
+      "source_index": 116,
+      "label": "clumsy"
+    },
+    {
+      "id": "trait_0117",
+      "source_index": 117,
+      "label": "precise"
+    },
+    {
+      "id": "trait_0118",
+      "source_index": 118,
+      "label": "sloppy"
+    },
+    {
+      "id": "trait_0119",
+      "source_index": 119,
+      "label": "industrious"
+    },
+    {
+      "id": "trait_0120",
+      "source_index": 120,
+      "label": "idle"
+    },
+    {
+      "id": "trait_0121",
+      "source_index": 121,
+      "label": "lighthearted"
+    },
+    {
+      "id": "trait_0122",
+      "source_index": 122,
+      "label": "sullen"
+    },
+    {
+      "id": "trait_0123",
+      "source_index": 123,
+      "label": "candid"
+    },
+    {
+      "id": "trait_0124",
+      "source_index": 124,
+      "label": "evasive"
+    },
+    {
+      "id": "trait_0125",
+      "source_index": 125,
+      "label": "compassionate"
+    },
+    {
+      "id": "trait_0126",
+      "source_index": 126,
+      "label": "unfeeling"
+    },
+    {
+      "id": "trait_0127",
+      "source_index": 127,
+      "label": "steadfast"
+    },
+    {
+      "id": "trait_0128",
+      "source_index": 128,
+      "label": "wavering"
+    },
+    {
+      "id": "trait_0129",
+      "source_index": 129,
+      "label": "progressive"
+    },
+    {
+      "id": "trait_0130",
+      "source_index": 130,
+      "label": "reactionary"
+    },
+    {
+      "id": "trait_0131",
+      "source_index": 131,
+      "label": "practical"
+    },
+    {
+      "id": "trait_0132",
+      "source_index": 132,
+      "label": "impractical"
+    },
+    {
+      "id": "trait_0133",
+      "source_index": 133,
+      "label": "idealistic"
+    },
+    {
+      "id": "trait_0134",
+      "source_index": 134,
+      "label": "cynical"
+    },
+    {
+      "id": "trait_0135",
+      "source_index": 135,
+      "label": "balanced"
+    },
+    {
+      "id": "trait_0136",
+      "source_index": 136,
+      "label": "extreme"
+    },
+    {
+      "id": "trait_0137",
+      "source_index": 137,
+      "label": "gentle"
+    },
+    {
+      "id": "trait_0138",
+      "source_index": 138,
+      "label": "harsh"
+    },
+    {
+      "id": "trait_0139",
+      "source_index": 139,
+      "label": "bold"
+    },
+    {
+      "id": "trait_0140",
+      "source_index": 140,
+      "label": "timid"
+    },
+    {
+      "id": "trait_0141",
+      "source_index": 141,
+      "label": "diplomatic"
+    },
+    {
+      "id": "trait_0142",
+      "source_index": 142,
+      "label": "blunt"
+    },
+    {
+      "id": "trait_0143",
+      "source_index": 143,
+      "label": "thorough"
+    },
+    {
+      "id": "trait_0144",
+      "source_index": 144,
+      "label": "superficial"
+    },
+    {
+      "id": "trait_0145",
+      "source_index": 145,
+      "label": "inventive"
+    },
+    {
+      "id": "trait_0146",
+      "source_index": 146,
+      "label": "conventional"
+    },
+    {
+      "id": "trait_0147",
+      "source_index": 147,
+      "label": "analytical"
+    },
+    {
+      "id": "trait_0148",
+      "source_index": 148,
+      "label": "impulsive"
+    },
+    {
+      "id": "trait_0149",
+      "source_index": 149,
+      "label": "methodical"
+    },
+    {
+      "id": "trait_0150",
+      "source_index": 150,
+      "label": "chaotic"
+    },
+    {
+      "id": "trait_0151",
+      "source_index": 151,
+      "label": "enduring"
+    },
+    {
+      "id": "trait_0152",
+      "source_index": 152,
+      "label": "brittle"
+    },
+    {
+      "id": "trait_0153",
+      "source_index": 153,
+      "label": "benevolent"
+    },
+    {
+      "id": "trait_0154",
+      "source_index": 154,
+      "label": "malicious"
+    },
+    {
+      "id": "trait_0155",
+      "source_index": 155,
+      "label": "cheerful"
+    },
+    {
+      "id": "trait_0156",
+      "source_index": 156,
+      "label": "morose"
+    },
+    {
+      "id": "trait_0157",
+      "source_index": 157,
+      "label": "serene"
+    },
+    {
+      "id": "trait_0158",
+      "source_index": 158,
+      "label": "anxious"
+    },
+    {
+      "id": "trait_0159",
+      "source_index": 159,
+      "label": "secure"
+    },
+    {
+      "id": "trait_0160",
+      "source_index": 160,
+      "label": "needy"
+    },
+    {
+      "id": "trait_0161",
+      "source_index": 161,
+      "label": "independent"
+    },
+    {
+      "id": "trait_0162",
+      "source_index": 162,
+      "label": "dependent"
+    },
+    {
+      "id": "trait_0163",
+      "source_index": 163,
+      "label": "collaborative"
+    },
+    {
+      "id": "trait_0164",
+      "source_index": 164,
+      "label": "competitive"
+    },
+    {
+      "id": "trait_0165",
+      "source_index": 165,
+      "label": "accommodating"
+    },
+    {
+      "id": "trait_0166",
+      "source_index": 166,
+      "label": "inflexible"
+    },
+    {
+      "id": "trait_0167",
+      "source_index": 167,
+      "label": "straightforward"
+    },
+    {
+      "id": "trait_0168",
+      "source_index": 168,
+      "label": "manipulative"
+    },
+    {
+      "id": "trait_0169",
+      "source_index": 169,
+      "label": "ethical"
+    },
+    {
+      "id": "trait_0170",
+      "source_index": 170,
+      "label": "corrupt"
+    },
+    {
+      "id": "trait_0171",
+      "source_index": 171,
+      "label": "valiant"
+    },
+    {
+      "id": "trait_0172",
+      "source_index": 172,
+      "label": "fearful"
+    },
+    {
+      "id": "trait_0173",
+      "source_index": 173,
+      "label": "original"
+    },
+    {
+      "id": "trait_0174",
+      "source_index": 174,
+      "label": "derivative"
+    },
+    {
+      "id": "trait_0175",
+      "source_index": 175,
+      "label": "observant"
+    },
+    {
+      "id": "trait_0176",
+      "source_index": 176,
+      "label": "inattentive"
+    },
+    {
+      "id": "trait_0177",
+      "source_index": 177,
+      "label": "persuasive"
+    },
+    {
+      "id": "trait_0178",
+      "source_index": 178,
+      "label": "coercive"
+    },
+    {
+      "id": "trait_0179",
+      "source_index": 179,
+      "label": "inspiring"
+    },
+    {
+      "id": "trait_0180",
+      "source_index": 180,
+      "label": "demoralizing"
+    },
+    {
+      "id": "trait_0181",
+      "source_index": 181,
+      "label": "nurturing"
+    },
+    {
+      "id": "trait_0182",
+      "source_index": 182,
+      "label": "neglectful"
+    },
+    {
+      "id": "trait_0183",
+      "source_index": 183,
+      "label": "protective"
+    },
+    {
+      "id": "trait_0184",
+      "source_index": 184,
+      "label": "overbearing"
+    },
+    {
+      "id": "trait_0185",
+      "source_index": 185,
+      "label": "welcoming"
+    },
+    {
+      "id": "trait_0186",
+      "source_index": 186,
+      "label": "exclusionary"
+    },
+    {
+      "id": "trait_0187",
+      "source_index": 187,
+      "label": "fair-minded"
+    },
+    {
+      "id": "trait_0188",
+      "source_index": 188,
+      "label": "prejudiced"
+    },
+    {
+      "id": "trait_0189",
+      "source_index": 189,
+      "label": "accountable"
+    },
+    {
+      "id": "trait_0190",
+      "source_index": 190,
+      "label": "blame-shifting"
+    },
+    {
+      "id": "trait_0191",
+      "source_index": 191,
+      "label": "self-aware"
+    },
+    {
+      "id": "trait_0192",
+      "source_index": 192,
+      "label": "deluded"
+    },
+    {
+      "id": "trait_0193",
+      "source_index": 193,
+      "label": "mature"
+    },
+    {
+      "id": "trait_0194",
+      "source_index": 194,
+      "label": "childish"
+    },
+    {
+      "id": "trait_0195",
+      "source_index": 195,
+      "label": "wise"
+    },
+    {
+      "id": "trait_0196",
+      "source_index": 196,
+      "label": "foolish"
+    },
+    {
+      "id": "trait_0197",
+      "source_index": 197,
+      "label": "witty"
+    },
+    {
+      "id": "trait_0198",
+      "source_index": 198,
+      "label": "dull"
+    },
+    {
+      "id": "trait_0199",
+      "source_index": 199,
+      "label": "articulate"
+    },
+    {
+      "id": "trait_0200",
+      "source_index": 200,
+      "label": "incoherent"
+    },
+    {
+      "id": "trait_0201",
+      "source_index": 201,
+      "label": "conscientious"
+    },
+    {
+      "id": "trait_0202",
+      "source_index": 202,
+      "label": "negligent"
+    },
+    {
+      "id": "trait_0203",
+      "source_index": 203,
+      "label": "magnanimous"
+    },
+    {
+      "id": "trait_0204",
+      "source_index": 204,
+      "label": "petty"
+    },
+    {
+      "id": "trait_0205",
+      "source_index": 205,
+      "label": "faithful"
+    },
+    {
+      "id": "trait_0206",
+      "source_index": 206,
+      "label": "treacherous"
+    },
+    {
+      "id": "trait_0207",
+      "source_index": 207,
+      "label": "hopeful"
+    },
+    {
+      "id": "trait_0208",
+      "source_index": 208,
+      "label": "despairing"
+    },
+    {
+      "id": "trait_0209",
+      "source_index": 209,
+      "label": "levelheaded"
+    },
+    {
+      "id": "trait_0210",
+      "source_index": 210,
+      "label": "hysterical"
+    },
+    {
+      "id": "trait_0211",
+      "source_index": 211,
+      "label": "composed"
+    },
+    {
+      "id": "trait_0212",
+      "source_index": 212,
+      "label": "frantic"
+    },
+    {
+      "id": "trait_0213",
+      "source_index": 213,
+      "label": "persevering"
+    },
+    {
+      "id": "trait_0214",
+      "source_index": 214,
+      "label": "defeatist"
+    },
+    {
+      "id": "trait_0215",
+      "source_index": 215,
+      "label": "unassuming"
+    },
+    {
+      "id": "trait_0216",
+      "source_index": 216,
+      "label": "egotistical"
+    },
+    {
+      "id": "trait_0217",
+      "source_index": 217,
+      "label": "inquisitive"
+    },
+    {
+      "id": "trait_0218",
+      "source_index": 218,
+      "label": "incurious"
+    },
+    {
+      "id": "trait_0219",
+      "source_index": 219,
+      "label": "imaginative"
+    },
+    {
+      "id": "trait_0220",
+      "source_index": 220,
+      "label": "sterile"
+    },
+    {
+      "id": "trait_0221",
+      "source_index": 221,
+      "label": "rational"
+    },
+    {
+      "id": "trait_0222",
+      "source_index": 222,
+      "label": "irrational"
+    },
+    {
+      "id": "trait_0223",
+      "source_index": 223,
+      "label": "intuitive"
+    },
+    {
+      "id": "trait_0224",
+      "source_index": 224,
+      "label": "literal-minded"
+    },
+    {
+      "id": "trait_0225",
+      "source_index": 225,
+      "label": "systematic"
+    },
+    {
+      "id": "trait_0226",
+      "source_index": 226,
+      "label": "haphazard"
+    },
+    {
+      "id": "trait_0227",
+      "source_index": 227,
+      "label": "versatile"
+    },
+    {
+      "id": "trait_0228",
+      "source_index": 228,
+      "label": "unadaptable"
+    },
+    {
+      "id": "trait_0229",
+      "source_index": 229,
+      "label": "cordial"
+    },
+    {
+      "id": "trait_0230",
+      "source_index": 230,
+      "label": "hostile"
+    },
+    {
+      "id": "trait_0231",
+      "source_index": 231,
+      "label": "gracious"
+    },
+    {
+      "id": "trait_0232",
+      "source_index": 232,
+      "label": "spiteful"
+    },
+    {
+      "id": "trait_0233",
+      "source_index": 233,
+      "label": "unpretentious"
+    },
+    {
+      "id": "trait_0234",
+      "source_index": 234,
+      "label": "pretentious"
+    },
+    {
+      "id": "trait_0235",
+      "source_index": 235,
+      "label": "earnest"
+    },
+    {
+      "id": "trait_0236",
+      "source_index": 236,
+      "label": "flippant"
+    },
+    {
+      "id": "trait_0237",
+      "source_index": 237,
+      "label": "genuine"
+    },
+    {
+      "id": "trait_0238",
+      "source_index": 238,
+      "label": "counterfeit"
+    },
+    {
+      "id": "trait_0239",
+      "source_index": 239,
+      "label": "deferential"
+    },
+    {
+      "id": "trait_0240",
+      "source_index": 240,
+      "label": "insolent"
+    },
+    {
+      "id": "trait_0241",
+      "source_index": 241,
+      "label": "dutiful"
+    },
+    {
+      "id": "trait_0242",
+      "source_index": 242,
+      "label": "derelict"
+    },
+    {
+      "id": "trait_0243",
+      "source_index": 243,
+      "label": "tranquil"
+    },
+    {
+      "id": "trait_0244",
+      "source_index": 244,
+      "label": "agitated"
+    },
+    {
+      "id": "trait_0245",
+      "source_index": 245,
+      "label": "self-assured"
+    },
+    {
+      "id": "trait_0246",
+      "source_index": 246,
+      "label": "self-doubting"
+    },
+    {
+      "id": "trait_0247",
+      "source_index": 247,
+      "label": "outgoing"
+    },
+    {
+      "id": "trait_0248",
+      "source_index": 248,
+      "label": "withdrawn"
+    },
+    {
+      "id": "trait_0249",
+      "source_index": 249,
+      "label": "social"
+    },
+    {
+      "id": "trait_0250",
+      "source_index": 250,
+      "label": "antisocial"
+    },
+    {
+      "id": "trait_0251",
+      "source_index": 251,
+      "label": "team-oriented"
+    },
+    {
+      "id": "trait_0252",
+      "source_index": 252,
+      "label": "uncooperative"
+    },
+    {
+      "id": "trait_0253",
+      "source_index": 253,
+      "label": "equitable"
+    },
+    {
+      "id": "trait_0254",
+      "source_index": 254,
+      "label": "discriminatory"
+    },
+    {
+      "id": "trait_0255",
+      "source_index": 255,
+      "label": "merciful"
+    },
+    {
+      "id": "trait_0256",
+      "source_index": 256,
+      "label": "vindictive"
+    },
+    {
+      "id": "trait_0257",
+      "source_index": 257,
+      "label": "openhanded"
+    },
+    {
+      "id": "trait_0258",
+      "source_index": 258,
+      "label": "miserly"
+    },
+    {
+      "id": "trait_0259",
+      "source_index": 259,
+      "label": "fearless"
+    },
+    {
+      "id": "trait_0260",
+      "source_index": 260,
+      "label": "timorous"
+    },
+    {
+      "id": "trait_0261",
+      "source_index": 261,
+      "label": "frank"
+    },
+    {
+      "id": "trait_0262",
+      "source_index": 262,
+      "label": "cryptic"
+    },
+    {
+      "id": "trait_0263",
+      "source_index": 263,
+      "label": "affectionate"
+    },
+    {
+      "id": "trait_0264",
+      "source_index": 264,
+      "label": "aloof"
+    },
+    {
+      "id": "trait_0265",
+      "source_index": 265,
+      "label": "uplifting"
+    },
+    {
+      "id": "trait_0266",
+      "source_index": 266,
+      "label": "belittling"
+    },
+    {
+      "id": "trait_0267",
+      "source_index": 267,
+      "label": "appreciative"
+    },
+    {
+      "id": "trait_0268",
+      "source_index": 268,
+      "label": "entitled"
+    },
+    {
+      "id": "trait_0269",
+      "source_index": 269,
+      "label": "discreet"
+    },
+    {
+      "id": "trait_0270",
+      "source_index": 270,
+      "label": "indiscreet"
+    },
+    {
+      "id": "trait_0271",
+      "source_index": 271,
+      "label": "orderly"
+    },
+    {
+      "id": "trait_0272",
+      "source_index": 272,
+      "label": "disorderly"
+    },
+    {
+      "id": "trait_0273",
+      "source_index": 273,
+      "label": "single-minded"
+    },
+    {
+      "id": "trait_0274",
+      "source_index": 274,
+      "label": "unfocused"
+    },
+    {
+      "id": "trait_0275",
+      "source_index": 275,
+      "label": "tough-minded"
+    },
+    {
+      "id": "trait_0276",
+      "source_index": 276,
+      "label": "delicate"
+    },
+    {
+      "id": "trait_0277",
+      "source_index": 277,
+      "label": "cautious"
+    },
+    {
+      "id": "trait_0278",
+      "source_index": 278,
+      "label": "rash"
+    },
+    {
+      "id": "trait_0279",
+      "source_index": 279,
+      "label": "consistent"
+    },
+    {
+      "id": "trait_0280",
+      "source_index": 280,
+      "label": "erratic"
+    },
+    {
+      "id": "trait_0281",
+      "source_index": 281,
+      "label": "tolerant"
+    },
+    {
+      "id": "trait_0282",
+      "source_index": 282,
+      "label": "intolerant"
+    },
+    {
+      "id": "trait_0283",
+      "source_index": 283,
+      "label": "sympathetic"
+    },
+    {
+      "id": "trait_0284",
+      "source_index": 284,
+      "label": "unsympathetic"
+    },
+    {
+      "id": "trait_0285",
+      "source_index": 285,
+      "label": "truthful"
+    },
+    {
+      "id": "trait_0286",
+      "source_index": 286,
+      "label": "mendacious"
+    },
+    {
+      "id": "trait_0287",
+      "source_index": 287,
+      "label": "altruistic"
+    },
+    {
+      "id": "trait_0288",
+      "source_index": 288,
+      "label": "exploitative"
+    },
+    {
+      "id": "trait_0289",
+      "source_index": 289,
+      "label": "polite"
+    },
+    {
+      "id": "trait_0290",
+      "source_index": 290,
+      "label": "impolite"
+    },
+    {
+      "id": "trait_0291",
+      "source_index": 291,
+      "label": "hardworking"
+    },
+    {
+      "id": "trait_0292",
+      "source_index": 292,
+      "label": "slothful"
+    },
+    {
+      "id": "trait_0293",
+      "source_index": 293,
+      "label": "ingenious"
+    },
+    {
+      "id": "trait_0294",
+      "source_index": 294,
+      "label": "inept"
+    },
+    {
+      "id": "trait_0295",
+      "source_index": 295,
+      "label": "discerning"
+    },
+    {
+      "id": "trait_0296",
+      "source_index": 296,
+      "label": "gullible"
+    },
+    {
+      "id": "trait_0297",
+      "source_index": 297,
+      "label": "judicious"
+    },
+    {
+      "id": "trait_0298",
+      "source_index": 298,
+      "label": "imprudent"
+    },
+    {
+      "id": "trait_0299",
+      "source_index": 299,
+      "label": "devoted"
+    },
+    {
+      "id": "trait_0300",
+      "source_index": 300,
+      "label": "unfaithful"
+    },
+    {
+      "id": "trait_0301",
+      "source_index": 301,
+      "label": "forthright"
+    },
+    {
+      "id": "trait_0302",
+      "source_index": 302,
+      "label": "deceitful"
+    },
+    {
+      "id": "trait_0303",
+      "source_index": 303,
+      "label": "caring"
+    },
+    {
+      "id": "trait_0304",
+      "source_index": 304,
+      "label": "unkind"
+    },
+    {
+      "id": "trait_0305",
+      "source_index": 305,
+      "label": "forbearing"
+    },
+    {
+      "id": "trait_0306",
+      "source_index": 306,
+      "label": "irritable"
+    },
+    {
+      "id": "trait_0307",
+      "source_index": 307,
+      "label": "steady"
+    },
+    {
+      "id": "trait_0308",
+      "source_index": 308,
+      "label": "unstable"
+    },
+    {
+      "id": "trait_0309",
+      "source_index": 309,
+      "label": "inquiring"
+    },
+    {
+      "id": "trait_0310",
+      "source_index": 310,
+      "label": "uninterested"
+    },
+    {
+      "id": "trait_0311",
+      "source_index": 311,
+      "label": "daring"
+    },
+    {
+      "id": "trait_0312",
+      "source_index": 312,
+      "label": "craven"
+    },
+    {
+      "id": "trait_0313",
+      "source_index": 313,
+      "label": "giving"
+    },
+    {
+      "id": "trait_0314",
+      "source_index": 314,
+      "label": "greedy"
+    },
+    {
+      "id": "trait_0315",
+      "source_index": 315,
+      "label": "understanding"
+    },
+    {
+      "id": "trait_0316",
+      "source_index": 316,
+      "label": "unempathetic"
+    },
+    {
+      "id": "trait_0317",
+      "source_index": 317,
+      "label": "self-controlled"
+    },
+    {
+      "id": "trait_0318",
+      "source_index": 318,
+      "label": "self-indulgent"
+    },
+    {
+      "id": "trait_0319",
+      "source_index": 319,
+      "label": "innovative"
+    },
+    {
+      "id": "trait_0320",
+      "source_index": 320,
+      "label": "uninspired"
+    },
+    {
+      "id": "trait_0321",
+      "source_index": 321,
+      "label": "meek"
+    },
+    {
+      "id": "trait_0322",
+      "source_index": 322,
+      "label": "haughty"
+    },
+    {
+      "id": "trait_0323",
+      "source_index": 323,
+      "label": "dedicated"
+    },
+    {
+      "id": "trait_0324",
+      "source_index": 324,
+      "label": "backstabbing"
+    },
+    {
+      "id": "trait_0325",
+      "source_index": 325,
+      "label": "just"
+    },
+    {
+      "id": "trait_0326",
+      "source_index": 326,
+      "label": "unfair"
+    },
+    {
+      "id": "trait_0327",
+      "source_index": 327,
+      "label": "pardoning"
+    },
+    {
+      "id": "trait_0328",
+      "source_index": 328,
+      "label": "bitter"
+    },
+    {
+      "id": "trait_0329",
+      "source_index": 329,
+      "label": "positive"
+    },
+    {
+      "id": "trait_0330",
+      "source_index": 330,
+      "label": "negative"
+    },
+    {
+      "id": "trait_0331",
+      "source_index": 331,
+      "label": "timely"
+    },
+    {
+      "id": "trait_0332",
+      "source_index": 332,
+      "label": "late"
+    },
+    {
+      "id": "trait_0333",
+      "source_index": 333,
+      "label": "alert"
+    },
+    {
+      "id": "trait_0334",
+      "source_index": 334,
+      "label": "heedless"
+    },
+    {
+      "id": "trait_0335",
+      "source_index": 335,
+      "label": "helpful"
+    },
+    {
+      "id": "trait_0336",
+      "source_index": 336,
+      "label": "unhelpful"
+    },
+    {
+      "id": "trait_0337",
+      "source_index": 337,
+      "label": "resolute"
+    },
+    {
+      "id": "trait_0338",
+      "source_index": 338,
+      "label": "vacillating"
+    },
+    {
+      "id": "trait_0339",
+      "source_index": 339,
+      "label": "pliable"
+    },
+    {
+      "id": "trait_0340",
+      "source_index": 340,
+      "label": "obstinate"
+    },
+    {
+      "id": "trait_0341",
+      "source_index": 341,
+      "label": "assiduous"
+    },
+    {
+      "id": "trait_0342",
+      "source_index": 342,
+      "label": "indolent"
+    },
+    {
+      "id": "trait_0343",
+      "source_index": 343,
+      "label": "considerate"
+    },
+    {
+      "id": "trait_0344",
+      "source_index": 344,
+      "label": "inconsiderate"
+    },
+    {
+      "id": "trait_0345",
+      "source_index": 345,
+      "label": "heartfelt"
+    },
+    {
+      "id": "trait_0346",
+      "source_index": 346,
+      "label": "hypocritical"
+    },
+    {
+      "id": "trait_0347",
+      "source_index": 347,
+      "label": "reverent"
+    },
+    {
+      "id": "trait_0348",
+      "source_index": 348,
+      "label": "irreverent"
+    },
+    {
+      "id": "trait_0349",
+      "source_index": 349,
+      "label": "placid"
+    },
+    {
+      "id": "trait_0350",
+      "source_index": 350,
+      "label": "turbulent"
+    },
+    {
+      "id": "trait_0351",
+      "source_index": 351,
+      "label": "scrupulous"
+    },
+    {
+      "id": "trait_0352",
+      "source_index": 352,
+      "label": "unscrupulous"
+    },
+    {
+      "id": "trait_0353",
+      "source_index": 353,
+      "label": "clever"
+    },
+    {
+      "id": "trait_0354",
+      "source_index": 354,
+      "label": "obtuse"
+    },
+    {
+      "id": "trait_0355",
+      "source_index": 355,
+      "label": "self-confident"
+    },
+    {
+      "id": "trait_0356",
+      "source_index": 356,
+      "label": "diffident"
+    },
+    {
+      "id": "trait_0357",
+      "source_index": 357,
+      "label": "reserved"
+    },
+    {
+      "id": "trait_0358",
+      "source_index": 358,
+      "label": "pompous"
+    },
+    {
+      "id": "trait_0359",
+      "source_index": 359,
+      "label": "receptive"
+    },
+    {
+      "id": "trait_0360",
+      "source_index": 360,
+      "label": "closed-minded"
+    },
+    {
+      "id": "trait_0361",
+      "source_index": 361,
+      "label": "reassuring"
+    },
+    {
+      "id": "trait_0362",
+      "source_index": 362,
+      "label": "undermining"
+    },
+    {
+      "id": "trait_0363",
+      "source_index": 363,
+      "label": "honorable"
+    },
+    {
+      "id": "trait_0364",
+      "source_index": 364,
+      "label": "dishonorable"
+    },
+    {
+      "id": "trait_0365",
+      "source_index": 365,
+      "label": "fun-loving"
+    },
+    {
+      "id": "trait_0366",
+      "source_index": 366,
+      "label": "dour"
+    },
+    {
+      "id": "trait_0367",
+      "source_index": 367,
+      "label": "forceful"
+    },
+    {
+      "id": "trait_0368",
+      "source_index": 368,
+      "label": "submissive"
+    },
+    {
+      "id": "trait_0369",
+      "source_index": 369,
+      "label": "aspiring"
+    },
+    {
+      "id": "trait_0370",
+      "source_index": 370,
+      "label": "unambitious"
+    },
+    {
+      "id": "trait_0371",
+      "source_index": 371,
+      "label": "meticulous"
+    },
+    {
+      "id": "trait_0372",
+      "source_index": 372,
+      "label": "slipshod"
+    },
+    {
+      "id": "trait_0373",
+      "source_index": 373,
+      "label": "open"
+    },
+    {
+      "id": "trait_0374",
+      "source_index": 374,
+      "label": "clandestine"
+    },
+    {
+      "id": "trait_0375",
+      "source_index": 375,
+      "label": "friendly"
+    },
+    {
+      "id": "trait_0376",
+      "source_index": 376,
+      "label": "unfriendly"
+    },
+    {
+      "id": "trait_0377",
+      "source_index": 377,
+      "label": "motivating"
+    },
+    {
+      "id": "trait_0378",
+      "source_index": 378,
+      "label": "dampening"
+    },
+    {
+      "id": "trait_0379",
+      "source_index": 379,
+      "label": "thankful"
+    },
+    {
+      "id": "trait_0380",
+      "source_index": 380,
+      "label": "unappreciative"
+    },
+    {
+      "id": "trait_0381",
+      "source_index": 381,
+      "label": "sensitive"
+    },
+    {
+      "id": "trait_0382",
+      "source_index": 382,
+      "label": "insensitive"
+    },
+    {
+      "id": "trait_0383",
+      "source_index": 383,
+      "label": "moral"
+    },
+    {
+      "id": "trait_0384",
+      "source_index": 384,
+      "label": "immoral"
+    },
+    {
+      "id": "trait_0385",
+      "source_index": 385,
+      "label": "yielding"
+    },
+    {
+      "id": "trait_0386",
+      "source_index": 386,
+      "label": "unyielding"
+    },
+    {
+      "id": "trait_0387",
+      "source_index": 387,
+      "label": "goal-oriented"
+    },
+    {
+      "id": "trait_0388",
+      "source_index": 388,
+      "label": "drifting"
+    },
+    {
+      "id": "trait_0389",
+      "source_index": 389,
+      "label": "neat"
+    },
+    {
+      "id": "trait_0390",
+      "source_index": 390,
+      "label": "slovenly"
+    },
+    {
+      "id": "trait_0391",
+      "source_index": 391,
+      "label": "hardy"
+    },
+    {
+      "id": "trait_0392",
+      "source_index": 392,
+      "label": "vulnerable"
+    },
+    {
+      "id": "trait_0393",
+      "source_index": 393,
+      "label": "philanthropic"
+    },
+    {
+      "id": "trait_0394",
+      "source_index": 394,
+      "label": "tightfisted"
+    },
+    {
+      "id": "trait_0395",
+      "source_index": 395,
+      "label": "insightful"
+    },
+    {
+      "id": "trait_0396",
+      "source_index": 396,
+      "label": "imperceptive"
+    },
+    {
+      "id": "trait_0397",
+      "source_index": 397,
+      "label": "sensible"
+    },
+    {
+      "id": "trait_0398",
+      "source_index": 398,
+      "label": "senseless"
+    },
+    {
+      "id": "trait_0399",
+      "source_index": 399,
+      "label": "constant"
+    },
+    {
+      "id": "trait_0400",
+      "source_index": 400,
+      "label": "capricious"
+    },
+    {
+      "id": "trait_0401",
+      "source_index": 401,
+      "label": "veracious"
+    },
+    {
+      "id": "trait_0402",
+      "source_index": 402,
+      "label": "lying"
+    },
+    {
+      "id": "trait_0403",
+      "source_index": 403,
+      "label": "humane"
+    },
+    {
+      "id": "trait_0404",
+      "source_index": 404,
+      "label": "inhumane"
+    },
+    {
+      "id": "trait_0405",
+      "source_index": 405,
+      "label": "long-suffering"
+    },
+    {
+      "id": "trait_0406",
+      "source_index": 406,
+      "label": "hot-tempered"
+    },
+    {
+      "id": "trait_0407",
+      "source_index": 407,
+      "label": "solid"
+    },
+    {
+      "id": "trait_0408",
+      "source_index": 408,
+      "label": "flaky"
+    },
+    {
+      "id": "trait_0409",
+      "source_index": 409,
+      "label": "probing"
+    },
+    {
+      "id": "trait_0410",
+      "source_index": 410,
+      "label": "unconcerned"
+    },
+    {
+      "id": "trait_0411",
+      "source_index": 411,
+      "label": "heroic"
+    },
+    {
+      "id": "trait_0412",
+      "source_index": 412,
+      "label": "gutless"
+    },
+    {
+      "id": "trait_0413",
+      "source_index": 413,
+      "label": "bountiful"
+    },
+    {
+      "id": "trait_0414",
+      "source_index": 414,
+      "label": "egocentric"
+    },
+    {
+      "id": "trait_0415",
+      "source_index": 415,
+      "label": "tenderhearted"
+    },
+    {
+      "id": "trait_0416",
+      "source_index": 416,
+      "label": "hardhearted"
+    },
+    {
+      "id": "trait_0417",
+      "source_index": 417,
+      "label": "restrained"
+    },
+    {
+      "id": "trait_0418",
+      "source_index": 418,
+      "label": "wild"
+    },
+    {
+      "id": "trait_0419",
+      "source_index": 419,
+      "label": "visionary"
+    },
+    {
+      "id": "trait_0420",
+      "source_index": 420,
+      "label": "unoriginal"
+    },
+    {
+      "id": "trait_0421",
+      "source_index": 421,
+      "label": "self-deprecating"
+    },
+    {
+      "id": "trait_0422",
+      "source_index": 422,
+      "label": "conceited"
+    },
+    {
+      "id": "trait_0423",
+      "source_index": 423,
+      "label": "true-blue"
+    },
+    {
+      "id": "trait_0424",
+      "source_index": 424,
+      "label": "traitorous"
+    },
+    {
+      "id": "trait_0425",
+      "source_index": 425,
+      "label": "evenhanded"
+    },
+    {
+      "id": "trait_0426",
+      "source_index": 426,
+      "label": "inequitable"
+    },
+    {
+      "id": "trait_0427",
+      "source_index": 427,
+      "label": "lenient"
+    },
+    {
+      "id": "trait_0428",
+      "source_index": 428,
+      "label": "unforgiving"
+    },
+    {
+      "id": "trait_0429",
+      "source_index": 429,
+      "label": "sanguine"
+    },
+    {
+      "id": "trait_0430",
+      "source_index": 430,
+      "label": "gloomy"
+    },
+    {
+      "id": "trait_0431",
+      "source_index": 431,
+      "label": "prompt"
+    },
+    {
+      "id": "trait_0432",
+      "source_index": 432,
+      "label": "procrastinating"
+    },
+    {
+      "id": "trait_0433",
+      "source_index": 433,
+      "label": "mindful"
+    },
+    {
+      "id": "trait_0434",
+      "source_index": 434,
+      "label": "unmindful"
+    },
+    {
+      "id": "trait_0435",
+      "source_index": 435,
+      "label": "amenable"
+    },
+    {
+      "id": "trait_0436",
+      "source_index": 436,
+      "label": "recalcitrant"
+    },
+    {
+      "id": "trait_0437",
+      "source_index": 437,
+      "label": "firm"
+    },
+    {
+      "id": "trait_0438",
+      "source_index": 438,
+      "label": "hesitant"
+    },
+    {
+      "id": "trait_0439",
+      "source_index": 439,
+      "label": "fluid"
+    },
+    {
+      "id": "trait_0440",
+      "source_index": 440,
+      "label": "static"
+    },
+    {
+      "id": "trait_0441",
+      "source_index": 441,
+      "label": "persistent"
+    },
+    {
+      "id": "trait_0442",
+      "source_index": 442,
+      "label": "resigned"
+    },
+    {
+      "id": "trait_0443",
+      "source_index": 443,
+      "label": "reflective"
+    },
+    {
+      "id": "trait_0444",
+      "source_index": 444,
+      "label": "unreflective"
+    },
+    {
+      "id": "trait_0445",
+      "source_index": 445,
+      "label": "authentic"
+    },
+    {
+      "id": "trait_0446",
+      "source_index": 446,
+      "label": "fake"
+    },
+    {
+      "id": "trait_0447",
+      "source_index": 447,
+      "label": "mannerly"
+    },
+    {
+      "id": "trait_0448",
+      "source_index": 448,
+      "label": "boorish"
+    },
+    {
+      "id": "trait_0449",
+      "source_index": 449,
+      "label": "coolheaded"
+    },
+    {
+      "id": "trait_0450",
+      "source_index": 450,
+      "label": "excitable"
+    },
+    {
+      "id": "trait_0451",
+      "source_index": 451,
+      "label": "sober"
+    },
+    {
+      "id": "trait_0452",
+      "source_index": 452,
+      "label": "devil-may-care"
+    },
+    {
+      "id": "trait_0453",
+      "source_index": 453,
+      "label": "enterprising"
+    },
+    {
+      "id": "trait_0454",
+      "source_index": 454,
+      "label": "unenterprising"
+    },
+    {
+      "id": "trait_0455",
+      "source_index": 455,
+      "label": "poised"
+    },
+    {
+      "id": "trait_0456",
+      "source_index": 456,
+      "label": "awkward"
+    },
+    {
+      "id": "trait_0457",
+      "source_index": 457,
+      "label": "quiet"
+    },
+    {
+      "id": "trait_0458",
+      "source_index": 458,
+      "label": "loud"
+    },
+    {
+      "id": "trait_0459",
+      "source_index": 459,
+      "label": "broad-minded"
+    },
+    {
+      "id": "trait_0460",
+      "source_index": 460,
+      "label": "narrow-minded"
+    },
+    {
+      "id": "trait_0461",
+      "source_index": 461,
+      "label": "comforting"
+    },
+    {
+      "id": "trait_0462",
+      "source_index": 462,
+      "label": "antagonizing"
+    },
+    {
+      "id": "trait_0463",
+      "source_index": 463,
+      "label": "upright"
+    },
+    {
+      "id": "trait_0464",
+      "source_index": 464,
+      "label": "crooked"
+    },
+    {
+      "id": "trait_0465",
+      "source_index": 465,
+      "label": "whimsical"
+    },
+    {
+      "id": "trait_0466",
+      "source_index": 466,
+      "label": "solemn"
+    },
+    {
+      "id": "trait_0467",
+      "source_index": 467,
+      "label": "vocal"
+    },
+    {
+      "id": "trait_0468",
+      "source_index": 468,
+      "label": "reticent"
+    },
+    {
+      "id": "trait_0469",
+      "source_index": 469,
+      "label": "driven"
+    },
+    {
+      "id": "trait_0470",
+      "source_index": 470,
+      "label": "unaspiring"
+    },
+    {
+      "id": "trait_0471",
+      "source_index": 471,
+      "label": "exacting"
+    },
+    {
+      "id": "trait_0472",
+      "source_index": 472,
+      "label": "lax"
+    },
+    {
+      "id": "trait_0473",
+      "source_index": 473,
+      "label": "unreserved"
+    },
+    {
+      "id": "trait_0474",
+      "source_index": 474,
+      "label": "close-lipped"
+    },
+    {
+      "id": "trait_0475",
+      "source_index": 475,
+      "label": "genial"
+    },
+    {
+      "id": "trait_0476",
+      "source_index": 476,
+      "label": "chilly"
+    },
+    {
+      "id": "trait_0477",
+      "source_index": 477,
+      "label": "heartening"
+    },
+    {
+      "id": "trait_0478",
+      "source_index": 478,
+      "label": "disheartening"
+    },
+    {
+      "id": "trait_0479",
+      "source_index": 479,
+      "label": "uncomplaining"
+    },
+    {
+      "id": "trait_0480",
+      "source_index": 480,
+      "label": "complaining"
+    },
+    {
+      "id": "trait_0481",
+      "source_index": 481,
+      "label": "politic"
+    },
+    {
+      "id": "trait_0482",
+      "source_index": 482,
+      "label": "gauche"
+    },
+    {
+      "id": "trait_0483",
+      "source_index": 483,
+      "label": "righteous"
+    },
+    {
+      "id": "trait_0484",
+      "source_index": 484,
+      "label": "wicked"
+    },
+    {
+      "id": "trait_0485",
+      "source_index": 485,
+      "label": "elastic"
+    },
+    {
+      "id": "trait_0486",
+      "source_index": 486,
+      "label": "stiff"
+    },
+    {
+      "id": "trait_0487",
+      "source_index": 487,
+      "label": "determined"
+    },
+    {
+      "id": "trait_0488",
+      "source_index": 488,
+      "label": "flighty"
+    },
+    {
+      "id": "trait_0489",
+      "source_index": 489,
+      "label": "structured"
+    },
+    {
+      "id": "trait_0490",
+      "source_index": 490,
+      "label": "unstructured"
+    },
+    {
+      "id": "trait_0491",
+      "source_index": 491,
+      "label": "buoyant"
+    },
+    {
+      "id": "trait_0492",
+      "source_index": 492,
+      "label": "hopeless"
+    },
+    {
+      "id": "trait_0493",
+      "source_index": 493,
+      "label": "munificent"
+    },
+    {
+      "id": "trait_0494",
+      "source_index": 494,
+      "label": "parsimonious"
+    },
+    {
+      "id": "trait_0495",
+      "source_index": 495,
+      "label": "astute"
+    },
+    {
+      "id": "trait_0496",
+      "source_index": 496,
+      "label": "dense"
+    },
+    {
+      "id": "trait_0497",
+      "source_index": 497,
+      "label": "thrifty"
+    },
+    {
+      "id": "trait_0498",
+      "source_index": 498,
+      "label": "extravagant"
+    },
+    {
+      "id": "trait_0499",
+      "source_index": 499,
+      "label": "unwavering"
+    },
+    {
+      "id": "trait_0500",
+      "source_index": 500,
+      "label": "unpredictable"
+    },
+    {
+      "id": "trait_0501",
+      "source_index": 501,
+      "label": "guileless"
+    },
+    {
+      "id": "trait_0502",
+      "source_index": 502,
+      "label": "cunning"
+    },
+    {
+      "id": "trait_0503",
+      "source_index": 503,
+      "label": "tender"
+    },
+    {
+      "id": "trait_0504",
+      "source_index": 504,
+      "label": "brutal"
+    },
+    {
+      "id": "trait_0505",
+      "source_index": 505,
+      "label": "even-tempered"
+    },
+    {
+      "id": "trait_0506",
+      "source_index": 506,
+      "label": "short-tempered"
+    },
+    {
+      "id": "trait_0507",
+      "source_index": 507,
+      "label": "trusty"
+    },
+    {
+      "id": "trait_0508",
+      "source_index": 508,
+      "label": "two-faced"
+    },
+    {
+      "id": "trait_0509",
+      "source_index": 509,
+      "label": "exploratory"
+    },
+    {
+      "id": "trait_0510",
+      "source_index": 510,
+      "label": "bored"
+    },
+    {
+      "id": "trait_0511",
+      "source_index": 511,
+      "label": "intrepid"
+    },
+    {
+      "id": "trait_0512",
+      "source_index": 512,
+      "label": "spineless"
+    },
+    {
+      "id": "trait_0513",
+      "source_index": 513,
+      "label": "lavish"
+    },
+    {
+      "id": "trait_0514",
+      "source_index": 514,
+      "label": "acquisitive"
+    },
+    {
+      "id": "trait_0515",
+      "source_index": 515,
+      "label": "feeling"
+    },
+    {
+      "id": "trait_0516",
+      "source_index": 516,
+      "label": "coldhearted"
+    },
+    {
+      "id": "trait_0517",
+      "source_index": 517,
+      "label": "controlled"
+    },
+    {
+      "id": "trait_0518",
+      "source_index": 518,
+      "label": "unruly"
+    },
+    {
+      "id": "trait_0519",
+      "source_index": 519,
+      "label": "inspired"
+    },
+    {
+      "id": "trait_0520",
+      "source_index": 520,
+      "label": "prosaic"
+    },
+    {
+      "id": "trait_0521",
+      "source_index": 521,
+      "label": "self-effacing"
+    },
+    {
+      "id": "trait_0522",
+      "source_index": 522,
+      "label": "supercilious"
+    },
+    {
+      "id": "trait_0523",
+      "source_index": 523,
+      "label": "allegiant"
+    },
+    {
+      "id": "trait_0524",
+      "source_index": 524,
+      "label": "faithless"
+    },
+    {
+      "id": "trait_0525",
+      "source_index": 525,
+      "label": "unbiased"
+    },
+    {
+      "id": "trait_0526",
+      "source_index": 526,
+      "label": "partisan"
+    },
+    {
+      "id": "trait_0527",
+      "source_index": 527,
+      "label": "excusing"
+    },
+    {
+      "id": "trait_0528",
+      "source_index": 528,
+      "label": "vengeful"
+    },
+    {
+      "id": "trait_0529",
+      "source_index": 529,
+      "label": "upbeat"
+    },
+    {
+      "id": "trait_0530",
+      "source_index": 530,
+      "label": "fatalistic"
+    },
+    {
+      "id": "trait_0531",
+      "source_index": 531,
+      "label": "on-time"
+    },
+    {
+      "id": "trait_0532",
+      "source_index": 532,
+      "label": "unpunctual"
+    },
+    {
+      "id": "trait_0533",
+      "source_index": 533,
+      "label": "watchful"
+    },
+    {
+      "id": "trait_0534",
+      "source_index": 534,
+      "label": "absentminded"
+    },
+    {
+      "id": "trait_0535",
+      "source_index": 535,
+      "label": "obliging"
+    },
+    {
+      "id": "trait_0536",
+      "source_index": 536,
+      "label": "contrary"
+    },
+    {
+      "id": "trait_0537",
+      "source_index": 537,
+      "label": "unhesitating"
+    },
+    {
+      "id": "trait_0538",
+      "source_index": 538,
+      "label": "dithering"
+    },
+    {
+      "id": "trait_0539",
+      "source_index": 539,
+      "label": "adjustable"
+    },
+    {
+      "id": "trait_0540",
+      "source_index": 540,
+      "label": "unaccommodating"
+    },
+    {
+      "id": "trait_0541",
+      "source_index": 541,
+      "label": "zealous"
+    },
+    {
+      "id": "trait_0542",
+      "source_index": 542,
+      "label": "shiftless"
+    },
+    {
+      "id": "trait_0543",
+      "source_index": 543,
+      "label": "contemplative"
+    },
+    {
+      "id": "trait_0544",
+      "source_index": 544,
+      "label": "unthinking"
+    },
+    {
+      "id": "trait_0545",
+      "source_index": 545,
+      "label": "wholehearted"
+    },
+    {
+      "id": "trait_0546",
+      "source_index": 546,
+      "label": "disingenuous"
+    },
+    {
+      "id": "trait_0547",
+      "source_index": 547,
+      "label": "regardful"
+    },
+    {
+      "id": "trait_0548",
+      "source_index": 548,
+      "label": "contemptuous"
+    },
+    {
+      "id": "trait_0549",
+      "source_index": 549,
+      "label": "unruffled"
+    },
+    {
+      "id": "trait_0550",
+      "source_index": 550,
+      "label": "nervous"
+    },
+    {
+      "id": "trait_0551",
+      "source_index": 551,
+      "label": "self-reliant"
+    },
+    {
+      "id": "trait_0552",
+      "source_index": 552,
+      "label": "helpless"
+    },
+    {
+      "id": "trait_0553",
+      "source_index": 553,
+      "label": "adept"
+    },
+    {
+      "id": "trait_0554",
+      "source_index": 554,
+      "label": "unskilled"
+    },
+    {
+      "id": "trait_0555",
+      "source_index": 555,
+      "label": "assured"
+    },
+    {
+      "id": "trait_0556",
+      "source_index": 556,
+      "label": "unsure"
+    },
+    {
+      "id": "trait_0557",
+      "source_index": 557,
+      "label": "unpretending"
+    },
+    {
+      "id": "trait_0558",
+      "source_index": 558,
+      "label": "vain"
+    },
+    {
+      "id": "trait_0559",
+      "source_index": 559,
+      "label": "liberal-minded"
+    },
+    {
+      "id": "trait_0560",
+      "source_index": 560,
+      "label": "bigoted"
+    },
+    {
+      "id": "trait_0561",
+      "source_index": 561,
+      "label": "solicitous"
+    },
+    {
+      "id": "trait_0562",
+      "source_index": 562,
+      "label": "dismissive"
+    },
+    {
+      "id": "trait_0563",
+      "source_index": 563,
+      "label": "incorruptible"
+    },
+    {
+      "id": "trait_0564",
+      "source_index": 564,
+      "label": "corruptible"
+    },
+    {
+      "id": "trait_0565",
+      "source_index": 565,
+      "label": "frisky"
+    },
+    {
+      "id": "trait_0566",
+      "source_index": 566,
+      "label": "staid"
+    },
+    {
+      "id": "trait_0567",
+      "source_index": 567,
+      "label": "self-assertive"
+    },
+    {
+      "id": "trait_0568",
+      "source_index": 568,
+      "label": "unassertive"
+    },
+    {
+      "id": "trait_0569",
+      "source_index": 569,
+      "label": "goal-driven"
+    },
+    {
+      "id": "trait_0570",
+      "source_index": 570,
+      "label": "unmotivated"
+    },
+    {
+      "id": "trait_0571",
+      "source_index": 571,
+      "label": "painstaking"
+    },
+    {
+      "id": "trait_0572",
+      "source_index": 572,
+      "label": "hit-or-miss"
+    },
+    {
+      "id": "trait_0573",
+      "source_index": 573,
+      "label": "plainspoken"
+    },
+    {
+      "id": "trait_0574",
+      "source_index": 574,
+      "label": "inscrutable"
+    },
+    {
+      "id": "trait_0575",
+      "source_index": 575,
+      "label": "hospitable"
+    },
+    {
+      "id": "trait_0576",
+      "source_index": 576,
+      "label": "inhospitable"
+    },
+    {
+      "id": "trait_0577",
+      "source_index": 577,
+      "label": "cheering"
+    },
+    {
+      "id": "trait_0578",
+      "source_index": 578,
+      "label": "disparaging"
+    },
+    {
+      "id": "trait_0579",
+      "source_index": 579,
+      "label": "unenvious"
+    },
+    {
+      "id": "trait_0580",
+      "source_index": 580,
+      "label": "envious"
+    },
+    {
+      "id": "trait_0581",
+      "source_index": 581,
+      "label": "suave"
+    },
+    {
+      "id": "trait_0582",
+      "source_index": 582,
+      "label": "crass"
+    },
+    {
+      "id": "trait_0583",
+      "source_index": 583,
+      "label": "virtuous"
+    },
+    {
+      "id": "trait_0584",
+      "source_index": 584,
+      "label": "vicious"
+    },
+    {
+      "id": "trait_0585",
+      "source_index": 585,
+      "label": "supple"
+    },
+    {
+      "id": "trait_0586",
+      "source_index": 586,
+      "label": "intransigent"
+    },
+    {
+      "id": "trait_0587",
+      "source_index": 587,
+      "label": "concentrated"
+    },
+    {
+      "id": "trait_0588",
+      "source_index": 588,
+      "label": "diffuse"
+    },
+    {
+      "id": "trait_0589",
+      "source_index": 589,
+      "label": "well-ordered"
+    },
+    {
+      "id": "trait_0590",
+      "source_index": 590,
+      "label": "disorganized"
+    },
+    {
+      "id": "trait_0591",
+      "source_index": 591,
+      "label": "robust"
+    },
+    {
+      "id": "trait_0592",
+      "source_index": 592,
+      "label": "frail"
+    },
+    {
+      "id": "trait_0593",
+      "source_index": 593,
+      "label": "beneficent"
+    },
+    {
+      "id": "trait_0594",
+      "source_index": 594,
+      "label": "avaricious"
+    },
+    {
+      "id": "trait_0595",
+      "source_index": 595,
+      "label": "penetrating"
+    },
+    {
+      "id": "trait_0596",
+      "source_index": 596,
+      "label": "shallow"
+    },
+    {
+      "id": "trait_0597",
+      "source_index": 597,
+      "label": "frugal"
+    },
+    {
+      "id": "trait_0598",
+      "source_index": 598,
+      "label": "prodigal"
+    },
+    {
+      "id": "trait_0599",
+      "source_index": 599,
+      "label": "unfaltering"
+    },
+    {
+      "id": "trait_0600",
+      "source_index": 600,
+      "label": "mercurial"
+    },
+    {
+      "id": "trait_0601",
+      "source_index": 601,
+      "label": "truth-loving"
+    },
+    {
+      "id": "trait_0602",
+      "source_index": 602,
+      "label": "dishonest"
+    },
+    {
+      "id": "trait_0603",
+      "source_index": 603,
+      "label": "kindhearted"
+    },
+    {
+      "id": "trait_0604",
+      "source_index": 604,
+      "label": "sadistic"
+    },
+    {
+      "id": "trait_0605",
+      "source_index": 605,
+      "label": "easygoing"
+    },
+    {
+      "id": "trait_0606",
+      "source_index": 606,
+      "label": "demanding"
+    },
+    {
+      "id": "trait_0607",
+      "source_index": 607,
+      "label": "stable"
+    },
+    {
+      "id": "trait_0608",
+      "source_index": 608,
+      "label": "undependable"
+    },
+    {
+      "id": "trait_0609",
+      "source_index": 609,
+      "label": "questioning"
+    },
+    {
+      "id": "trait_0610",
+      "source_index": 610,
+      "label": "uninquiring"
+    },
+    {
+      "id": "trait_0611",
+      "source_index": 611,
+      "label": "valorous"
+    },
+    {
+      "id": "trait_0612",
+      "source_index": 612,
+      "label": "fainthearted"
+    },
+    {
+      "id": "trait_0613",
+      "source_index": 613,
+      "label": "bounteous"
+    },
+    {
+      "id": "trait_0614",
+      "source_index": 614,
+      "label": "covetous"
+    },
+    {
+      "id": "trait_0615",
+      "source_index": 615,
+      "label": "empathic"
+    },
+    {
+      "id": "trait_0616",
+      "source_index": 616,
+      "label": "compassionless"
+    },
+    {
+      "id": "trait_0617",
+      "source_index": 617,
+      "label": "self-disciplined"
+    },
+    {
+      "id": "trait_0618",
+      "source_index": 618,
+      "label": "dissolute"
+    },
+    {
+      "id": "trait_0619",
+      "source_index": 619,
+      "label": "artful"
+    },
+    {
+      "id": "trait_0620",
+      "source_index": 620,
+      "label": "uncreative"
+    },
+    {
+      "id": "trait_0621",
+      "source_index": 621,
+      "label": "unboastful"
+    },
+    {
+      "id": "trait_0622",
+      "source_index": 622,
+      "label": "prideful"
+    },
+    {
+      "id": "trait_0623",
+      "source_index": 623,
+      "label": "committed"
+    },
+    {
+      "id": "trait_0624",
+      "source_index": 624,
+      "label": "perfidious"
+    },
+    {
+      "id": "trait_0625",
+      "source_index": 625,
+      "label": "objective"
+    },
+    {
+      "id": "trait_0626",
+      "source_index": 626,
+      "label": "subjective"
+    },
+    {
+      "id": "trait_0627",
+      "source_index": 627,
+      "label": "unresentful"
+    },
+    {
+      "id": "trait_0628",
+      "source_index": 628,
+      "label": "grudge-holding"
+    },
+    {
+      "id": "trait_0629",
+      "source_index": 629,
+      "label": "expectant"
+    },
+    {
+      "id": "trait_0630",
+      "source_index": 630,
+      "label": "doomsaying"
+    },
+    {
+      "id": "trait_0631",
+      "source_index": 631,
+      "label": "regular"
+    },
+    {
+      "id": "trait_0632",
+      "source_index": 632,
+      "label": "delaying"
+    },
+    {
+      "id": "trait_0633",
+      "source_index": 633,
+      "label": "heedful"
+    },
+    {
+      "id": "trait_0634",
+      "source_index": 634,
+      "label": "preoccupied"
+    },
+    {
+      "id": "trait_0635",
+      "source_index": 635,
+      "label": "team-playing"
+    },
+    {
+      "id": "trait_0636",
+      "source_index": 636,
+      "label": "adversarial"
+    },
+    {
+      "id": "trait_0637",
+      "source_index": 637,
+      "label": "firm-minded"
+    },
+    {
+      "id": "trait_0638",
+      "source_index": 638,
+      "label": "irresolute"
+    },
+    {
+      "id": "trait_0639",
+      "source_index": 639,
+      "label": "malleable"
+    },
+    {
+      "id": "trait_0640",
+      "source_index": 640,
+      "label": "ossified"
+    },
+    {
+      "id": "trait_0641",
+      "source_index": 641,
+      "label": "laborious"
+    },
+    {
+      "id": "trait_0642",
+      "source_index": 642,
+      "label": "work-shy"
+    },
+    {
+      "id": "trait_0643",
+      "source_index": 643,
+      "label": "pensive"
+    },
+    {
+      "id": "trait_0644",
+      "source_index": 644,
+      "label": "impetuous"
+    },
+    {
+      "id": "trait_0645",
+      "source_index": 645,
+      "label": "unfeigned"
+    },
+    {
+      "id": "trait_0646",
+      "source_index": 646,
+      "label": "phony"
+    },
+    {
+      "id": "trait_0647",
+      "source_index": 647,
+      "label": "civil"
+    },
+    {
+      "id": "trait_0648",
+      "source_index": 648,
+      "label": "uncivil"
+    },
+    {
+      "id": "trait_0649",
+      "source_index": 649,
+      "label": "collected"
+    },
+    {
+      "id": "trait_0650",
+      "source_index": 650,
+      "label": "hotheaded"
+    },
+    {
+      "id": "trait_0651",
+      "source_index": 651,
+      "label": "self-accountable"
+    },
+    {
+      "id": "trait_0652",
+      "source_index": 652,
+      "label": "feckless"
+    },
+    {
+      "id": "trait_0653",
+      "source_index": 653,
+      "label": "capable"
+    },
+    {
+      "id": "trait_0654",
+      "source_index": 654,
+      "label": "incapable"
+    },
+    {
+      "id": "trait_0655",
+      "source_index": 655,
+      "label": "self-possessed"
+    },
+    {
+      "id": "trait_0656",
+      "source_index": 656,
+      "label": "unconfident"
+    },
+    {
+      "id": "trait_0657",
+      "source_index": 657,
+      "label": "low-key"
+    },
+    {
+      "id": "trait_0658",
+      "source_index": 658,
+      "label": "braggart"
+    },
+    {
+      "id": "trait_0659",
+      "source_index": 659,
+      "label": "undogmatic"
+    },
+    {
+      "id": "trait_0660",
+      "source_index": 660,
+      "label": "hidebound"
+    },
+    {
+      "id": "trait_0661",
+      "source_index": 661,
+      "label": "backing"
+    },
+    {
+      "id": "trait_0662",
+      "source_index": 662,
+      "label": "antagonistic"
+    },
+    {
+      "id": "trait_0663",
+      "source_index": 663,
+      "label": "trustable"
+    },
+    {
+      "id": "trait_0664",
+      "source_index": 664,
+      "label": "shifty"
+    },
+    {
+      "id": "trait_0665",
+      "source_index": 665,
+      "label": "merry"
+    },
+    {
+      "id": "trait_0666",
+      "source_index": 666,
+      "label": "grim"
+    },
+    {
+      "id": "trait_0667",
+      "source_index": 667,
+      "label": "pushy"
+    },
+    {
+      "id": "trait_0668",
+      "source_index": 668,
+      "label": "acquiescent"
+    },
+    {
+      "id": "trait_0669",
+      "source_index": 669,
+      "label": "motivated"
+    },
+    {
+      "id": "trait_0670",
+      "source_index": 670,
+      "label": "rudderless"
+    },
+    {
+      "id": "trait_0671",
+      "source_index": 671,
+      "label": "circumspect"
+    },
+    {
+      "id": "trait_0672",
+      "source_index": 672,
+      "label": "incautious"
+    },
+    {
+      "id": "trait_0673",
+      "source_index": 673,
+      "label": "direct"
+    },
+    {
+      "id": "trait_0674",
+      "source_index": 674,
+      "label": "opaque"
+    },
+    {
+      "id": "trait_0675",
+      "source_index": 675,
+      "label": "amiable"
+    },
+    {
+      "id": "trait_0676",
+      "source_index": 676,
+      "label": "distant"
+    },
+    {
+      "id": "trait_0677",
+      "source_index": 677,
+      "label": "confidence-building"
+    },
+    {
+      "id": "trait_0678",
+      "source_index": 678,
+      "label": "deflating"
+    },
+    {
+      "id": "trait_0679",
+      "source_index": 679,
+      "label": "ungrudging"
+    },
+    {
+      "id": "trait_0680",
+      "source_index": 680,
+      "label": "thankless"
+    },
+    {
+      "id": "trait_0681",
+      "source_index": 681,
+      "label": "socially adept"
+    },
+    {
+      "id": "trait_0682",
+      "source_index": 682,
+      "label": "graceless"
+    },
+    {
+      "id": "trait_0683",
+      "source_index": 683,
+      "label": "integrity-driven"
+    },
+    {
+      "id": "trait_0684",
+      "source_index": 684,
+      "label": "shameless"
+    },
+    {
+      "id": "trait_0685",
+      "source_index": 685,
+      "label": "limber"
+    },
+    {
+      "id": "trait_0686",
+      "source_index": 686,
+      "label": "unbending"
+    },
+    {
+      "id": "trait_0687",
+      "source_index": 687,
+      "label": "purposeful"
+    },
+    {
+      "id": "trait_0688",
+      "source_index": 688,
+      "label": "desultory"
+    },
+    {
+      "id": "trait_0689",
+      "source_index": 689,
+      "label": "tidy"
+    },
+    {
+      "id": "trait_0690",
+      "source_index": 690,
+      "label": "cluttered"
+    },
+    {
+      "id": "trait_0691",
+      "source_index": 691,
+      "label": "strong"
+    },
+    {
+      "id": "trait_0692",
+      "source_index": 692,
+      "label": "weak"
+    },
+    {
+      "id": "trait_0693",
+      "source_index": 693,
+      "label": "bighearted"
+    },
+    {
+      "id": "trait_0694",
+      "source_index": 694,
+      "label": "closefisted"
+    },
+    {
+      "id": "trait_0695",
+      "source_index": 695,
+      "label": "sharp"
+    },
+    {
+      "id": "trait_0696",
+      "source_index": 696,
+      "label": "unobservant"
+    },
+    {
+      "id": "trait_0697",
+      "source_index": 697,
+      "label": "far-sighted"
+    },
+    {
+      "id": "trait_0698",
+      "source_index": 698,
+      "label": "short-sighted"
+    },
+    {
+      "id": "trait_0699",
+      "source_index": 699,
+      "label": "rock-solid"
+    },
+    {
+      "id": "trait_0700",
+      "source_index": 700,
+      "label": "inconstant"
+    },
+    {
+      "id": "trait_0701",
+      "source_index": 701,
+      "label": "truth-telling"
+    },
+    {
+      "id": "trait_0702",
+      "source_index": 702,
+      "label": "untruthful"
+    },
+    {
+      "id": "trait_0703",
+      "source_index": 703,
+      "label": "warmhearted"
+    },
+    {
+      "id": "trait_0704",
+      "source_index": 704,
+      "label": "heartless"
+    },
+    {
+      "id": "trait_0705",
+      "source_index": 705,
+      "label": "equanimous"
+    },
+    {
+      "id": "trait_0706",
+      "source_index": 706,
+      "label": "testy"
+    },
+    {
+      "id": "trait_0707",
+      "source_index": 707,
+      "label": "unfailing"
+    },
+    {
+      "id": "trait_0708",
+      "source_index": 708,
+      "label": "variable"
+    },
+    {
+      "id": "trait_0709",
+      "source_index": 709,
+      "label": "interested"
+    },
+    {
+      "id": "trait_0710",
+      "source_index": 710,
+      "label": "disinterested"
+    },
+    {
+      "id": "trait_0711",
+      "source_index": 711,
+      "label": "gutsy"
+    },
+    {
+      "id": "trait_0712",
+      "source_index": 712,
+      "label": "chickenhearted"
+    },
+    {
+      "id": "trait_0713",
+      "source_index": 713,
+      "label": "freehanded"
+    },
+    {
+      "id": "trait_0714",
+      "source_index": 714,
+      "label": "self-serving"
+    },
+    {
+      "id": "trait_0715",
+      "source_index": 715,
+      "label": "attuned"
+    },
+    {
+      "id": "trait_0716",
+      "source_index": 716,
+      "label": "uncaring"
+    },
+    {
+      "id": "trait_0717",
+      "source_index": 717,
+      "label": "regulated"
+    },
+    {
+      "id": "trait_0718",
+      "source_index": 718,
+      "label": "ungoverned"
+    },
+    {
+      "id": "trait_0719",
+      "source_index": 719,
+      "label": "fertile"
+    },
+    {
+      "id": "trait_0720",
+      "source_index": 720,
+      "label": "barren"
+    },
+    {
+      "id": "trait_0721",
+      "source_index": 721,
+      "label": "down-to-earth"
+    },
+    {
+      "id": "trait_0722",
+      "source_index": 722,
+      "label": "high-handed"
+    },
+    {
+      "id": "trait_0723",
+      "source_index": 723,
+      "label": "staunch"
+    },
+    {
+      "id": "trait_0724",
+      "source_index": 724,
+      "label": "disaffected"
+    },
+    {
+      "id": "trait_0725",
+      "source_index": 725,
+      "label": "egalitarian"
+    },
+    {
+      "id": "trait_0726",
+      "source_index": 726,
+      "label": "one-sided"
+    },
+    {
+      "id": "trait_0727",
+      "source_index": 727,
+      "label": "pardon-giving"
+    },
+    {
+      "id": "trait_0728",
+      "source_index": 728,
+      "label": "rancorous"
+    },
+    {
+      "id": "trait_0729",
+      "source_index": 729,
+      "label": "rosy"
+    },
+    {
+      "id": "trait_0730",
+      "source_index": 730,
+      "label": "bleak"
+    },
+    {
+      "id": "trait_0731",
+      "source_index": 731,
+      "label": "on schedule"
+    },
+    {
+      "id": "trait_0732",
+      "source_index": 732,
+      "label": "belated"
+    },
+    {
+      "id": "trait_0733",
+      "source_index": 733,
+      "label": "present"
+    },
+    {
+      "id": "trait_0734",
+      "source_index": 734,
+      "label": "daydreaming"
+    },
+    {
+      "id": "trait_0735",
+      "source_index": 735,
+      "label": "collegial"
+    },
+    {
+      "id": "trait_0736",
+      "source_index": 736,
+      "label": "resistive"
+    },
+    {
+      "id": "trait_0737",
+      "source_index": 737,
+      "label": "conclusive"
+    },
+    {
+      "id": "trait_0738",
+      "source_index": 738,
+      "label": "uncertain"
+    },
+    {
+      "id": "trait_0739",
+      "source_index": 739,
+      "label": "adaptive"
+    },
+    {
+      "id": "trait_0740",
+      "source_index": 740,
+      "label": "fixed"
+    },
+    {
+      "id": "trait_0741",
+      "source_index": 741,
+      "label": "studious"
+    },
+    {
+      "id": "trait_0742",
+      "source_index": 742,
+      "label": "sluggish"
+    },
+    {
+      "id": "trait_0743",
+      "source_index": 743,
+      "label": "deliberative"
+    },
+    {
+      "id": "trait_0744",
+      "source_index": 744,
+      "label": "hasty"
+    },
+    {
+      "id": "trait_0745",
+      "source_index": 745,
+      "label": "bona fide"
+    },
+    {
+      "id": "trait_0746",
+      "source_index": 746,
+      "label": "false"
+    },
+    {
+      "id": "trait_0747",
+      "source_index": 747,
+      "label": "honoring"
+    },
+    {
+      "id": "trait_0748",
+      "source_index": 748,
+      "label": "insulting"
+    },
+    {
+      "id": "trait_0749",
+      "source_index": 749,
+      "label": "peaceful"
+    },
+    {
+      "id": "trait_0750",
+      "source_index": 750,
+      "label": "explosive"
+    },
+    {
+      "id": "trait_0751",
+      "source_index": 751,
+      "label": "duty-bound"
+    },
+    {
+      "id": "trait_0752",
+      "source_index": 752,
+      "label": "delinquent"
+    },
+    {
+      "id": "trait_0753",
+      "source_index": 753,
+      "label": "handy"
+    },
+    {
+      "id": "trait_0754",
+      "source_index": 754,
+      "label": "incompetent"
+    },
+    {
+      "id": "trait_0755",
+      "source_index": 755,
+      "label": "self-believing"
+    },
+    {
+      "id": "trait_0756",
+      "source_index": 756,
+      "label": "self-conscious"
+    },
+    {
+      "id": "trait_0757",
+      "source_index": 757,
+      "label": "unostentatious"
+    },
+    {
+      "id": "trait_0758",
+      "source_index": 758,
+      "label": "self-important"
+    },
+    {
+      "id": "trait_0759",
+      "source_index": 759,
+      "label": "accepting"
+    },
+    {
+      "id": "trait_0760",
+      "source_index": 760,
+      "label": "unreceptive"
+    },
+    {
+      "id": "trait_0761",
+      "source_index": 761,
+      "label": "fostering"
+    },
+    {
+      "id": "trait_0762",
+      "source_index": 762,
+      "label": "sabotaging"
+    },
+    {
+      "id": "trait_0763",
+      "source_index": 763,
+      "label": "credible"
+    },
+    {
+      "id": "trait_0764",
+      "source_index": 764,
+      "label": "duplicitous"
+    },
+    {
+      "id": "trait_0765",
+      "source_index": 765,
+      "label": "jolly"
+    },
+    {
+      "id": "trait_0766",
+      "source_index": 766,
+      "label": "stern"
+    },
+    {
+      "id": "trait_0767",
+      "source_index": 767,
+      "label": "outspoken"
+    },
+    {
+      "id": "trait_0768",
+      "source_index": 768,
+      "label": "docile"
+    },
+    {
+      "id": "trait_0769",
+      "source_index": 769,
+      "label": "aspirational"
+    },
+    {
+      "id": "trait_0770",
+      "source_index": 770,
+      "label": "purposeless"
+    },
+    {
+      "id": "trait_0771",
+      "source_index": 771,
+      "label": "vigilant"
+    },
+    {
+      "id": "trait_0772",
+      "source_index": 772,
+      "label": "unguarded"
+    },
+    {
+      "id": "trait_0773",
+      "source_index": 773,
+      "label": "unambiguous"
+    },
+    {
+      "id": "trait_0774",
+      "source_index": 774,
+      "label": "enigmatic"
+    },
+    {
+      "id": "trait_0775",
+      "source_index": 775,
+      "label": "loving"
+    },
+    {
+      "id": "trait_0776",
+      "source_index": 776,
+      "label": "frosty"
+    },
+    {
+      "id": "trait_0777",
+      "source_index": 777,
+      "label": "empowering"
+    },
+    {
+      "id": "trait_0778",
+      "source_index": 778,
+      "label": "dispiriting"
+    },
+    {
+      "id": "trait_0779",
+      "source_index": 779,
+      "label": "thankful-hearted"
+    },
+    {
+      "id": "trait_0780",
+      "source_index": 780,
+      "label": "unthankful"
+    },
+    {
+      "id": "trait_0781",
+      "source_index": 781,
+      "label": "polished"
+    },
+    {
+      "id": "trait_0782",
+      "source_index": 782,
+      "label": "unpolished"
+    },
+    {
+      "id": "trait_0783",
+      "source_index": 783,
+      "label": "high-principled"
+    },
+    {
+      "id": "trait_0784",
+      "source_index": 784,
+      "label": "reprobate"
+    },
+    {
+      "id": "trait_0785",
+      "source_index": 785,
+      "label": "tractable"
+    },
+    {
+      "id": "trait_0786",
+      "source_index": 786,
+      "label": "intractable"
+    },
+    {
+      "id": "trait_0787",
+      "source_index": 787,
+      "label": "laser-focused"
+    },
+    {
+      "id": "trait_0788",
+      "source_index": 788,
+      "label": "scatterbrained"
+    },
+    {
+      "id": "trait_0789",
+      "source_index": 789,
+      "label": "well-organized"
+    },
+    {
+      "id": "trait_0790",
+      "source_index": 790,
+      "label": "untidy"
+    },
+    {
+      "id": "trait_0791",
+      "source_index": 791,
+      "label": "durable"
+    },
+    {
+      "id": "trait_0792",
+      "source_index": 792,
+      "label": "breakable"
+    },
+    {
+      "id": "trait_0793",
+      "source_index": 793,
+      "label": "humanitarian"
+    },
+    {
+      "id": "trait_0794",
+      "source_index": 794,
+      "label": "niggardly"
+    },
+    {
+      "id": "trait_0795",
+      "source_index": 795,
+      "label": "perspicacious"
+    },
+    {
+      "id": "trait_0796",
+      "source_index": 796,
+      "label": "unaware"
+    },
+    {
+      "id": "trait_0797",
+      "source_index": 797,
+      "label": "sagacious"
+    },
+    {
+      "id": "trait_0798",
+      "source_index": 798,
+      "label": "foolhardy"
+    },
+    {
+      "id": "trait_0799",
+      "source_index": 799,
+      "label": "unswerving"
+    },
+    {
+      "id": "trait_0800",
+      "source_index": 800,
+      "label": "changeable"
+    },
+    {
+      "id": "trait_0801",
+      "source_index": 801,
+      "label": "honest-minded"
+    },
+    {
+      "id": "trait_0802",
+      "source_index": 802,
+      "label": "false-hearted"
+    },
+    {
+      "id": "trait_0803",
+      "source_index": 803,
+      "label": "softhearted"
+    },
+    {
+      "id": "trait_0804",
+      "source_index": 804,
+      "label": "ruthless"
+    },
+    {
+      "id": "trait_0805",
+      "source_index": 805,
+      "label": "even-keeled"
+    },
+    {
+      "id": "trait_0806",
+      "source_index": 806,
+      "label": "quick-tempered"
+    },
+    {
+      "id": "trait_0807",
+      "source_index": 807,
+      "label": "predictable"
+    },
+    {
+      "id": "trait_0808",
+      "source_index": 808,
+      "label": "double-dealing"
+    },
+    {
+      "id": "trait_0809",
+      "source_index": 809,
+      "label": "investigative"
+    },
+    {
+      "id": "trait_0810",
+      "source_index": 810,
+      "label": "listless"
+    },
+    {
+      "id": "trait_0811",
+      "source_index": 811,
+      "label": "audacious"
+    },
+    {
+      "id": "trait_0812",
+      "source_index": 812,
+      "label": "weak-willed"
+    },
+    {
+      "id": "trait_0813",
+      "source_index": 813,
+      "label": "unstinting"
+    },
+    {
+      "id": "trait_0814",
+      "source_index": 814,
+      "label": "materialistic"
+    },
+    {
+      "id": "trait_0815",
+      "source_index": 815,
+      "label": "kindly"
+    },
+    {
+      "id": "trait_0816",
+      "source_index": 816,
+      "label": "merciless"
+    },
+    {
+      "id": "trait_0817",
+      "source_index": 817,
+      "label": "self-regulated"
+    },
+    {
+      "id": "trait_0818",
+      "source_index": 818,
+      "label": "wayward"
+    },
+    {
+      "id": "trait_0819",
+      "source_index": 819,
+      "label": "artistic"
+    },
+    {
+      "id": "trait_0820",
+      "source_index": 820,
+      "label": "banal"
+    },
+    {
+      "id": "trait_0821",
+      "source_index": 821,
+      "label": "retiring"
+    },
+    {
+      "id": "trait_0822",
+      "source_index": 822,
+      "label": "overweening"
+    },
+    {
+      "id": "trait_0823",
+      "source_index": 823,
+      "label": "loyal-hearted"
+    },
+    {
+      "id": "trait_0824",
+      "source_index": 824,
+      "label": "two-timing"
+    },
+    {
+      "id": "trait_0825",
+      "source_index": 825,
+      "label": "neutral"
+    },
+    {
+      "id": "trait_0826",
+      "source_index": 826,
+      "label": "factional"
+    },
+    {
+      "id": "trait_0827",
+      "source_index": 827,
+      "label": "indulgent"
+    },
+    {
+      "id": "trait_0828",
+      "source_index": 828,
+      "label": "revengeful"
+    },
+    {
+      "id": "trait_0829",
+      "source_index": 829,
+      "label": "bright"
+    },
+    {
+      "id": "trait_0830",
+      "source_index": 830,
+      "label": "downbeat"
+    },
+    {
+      "id": "trait_0831",
+      "source_index": 831,
+      "label": "early"
+    },
+    {
+      "id": "trait_0832",
+      "source_index": 832,
+      "label": "dilatory"
+    },
+    {
+      "id": "trait_0833",
+      "source_index": 833,
+      "label": "alert-minded"
+    },
+    {
+      "id": "trait_0834",
+      "source_index": 834,
+      "label": "forgetful"
+    },
+    {
+      "id": "trait_0835",
+      "source_index": 835,
+      "label": "agreeable"
+    },
+    {
+      "id": "trait_0836",
+      "source_index": 836,
+      "label": "oppositional"
+    },
+    {
+      "id": "trait_0837",
+      "source_index": 837,
+      "label": "quick-deciding"
+    },
+    {
+      "id": "trait_0838",
+      "source_index": 838,
+      "label": "shilly-shallying"
+    },
+    {
+      "id": "trait_0839",
+      "source_index": 839,
+      "label": "change-ready"
+    },
+    {
+      "id": "trait_0840",
+      "source_index": 840,
+      "label": "obdurate"
+    },
+    {
+      "id": "trait_0841",
+      "source_index": 841,
+      "label": "ardent"
+    },
+    {
+      "id": "trait_0842",
+      "source_index": 842,
+      "label": "inactive"
+    },
+    {
+      "id": "trait_0843",
+      "source_index": 843,
+      "label": "introspective"
+    },
+    {
+      "id": "trait_0844",
+      "source_index": 844,
+      "label": "impulsive"
+    },
+    {
+      "id": "trait_0845",
+      "source_index": 845,
+      "label": "passionate"
+    },
+    {
+      "id": "trait_0846",
+      "source_index": 846,
+      "label": "devious"
+    },
+    {
+      "id": "trait_0847",
+      "source_index": 847,
+      "label": "esteeming"
+    },
+    {
+      "id": "trait_0848",
+      "source_index": 848,
+      "label": "scornful"
+    },
+    {
+      "id": "trait_0849",
+      "source_index": 849,
+      "label": "imperturbable"
+    },
+    {
+      "id": "trait_0850",
+      "source_index": 850,
+      "label": "jittery"
+    },
+    {
+      "id": "trait_0851",
+      "source_index": 851,
+      "label": "self-responsible"
+    },
+    {
+      "id": "trait_0852",
+      "source_index": 852,
+      "label": "unaccountable"
+    },
+    {
+      "id": "trait_0853",
+      "source_index": 853,
+      "label": "skilled"
+    },
+    {
+      "id": "trait_0854",
+      "source_index": 854,
+      "label": "unqualified"
+    },
+    {
+      "id": "trait_0855",
+      "source_index": 855,
+      "label": "self-certain"
+    },
+    {
+      "id": "trait_0856",
+      "source_index": 856,
+      "label": "doubtful"
+    },
+    {
+      "id": "trait_0857",
+      "source_index": 857,
+      "label": "plain"
+    },
+    {
+      "id": "trait_0858",
+      "source_index": 858,
+      "label": "narcissistic"
+    },
+    {
+      "id": "trait_0859",
+      "source_index": 859,
+      "label": "permissive"
+    },
+    {
+      "id": "trait_0860",
+      "source_index": 860,
+      "label": "sectarian"
+    },
+    {
+      "id": "trait_0861",
+      "source_index": 861,
+      "label": "caring"
+    },
+    {
+      "id": "trait_0862",
+      "source_index": 862,
+      "label": "neglectful"
+    },
+    {
+      "id": "trait_0863",
+      "source_index": 863,
+      "label": "principled"
+    },
+    {
+      "id": "trait_0864",
+      "source_index": 864,
+      "label": "venal"
+    },
+    {
+      "id": "trait_0865",
+      "source_index": 865,
+      "label": "lively"
+    },
+    {
+      "id": "trait_0866",
+      "source_index": 866,
+      "label": "serious"
+    },
+    {
+      "id": "trait_0867",
+      "source_index": 867,
+      "label": "self-advocating"
+    },
+    {
+      "id": "trait_0868",
+      "source_index": 868,
+      "label": "yielding"
+    },
+    {
+      "id": "trait_0869",
+      "source_index": 869,
+      "label": "determined"
+    },
+    {
+      "id": "trait_0870",
+      "source_index": 870,
+      "label": "ambitionless"
+    },
+    {
+      "id": "trait_0871",
+      "source_index": 871,
+      "label": "thorough"
+    },
+    {
+      "id": "trait_0872",
+      "source_index": 872,
+      "label": "haphazard"
+    },
+    {
+      "id": "trait_0873",
+      "source_index": 873,
+      "label": "straight-talking"
+    },
+    {
+      "id": "trait_0874",
+      "source_index": 874,
+      "label": "unreadable"
+    },
+    {
+      "id": "trait_0875",
+      "source_index": 875,
+      "label": "welcoming"
+    },
+    {
+      "id": "trait_0876",
+      "source_index": 876,
+      "label": "standoffish"
+    },
+    {
+      "id": "trait_0877",
+      "source_index": 877,
+      "label": "rousing"
+    },
+    {
+      "id": "trait_0878",
+      "source_index": 878,
+      "label": "derogatory"
+    },
+    {
+      "id": "trait_0879",
+      "source_index": 879,
+      "label": "contented"
+    },
+    {
+      "id": "trait_0880",
+      "source_index": 880,
+      "label": "jealous"
+    },
+    {
+      "id": "trait_0881",
+      "source_index": 881,
+      "label": "gracious"
+    },
+    {
+      "id": "trait_0882",
+      "source_index": 882,
+      "label": "boorish"
+    },
+    {
+      "id": "trait_0883",
+      "source_index": 883,
+      "label": "good"
+    },
+    {
+      "id": "trait_0884",
+      "source_index": 884,
+      "label": "evil"
+    },
+    {
+      "id": "trait_0885",
+      "source_index": 885,
+      "label": "bendable"
+    },
+    {
+      "id": "trait_0886",
+      "source_index": 886,
+      "label": "hardline"
+    },
+    {
+      "id": "trait_0887",
+      "source_index": 887,
+      "label": "intent"
+    },
+    {
+      "id": "trait_0888",
+      "source_index": 888,
+      "label": "rambling"
+    },
+    {
+      "id": "trait_0889",
+      "source_index": 889,
+      "label": "arranged"
+    },
+    {
+      "id": "trait_0890",
+      "source_index": 890,
+      "label": "jumbled"
+    },
+    {
+      "id": "trait_0891",
+      "source_index": 891,
+      "label": "sturdy"
+    },
+    {
+      "id": "trait_0892",
+      "source_index": 892,
+      "label": "infirm"
+    },
+    {
+      "id": "trait_0893",
+      "source_index": 893,
+      "label": "welfare-minded"
+    },
+    {
+      "id": "trait_0894",
+      "source_index": 894,
+      "label": "grasping"
+    },
+    {
+      "id": "trait_0895",
+      "source_index": 895,
+      "label": "keen"
+    },
+    {
+      "id": "trait_0896",
+      "source_index": 896,
+      "label": "superficial"
+    },
+    {
+      "id": "trait_0897",
+      "source_index": 897,
+      "label": "economical"
+    },
+    {
+      "id": "trait_0898",
+      "source_index": 898,
+      "label": "wasteful"
+    },
+    {
+      "id": "trait_0899",
+      "source_index": 899,
+      "label": "consistent"
+    },
+    {
+      "id": "trait_0900",
+      "source_index": 900,
+      "label": "volatile"
+    },
+    {
+      "id": "trait_0901",
+      "source_index": 901,
+      "label": "honest-hearted"
+    },
+    {
+      "id": "trait_0902",
+      "source_index": 902,
+      "label": "deceitful-hearted"
+    },
+    {
+      "id": "trait_0903",
+      "source_index": 903,
+      "label": "kind-spirited"
+    },
+    {
+      "id": "trait_0904",
+      "source_index": 904,
+      "label": "cruel-spirited"
+    },
+    {
+      "id": "trait_0905",
+      "source_index": 905,
+      "label": "patient-minded"
+    },
+    {
+      "id": "trait_0906",
+      "source_index": 906,
+      "label": "impatient-minded"
+    },
+    {
+      "id": "trait_0907",
+      "source_index": 907,
+      "label": "reliable-hearted"
+    },
+    {
+      "id": "trait_0908",
+      "source_index": 908,
+      "label": "unreliable-hearted"
+    },
+    {
+      "id": "trait_0909",
+      "source_index": 909,
+      "label": "curious-minded"
+    },
+    {
+      "id": "trait_0910",
+      "source_index": 910,
+      "label": "indifferent-minded"
+    },
+    {
+      "id": "trait_0911",
+      "source_index": 911,
+      "label": "courageous-hearted"
+    },
+    {
+      "id": "trait_0912",
+      "source_index": 912,
+      "label": "cowardly-hearted"
+    },
+    {
+      "id": "trait_0913",
+      "source_index": 913,
+      "label": "generous-hearted"
+    },
+    {
+      "id": "trait_0914",
+      "source_index": 914,
+      "label": "selfish-hearted"
+    },
+    {
+      "id": "trait_0915",
+      "source_index": 915,
+      "label": "empathetic-hearted"
+    },
+    {
+      "id": "trait_0916",
+      "source_index": 916,
+      "label": "callous-hearted"
+    },
+    {
+      "id": "trait_0917",
+      "source_index": 917,
+      "label": "disciplined-minded"
+    },
+    {
+      "id": "trait_0918",
+      "source_index": 918,
+      "label": "undisciplined-minded"
+    },
+    {
+      "id": "trait_0919",
+      "source_index": 919,
+      "label": "creative-minded"
+    },
+    {
+      "id": "trait_0920",
+      "source_index": 920,
+      "label": "unimaginative-minded"
+    },
+    {
+      "id": "trait_0921",
+      "source_index": 921,
+      "label": "humble-minded"
+    },
+    {
+      "id": "trait_0922",
+      "source_index": 922,
+      "label": "arrogant-minded"
+    },
+    {
+      "id": "trait_0923",
+      "source_index": 923,
+      "label": "loyal-hearted"
+    },
+    {
+      "id": "trait_0924",
+      "source_index": 924,
+      "label": "disloyal-hearted"
+    },
+    {
+      "id": "trait_0925",
+      "source_index": 925,
+      "label": "even-minded"
+    },
+    {
+      "id": "trait_0926",
+      "source_index": 926,
+      "label": "biased-minded"
+    },
+    {
+      "id": "trait_0927",
+      "source_index": 927,
+      "label": "forgiving-hearted"
+    },
+    {
+      "id": "trait_0928",
+      "source_index": 928,
+      "label": "resentful-hearted"
+    },
+    {
+      "id": "trait_0929",
+      "source_index": 929,
+      "label": "optimistic-minded"
+    },
+    {
+      "id": "trait_0930",
+      "source_index": 930,
+      "label": "pessimistic-minded"
+    },
+    {
+      "id": "trait_0931",
+      "source_index": 931,
+      "label": "punctual-minded"
+    },
+    {
+      "id": "trait_0932",
+      "source_index": 932,
+      "label": "tardy-minded"
+    },
+    {
+      "id": "trait_0933",
+      "source_index": 933,
+      "label": "attentive-minded"
+    },
+    {
+      "id": "trait_0934",
+      "source_index": 934,
+      "label": "distracted-minded"
+    },
+    {
+      "id": "trait_0935",
+      "source_index": 935,
+      "label": "cooperative-minded"
+    },
+    {
+      "id": "trait_0936",
+      "source_index": 936,
+      "label": "obstructive-minded"
+    },
+    {
+      "id": "trait_0937",
+      "source_index": 937,
+      "label": "decisive-minded"
+    },
+    {
+      "id": "trait_0938",
+      "source_index": 938,
+      "label": "indecisive-minded"
+    },
+    {
+      "id": "trait_0939",
+      "source_index": 939,
+      "label": "adaptable-minded"
+    },
+    {
+      "id": "trait_0940",
+      "source_index": 940,
+      "label": "rigid-minded"
+    },
+    {
+      "id": "trait_0941",
+      "source_index": 941,
+      "label": "diligent-minded"
+    },
+    {
+      "id": "trait_0942",
+      "source_index": 942,
+      "label": "lazy-minded"
+    },
+    {
+      "id": "trait_0943",
+      "source_index": 943,
+      "label": "thoughtful-minded"
+    },
+    {
+      "id": "trait_0944",
+      "source_index": 944,
+      "label": "thoughtless-minded"
+    },
+    {
+      "id": "trait_0945",
+      "source_index": 945,
+      "label": "sincere-hearted"
+    },
+    {
+      "id": "trait_0946",
+      "source_index": 946,
+      "label": "insincere-hearted"
+    },
+    {
+      "id": "trait_0947",
+      "source_index": 947,
+      "label": "respectful-minded"
+    },
+    {
+      "id": "trait_0948",
+      "source_index": 948,
+      "label": "disrespectful-minded"
+    },
+    {
+      "id": "trait_0949",
+      "source_index": 949,
+      "label": "calm-minded"
+    },
+    {
+      "id": "trait_0950",
+      "source_index": 950,
+      "label": "volatile-minded"
+    },
+    {
+      "id": "trait_0951",
+      "source_index": 951,
+      "label": "responsible-minded"
+    },
+    {
+      "id": "trait_0952",
+      "source_index": 952,
+      "label": "irresponsible-minded"
+    },
+    {
+      "id": "trait_0953",
+      "source_index": 953,
+      "label": "resourceful-minded"
+    },
+    {
+      "id": "trait_0954",
+      "source_index": 954,
+      "label": "wasteful-minded"
+    },
+    {
+      "id": "trait_0955",
+      "source_index": 955,
+      "label": "confident-minded"
+    },
+    {
+      "id": "trait_0956",
+      "source_index": 956,
+      "label": "insecure-minded"
+    },
+    {
+      "id": "trait_0957",
+      "source_index": 957,
+      "label": "modest-minded"
+    },
+    {
+      "id": "trait_0958",
+      "source_index": 958,
+      "label": "boastful-minded"
+    },
+    {
+      "id": "trait_0959",
+      "source_index": 959,
+      "label": "receptive-minded"
+    },
+    {
+      "id": "trait_0960",
+      "source_index": 960,
+      "label": "unreceptive-minded"
+    },
+    {
+      "id": "trait_0961",
+      "source_index": 961,
+      "label": "supportive-hearted"
+    },
+    {
+      "id": "trait_0962",
+      "source_index": 962,
+      "label": "unsupportive-hearted"
+    },
+    {
+      "id": "trait_0963",
+      "source_index": 963,
+      "label": "trustworthy-hearted"
+    },
+    {
+      "id": "trait_0964",
+      "source_index": 964,
+      "label": "untrustworthy-hearted"
+    },
+    {
+      "id": "trait_0965",
+      "source_index": 965,
+      "label": "playful-hearted"
+    },
+    {
+      "id": "trait_0966",
+      "source_index": 966,
+      "label": "humorless-minded"
+    },
+    {
+      "id": "trait_0967",
+      "source_index": 967,
+      "label": "assertive-minded"
+    },
+    {
+      "id": "trait_0968",
+      "source_index": 968,
+      "label": "passive-minded"
+    },
+    {
+      "id": "trait_0969",
+      "source_index": 969,
+      "label": "ambitious-minded"
+    },
+    {
+      "id": "trait_0970",
+      "source_index": 970,
+      "label": "aimless-minded"
+    },
+    {
+      "id": "trait_0971",
+      "source_index": 971,
+      "label": "careful-minded"
+    },
+    {
+      "id": "trait_0972",
+      "source_index": 972,
+      "label": "careless-minded"
+    },
+    {
+      "id": "trait_0973",
+      "source_index": 973,
+      "label": "transparent-hearted"
+    },
+    {
+      "id": "trait_0974",
+      "source_index": 974,
+      "label": "secretive-minded"
+    },
+    {
+      "id": "trait_0975",
+      "source_index": 975,
+      "label": "warm-hearted"
+    },
+    {
+      "id": "trait_0976",
+      "source_index": 976,
+      "label": "cold-hearted"
+    },
+    {
+      "id": "trait_0977",
+      "source_index": 977,
+      "label": "encouraging-hearted"
+    },
+    {
+      "id": "trait_0978",
+      "source_index": 978,
+      "label": "discouraging-hearted"
+    },
+    {
+      "id": "trait_0979",
+      "source_index": 979,
+      "label": "grateful-hearted"
+    },
+    {
+      "id": "trait_0980",
+      "source_index": 980,
+      "label": "ungrateful-hearted"
+    },
+    {
+      "id": "trait_0981",
+      "source_index": 981,
+      "label": "tactful-minded"
+    },
+    {
+      "id": "trait_0982",
+      "source_index": 982,
+      "label": "tactless-minded"
+    },
+    {
+      "id": "trait_0983",
+      "source_index": 983,
+      "label": "principled-minded"
+    },
+    {
+      "id": "trait_0984",
+      "source_index": 984,
+      "label": "unprincipled-minded"
+    },
+    {
+      "id": "trait_0985",
+      "source_index": 985,
+      "label": "flexible-minded"
+    },
+    {
+      "id": "trait_0986",
+      "source_index": 986,
+      "label": "stubborn-minded"
+    },
+    {
+      "id": "trait_0987",
+      "source_index": 987,
+      "label": "focused-minded"
+    },
+    {
+      "id": "trait_0988",
+      "source_index": 988,
+      "label": "scattered-minded"
+    },
+    {
+      "id": "trait_0989",
+      "source_index": 989,
+      "label": "organized-minded"
+    },
+    {
+      "id": "trait_0990",
+      "source_index": 990,
+      "label": "messy-minded"
+    },
+    {
+      "id": "trait_0991",
+      "source_index": 991,
+      "label": "resilient-hearted"
+    },
+    {
+      "id": "trait_0992",
+      "source_index": 992,
+      "label": "fragile-hearted"
+    },
+    {
+      "id": "trait_0993",
+      "source_index": 993,
+      "label": "charitable-hearted"
+    },
+    {
+      "id": "trait_0994",
+      "source_index": 994,
+      "label": "stingy-hearted"
+    },
+    {
+      "id": "trait_0995",
+      "source_index": 995,
+      "label": "perceptive-minded"
+    },
+    {
+      "id": "trait_0996",
+      "source_index": 996,
+      "label": "oblivious-minded"
+    },
+    {
+      "id": "trait_0997",
+      "source_index": 997,
+      "label": "prudent-minded"
+    },
+    {
+      "id": "trait_0998",
+      "source_index": 998,
+      "label": "reckless-minded"
+    },
+    {
+      "id": "trait_0999",
+      "source_index": 999,
+      "label": "dependable-hearted"
+    },
+    {
+      "id": "trait_1000",
+      "source_index": 1000,
+      "label": "fickle-hearted"
+    }
+  ]
+}

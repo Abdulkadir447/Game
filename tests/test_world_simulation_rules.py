@@ -65,7 +65,7 @@ class WorldSimulationRulesTests(unittest.TestCase):
     def test_engine_ci_covers_domain_and_real_scene(self):
         workflow = (ROOT / '.github/workflows/prototype.yml').read_text()
         self.assertIn('test_world_simulation test_product_a', workflow)
-        self.assertIn('test_world_simulation_scene smoke_default', workflow)
+        self.assertRegex(workflow, r'for script in test_refuge_3d[^\n]*test_world_simulation_scene[^\n]*smoke_default')
         self.assertIn('demo-simulation.png', workflow)
 
     def test_scope_does_not_claim_unrestricted_invention_or_500_people(self):

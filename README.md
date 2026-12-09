@@ -1,4 +1,4 @@
-> **Native tranche update:** Eight powers (six T1, two T2) are now implemented in the working revision; the other catalogue proposals remain ineligible. Eight replaces only the playtest admission minimum; the launch pool minimum remains forty built/tested powers. See [tranche details](docs/POWER_TRANCHE.md) for costs, limits, controls and save handling. Godot 4.3 validation passed at `f89ee42` (run `48322700110`); older evidence below applies only to its recorded revision. Rules-only review and atomic commit remain unfinished.
+> **Creation block update:** Native R1–R8 structural-only review and quote-only atomic commit are implemented. Pending grants are player-scoped across death. Eight powers admit playtest only; forty remains the launch minimum. [Details, limitations and three-source acquisition failures](docs/CREATION_BLOCK.md).
 
 # Edenvale — Godot 4.3 village / forest prototype
 

@@ -1,3 +1,5 @@
+> **Historical evidence:** This records the accepted item1 revision only. Its body-scoped pending wording is superseded: pending is now player-scoped across death, capped at three rolled grants; owed unrolled requests persist FIFO. Eight replaces only playtest admission, not the forty-power launch minimum. Items2–4 and current evidence are in [the creation block](../creation-block/README.md).
+
 # Native eight-power tranche and refused-save validation
 
 **Runtime revision:** `f89ee42f221c20e19d4829b9a085b2a7063a06c8`.

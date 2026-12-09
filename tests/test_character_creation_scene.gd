@@ -30,7 +30,7 @@ func _run() -> void:
 	room.choose("character_creator")
 	var editor: CharacterCreatorPanel = room.character_editor
 	check(editor.visible and room.paused, "real creator opens as paused menu")
-	check(editor.get_theme_stylebox("panel").bg_color.a == 1.0, "creator uses opaque readable surface above gameplay HUD")
+	check((editor.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 1.0, "creator uses opaque readable surface above gameplay HUD")
 	check(editor._available.item_count == 1000, "all 1,000 descriptors accessible in UI")
 	editor._search.text = "impulsive"
 	editor._search.text_changed.emit(editor._search.text)

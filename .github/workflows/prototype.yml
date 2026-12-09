@@ -69,7 +69,7 @@ jobs:
           # 3D runs against the real production renderer, not Godot 4.3's
           # incomplete dummy mesh storage (which can emit null-RID errors).
           for script in test_refuge_3d test_village_demo test_world_simulation_scene test_character_creation_scene test_v1_runtime_scene smoke_default capture_refuge_3d capture_village_demo; do
-            timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
+            timeout 180 xvfb-run -a Godot_v4.3-stable_linux.x86_64 --verbose --path . --rendering-method gl_compatibility --audio-driver Dummy --script "res://tests/$script.gd" > "$script.log" 2>&1 || failed=1
             cat "$script.log"
             if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' "$script.log"; then failed=1; fi
           done
@@ -94,6 +94,29 @@ jobs:
                   print('::error::' + text[:4000])
           print('::notice title=Engine validation summary::' + ' | '.join(summaries))
           PYLOG
+      - name: Publish native A runtime captures
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        run: |
+          python3 - <<'PYV1'
+          from pathlib import Path
+          from PIL import Image
+          import base64, io, os
+          root = Path(os.environ['RUNNER_TEMP']) / 'game/KanoDash-Prototype'
+          for stem in ['v1-luck', 'v1-practice']:
+              image = Image.open(root / ('demo-' + stem + '.png')).convert('RGB')
+              image.thumbnail((768, 432))
+              out = io.BytesIO()
+              image.save(out, format='JPEG', quality=55)
+              encoded = base64.b64encode(out.getvalue()).decode()
+              if len(encoded) > 42000:
+                  image.thumbnail((640, 360))
+                  out = io.BytesIO()
+                  image.save(out, format='JPEG', quality=42)
+                  encoded = base64.b64encode(out.getvalue()).decode()
+              assert len(encoded) <= 42000
+              for i in range(0, len(encoded), 3000):
+                  print(f'::notice title={stem}-{i//3000:03d}::' + encoded[i:i+3000])
+          PYV1
       # Keep the current deliverable ahead of legacy images: check annotations cap at 50/job.
       - name: Publish character creator capture for review
         if: always()

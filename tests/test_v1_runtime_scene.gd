@@ -30,6 +30,7 @@ func _run() -> void:
 	check(room.status.text.contains("Luck: pending T"), "pending visible in real HUD")
 	room.choose("extra_luck")
 	check(room.title.text.contains("SAVED DRAW") and room.story.text.contains("seed %d" % int(receipt["seed"])), "saved receipt readable in game menu")
+	await _capture(room, "demo-v1-luck.png")
 	room.choose("close")
 	check(not room.paused and room.run.phase == "alive", "pending never blocks ordinary play")
 	room.choose("academy_enroll")
@@ -74,6 +75,7 @@ func _run() -> void:
 	check(room.attack(), "real player sword attack starts lesson contact")
 	room._physics_process(0.28)
 	check(room.academy_practice.stage(1) == "retreat", "real sword contact, not menu, advances lesson")
+	await _capture(room, "demo-v1-practice.png")
 	check(not room.attack(), "actual swing recovery prevents attack spam")
 	room._physics_process(0.41)
 	room.player.position = Vector3(-4.7, 0.1, -8.5)
@@ -146,8 +148,18 @@ func _run() -> void:
 	room.choose("reset")
 	check(room.extra_luck.snapshot()["receipts"].is_empty() and not after["receipts"].is_empty(), "only explicit replay clears luck history")
 	DirAccess.remove_absolute(path)
+	# Real attacks exercise asynchronous audio and bound particle tweens. Let
+	# finite effects finish before tearing down the scene and audio mixer.
+	await create_timer(1.0).timeout
 	room.queue_free()
-	for _frame in range(3):
+	for _frame in range(8):
 		await process_frame
 	print("V1 A scene: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)
+
+
+func _capture(room: Node, filename: String) -> void:
+	for _frame in range(2):
+		await process_frame
+	var image: Image = room.get_viewport().get_texture().get_image()
+	check(image.save_png("res://" + filename) == OK, "real renderer capture " + filename)

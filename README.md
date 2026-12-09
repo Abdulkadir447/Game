@@ -29,6 +29,8 @@ The source ZIP is **not** an EXE, APK or web build.
 - Nine authored identities, including children and elders; temporary stylised bodies.
 - Working imported creatures/animation, first-person hands/sword timing, finite Echo,
   protected civilians, contract/checkpoint flow and optional legacy judgment/rebirth.
+- Optional manual blade lesson: actual dummy contact, withdrawal after recovery and
+  return strike; progress saves per body, with no automatic Faith/stats/power reward.
 - Local seven-adult worker/resource/research sandbox, manual workshop experiments,
   adoption/community founding, and a player-death-gated era bridge.
 - All **1,000 numbered user trait entries**, including repeated spellings as distinct
@@ -49,9 +51,9 @@ Section B era/history requirements and subsequent character/simulation work exis
 this project is not waiting for “B–G” before continuing unrelated work.
 
 **Rule approval is not runtime migration.** The village still executes legacy
-Faith/economy/save mechanics. V1 arithmetic, basket, passivity, pending-luck and Judge
-modules are separately tested Python domains, not a working Godot Judge bridge or
-forty implemented powers. New creator drafts now enforce 8 selected traits /2,048
+Faith/economy mechanics. Native Godot v1 extra draws, pending receipts and checkpoint
+replay now run in the village; creator menus also use native v1 price quotes.
+The final Judge/settlement loop and forty actual powers are still unfinished. New creator drafts now enforce 8 selected traits /2,048
 characters; legacy broader drafts restore for editing without truncation. Actual
 review-time tokenizer checking and semantic approval remain separate integration work.
 
@@ -79,7 +81,8 @@ and [A1–A12 implementation status](docs/PRODUCT_A.md). No “all A complete”
   tested independently; local-model packaging and isolated Godot demo saves are
   **not yet integrated**.
 
-[Current evidence](docs/validation/resolved-v1/README.md).
+[Native runtime integration evidence](docs/validation/runtime-a/README.md) ·
+[Earlier resolved-reference evidence](docs/validation/resolved-v1/README.md).
 Older reports retain their original dates/results and do not certify new changes.
 
 ## Human sources and rights

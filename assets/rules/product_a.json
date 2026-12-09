@@ -39,12 +39,12 @@
     },
     "A3": {
       "status": "partial",
-      "implemented": "Single-per-body replayable luck-draw mechanism with an explicitly approved probability/pool; fail-closed when unconfigured. Separate Python v1 queue tests seeded weighted receipts, retirement and no duplicates; not a migrated Godot draw.",
-      "remaining": "Approved v1 odds exist; implement/test40eligible powers and integrate seeded pending/FIFO/versioned pool into Godot. Current default remains unconfigured."
+      "implemented": "Native Godot v1 weighted extra draw on role selection; visible pending HUD/receipt/reincarnation text; seeded/versioned receipts, FIFO resolution, retirement and same-era duplicate suppression; atomic checkpoint replay. Empty real pool grants nothing.",
+      "remaining": "Implement and test40 actual eligible powers, activation/upgrade effects and full final economy integration. Pending/draw UI and game checkpoint wiring now exist."
     },
     "A4": {
       "status": "partial",
-      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points.",
+      "implemented": "Existing EraLedger permits approved cheat purchases for all roles based only on points. Native v1 rulebook/trait/body/carry quote validation now runs in Godot; creator displays live conditional costs without spending legacy Faith/coins.",
       "remaining": "Approved v1 prices exist; finish actual powers, purchase UI, runtime/save migration and Judge wiring."
     },
     "A5": {
@@ -59,12 +59,12 @@
     },
     "A7": {
       "status": "partial",
-      "implemented": "Manual movement, aim, sword, finite Echo and resource-consuming workshop experiments; academy enrollment gives no automatic research, skills or Faith.",
+      "implemented": "Manual movement, aim, sword, finite Echo and resource-consuming workshop experiments; academy enrollment gives no automatic research, skills or Faith. Optional manual blade lesson now requires real sword contacts, recovery and movement withdrawal/return, with per-body saved progress and no automatic reward.",
       "remaining": "Directional technique depth, full spell building/combat, pills and advanced crafting; bounded material/procedure experiments now work at the workshop."
     },
     "A8": {
       "status": "implemented_prototype",
-      "implemented": "Fresh bodies start on a reserved academy courtyard; stay, leave immediately or withdraw. Enrollment does not leash exploration. Existing old checkpoints remain compatible.",
+      "implemented": "Fresh bodies start on a reserved academy courtyard; stay, leave immediately or withdraw. Enrollment does not leash exploration. Existing old checkpoints remain compatible. An optional instructed blade lesson now runs through real gameplay and persists progress; enrollment is not required.",
       "remaining": "Real academy architecture/interiors, curriculum and research activities."
     },
     "A9": {
@@ -94,5 +94,14 @@
     "user_1000_trait_catalogue",
     "character_authoring_and_world_simulation_followups"
   ],
-  "status_matrix": "docs/IMPLEMENTATION_STATUS.md"
+  "status_matrix": "docs/IMPLEMENTATION_STATUS.md",
+  "runtime_v1": {
+    "native_rulebook_quotes": true,
+    "seeded_extra_draw_on_role_selection": true,
+    "visible_nonblocking_pending_grants": true,
+    "luck_journal_checkpoint_replay": true,
+    "manual_blade_lesson": true,
+    "actual_eligible_power_count": 0,
+    "production_judge_settlement": false
+  }
 }

@@ -19,6 +19,14 @@ var _heading: Label
 
 
 func _ready() -> void:
+	# The gameplay theme uses translucent panels. Authoring text needs an opaque
+	# surface so moving scenery/HUD cannot compete with definitions and trait lists.
+	var surface := StyleBoxFlat.new()
+	surface.bg_color = Color(0.045, 0.065, 0.065, 1.0)
+	surface.border_color = Color(0.36, 0.49, 0.43, 1.0)
+	surface.set_border_width_all(1)
+	surface.set_corner_radius_all(6)
+	add_theme_stylebox_override("panel", surface)
 	position = Vector2(120, 30)
 	size = Vector2(1040, 650)
 	var margin := MarginContainer.new()

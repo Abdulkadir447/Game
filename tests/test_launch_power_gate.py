@@ -1,6 +1,8 @@
 import copy
 import json
 import unittest
+import subprocess
+import sys
 from tools.package_android_project import launch_pool_ready, ROOT
 
 
@@ -17,3 +19,8 @@ class LaunchGateTests(unittest.TestCase):
         entries[-1]['built'] = True
         entries[-1]['id'] = entries[0]['id']
         self.assertFalse(launch_pool_ready({'entries': entries}))
+
+    def test_launch_command_refuses_eight_before_packaging(self):
+        result = subprocess.run([sys.executable, str(ROOT / 'tools/package_android_project.py'), '--launch'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('Launch blocked', result.stderr)

@@ -211,7 +211,7 @@ func _save() -> void:
 	if _definition.text.length() > 2048:
 		_feedback.text = "Definition exceeds the approved 2,048-character v1 limit. Your current draft has not been replaced."
 		return
-	if not _book.save_draft({"name": _name.text.strip_edges(), "background": _background.text.strip_edges(), "definition": _definition.text.strip_edges(), "traits": _selected.duplicate(), "contexts": _contexts.duplicate(true)}):
+	if not _book.save_draft({"name": _name.text, "background": _background.text, "definition": _definition.text, "traits": _selected.duplicate(), "contexts": _contexts.duplicate(true)}):
 		_feedback.text = "Draft not saved. Choose a role, provide a name and definition, and select at least one valid trait. Approved definitions cannot be rewritten."
 		return
 	saved.emit()

@@ -71,6 +71,9 @@ func _run() -> void:
 	room.persistence = true
 	room._load_demo(path)
 	room.persistence = false
+	for i in range(4):
+		await process_frame
+	await RenderingServer.frame_post_draw
 	check(room.demo_save_error.is_empty() and room.structural_review.current(1)["approval"]["source"] == "rules-only" and room.creation_basket.snapshot()["receipts"].size() == 1, "review, voided record and atomic receipt reload together")
 	# Explicit deterministic production-pool T3 fixture remains pending across actual death.
 	var seed_value: int = 0
@@ -94,6 +97,9 @@ func _run() -> void:
 	room.persistence = true
 	room._load_demo(path)
 	room.persistence = false
+	for i in range(4):
+		await process_frame
+	await RenderingServer.frame_post_draw
 	check(room.demo_save_error.is_empty() and room.extra_luck.receipt_for("body_1") == pending, "pending grant survives checkpoint reload after death")
 	pool["retired"] = [3] # Approved one-step retirement resolves original T3 at exact T2.
 	pool["version"] = "TEST-ONLY-retirement-real-eight"
@@ -106,6 +112,8 @@ func _run() -> void:
 	check(room.power_bench.runtime.owned.has(resolved["power_id"]), "resolved old-body grant is usable by current player body, not lost on dead body")
 	check(not room.structural_review.reopen(1), "actual first death disables free reopening")
 	DirAccess.remove_absolute(path)
+	await create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
 	room.queue_free()
 	for i in range(8):
 		await process_frame

@@ -29,3 +29,6 @@ run.log
 # Agent-side dependencies and downloads (recreated from locks)
 node_modules/
 .cache/
+
+# ECC agent harness — local tooling only, never committed
+.claude/

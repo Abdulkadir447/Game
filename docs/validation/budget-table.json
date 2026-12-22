@@ -1,0 +1,46 @@
+{
+  "hardware_target": {
+    "ram_gb": 4,
+    "cpu_ghz": 1.10,
+    "gpu": "integrated",
+    "resolution": "720p30",
+    "frame_budget_ms": 50
+  },
+  "demo_slice": {
+    "size_m": [256, 256],
+    "chunk_size_m": 64,
+    "load_radius_chunks": 2,
+    "unload_radius_chunks": 3,
+    "max_instantiated_actors": 6,
+    "profiles_on_disk": 80
+  },
+  "frame_budget_ms": {
+    "total": 50.0,
+    "rendering": 15.0,
+    "physics": 8.0,
+    "streaming": 6.0,
+    "ai_population": 4.0,
+    "game_logic": 4.0,
+    "ui_overlay": 2.0,
+    "headroom": 11.0
+  },
+  "memory_budget_mb": {
+    "total": 1536,
+    "game_assets": 512,
+    "chunk_instances": 256,
+    "multi_meshes": 128,
+    "audio_buffers": 64,
+    "ui_and_overlay": 32,
+    "os_and_driver_headroom": 544
+  },
+  "save_budget_kb": 512,
+  "soak_duration_minutes": 10,
+  "hitch_threshold_ms": 12,
+  "baseline": {
+    "captured": false,
+    "frame_time_ms": null,
+    "peak_memory_mb": null,
+    "chunk_count": null,
+    "load_times_ms": null
+  }
+}

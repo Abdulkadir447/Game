@@ -61,6 +61,27 @@ jobs:
           cat smoke.log
           if grep -qE 'SCRIPT ERROR|^ERROR:|Parse Error:' smoke.log; then failed=1; fi
           exit "$failed"
+      - name: Phase 0 soak test (non-blocking baseline)
+        if: always() && env.GODOT_IMPORT_FAILED != '1'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/game/KanoDash-Prototype"
+          GODOT=Godot_v4.3-stable_linux.x86_64
+          python3 tools/soak_test.py --duration-seconds 60 --greybox > soak.log 2>&1 || true
+          cat soak.log
+          if [[ -f docs/validation/soak-baseline.json ]]; then
+            cp docs/validation/soak-baseline.json soak-baseline.json
+          fi
+      - name: Upload soak baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-soak-baseline
+          path: |
+            ${{ runner.temp }}/game/KanoDash-Prototype/soak.log
+            ${{ runner.temp }}/game/KanoDash-Prototype/soak-baseline.json
       - name: Render 3D gameplay with software OpenGL (not headless)
         if: always() && env.GODOT_IMPORT_FAILED != '1'
         shell: bash

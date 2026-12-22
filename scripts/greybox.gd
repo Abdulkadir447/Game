@@ -16,7 +16,8 @@ func _ready() -> void:
 	if enabled:
 		_apply_greybox(get_tree().root)
 
-## CLI: godot --headless --path . --script res://scripts/greybox.gd -- -greybox
+## CLI: godot --headless --path . --script res://scripts/greybox.gd
+## Pass -greybox on the command line after the script to enable greybox mode.
 func _initialize() -> void:
 	var cli: Array[String] = OS.get_cmdline_args()
 	if "-greybox" in cli:

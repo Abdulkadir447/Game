@@ -1,1 +1,0 @@
-Before any work, run `bash tools/pre_work.sh`. If it fails (including a missing object), stop editing, preserve the workspace, and re-sync the existing branch; never treat the reopened initial snapshot as new work.

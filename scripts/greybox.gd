@@ -49,15 +49,22 @@ func _apply_greybox(node: Node) -> void:
 				flat.use_vertex_lighting = false
 				node.set_surface_override_material(surface, flat)
 	if node is Sprite3D:
-		var texture: Texture2D = node.texture
-		if texture != null:
-			node.material_override = _flat_material()
+		node.material = _flat_material()
 	if node is MultiMeshInstance3D:
-		var multi: MultiMesh = node.multimesh
-		if multi == null:
+		var mesh: Mesh = node.multimesh.mesh if node.multimesh != null else null
+		if mesh == null:
 			return
-		# MultiMesh uses the material on its mesh; override per-instance color instead.
-		pass
+		for surface in range(mesh.get_surface_count()):
+			var material: Material = mesh.surface_get_material(surface)
+			if material is StandardMaterial3D:
+				var flat: StandardMaterial3D = material.duplicate() as StandardMaterial3D
+				flat.albedo_color = FLAT_ALBEDO
+				flat.metallic = 0.0
+				flat.roughness = 1.0
+				flat.normal_enabled = false
+				flat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+				flat.emission_enabled = false
+				mesh.surface_set_material(surface, flat)
 	for child in node.get_children():
 		_apply_greybox(child)
 

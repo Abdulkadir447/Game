@@ -10,7 +10,7 @@ SMOKE: compiling all scripts…
 SMOKE: compile-all OK
 SMOKE: world built, map baked
 SMOKE: new game started, player alive
-SMOKE: player moved 2.34 m
+SMOKE: player moved 6.23 m
 SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
 SMOKE: save/load roundtrip OK
@@ -20,12 +20,13 @@ ERROR: Parameter "m" is null.
 SMOKE: status/inventory/quest log/map screens open and close OK
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
+SMOKE: dialogue closed
 
 ================================================================
 handle_crash: Program crashed with signal 11
 Engine version: Godot Engine v4.3.stable.official (77dcf97d82cbfe4e4615475fa52ca03da645dbd8)
 Dumping the backtrace. Please include this when reporting the bug to the project developer.
-[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7fab4b247dd0] (??:0)
+[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7ff646647dd0] (??:0)
 [2] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x4113ecb] (??:0)
 [3] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x7d7abe] (??:0)
 [4] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x6fe30c] (??:0)
@@ -38,8 +39,8 @@ Dumping the backtrace. Please include this when reporting the bug to the project
 [11] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x23b63fc] (??:0)
 [12] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x527ab4] (??:0)
 [13] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x4202a2] (??:0)
-[14] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a8c1) [0x7fab4b22a8c1] (??:0)
-[15] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7fab4b22a9d8] (??:0)
+[14] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a8c1) [0x7ff64662a8c1] (??:0)
+[15] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7ff64662a9d8] (??:0)
 [16] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x43d44a] (??:0)
 -- END OF BACKTRACE --
 ================================================================

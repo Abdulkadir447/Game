@@ -8,8 +8,15 @@ Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
 SMOKE: compiling all scripts…
 SMOKE: compile-all OK
-SCRIPT ERROR: Invalid access to property or key 'is_built' on a base object of type 'Node3D (island_world.gd)'.
-          at: _run_smoke_test (res://scripts/game/main.gd:230)
+SMOKE: world built, map baked
+SMOKE: new game started, player alive
+SMOKE: player moved 2.34 m
+ERROR: inventory.add_item: unknown item id 'potion_health'
+   at: push_error (core/variant/variant_utility.cpp:1092)
+SMOKE: combat maths and quest hooks OK
+SMOKE: equip OK
+SCRIPT ERROR: Invalid access to property or key 'data' on a base object of type 'Dictionary'.
+          at: _run_smoke_test (res://scripts/game/main.gd:295)
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
 ERROR: Parameter "m" is null.
@@ -18,4 +25,8 @@ ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
 smoke exit=0

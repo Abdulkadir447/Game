@@ -369,11 +369,14 @@ func _run_smoke_test() -> void:
 	ui_root.close_dialogue()
 	await tree.process_frame
 	_smoke_step("SMOKE: dialogue closed")
-	# ability LOGIC (unlocked / rank / power maths). Note: invoking
-	# player._use_ability() itself segfaults Godot 4.3-stable's headless
-	# dummy renderer (engine quirk, reproduced in isolation; windowed play
-	# unaffected), so the dispatch call is exercised by the player at runtime
-	# and its constituent logic is asserted here instead.
+	if not is_instance_valid(player):
+		_smoke_fail("PLAYER NODE WAS FREED during the dialogue section!")
+		return
+	_smoke_step("SMOKE: player still valid after dialogue")
+	if player != Game.player:
+		_smoke_fail("Game.player was replaced during the dialogue section!")
+		return
+	_smoke_step("SMOKE: player ref unchanged; now calling ability_unlocked")
 	if not player.ability_unlocked("whirlwind"):
 		_smoke_fail("whirlwind should be unlocked at level 1")
 		return

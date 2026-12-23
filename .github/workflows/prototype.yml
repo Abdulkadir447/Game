@@ -29,10 +29,10 @@ jobs:
             echo "== $t =="
             python3 "$t" || fail=1
           done
-          # legacy phase mirrors from the earlier track (kept green, run best-effort individually)
-          for t in tests/test_input_map_logic.py tests/test_prototype_loop_logic.py \
-                   tests/test_save_schema_logic.py tests/test_target_spec_logic.py \
-                   tests/test_ui_shell_logic.py tests/test_world_streaming_logic.py; do
+          # legacy phase mirrors from the earlier prototype track (kept green)
+          for t in tests/test_chunk_registry_logic.py tests/test_chunk_streamer_logic.py \
+                   tests/test_era_state_logic.py tests/test_floating_origin_logic.py \
+                   tests/test_persistence_logic.py tests/test_population_lod_logic.py; do
             if [ -f "$t" ]; then echo "== $t (legacy) =="; python3 "$t" || fail=1; fi
           done
           exit $fail

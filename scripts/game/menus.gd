@@ -228,7 +228,7 @@ func _refresh_class_detail() -> void:
 	var col_i: int = 0
 	for attr_id in Data.ATTRS:
 		var l: Label = Theme2.label("%s %d" % [Data.attr_name(attr_id).substr(0, 3), int(base[attr_id])], Theme2.FONT_TINY, Theme2.TEXT_DIM)
-		l.position = Vector2(float(col_i % 4) * 76.0, y + float(col_i / 4) * 20.0)
+		l.position = Vector2(float(col_i % 4) * 76.0, y + float(floori(float(col_i) / 4.0)) * 20.0)
 		class_detail.add_child(l)
 		col_i += 1
 	y += 52.0

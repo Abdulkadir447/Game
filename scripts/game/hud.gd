@@ -26,6 +26,7 @@ var minimap_view: Control = null
 var damage_flash: ColorRect
 var _last_hp: float = -1.0
 var _area_tween: Tween = null
+var _tracker_signature: String = ""
 
 class MinimapView extends Control:
 	var map_texture: Texture2D = null
@@ -259,14 +260,20 @@ func _xp_need(level: int) -> int:
 	return int(rpg.xp_to_next(level))
 
 func _refresh_tracker() -> void:
-	for child in tracker_box.get_children():
-		child.queue_free()
 	if Game.quests == null:
 		return
 	var lines: Array = Game.quests.tracker_lines()
+	var signature: String = ""
+	for line in lines:
+		signature += str(line["text"]) + ("1" if line["done"] else "0")
+	if signature == _tracker_signature:
+		return  # nothing changed; skip rebuilding labels (floor-spec budget)
+	_tracker_signature = signature
+	for child in tracker_box.get_children():
+		child.queue_free()
 	for line in lines:
 		var color: Color = Theme2.GOLD_BRIGHT if line.get("header", false) else (Color(0.55, 0.85, 0.6) if line["done"] else Theme2.TEXT)
-		var prefix: String = "" if line.get("header", false) else ("• " if not line["done"] else "✓ ")
+		var prefix: String = "" if line.get("header", false) else ("• " if not line["done"] else "√ ")
 		var l: Label = Theme2.label(prefix + str(line["text"]), Theme2.FONT_SMALL if not line.get("header", false) else Theme2.FONT_MED, color)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(258, 0)

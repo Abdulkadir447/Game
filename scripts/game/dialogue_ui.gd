@@ -234,8 +234,8 @@ func _temple_blessing() -> void:
 	Game.inventory.spend_gold(15)
 	if Game.player != null:
 		Game.player.buffs["blessing_vigor"] = {"time": 600.0, "power": 0.0}
-		Game.player.stats["max_hp"] += 25.0
-		Game.player.hp += 25.0
+		Game.player.recompute_stats()  # applies the +25 max HP while the buff lives
+		Game.player.hp = minf(Game.player.hp + 25.0, Game.player.stats["max_hp"])
 		Game.stats_changed.emit()
 	AudioSys.play_sfx("heal")
 	Game.notify("Blessing of Vigor: +25 max health for 10 minutes.", Color(1.0, 0.9, 0.6))

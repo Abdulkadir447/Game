@@ -17,6 +17,9 @@ var active_tab: String = "attributes"
 var identity_values: Dictionary = {}
 
 class RadarChart extends Control:
+	# Inner classes do not see the outer script's scope: preloads must be repeated here.
+	const Data = preload("res://scripts/game/data.gd")
+	const Rpg = preload("res://scripts/game/rpg.gd")
 	var attrs: Dictionary = {}
 
 	func _value_ratio(v: int) -> float:
@@ -91,6 +94,9 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
+	Game.stats_changed.connect(func() -> void:
+		if visible:
+			_refresh_all())
 
 func _build() -> void:
 	add_child(Theme2.dimmer())
@@ -229,10 +235,6 @@ func _refresh_all() -> void:
 	radar.queue_redraw()
 	_refresh_left()
 	_refresh_right()
-
-func _process(_delta: float) -> void:
-	if visible:
-		_refresh_all()
 
 # ---------------------------------------------------------------------------
 # Right pane tabs

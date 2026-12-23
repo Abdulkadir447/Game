@@ -122,7 +122,7 @@ const CLASSES: Dictionary = {
 		"style": "Healing, buffs, restoration, utility",
 		"desc": "A keeper of the dawn light. Mends wounds, blesses the weary and smites what the light judges unworthy.",
 		"weapon_kind": "holy_staff", "offhand_kind": "", "armor_kind": "light",
-		"color": Color(0.95, 0.9, 0.6), "glyph": "✦",
+		"color": Color(0.95, 0.9, 0.6), "glyph": "☆",
 		"attrs": {"str": 0, "vit": 3, "end": 3, "mag": 5, "int": 5, "luk": 2, "agi": 1},
 		"growth": {"str": 0.3, "vit": 1.2, "end": 1.0, "mag": 1.6, "int": 1.4, "luk": 0.8, "agi": 0.6},
 		"potential": {"str": 35, "vit": 80, "end": 75, "mag": 95, "int": 90, "luk": 70, "agi": 50},

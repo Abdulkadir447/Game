@@ -76,7 +76,7 @@ func refresh() -> void:
 		if not showing_completed:
 			marker = " ★" if Game.quests.tracked == qid else ""
 			if status == "ready":
-				marker += " ✓"
+				marker += " √"
 		quest_list.add_item(str(def.get("name", qid)) + marker)
 		quest_list.set_item_metadata(idx, qid)
 		if bool(def.get("main", false)):
@@ -138,7 +138,7 @@ func _show_quest(quest_id: String) -> void:
 		elif Game.quests.is_completed(quest_id):
 			have = goal
 		var done: bool = have >= goal
-		var text: String = "%s %s%s" % ["✓" if done else "•", obj.get("text", ""), (" (%d/%d)" % [have, goal]) if goal > 1 else ""]
+		var text: String = "%s %s%s" % ["√" if done else "•", obj.get("text", ""), (" (%d/%d)" % [have, goal]) if goal > 1 else ""]
 		var l: Label = Theme2.label(text, Theme2.FONT_SMALL, Color(0.55, 0.85, 0.6) if done else Theme2.TEXT)
 		l.position = Vector2(8, y)
 		detail_box.add_child(l)

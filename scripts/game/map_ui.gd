@@ -36,7 +36,7 @@ class MapCanvas extends Control:
 		var pp: Vector2 = player_ratio * size
 		draw_circle(pp, 5.0, Color(1, 1, 1))
 		draw_circle(pp, 2.5, Color(0.3, 0.95, 1.0))
-		draw_rect(rect, Theme2.GOLD, false, 2.0)
+		draw_rect(rect, Color(0.847, 0.71, 0.42), false, 2.0)  # Theme2.GOLD, inlined: inner class scope
 
 func _ready() -> void:
 	position = Vector2.ZERO

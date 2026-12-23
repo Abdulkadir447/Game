@@ -26,6 +26,8 @@ func _ready() -> void:
 	_build_menu_backdrop()
 	ui.show_main_menu()
 	AudioSys.play_music("music_title")
+	if OS.get_cmdline_user_args().has("--smoke-test"):
+		_run_smoke_test()
 
 func _connect_menu_signals() -> void:
 	ui.connect_menu_signals({
@@ -196,3 +198,106 @@ func _respawn() -> void:
 	# rebuilt world chunks around village
 	if Game.player != null and world != null:
 		world.prebuild_around(Game.player.global_position)
+
+
+# ---------------------------------------------------------------------------
+# Headless smoke test: `godot --headless --path . -- --smoke-test`
+# Exercises compile-all, world build, new game, movement, combat maths,
+# save/load roundtrip. Prints "SMOKE TEST: PASS" or FAIL details; exits 0/1.
+# ---------------------------------------------------------------------------
+func _smoke_fail(reason: String) -> void:
+	print("SMOKE TEST: FAIL — " + reason)
+	get_tree().quit(1)
+
+func _run_smoke_test() -> void:
+	print("SMOKE: compiling all scripts…")
+	var script_dir: DirAccess = DirAccess.open("res://scripts/game")
+	if script_dir == null:
+		_smoke_fail("cannot open res://scripts/game")
+		return
+	var failures: Array = []
+	for file_name in script_dir.get_files():
+		if file_name.ends_with(".gd"):
+			var res = load("res://scripts/game/" + file_name)
+			if res == null or not (res as GDScript).can_instantiate():
+				failures.append(file_name)
+	if not failures.is_empty():
+		_smoke_fail("scripts failed to compile: " + str(failures))
+		return
+	print("SMOKE: compile-all OK")
+	var tree: SceneTree = get_tree()
+	# world already built by _ready backdrop
+	if world == null or not world.is_built:
+		_smoke_fail("world did not build")
+		return
+	if world.get_map_texture() == null:
+		_smoke_fail("map texture missing")
+		return
+	print("SMOKE: world built, map baked")
+	# start a new game for real
+	Game.new_game({"name": "Smoke", "age": 25, "class_id": "swordsman"})
+	await tree.process_frame
+	await tree.process_frame
+	if Game.player == null or not is_instance_valid(Game.player):
+		_smoke_fail("player was not created")
+		return
+	if Game.state != "playing":
+		_smoke_fail("state is not playing after new game")
+		return
+	print("SMOKE: new game started, player alive")
+	var player = Game.player
+	var start_pos: Vector3 = player.global_position
+	# simulate walking forward for ~1 second
+	Input.action_press("move_forward")
+	var i: int = 0
+	while i < 30:
+		await tree.physics_frame
+		i += 1
+	Input.action_release("move_forward")
+	await tree.physics_frame
+	if player.global_position.distance_to(start_pos) < 0.5:
+		_smoke_fail("player did not move (input or physics broken)")
+		return
+	print("SMOKE: player moved %.2f m" % player.global_position.distance_to(start_pos))
+	# combat maths
+	var hit: Dictionary = player.take_damage_from_enemy(10.0, false)
+	if not hit.has("damage"):
+		_smoke_fail("damage model broken")
+		return
+	Game.grant_item("potion_health", 2)
+	Game.add_gold(50)
+	Game.quests.start_quest("q_wolves")
+	var kills: int = 0
+	while kills < 5:  # q_wolves asks for five wolves
+		Game.quests.on_kill("wolf")
+		kills += 1
+	if not Game.quests.is_ready("q_wolves"):
+		_smoke_fail("quest model broken (q_wolves not ready after 5 kills)")
+		return
+	print("SMOKE: combat maths and quest hooks OK")
+	# inventory equip path
+	Game.grant_item("wpn_sword_1", 1)
+	var equip: Dictionary = Game.inventory.equip("wpn_sword_1")
+	if not equip["ok"]:
+		_smoke_fail("equip failed: " + str(equip.get("reason", "")))
+		return
+	player.recompute_stats()
+	print("SMOKE: equip OK")
+	# save / load roundtrip
+	var save_result: Dictionary = Game.save_game(true)
+	if not save_result["ok"]:
+		_smoke_fail("save failed: " + str(save_result.get("reason", "")))
+		return
+	var load_result: Dictionary = Game.load_save()
+	if not load_result["ok"]:
+		_smoke_fail("load failed: " + str(load_result.get("reason", "")))
+		return
+	if str(load_result["data"]["profile"]["name"]) != "Smoke":
+		_smoke_fail("save roundtrip corrupted the profile")
+		return
+	print("SMOKE: save/load roundtrip OK")
+	# dialogue/UI API smoke (no crash checks)
+	Game.notify("smoke toast")
+	Game.discover_landmark("farm")
+	print("SMOKE: PASS")
+	get_tree().quit(0)

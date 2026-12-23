@@ -213,6 +213,8 @@ func recompute_stats() -> void:
 	attrs_total = Rpg.total_attrs(class_id, level, allocated)
 	var merged: Dictionary = Rpg.merge_attrs(attrs_total, equip_bonus)
 	stats = Rpg.derived_stats(class_id, level, merged, equip_bonus)
+	if buffs.has("blessing_vigor"):
+		stats["max_hp"] += 25.0  # temple blessing, kept consistent across recomputes
 	hp = minf(hp, stats["max_hp"])
 	mp = minf(mp, stats["max_mp"])
 	stam = minf(stam, stats["max_stam"])

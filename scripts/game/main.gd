@@ -394,6 +394,13 @@ func _run_smoke_test() -> void:
 		_smoke_fail("ability power maths broken")
 		return
 	_smoke_step("SMOKE: ability unlock/rank/power logic OK")
+	# full ability dispatch: cast whirlwind for real (resources, cooldown,
+	# AoE scan, sfx) — this was the path that exposed the freed-ref bug.
+	player._use_ability("whirlwind")
+	if float(player.cooldowns.get("whirlwind", 0.0)) <= 0.0:
+		_smoke_fail("whirlwind did not go on cooldown after cast")
+		return
+	_smoke_step("SMOKE: whirlwind cast for real, cooldown applied")
 	# real projectile in the world (covers the projectile machinery natively)
 	var Projectile = load("res://scripts/game/projectile.gd")
 	var proj: Node3D = Projectile.new()

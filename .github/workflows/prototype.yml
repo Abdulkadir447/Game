@@ -39,7 +39,8 @@ jobs:
 
       - name: GDScript parse gate (gdtoolkit)
         run: |
-          python3 -m pip install --quiet gdtoolkit==4.3.3 || python3 -m pip install --quiet gdtoolkit
+          # runner Python is PEP-668 managed; the VM is disposable so break-system-packages is safe
+          python3 -m pip install --quiet --break-system-packages gdtoolkit
           gdparse scripts/game/*.gd
           echo "GDPARSE OK"
 

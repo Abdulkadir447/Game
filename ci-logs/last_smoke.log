@@ -13,18 +13,23 @@ SMOKE: new game started, player alive
 SMOKE: player moved 6.23 m
 SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
-SMOKE: save/load roundtrip OK
+SMOKE: save/load roundtrip OK (player rebuilt from save)
 SMOKE: toast + discovery OK
 SMOKE: status/inventory/quest log/map screens open and close OK
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
 SMOKE: dialogue closed
-SMOKE TEST: FAIL — PLAYER NODE WAS FREED during the dialogue section!
+SMOKE: player still valid after dialogue
+SMOKE: player ref unchanged; now calling ability_unlocked
+SMOKE: ability unlock/rank/power logic OK
+SMOKE: projectile flew, physics frames done
+SMOKE: day/night skip OK
+SMOKE: PASS
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2284)
-smoke exit=1
+smoke exit=0
 
 === flushed breadcrumbs (user://smoke_progress.txt) ===
 SMOKE: compiling all scripts…
@@ -34,10 +39,15 @@ SMOKE: new game started, player alive
 SMOKE: player moved 6.23 m
 SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
-SMOKE: save/load roundtrip OK
+SMOKE: save/load roundtrip OK (player rebuilt from save)
 SMOKE: toast + discovery OK
 SMOKE: status/inventory/quest log/map screens open and close OK
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
 SMOKE: dialogue closed
-SMOKE TEST: FAIL — PLAYER NODE WAS FREED during the dialogue section!
+SMOKE: player still valid after dialogue
+SMOKE: player ref unchanged; now calling ability_unlocked
+SMOKE: ability unlock/rank/power logic OK
+SMOKE: projectile flew, physics frames done
+SMOKE: day/night skip OK
+SMOKE: PASS

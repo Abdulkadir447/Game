@@ -734,11 +734,16 @@ func _dispatch_ability(ab: Dictionary, power: float) -> void:
 	var buff_time: float = float(ab.get("buff_time", 0.0))
 	match kind:
 		"melee_aoe":
+			Game.smoke_mark("…aoe: telegraph")
 			Fx.ring_telegraph(global_position, radius, 0.15, Color(1.0, 0.9, 0.6))
+			Game.smoke_mark("…aoe: sfx")
 			AudioSys.play_sfx("swing", 1.0, 0.9)
+			Game.smoke_mark("…aoe: sfx done, radius-scan")
 			for enemy in _enemies_in_radius(global_position, radius):
 				enemy.take_damage_from_player(stats["melee"] * power * _attack_buff_mult(), false, {})
+			Game.smoke_mark("…aoe: enemies done, slash visual=" + str(visual))
 			Fx.slash_arc(global_position, visual.rotation.y, Color(1.0, 0.9, 0.6), radius)
+			Game.smoke_mark("…aoe: branch complete")
 		"dash_strike":
 			var dir: Vector3 = -visual.global_transform.basis.z
 			dash_timer = 0.28

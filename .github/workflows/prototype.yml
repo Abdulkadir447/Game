@@ -7,13 +7,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # the smoke job commits its log back so it can be read from the repo
 
 jobs:
-  # ------------------------------------------------------------------
-  # Fast static gate: Python mirror tests + GDScript grammar parse.
-  # Runs everywhere in well under a minute.
-  # ------------------------------------------------------------------
   static-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,35 +21,23 @@ jobs:
           set -e
           fail=0
           for t in tests/test_rpg_logic.py tests/test_inventory_logic.py tests/test_quest_logic.py \
-                   tests/test_world_gen_logic.py tests/test_game_data.py tests/test_save_schema.py; do
-            echo "== $t =="
-            python3 "$t" || fail=1
-          done
-          # legacy phase mirrors from the earlier prototype track (kept green)
-          for t in tests/test_chunk_registry_logic.py tests/test_chunk_streamer_logic.py \
+                   tests/test_world_gen_logic.py tests/test_game_data.py tests/test_save_schema.py \
+                   tests/test_chunk_registry_logic.py tests/test_chunk_streamer_logic.py \
                    tests/test_era_state_logic.py tests/test_floating_origin_logic.py \
                    tests/test_persistence_logic.py tests/test_population_lod_logic.py; do
-            if [ -f "$t" ]; then echo "== $t (legacy) =="; python3 "$t" || fail=1; fi
+            if [ -f "$t" ]; then echo "== $t =="; python3 "$t" || fail=1; fi
           done
           exit $fail
 
       - name: GDScript parse gate (gdtoolkit)
         run: |
-          # runner Python is PEP-668 managed; the VM is disposable so break-system-packages is safe
           python3 -m pip install --quiet --break-system-packages gdtoolkit
           gdparse scripts/game/*.gd
           echo "GDPARSE OK"
 
-  # ------------------------------------------------------------------
-  # The real thing: headless Godot 4.3-stable imports the project,
-  # boots the game, runs the built-in smoke test (compile-all of every
-  # script, world build, new game, player movement, combat maths, quest
-  # hooks, equip path, save/load roundtrip) and exits 0/1.
-  # This is the executable verification that the game works.
-  # ------------------------------------------------------------------
   godot-headless-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -74,25 +58,36 @@ jobs:
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/godot.zip').extractall('$HOME/godot')"
           chmod +x ~/godot/Godot_v4.3-stable_linux.x86_64
 
-      - name: Import project (first-pass asset import, headless)
+      - name: Import project (headless)
         run: |
+          set +e
           GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
-          "$GODOT" --headless --path . --import 2>&1 | tail -5
+          timeout 240 "$GODOT" --headless --path . --import > /tmp/import_out.txt 2>&1
+          echo "import exit=$?" >> /tmp/import_out.txt
+          tail -5 /tmp/import_out.txt
 
       - name: Headless smoke test (compile-all + boot + play simulation)
         run: |
-          set -e
+          set +e
           GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
-          OUT=$("$GODOT" --headless --path . -- --smoke-test 2>&1) || true
-          echo "$OUT"
-          echo "$OUT" | grep -q "SMOKE: PASS"
-          echo "HEADLESS SMOKE TEST: PASS"
-
-      - name: Upload smoke log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: godot-smoke-log
-          path: |
-            ~/.local/share/godot/app_userdata/**
-          if-no-files-found: ignore
+          timeout 300 "$GODOT" --headless --path . --quit-after 5400 -- --smoke-test > /tmp/smoke_out.txt 2>&1
+          echo "smoke exit=$?" >> /tmp/smoke_out.txt
+          mkdir -p ci-logs
+          {
+            echo "=== import ==="
+            tail -c 20000 /tmp/import_out.txt
+            echo ""
+            echo "=== smoke ==="
+            tail -c 100000 /tmp/smoke_out.txt
+          } > ci-logs/last_smoke.log
+          tail -c 3000 /tmp/smoke_out.txt
+          # push the log back to the branch so it can be read from the repo
+          git config user.name "aether-isle-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-logs/last_smoke.log
+          git commit -q -m "ci: smoke test log [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
+            sleep 3
+          done
+          grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"

@@ -32,3 +32,4 @@ node_modules/
 
 # ECC agent harness — local tooling only, never committed
 .claude/
+ci-logs/

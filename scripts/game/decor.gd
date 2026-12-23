@@ -4,6 +4,13 @@ extends RefCounted
 
 static var _material_cache: Dictionary = {}
 
+static func _headless() -> bool:
+	## The headless dummy renderer (CI smoke tests) is unstable for meshes
+	## created after startup — bare MeshInstance3Ds keep every code path
+	## running (positions, hierarchies, tweens) without touching the
+	## rasteriser. Invisible there anyway.
+	return DisplayServer.get_name() == "headless"
+
 static func flat_material(color: Color, unshaded: bool = false) -> StandardMaterial3D:
 	var key: String = "%s|%s" % [color.to_html(), str(unshaded)]
 	if _material_cache.has(key):
@@ -19,6 +26,8 @@ static func flat_material(color: Color, unshaded: bool = false) -> StandardMater
 
 static func box(size: Vector3, color: Color, unshaded: bool = false) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
+	if _headless():
+		return mi
 	var m: BoxMesh = BoxMesh.new()
 	m.size = size
 	m.material = flat_material(color, unshaded)
@@ -27,6 +36,8 @@ static func box(size: Vector3, color: Color, unshaded: bool = false) -> MeshInst
 
 static func sphere(radius: float, color: Color, segments: int = 8) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
+	if _headless():
+		return mi
 	var m: SphereMesh = SphereMesh.new()
 	m.radius = radius
 	m.height = radius * 2.0
@@ -38,6 +49,8 @@ static func sphere(radius: float, color: Color, segments: int = 8) -> MeshInstan
 
 static func cone(radius: float, height: float, color: Color, segments: int = 7) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
+	if _headless():
+		return mi
 	var m: CylinderMesh = CylinderMesh.new()
 	m.top_radius = 0.0
 	m.bottom_radius = radius
@@ -49,6 +62,8 @@ static func cone(radius: float, height: float, color: Color, segments: int = 7) 
 
 static func cyl(radius: float, height: float, color: Color, segments: int = 8) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
+	if _headless():
+		return mi
 	var m: CylinderMesh = CylinderMesh.new()
 	m.top_radius = radius
 	m.bottom_radius = radius
@@ -207,6 +222,8 @@ static func _append_mesh(st: SurfaceTool, entry: Dictionary, color: Color) -> vo
 # MultiMesh helper
 # ---------------------------------------------------------------------------
 static func multimesh_from(mesh: Mesh, transforms: Array, colors: Array = []) -> MultiMeshInstance3D:
+	if _headless():
+		return MultiMeshInstance3D.new()
 	## transforms: Array of Transform3D. colors: optional Array of Color.
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

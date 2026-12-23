@@ -205,12 +205,24 @@ func _respawn() -> void:
 # Exercises compile-all, world build, new game, movement, combat maths,
 # save/load roundtrip. Prints "SMOKE TEST: PASS" or FAIL details; exits 0/1.
 # ---------------------------------------------------------------------------
+var _smoke_log_file: FileAccess = null
+
+func _smoke_step(msg: String) -> void:
+	## print() is block-buffered when stdout is a pipe; flush each step to a
+	## file so a crash never loses the trail of breadcrumbs.
+	print(msg)
+	if _smoke_log_file == null:
+		_smoke_log_file = FileAccess.open("user://smoke_progress.txt", FileAccess.WRITE)
+	if _smoke_log_file != null:
+		_smoke_log_file.store_line(msg)
+		_smoke_log_file.flush()
+
 func _smoke_fail(reason: String) -> void:
-	print("SMOKE TEST: FAIL — " + reason)
+	_smoke_step("SMOKE TEST: FAIL — " + reason)
 	get_tree().quit(1)
 
 func _run_smoke_test() -> void:
-	print("SMOKE: compiling all scripts…")
+	_smoke_step("SMOKE: compiling all scripts…")
 	var script_dir: DirAccess = DirAccess.open("res://scripts/game")
 	if script_dir == null:
 		_smoke_fail("cannot open res://scripts/game")
@@ -224,7 +236,7 @@ func _run_smoke_test() -> void:
 	if not failures.is_empty():
 		_smoke_fail("scripts failed to compile: " + str(failures))
 		return
-	print("SMOKE: compile-all OK")
+	_smoke_step("SMOKE: compile-all OK")
 	var tree: SceneTree = get_tree()
 	# world already built by _ready backdrop
 	if world == null or not world.is_built:
@@ -233,7 +245,7 @@ func _run_smoke_test() -> void:
 	if world.get_map_texture() == null:
 		_smoke_fail("map texture missing")
 		return
-	print("SMOKE: world built, map baked")
+	_smoke_step("SMOKE: world built, map baked")
 	# start a new game for real
 	Game.new_game({"name": "Smoke", "age": 25, "class_id": "swordsman"})
 	await tree.process_frame
@@ -244,7 +256,7 @@ func _run_smoke_test() -> void:
 	if Game.state != "playing":
 		_smoke_fail("state is not playing after new game")
 		return
-	print("SMOKE: new game started, player alive")
+	_smoke_step("SMOKE: new game started, player alive")
 	var player = Game.player
 	var start_pos: Vector3 = player.global_position
 	# simulate walking forward for ~1 second
@@ -258,7 +270,7 @@ func _run_smoke_test() -> void:
 	if player.global_position.distance_to(start_pos) < 0.5:
 		_smoke_fail("player did not move (input or physics broken)")
 		return
-	print("SMOKE: player moved %.2f m" % player.global_position.distance_to(start_pos))
+	_smoke_step("SMOKE: player moved %.2f m" % player.global_position.distance_to(start_pos))
 	# combat maths
 	var hit: Dictionary = player.take_damage_from_enemy(10.0, false)
 	if not hit.has("damage"):
@@ -274,7 +286,7 @@ func _run_smoke_test() -> void:
 	if not Game.quests.is_ready("q_wolves"):
 		_smoke_fail("quest model broken (q_wolves not ready after 5 kills)")
 		return
-	print("SMOKE: combat maths and quest hooks OK")
+	_smoke_step("SMOKE: combat maths and quest hooks OK")
 	# inventory equip path
 	Game.grant_item("wpn_sword_1", 1)
 	var equip: Dictionary = Game.inventory.equip("wpn_sword_1")
@@ -282,7 +294,7 @@ func _run_smoke_test() -> void:
 		_smoke_fail("equip failed: " + str(equip.get("reason", "")))
 		return
 	player.recompute_stats()
-	print("SMOKE: equip OK")
+	_smoke_step("SMOKE: equip OK")
 	# save / load roundtrip
 	var save_ok: bool = Game.save_game(true)
 	if not save_ok:
@@ -296,11 +308,11 @@ func _run_smoke_test() -> void:
 	if str(loaded_state.get("name", "")) != "Smoke":
 		_smoke_fail("save roundtrip corrupted the player state")
 		return
-	print("SMOKE: save/load roundtrip OK")
+	_smoke_step("SMOKE: save/load roundtrip OK")
 	# dialogue/UI API smoke (no crash checks)
 	Game.notify("smoke toast")
 	Game.discover_landmark("farm")
-	print("SMOKE: toast + discovery OK")
+	_smoke_step("SMOKE: toast + discovery OK")
 	# ---- full UI sweep: open every screen for real, run frames, close ----
 	var ui_root = Game.ui
 	var screen_names: Array = ["status", "inventory", "quest_log", "map"]
@@ -313,7 +325,7 @@ func _run_smoke_test() -> void:
 		if Game.state != "playing":
 			_smoke_fail("UI screen '%s' did not return to playing" % screen_name)
 			return
-	print("SMOKE: status/inventory/quest log/map screens open and close OK")
+	_smoke_step("SMOKE: status/inventory/quest log/map screens open and close OK")
 	# dialogue with a real NPC + shop
 	var npcs: Array = get_tree().get_nodes_in_group("npc")
 	if npcs.is_empty():
@@ -339,7 +351,7 @@ func _run_smoke_test() -> void:
 			_smoke_fail("q_wake turn-in returned no rewards")
 			return
 		Game.add_gold(int(rewards.get("gold", 0)))
-	print("SMOKE: dialogue with %s OK" % str(elder.get("display_name")))
+	_smoke_step("SMOKE: dialogue with %s OK" % str(elder.get("display_name")))
 	# shop panel
 	var merchant: Node = null
 	for n2 in npcs:
@@ -353,24 +365,24 @@ func _run_smoke_test() -> void:
 			_smoke_fail("shop UI did not open with stock")
 			return
 		ui_root.shop.visible = false
-		print("SMOKE: shop UI OK")
+		_smoke_step("SMOKE: shop UI OK")
 	ui_root.close_dialogue()
 	await tree.process_frame
-	print("SMOKE: dialogue closed")
+	_smoke_step("SMOKE: dialogue closed")
 	# abilities and time skip
 	player._use_ability("ability_1")
-	print("SMOKE: ability cast returned")
+	_smoke_step("SMOKE: ability cast returned")
 	var f: int = 0
 	while f < 20:
 		await tree.physics_frame
 		f += 1
-	print("SMOKE: physics frames done")
+	_smoke_step("SMOKE: physics frames done")
 	Game.time_minutes = 23.0 * 60.0  # night
 	await tree.process_frame
-	print("SMOKE: night skip OK")
+	_smoke_step("SMOKE: night skip OK")
 	Game.time_minutes = 12.0 * 60.0  # day
 	await tree.process_frame
-	print("SMOKE: day skip OK")
-	print("SMOKE: ability cast + day/night skip OK")
-	print("SMOKE: PASS")
+	_smoke_step("SMOKE: day skip OK")
+	_smoke_step("SMOKE: ability cast + day/night skip OK")
+	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)

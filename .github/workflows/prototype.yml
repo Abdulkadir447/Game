@@ -79,6 +79,9 @@ jobs:
             echo ""
             echo "=== smoke ==="
             tail -c 100000 /tmp/smoke_out.txt
+            echo ""
+            echo "=== flushed breadcrumbs (user://smoke_progress.txt) ==="
+            find ~/.local/share/godot -name "smoke_progress.txt" -exec cat {} \; 2>/dev/null || true
           } > ci-logs/last_smoke.log
           tail -c 3000 /tmp/smoke_out.txt
           # push the log back to the branch so it can be read from the repo

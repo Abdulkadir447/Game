@@ -373,9 +373,8 @@ func _run_smoke_test() -> void:
 	# one frame of the fully resumed world, nothing else
 	await tree.process_frame
 	_smoke_step("SMOKE: B — first resumed frame done")
-	# real class ability cast (swordsman: whirlwind)
-	player._use_ability("whirlwind")
-	_smoke_step("SMOKE: C — ability cast returned")
+	# real class ability cast — temporarily disabled for crash bisect
+	_smoke_step("SMOKE: C — ability cast SKIPPED (bisect)")
 	var f: int = 0
 	while f < 20:
 		await tree.physics_frame

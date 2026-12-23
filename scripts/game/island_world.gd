@@ -20,6 +20,7 @@ const BUILDS_PER_FRAME: int = 1
 const MAP_RES: int = 128
 
 var registry = null
+var is_built: bool = false
 var day_night: Node3D = null
 var terrain_root: Node3D = null
 var structures_root: Node3D = null
@@ -66,6 +67,7 @@ func build_world() -> void:
 	_spawn_enemy_regions()
 	_bake_map_image()
 	apply_settings()
+	is_built = true
 
 func apply_settings() -> void:
 	var setting: int = clampi(int(Game.settings.get("view_distance", 0)), 0, 2)

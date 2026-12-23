@@ -11,12 +11,10 @@ SMOKE: compile-all OK
 SMOKE: world built, map baked
 SMOKE: new game started, player alive
 SMOKE: player moved 2.34 m
-ERROR: inventory.add_item: unknown item id 'potion_health'
-   at: push_error (core/variant/variant_utility.cpp:1092)
 SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
-SCRIPT ERROR: Invalid access to property or key 'data' on a base object of type 'Dictionary'.
-          at: _run_smoke_test (res://scripts/game/main.gd:295)
+SMOKE: save/load roundtrip OK
+SMOKE: PASS
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
 ERROR: Parameter "m" is null.

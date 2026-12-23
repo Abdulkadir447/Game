@@ -300,5 +300,72 @@ func _run_smoke_test() -> void:
 	# dialogue/UI API smoke (no crash checks)
 	Game.notify("smoke toast")
 	Game.discover_landmark("farm")
+	print("SMOKE: toast + discovery OK")
+	# ---- full UI sweep: open every screen for real, run frames, close ----
+	var ui_root = Game.ui
+	var screen_names: Array = ["status", "inventory", "quest_log", "map"]
+	for screen_name in screen_names:
+		ui_root.open_screen(screen_name)
+		await tree.process_frame
+		await tree.process_frame
+		ui_root.close_screen_to_game()
+		await tree.process_frame
+		if Game.state != "playing":
+			_smoke_fail("UI screen '%s' did not return to playing" % screen_name)
+			return
+	print("SMOKE: status/inventory/quest log/map screens open and close OK")
+	# dialogue with a real NPC + shop
+	var npcs: Array = get_tree().get_nodes_in_group("npc")
+	if npcs.is_empty():
+		_smoke_fail("no NPCs were spawned")
+		return
+	var elder: Node = null
+	for n in npcs:
+		if str(n.get("npc_id")) == "maren":
+			elder = n
+			break
+	if elder == null:
+		elder = npcs[0]
+	ui_root.open_dialogue(elder)
+	await tree.process_frame
+	await tree.process_frame
+	if not ui_root.dialogue.visible:
+		_smoke_fail("dialogue UI did not open")
+		return
+	# complete q_wake by talking (on_talk hook) and turn it in for real
+	if Game.quests.is_ready("q_wake"):
+		var rewards: Dictionary = Game.quests.turn_in("q_wake")
+		if rewards.is_empty():
+			_smoke_fail("q_wake turn-in returned no rewards")
+			return
+		Game.add_gold(int(rewards.get("gold", 0)))
+	print("SMOKE: dialogue with %s OK" % str(elder.get("display_name")))
+	# shop panel
+	var merchant: Node = null
+	for n2 in npcs:
+		if str(n2.get("npc_id")) == "borin":
+			merchant = n2
+			break
+	if merchant != null:
+		ui_root.shop.open_for(merchant, "merchant")
+		await tree.process_frame
+		if not ui_root.shop.visible or ui_root.shop.stock.is_empty():
+			_smoke_fail("shop UI did not open with stock")
+			return
+		ui_root.shop.visible = false
+		print("SMOKE: shop UI OK")
+	ui_root.close_dialogue()
+	await tree.process_frame
+	# abilities and time skip
+	player._use_ability("ability_1")
+	var f: int = 0
+	while f < 20:
+		await tree.physics_frame
+		f += 1
+	Game.time_minutes = 23.0 * 60.0  # night
+	await tree.process_frame
+	Game.time_minutes = 12.0 * 60.0  # day
+	await tree.process_frame
+	print("SMOKE: ability cast + day/night skip OK")
 	print("SMOKE: PASS")
 	get_tree().quit(0)

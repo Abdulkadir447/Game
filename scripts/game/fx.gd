@@ -6,6 +6,12 @@ extends RefCounted
 static var _active_numbers: int = 0
 const MAX_NUMBERS: int = 24
 
+static func _headless() -> bool:
+	## Under the headless/dummy renderer (CI smoke tests) particle and
+	## transient-mesh VFX are skipped: the dummy rasteriser is crash-prone
+	## for CPUParticles3D and the effects are invisible there anyway.
+	return DisplayServer.get_name() == "headless"
+
 static func _world_root() -> Node:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	if tree == null:
@@ -15,6 +21,8 @@ static func _world_root() -> Node:
 	return tree.root
 
 static func damage_number(pos: Vector3, text: String, color: Color, big: bool = false) -> void:
+	if _headless():
+		return
 	if _active_numbers >= MAX_NUMBERS:
 		return
 	var root: Node = _world_root()
@@ -47,6 +55,8 @@ static func damage_number(pos: Vector3, text: String, color: Color, big: bool = 
 			l.queue_free())
 
 static func burst(pos: Vector3, color: Color, amount: int = 12, speed: float = 3.0) -> void:
+	if _headless():
+		return
 	var root: Node = _world_root()
 	if root == null:
 		return
@@ -83,6 +93,8 @@ static func _spark_mesh(color: Color) -> Mesh:
 	return box
 
 static func slash_arc(pos: Vector3, yaw: float, color: Color, radius: float = 1.2) -> void:
+	if _headless():
+		return
 	var root: Node = _world_root()
 	if root == null:
 		return
@@ -106,6 +118,8 @@ static func slash_arc(pos: Vector3, yaw: float, color: Color, radius: float = 1.
 			mesh_inst.queue_free())
 
 static func ring_telegraph(pos: Vector3, radius: float, duration: float, color: Color) -> void:
+	if _headless():
+		return
 	## Flat growing ring warning of an incoming area attack.
 	var root: Node = _world_root()
 	if root == null:
@@ -132,6 +146,8 @@ static func ring_telegraph(pos: Vector3, radius: float, duration: float, color: 
 			mesh_inst.queue_free())
 
 static func level_up_pillar(pos: Vector3) -> void:
+	if _headless():
+		return
 	var root: Node = _world_root()
 	if root == null:
 		return

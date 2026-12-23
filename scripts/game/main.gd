@@ -284,16 +284,16 @@ func _run_smoke_test() -> void:
 	player.recompute_stats()
 	print("SMOKE: equip OK")
 	# save / load roundtrip
-	var save_result: Dictionary = Game.save_game(true)
-	if not save_result["ok"]:
-		_smoke_fail("save failed: " + str(save_result.get("reason", "")))
+	var save_ok: bool = Game.save_game(true)
+	if not save_ok:
+		_smoke_fail("save_game returned false")
 		return
 	var load_result: Dictionary = Game.load_save()
 	if not load_result["ok"]:
 		_smoke_fail("load failed: " + str(load_result.get("reason", "")))
 		return
-	if str(load_result["data"]["profile"]["name"]) != "Smoke":
-		_smoke_fail("save roundtrip corrupted the profile")
+	if str(load_result["data"]["player"].get("name", "")) != "Smoke":
+		_smoke_fail("save roundtrip corrupted the player state")
 		return
 	print("SMOKE: save/load roundtrip OK")
 	# dialogue/UI API smoke (no crash checks)

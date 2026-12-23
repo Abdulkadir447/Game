@@ -341,6 +341,7 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 	heights.resize(n * n)
 	var iz: int = 0
 	while iz < n:
+		var row_z: float = origin_z + float(iz) * step
 		var ix: int = 0
 		while ix < n:
 			heights[iz * n + ix] = WorldGen.height_at(origin_x + float(ix) * step, row_z)

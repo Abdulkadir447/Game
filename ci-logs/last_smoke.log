@@ -19,19 +19,30 @@ SMOKE: status/inventory/quest log/map screens open and close OK
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
 SMOKE: dialogue closed
-SMOKE: A — after unpause
-SMOKE: B — first resumed frame done
-SMOKE: C — ability cast SKIPPED (bisect)
-SMOKE: D — physics frames done
-SMOKE: E — night skip OK
-SMOKE: F — day skip OK
-SMOKE: ability cast + day/night skip OK
-SMOKE: PASS
-ERROR: Parameter "m" is null.
-   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2284)
-smoke exit=0
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.3.stable.official (77dcf97d82cbfe4e4615475fa52ca03da645dbd8)
+Dumping the backtrace. Please include this when reporting the bug to the project developer.
+[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7fbb10247dd0] (??:0)
+[2] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x4113ecb] (??:0)
+[3] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x7c726d] (??:0)
+[4] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x6fe30c] (??:0)
+[5] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x6ff0a2] (??:0)
+[6] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x718f63] (??:0)
+[7] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x42c8958] (??:0)
+[8] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x40f4a81] (??:0)
+[9] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x40f4cf4] (??:0)
+[10] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x4318cf1] (??:0)
+[11] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x23b63fc] (??:0)
+[12] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x527ab4] (??:0)
+[13] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x4202a2] (??:0)
+[14] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a8c1) [0x7fbb1022a8c1] (??:0)
+[15] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7fbb1022a9d8] (??:0)
+[16] /home/runner/godot/Godot_v4.3-stable_linux.x86_64() [0x43d44a] (??:0)
+-- END OF BACKTRACE --
+================================================================
+smoke exit=134
 
 === flushed breadcrumbs (user://smoke_progress.txt) ===
 SMOKE: compiling all scripts…
@@ -47,11 +58,3 @@ SMOKE: status/inventory/quest log/map screens open and close OK
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
 SMOKE: dialogue closed
-SMOKE: A — after unpause
-SMOKE: B — first resumed frame done
-SMOKE: C — ability cast SKIPPED (bisect)
-SMOKE: D — physics frames done
-SMOKE: E — night skip OK
-SMOKE: F — day skip OK
-SMOKE: ability cast + day/night skip OK
-SMOKE: PASS

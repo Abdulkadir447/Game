@@ -264,7 +264,7 @@ func _run_smoke_test() -> void:
 	if not hit.has("damage"):
 		_smoke_fail("damage model broken")
 		return
-	Game.grant_item("potion_health", 2)
+	Game.grant_item("potion_health_s", 2)
 	Game.add_gold(50)
 	Game.quests.start_quest("q_wolves")
 	var kills: int = 0
@@ -292,7 +292,8 @@ func _run_smoke_test() -> void:
 	if not load_result["ok"]:
 		_smoke_fail("load failed: " + str(load_result.get("reason", "")))
 		return
-	if str(load_result["data"]["player"].get("name", "")) != "Smoke":
+	var loaded_state: Dictionary = load_result.get("player_state", {})
+	if str(loaded_state.get("name", "")) != "Smoke":
 		_smoke_fail("save roundtrip corrupted the player state")
 		return
 	print("SMOKE: save/load roundtrip OK")

@@ -356,16 +356,21 @@ func _run_smoke_test() -> void:
 		print("SMOKE: shop UI OK")
 	ui_root.close_dialogue()
 	await tree.process_frame
+	print("SMOKE: dialogue closed")
 	# abilities and time skip
 	player._use_ability("ability_1")
+	print("SMOKE: ability cast returned")
 	var f: int = 0
 	while f < 20:
 		await tree.physics_frame
 		f += 1
+	print("SMOKE: physics frames done")
 	Game.time_minutes = 23.0 * 60.0  # night
 	await tree.process_frame
+	print("SMOKE: night skip OK")
 	Game.time_minutes = 12.0 * 60.0  # day
 	await tree.process_frame
+	print("SMOKE: day skip OK")
 	print("SMOKE: ability cast + day/night skip OK")
 	print("SMOKE: PASS")
 	get_tree().quit(0)

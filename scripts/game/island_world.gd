@@ -319,6 +319,21 @@ func _build_chunk(cx: int, cz: int) -> bool:
 		return false
 	var chunk: Node3D = Node3D.new()
 	chunk.name = "Chunk_%d_%d" % [cx, cz]
+	if DisplayServer.get_name() == "headless":
+		# Dummy renderer (CI smoke): no ArrayMesh/trimesh — a flat box keeps
+		# the player standing and the dummy rasteriser out of trouble.
+		var hb: float = WorldGen.height_at(origin_x + CHUNK_SIZE * 0.5, origin_z + CHUNK_SIZE * 0.5)
+		var hbody: StaticBody3D = StaticBody3D.new()
+		var hcol: CollisionShape3D = CollisionShape3D.new()
+		var hbox: BoxShape3D = BoxShape3D.new()
+		hbox.size = Vector3(CHUNK_SIZE, 4.0, CHUNK_SIZE)
+		hcol.shape = hbox
+		hbody.position = Vector3(CHUNK_SIZE * 0.5, hb - 2.0, CHUNK_SIZE * 0.5)
+		hbody.add_child(hcol)
+		chunk.add_child(hbody)
+		terrain_root.add_child(chunk)
+		loaded_chunks[key] = chunk
+		return true
 	var mesh: ArrayMesh = _build_chunk_mesh(origin_x, origin_z)
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh

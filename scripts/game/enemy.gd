@@ -85,7 +85,8 @@ func configure(p_enemy_id: String, p_position: Vector3) -> void:
 func _ready() -> void:
 	add_to_group("enemies")
 	think_timer = randf_range(0.0, 0.3)
-	_build_visual()
+	if DisplayServer.get_name() != "headless":
+		_build_visual()
 	patrol_target = home_position
 
 func _build_visual() -> void:
@@ -197,7 +198,8 @@ func set_active(active: bool) -> void:
 		return
 	_active = active
 	visible = active
-	_name_label.visible = active and (hp < max_hp or ai == "boss")
+	if _name_label != null:
+		_name_label.visible = active and (hp < max_hp or ai == "boss")
 	set_physics_process(active)
 	set_process(active)
 
@@ -463,7 +465,8 @@ func _face(dir: Vector3) -> void:
 	if dir.length_squared() < 0.0001:
 		return
 	var target_yaw: float = atan2(-dir.x, -dir.z)
-	_visual.rotation.y = target_yaw
+	if _visual != null:
+		_visual.rotation.y = target_yaw
 
 func _gravity_move(horizontal: Vector3, delta: float) -> void:
 	var vy: float = velocity.y - 22.0 * delta

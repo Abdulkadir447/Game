@@ -22,6 +22,7 @@ SMOKE: dialogue closed
 SMOKE: player still valid after dialogue
 SMOKE: player ref unchanged; now calling ability_unlocked
 SMOKE: ability unlock/rank/power logic OK
+SMOKE: whirlwind cast for real, cooldown applied
 SMOKE: projectile flew, physics frames done
 SMOKE: day/night skip OK
 SMOKE: PASS
@@ -48,6 +49,7 @@ SMOKE: dialogue closed
 SMOKE: player still valid after dialogue
 SMOKE: player ref unchanged; now calling ability_unlocked
 SMOKE: ability unlock/rank/power logic OK
+SMOKE: whirlwind cast for real, cooldown applied
 SMOKE: projectile flew, physics frames done
 SMOKE: day/night skip OK
 SMOKE: PASS

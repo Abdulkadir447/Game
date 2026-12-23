@@ -369,20 +369,24 @@ func _run_smoke_test() -> void:
 	ui_root.close_dialogue()
 	await tree.process_frame
 	_smoke_step("SMOKE: dialogue closed")
-	# abilities and time skip
-	player._use_ability("ability_1")
-	_smoke_step("SMOKE: ability cast returned")
+	_smoke_step("SMOKE: A — after unpause")
+	# one frame of the fully resumed world, nothing else
+	await tree.process_frame
+	_smoke_step("SMOKE: B — first resumed frame done")
+	# real class ability cast (swordsman: whirlwind)
+	player._use_ability("whirlwind")
+	_smoke_step("SMOKE: C — ability cast returned")
 	var f: int = 0
 	while f < 20:
 		await tree.physics_frame
 		f += 1
-	_smoke_step("SMOKE: physics frames done")
+	_smoke_step("SMOKE: D — physics frames done")
 	Game.time_minutes = 23.0 * 60.0  # night
 	await tree.process_frame
-	_smoke_step("SMOKE: night skip OK")
+	_smoke_step("SMOKE: E — night skip OK")
 	Game.time_minutes = 12.0 * 60.0  # day
 	await tree.process_frame
-	_smoke_step("SMOKE: day skip OK")
+	_smoke_step("SMOKE: F — day skip OK")
 	_smoke_step("SMOKE: ability cast + day/night skip OK")
 	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)

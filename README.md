@@ -26,7 +26,9 @@ two on slow machines).
 
 ```bash
 # headless smoke test: compiles every script, builds the world, starts a
-# game, walks the player, runs combat/quest/equip/save-load checks, exits 0/1
+# game, walks the player, exercises combat/quests/equip/save-load, opens
+# every UI screen, talks to an NPC, trades, casts an ability, flies a
+# projectile and skips day→night — exits 0/1
 godot --headless --path . -- --smoke-test
 ```
 
@@ -44,7 +46,7 @@ for t in tests/test_*.py; do python3 "$t"; done   # 74 tests, stdlib only
 | --- | --- |
 | `project.godot` | Godot 4.3 project entry (Compatibility renderer, 1280×720 canvas stretch, 30 fps cap) |
 | `scenes/Main.tscn` | Single scene root; everything else is built in code |
-| `scripts/game/` | The whole game — 29 GDScript files, see `docs/ARCHITECTURE.md` |
+| `scripts/game/` | The whole game — 31 GDScript files (~9 500 lines), see `docs/ARCHITECTURE.md` |
 | `tests/` | Python mirror tests of every pure-logic model (74 assertions) + legacy phase tests from the earlier prototype track |
 | `docs/HOW_TO_PLAY.md` | Controls, systems, tips |
 | `docs/ARCHITECTURE.md` | Layer map, data flow, performance budget |

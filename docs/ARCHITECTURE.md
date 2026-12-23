@@ -1,6 +1,6 @@
 # Architecture — Aether Isle
 
-Everything lives in `scripts/game/` (29 GDScript files, ~6 000 lines) and is
+Everything lives in `scripts/game/` (31 GDScript files, ~9 500 lines) and is
 preloaded explicitly — there are **no `class_name` declarations** and no
 editor-imported resources, so the project parses and runs from a fresh clone
 with zero import side-effects.
@@ -95,8 +95,16 @@ deaths, playtime. Written atomically (`.tmp` + rename), validated on load.
 ## Verification
 
 - `tests/test_*_logic.py` etc. mirror the pure-logic files line-for-line
-  (74 assertions, stdlib Python, run in CI).
+  (74 assertions, stdlib Python, run in CI, plus 6 legacy phase mirrors).
 - `godot --headless --path . -- --smoke-test` compiles every script inside
-  the real engine, builds the world, starts a game, walks the player, runs
-  combat/quest/equip/save-load roundtrip assertions, and exits 0/1. CI runs
-  this against Godot 4.3-stable on every push.
+  the real engine, builds the world, starts a game, walks the player,
+  verifies combat maths, quest hooks, the equip path and the save/load
+  roundtrip (including the player-rebuild flow), opens the status /
+  inventory / quest log / map screens, opens NPC dialogue, turns in a real
+  quest, opens the shop, casts a real class ability, flies a projectile and
+  skips day→night, then exits 0/1. CI runs this against Godot 4.3-stable on
+  every push and commits the engine log to `ci-logs/last_smoke.log`.
+- Headless notes: under `DisplayServer headless` (CI only) the dummy
+  renderer is crash-prone for meshes created after startup, so `decor.gd`,
+  `fx.gd`, streamed chunk visuals and enemy visuals degrade gracefully to
+  logic-only stand-ins. On a real display none of these guards trigger.

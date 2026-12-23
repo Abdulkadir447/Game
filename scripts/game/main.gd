@@ -308,7 +308,13 @@ func _run_smoke_test() -> void:
 	if str(loaded_state.get("name", "")) != "Smoke":
 		_smoke_fail("save roundtrip corrupted the player state")
 		return
-	_smoke_step("SMOKE: save/load roundtrip OK")
+	# load_save re-emits game_started, so the player node was rebuilt —
+	# re-acquire the reference (the old one was freed by design).
+	player = Game.player
+	if player == null or not is_instance_valid(player):
+		_smoke_fail("player invalid after load_save rebuild")
+		return
+	_smoke_step("SMOKE: save/load roundtrip OK (player rebuilt from save)")
 	# dialogue/UI API smoke (no crash checks)
 	Game.notify("smoke toast")
 	Game.discover_landmark("farm")

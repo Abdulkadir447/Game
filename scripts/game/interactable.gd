@@ -1,0 +1,236 @@
+extends Node3D
+## Every "press F to ..." thing in the world: treasure chests, herb and ore
+## nodes, fishing spots, campfires, the village shrine, waystones (fast
+## travel) and signposts. The player discovers them through the
+## "interactable" group and calls get_prompt() / interact(player).
+
+const Data = preload("res://scripts/game/data.gd")
+const WorldGen = preload("res://scripts/game/world_gen.gd")
+const Buildings = preload("res://scripts/game/buildings.gd")
+const Decor = preload("res://scripts/game/decor.gd")
+
+var kind: String = "signpost"   # chest / herb / ore / fish / campfire / shrine / waystone / signpost
+var node_id: String = ""
+var display_name: String = ""
+var items: Array = []
+var gold: int = 0
+var sign_text: String = ""
+var available: bool = true
+var respawn_at_total_minutes: float = -1.0
+
+var _visual_root: Node3D = null
+var _label: Label3D = null
+
+static func create(config: Dictionary) -> Node3D:
+	var script = load("res://scripts/game/interactable.gd")
+	var node: Node3D = Node3D.new()
+	node.set_script(script)
+	node.call("configure", config)
+	return node
+
+func configure(config: Dictionary) -> void:
+	kind = str(config.get("type", "signpost"))
+	node_id = str(config.get("id", ""))
+	items = config.get("items", [])
+	gold = int(config.get("gold", 0))
+	sign_text = str(config.get("text", ""))
+	display_name = str(config.get("name", ""))
+
+func _ready() -> void:
+	add_to_group("interactable")
+	_visual_root = Node3D.new()
+	add_child(_visual_root)
+	_build_visual()
+	_label = Label3D.new()
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.font_size = 24
+	_label.pixel_size = 0.005
+	_label.position = Vector3(0, 1.9, 0)
+	_label.visible = false
+	add_child(_label)
+	_refresh_from_flags()
+
+func _build_visual() -> void:
+	match kind:
+		"chest":
+			var base: MeshInstance3D = Decor.box(Vector3(1.1, 0.7, 0.8), Color(0.45, 0.3, 0.18))
+			base.position = Vector3(0, 0.35, 0)
+			_visual_root.add_child(base)
+			var lid: MeshInstance3D = Decor.box(Vector3(1.15, 0.25, 0.85), Color(0.55, 0.38, 0.22))
+			lid.position = Vector3(0, 0.82, 0)
+			_visual_root.add_child(lid)
+			var trim: MeshInstance3D = Decor.box(Vector3(0.3, 0.3, 0.9), Color(0.85, 0.71, 0.42))
+			trim.position = Vector3(0, 0.6, 0)
+			_visual_root.add_child(trim)
+		"herb":
+			var plant: MeshInstance3D = MeshInstance3D.new()
+			plant.mesh = Decor.herb_plant_mesh()
+			_visual_root.add_child(plant)
+		"ore":
+			var rocks: MeshInstance3D = MeshInstance3D.new()
+			rocks.mesh = Decor.ore_cluster_mesh()
+			_visual_root.add_child(rocks)
+		"fish":
+			var float_bob: MeshInstance3D = Decor.sphere(0.14, Color(0.9, 0.4, 0.3), 6)
+			float_bob.position = Vector3(0, 0.25, 0)
+			_visual_root.add_child(float_bob)
+			var bobber_base: MeshInstance3D = Decor.cyl(0.3, 0.15, Color(0.5, 0.4, 0.3))
+			bobber_base.position = Vector3(0, 0.1, 0)
+			_visual_root.add_child(bobber_base)
+		"campfire":
+			_visual_root.add_child(Buildings.campfire())
+		"shrine":
+			var stone: MeshInstance3D = Decor.box(Vector3(0.9, 1.6, 0.6), Color(0.85, 0.83, 0.78))
+			stone.position = Vector3(0, 0.8, 0)
+			_visual_root.add_child(stone)
+			var glow: MeshInstance3D = Decor.box(Vector3(0.5, 0.5, 0.15), Color(1.0, 0.9, 0.6), true)
+			glow.position = Vector3(0, 1.4, 0.3)
+			_visual_root.add_child(glow)
+		"waystone":
+			_visual_root.add_child(Buildings.waystone())
+		"signpost":
+			_visual_root.add_child(Buildings.signpost())
+
+func _refresh_from_flags() -> void:
+	if kind == "chest":
+		available = not Game.world_flag_has("opened", node_id)
+		_visual_root.visible = true
+		_set_open_visual(not available)
+	elif kind == "herb" or kind == "ore":
+		var gathered: Dictionary = Game.world_flags.get("gathered", {})
+		if gathered.has(node_id):
+			respawn_at_total_minutes = float(gathered[node_id]) + 3.0
+			_check_regrow()
+		else:
+			available = true
+		_visual_root.visible = available
+	elif kind == "waystone":
+		_visual_root.visible = true
+		available = true
+
+func _set_open_visual(opened: bool) -> void:
+	for child in _visual_root.get_children():
+		if child is MeshInstance3D:
+			var mi: MeshInstance3D = child
+			mi.rotation.x = -0.9 if opened else 0.0
+
+func _total_minutes() -> float:
+	return float(Game.day_count - 1) * 1440.0 + Game.time_minutes
+
+func _check_regrow() -> void:
+	if not available and respawn_at_total_minutes >= 0.0 and _total_minutes() >= respawn_at_total_minutes:
+		available = true
+		_visual_root.visible = true
+		var gathered: Dictionary = Game.world_flags.get("gathered", {})
+		gathered.erase(node_id)
+		Game.world_flags["gathered"] = gathered
+
+func _process(_delta: float) -> void:
+	if (kind == "herb" or kind == "ore") and not available:
+		_check_regrow()
+
+# ---------------------------------------------------------------------------
+# Interaction
+# ---------------------------------------------------------------------------
+func get_prompt() -> String:
+	match kind:
+		"chest":
+			if not available:
+				return ""
+			return "Open chest"
+		"herb":
+			return "Gather Sunleaf Herb" if available else ""
+		"ore":
+			return "Mine Iron Ore" if available else ""
+		"fish":
+			return "Cast a line"
+		"campfire":
+			return "Rest at the campfire"
+		"shrine":
+			return "Pray at the wayshrine"
+		"waystone":
+			if Game.world_flag_has("activated_waystones", node_id):
+				return "Waystone — travel"
+			return "Attune waystone"
+		"signpost":
+			return "Read signpost"
+	return ""
+
+func set_highlight(on: bool) -> void:
+	if _label == null:
+		return
+	var prompt: String = get_prompt()
+	_label.visible = on and prompt != ""
+	_label.text = "[F] " + prompt
+	_label.modulate = Color(1.0, 0.9, 0.6)
+
+func interact(player: Node) -> void:
+	match kind:
+		"chest":
+			_open_chest()
+		"herb":
+			_gather("mat_herb")
+		"ore":
+			_gather("mat_iron_ore")
+		"fish":
+			_fish()
+		"campfire":
+			_rest_campfire(player)
+		"shrine":
+			_use_shrine(player)
+		"waystone":
+			_use_waystone(player)
+		"signpost":
+			Game.notify(sign_text, Color(0.95, 0.9, 0.75))
+
+func _open_chest() -> void:
+	if not available:
+		return
+	available = false
+	Game.world_flag_add("opened", node_id)
+	_set_open_visual(true)
+	AudioSys.play_sfx("chest")
+	for entry in items:
+		Game.grant_item(str(entry.get("id", "")), int(entry.get("count", 1)))
+	if gold > 0:
+		Game.add_gold(gold)
+
+func _gather(item_id: String) -> void:
+	if not available:
+		return
+	available = false
+	_visual_root.visible = false
+	respawn_at_total_minutes = _total_minutes()
+	var gathered: Dictionary = Game.world_flags.get("gathered", {})
+	gathered[node_id] = _total_minutes()
+	Game.world_flags["gathered"] = gathered
+	AudioSys.play_sfx("mine" if item_id == "mat_iron_ore" else "pickup")
+	Game.grant_item(item_id, 1)
+
+func _fish() -> void:
+	AudioSys.play_sfx("fish")
+	Game.grant_item("mat_fish", 1)
+
+func _rest_campfire(player: Node) -> void:
+	AudioSys.play_sfx("heal", 0.7)
+	Game.time_minutes = fposmod(Game.time_minutes + 120.0, 1440.0)
+	if player != null and player.has_method("rest_full"):
+		player.rest_full(0.5)  # campfire restores half, not full
+	Game.notify("You rest by the fire. Two hours pass.", Color(0.9, 0.8, 0.6))
+
+func _use_shrine(player: Node) -> void:
+	AudioSys.play_sfx("heal")
+	if player != null and player.has_method("rest_full"):
+		player.rest_full(1.0)
+	Game.notify("Warm light closes your wounds.", Color(0.95, 0.9, 0.7))
+
+func _use_waystone(_player: Node) -> void:
+	if not Game.world_flag_has("activated_waystones", node_id):
+		Game.world_flag_add("activated_waystones", node_id)
+		AudioSys.play_sfx("waystone")
+		Game.notify("Waystone attuned: %s. Fast travel unlocked (Map, M)." % display_name, Color(0.5, 0.85, 1.0))
+		if Game.player != null and is_instance_valid(Game.player):
+			Game.player.add_xp(15)
+	else:
+		if Game.ui != null and is_instance_valid(Game.ui):
+			Game.ui.open_map()

@@ -7,6 +7,7 @@ const WorldGen = preload("res://scripts/game/world_gen.gd")
 const WorldScript = preload("res://scripts/game/island_world.gd")
 const PlayerScript = preload("res://scripts/game/player.gd")
 const UiRootScript = preload("res://scripts/game/ui_root.gd")
+const Materials = preload("res://scripts/game/materials.gd")
 
 var world: Node3D = null
 var menu_camera: Camera3D = null
@@ -509,6 +510,26 @@ func _run_smoke_test() -> void:
 	Game.ui.close_screen_to_game()
 	await tree.process_frame
 	_smoke_step("SMOKE: status A-pose body view wired OK")
+	# ---- v3: the PBR texture library must actually LOAD. A missing .import
+	# file once made every texture null and the whole world rendered flat.
+	var missing_tex: Array = []
+	for set_name in ["grass", "forest", "dirt", "sand", "rock", "snow", "wood",
+			"plaster", "roof", "cobble", "bark", "leaves", "linen", "leather",
+			"metal", "lava", "grain", "stone_block", "canvas"]:
+		for ch in ["a", "n", "r"]:
+			if Materials.tex(set_name, ch) == null:
+				missing_tex.append("%s_%s" % [set_name, ch])
+	if missing_tex.size() > 0:
+		_smoke_fail("%d missing textures: %s" % [missing_tex.size(), str(missing_tex)])
+		return
+	_smoke_step("SMOKE: all 19 PBR texture sets load OK")
+	# ---- v3: the four shaders must compile (GL Compatibility)
+	for sh_name in ["terrain", "water", "foliage", "character", "portal", "banner"]:
+		var sh = load("res://scripts/game/shaders/%s.gdshader" % sh_name)
+		if sh == null or not (sh is Shader):
+			_smoke_fail("shader %s did not load" % sh_name)
+			return
+	_smoke_step("SMOKE: all 6 shaders load OK")
 	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)
 

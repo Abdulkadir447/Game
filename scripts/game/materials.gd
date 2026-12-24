@@ -13,6 +13,8 @@ static var _textures: Dictionary = {}
 static func headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
+static var _missing_reported: Dictionary = {}
+
 static func tex(set_name: String, channel: String) -> Texture2D:
 	## channel: a (albedo) / n (normal) / r (roughness)
 	var key: String = "%s_%s" % [set_name, channel]
@@ -22,6 +24,12 @@ static func tex(set_name: String, channel: String) -> Texture2D:
 	var t: Texture2D = null
 	if ResourceLoader.exists(path):
 		t = load(path)
+	# A missing texture used to fail SILENTLY and render the whole world flat
+	# (or, in the terrain shader, entirely invisible). Shout about it instead,
+	# once per texture, so the CI log always names the culprit.
+	if t == null and not _missing_reported.has(key):
+		_missing_reported[key] = true
+		printerr("MISSING TEXTURE: %s (exists=%s)" % [path, str(ResourceLoader.exists(path))])
 	_textures[key] = t
 	return t
 

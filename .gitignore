@@ -1,7 +1,11 @@
 # Godot 4
 .godot/
 *.translation
-*.import
+# NOTE: *.import files ARE committed on purpose. Without them Godot does not
+# recognise res://textures/*.png as importable resources and load() returns
+# null at runtime (the v3 "invisible terrain / flat world" bug). Only the
+# editor-generated screenshots under ci-logs/ keep theirs out of git.
+ci-logs/screenshots/*.import
 # Godot 3 fallback
 .godot/imported/
 # Export builds

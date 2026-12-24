@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-03",
+  "project": "Ash & Echo: PC first-person, Godot 4.3 Compatibility",
+  "policy": "No game runtime, editor plugin, agent global configuration, publishing state, local-PC process or paid service changed. Free open-source code is not a guarantee of free GPU/cloud hosting.",
+  "entries": [
+    {
+      "requested_repo": "jrouwe/JoltPhysics",
+      "canonical_repo": "jrouwe/JoltPhysics",
+      "url": "https://github.com/jrouwe/JoltPhysics",
+      "reviewed_revision": "879106b09be5a88bc68a6316ee5acabd5d28934b",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "C++ physics library, not a drop-in GDScript dependency. Keep working GodotPhysics3D; a Godot-4.3-compatible Jolt extension needs separate validation. No engine migration.",
+      "evidence": [
+        "https://github.com/jrouwe/JoltPhysics/tree/879106b09be5a88bc68a6316ee5acabd5d28934b",
+        "https://github.com/jrouwe/JoltPhysics/blob/879106b09be5a88bc68a6316ee5acabd5d28934b/README.md"
+      ]
+    },
+    {
+      "requested_repo": "TokisanGames/Terrain3D",
+      "canonical_repo": "TokisanGames/Terrain3D",
+      "url": "https://github.com/TokisanGames/Terrain3D",
+      "reviewed_revision": "69699ff0e3b629230dd1a0d7e6e7dda84cca2d26",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Native Godot terrain extension, unnecessary for the bounded courtyard. Needs version/renderer/OS binary validation before bundling; no terrain feature requested.",
+      "evidence": [
+        "https://github.com/TokisanGames/Terrain3D/tree/69699ff0e3b629230dd1a0d7e6e7dda84cca2d26",
+        "https://github.com/TokisanGames/Terrain3D/blob/69699ff0e3b629230dd1a0d7e6e7dda84cca2d26/README.md"
+      ]
+    },
+    {
+      "requested_repo": "RodZill4/material-maker",
+      "canonical_repo": "RodZill4/material-maker",
+      "url": "https://github.com/RodZill4/material-maker",
+      "reviewed_revision": "8ab66fa760e241a125cfcacf54a204778d349f51",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Free standalone Godot material authoring app, not a hosted service or ordinary runtime addon. Existing offline procedural tooling suffices; no desktop setup requested.",
+      "evidence": [
+        "https://github.com/RodZill4/material-maker/tree/8ab66fa760e241a125cfcacf54a204778d349f51",
+        "https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/README.md"
+      ]
+    },
+    {
+      "requested_repo": "effekseer/Effekseer",
+      "canonical_repo": "effekseer/Effekseer",
+      "url": "https://github.com/effekseer/Effekseer",
+      "reviewed_revision": "b5700082b49bc5f919610880dafddc90211a9a4e",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Standalone VFX editor/native pipeline. Keep current procedural effects; no need for another editor or unvalidated runtime.",
+      "evidence": [
+        "https://github.com/effekseer/Effekseer/tree/b5700082b49bc5f919610880dafddc90211a9a4e",
+        "https://github.com/effekseer/Effekseer/blob/b5700082b49bc5f919610880dafddc90211a9a4e/README.md"
+      ]
+    },
+    {
+      "requested_repo": "effekseer/EffekseerForGodot4",
+      "canonical_repo": "effekseer/EffekseerForGodot4",
+      "url": "https://github.com/effekseer/EffekseerForGodot4",
+      "reviewed_revision": "8706d2917c2487efac3a4943c16a10dfcfc5b127",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Correct Godot 4 integration is a separate repo from the editor. Native-version/renderer validation required; not installed.",
+      "evidence": [
+        "https://github.com/effekseer/EffekseerForGodot4/tree/8706d2917c2487efac3a4943c16a10dfcfc5b127",
+        "https://github.com/effekseer/EffekseerForGodot4/blob/8706d2917c2487efac3a4943c16a10dfcfc5b127/README.md"
+      ]
+    },
+    {
+      "requested_repo": "Zylann/godot_voxel",
+      "canonical_repo": "Zylann/godot_voxel",
+      "url": "https://github.com/Zylann/godot_voxel",
+      "reviewed_revision": "44ef4bf1e9914fed7c02b5577c494ff11342d2d2",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Voxel/native engine integration is not needed for this fixed courtyard. Would add engine and world-design complexity.",
+      "evidence": [
+        "https://github.com/Zylann/godot_voxel/tree/44ef4bf1e9914fed7c02b5577c494ff11342d2d2",
+        "https://github.com/Zylann/godot_voxel/blob/44ef4bf1e9914fed7c02b5577c494ff11342d2d2/README.md"
+      ]
+    },
+    {
+      "requested_repo": "recastnavigation/recastnavigation",
+      "canonical_repo": "recastnavigation/recastnavigation",
+      "url": "https://github.com/recastnavigation/recastnavigation",
+      "reviewed_revision": "9f4ce64458dfae86e1239c525ddc219c4e9e06f1",
+      "license_reported": "Zlib",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "built-in-alternative",
+      "reason": "Use Godot NavigationServer3D / NavigationAgent3D when implementing navigation; no separate C++ Recast install. Current enemies still use simple pursuit, not a navmesh.",
+      "evidence": [
+        "https://github.com/recastnavigation/recastnavigation/tree/9f4ce64458dfae86e1239c525ddc219c4e9e06f1",
+        "https://github.com/recastnavigation/recastnavigation/blob/9f4ce64458dfae86e1239c525ddc219c4e9e06f1/README.md"
+      ]
+    },
+    {
+      "requested_repo": "guillaumeblanc/ozz-animation",
+      "canonical_repo": "guillaumeblanc/ozz-animation",
+      "url": "https://github.com/guillaumeblanc/ozz-animation",
+      "reviewed_revision": "744eb9d99f606eda849acb0b1204f7a3dc20bca1",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Native animation library for engine development. Godot AnimationPlayer/AnimationTree and glTF are the applicable pipeline; no animation implementation claim.",
+      "evidence": [
+        "https://github.com/guillaumeblanc/ozz-animation/tree/744eb9d99f606eda849acb0b1204f7a3dc20bca1",
+        "https://github.com/guillaumeblanc/ozz-animation/blob/744eb9d99f606eda849acb0b1204f7a3dc20bca1/LICENSE.md"
+      ]
+    },
+    {
+      "requested_repo": "ConfettiFX/The-Forge",
+      "canonical_repo": "ConfettiFX/The-Forge",
+      "url": "https://github.com/ConfettiFX/The-Forge",
+      "reviewed_revision": "cd5046893faba2dc7869243873bf01f02a6f0df9",
+      "license_reported": "Apache-2.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative native engine infrastructure, not a Godot addon. No engine replacement or multi-GB download.",
+      "evidence": [
+        "https://github.com/ConfettiFX/The-Forge/tree/cd5046893faba2dc7869243873bf01f02a6f0df9",
+        "https://github.com/ConfettiFX/The-Forge/blob/cd5046893faba2dc7869243873bf01f02a6f0df9/README.md"
+      ]
+    },
+    {
+      "requested_repo": "zeux/meshoptimizer",
+      "canonical_repo": "zeux/meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "reviewed_revision": "a225a5772c29aef9fc8c182791dcaba048817cf9",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "installed-tested",
+      "reason": "Isolated npm/WASM build-time package pinned at 1.3.0. Vertex-buffer encode/decode round-trip tested; not linked into Godot and no new compressed-GLB support claim.",
+      "evidence": [
+        "https://github.com/zeux/meshoptimizer/tree/a225a5772c29aef9fc8c182791dcaba048817cf9",
+        "https://github.com/zeux/meshoptimizer/blob/a225a5772c29aef9fc8c182791dcaba048817cf9/README.md"
+      ]
+    },
+    {
+      "requested_repo": "Auburn/FastNoise2",
+      "canonical_repo": "Auburn/FastNoise2",
+      "url": "https://github.com/Auburn/FastNoise2",
+      "reviewed_revision": "c35d6041ce7efc05bc84e26d762f6a38d2dcc71e",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "built-in-alternative",
+      "reason": "Separate C++ noise library. Prefer existing Godot FastNoiseLite for future generation. FastNoiseLite and FastNoise2 are distinct projects, not interchangeable APIs.",
+      "evidence": [
+        "https://github.com/Auburn/FastNoise2/tree/c35d6041ce7efc05bc84e26d762f6a38d2dcc71e",
+        "https://github.com/Auburn/FastNoise2/blob/c35d6041ce7efc05bc84e26d762f6a38d2dcc71e/README.md"
+      ]
+    },
+    {
+      "requested_repo": "godotengine/godot",
+      "canonical_repo": "godotengine/godot",
+      "url": "https://github.com/godotengine/godot",
+      "reviewed_revision": "7d602a10ada46d95e4f2febb7fc374fcacc4eeb8",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "existing-cloud-recipe",
+      "reason": "Existing game stays on Godot 4.3 Compatibility. Existing CI downloads exact engine and tests game. Full engine source checkout unnecessary; no version migration or new engine test claimed this turn.",
+      "evidence": [
+        "https://github.com/godotengine/godot/tree/7d602a10ada46d95e4f2febb7fc374fcacc4eeb8",
+        "https://github.com/godotengine/godot/blob/7d602a10ada46d95e4f2febb7fc374fcacc4eeb8/README.md"
+      ]
+    },
+    {
+      "requested_repo": "o3de/o3de",
+      "canonical_repo": "o3de/o3de",
+      "url": "https://github.com/o3de/o3de",
+      "reviewed_revision": "e9ac9ab4316ec88cef48b1179350f3df60efcaf9",
+      "license_reported": "Apache-2.0 OR MIT (third-party terms separate)",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative engine with substantial build/editor requirements. Godot is retained.",
+      "evidence": [
+        "https://github.com/o3de/o3de/tree/e9ac9ab4316ec88cef48b1179350f3df60efcaf9",
+        "https://github.com/o3de/o3de/blob/e9ac9ab4316ec88cef48b1179350f3df60efcaf9/LICENSE.txt"
+      ]
+    },
+    {
+      "requested_repo": "bevyengine/bevy",
+      "canonical_repo": "bevyengine/bevy",
+      "url": "https://github.com/bevyengine/bevy",
+      "reviewed_revision": "1066899d7e5fbefaa927065474462ec9a2c090f6",
+      "license_reported": "Apache-2.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative Rust engine; no engine rewrite or Rust toolchain needed for this task.",
+      "evidence": [
+        "https://github.com/bevyengine/bevy/tree/1066899d7e5fbefaa927065474462ec9a2c090f6",
+        "https://github.com/bevyengine/bevy/blob/1066899d7e5fbefaa927065474462ec9a2c090f6/README.md"
+      ]
+    },
+    {
+      "requested_repo": "NVIDIA-Omniverse/PhysX",
+      "canonical_repo": "NVIDIA-Omniverse/PhysX",
+      "url": "https://github.com/NVIDIA-Omniverse/PhysX",
+      "reviewed_revision": "f87feb8a733d81fe168e427656bdcc11be104187",
+      "license_reported": "BSD-3-Clause",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Native physics SDK, not a required Godot 4.3 dependency. No separate physics engine integration.",
+      "evidence": [
+        "https://github.com/NVIDIA-Omniverse/PhysX/tree/f87feb8a733d81fe168e427656bdcc11be104187",
+        "https://github.com/NVIDIA-Omniverse/PhysX/blob/f87feb8a733d81fe168e427656bdcc11be104187/README.md"
+      ]
+    },
+    {
+      "requested_repo": "skypjack/entt",
+      "canonical_repo": "skypjack/entt",
+      "url": "https://github.com/skypjack/entt",
+      "reviewed_revision": "1dcd7aab6548786f7672ff578639188bd2f0d837",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "C++ ECS library for custom engine work. Do not retrofit it into this GDScript game.",
+      "evidence": [
+        "https://github.com/skypjack/entt/tree/1dcd7aab6548786f7672ff578639188bd2f0d837",
+        "https://github.com/skypjack/entt/blob/1dcd7aab6548786f7672ff578639188bd2f0d837/README.md"
+      ]
+    },
+    {
+      "requested_repo": "ahujasid/blender-mcp",
+      "canonical_repo": "ahujasid/mcp-for-blender",
+      "url": "https://github.com/ahujasid/mcp-for-blender",
+      "reviewed_revision": "69efd711b98d028424098e6deeb77f0327e2dcd6",
+      "license_reported": "GPL-3.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-connected",
+      "reason": "Canonical repo redirects to ahujasid/mcp-for-blender. Live bridge requires a reachable Blender process; no desktop/network bridge set up. Use bpy cloud recipe or Sculta CPU/WASM asset pipeline instead.",
+      "evidence": [
+        "https://github.com/ahujasid/mcp-for-blender/tree/69efd711b98d028424098e6deeb77f0327e2dcd6",
+        "https://github.com/ahujasid/mcp-for-blender/blob/69efd711b98d028424098e6deeb77f0327e2dcd6/README.md"
+      ]
+    },
+    {
+      "requested_repo": "CoplayDev/unity-mcp",
+      "canonical_repo": "CoplayDev/unity-mcp",
+      "url": "https://github.com/CoplayDev/unity-mcp",
+      "reviewed_revision": "19b66ecef4ac3a9be22a7a62ea21accb975c39e7",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Requires Unity editor/bridge, but this project uses Godot. No local editor or MCP registration added.",
+      "evidence": [
+        "https://github.com/CoplayDev/unity-mcp/tree/19b66ecef4ac3a9be22a7a62ea21accb975c39e7",
+        "https://github.com/CoplayDev/unity-mcp/blob/19b66ecef4ac3a9be22a7a62ea21accb975c39e7/README.md"
+      ]
+    },
+    {
+      "requested_repo": "ocornut/imgui",
+      "canonical_repo": "ocornut/imgui",
+      "url": "https://github.com/ocornut/imgui",
+      "reviewed_revision": "2a38b6df8cd6e170c652fc163d823a9e7e940eaa",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "built-in-alternative",
+      "reason": "Native C++ debug UI would require integration. Existing Godot Controls and debugger are appropriate; no separate ImGui dependency.",
+      "evidence": [
+        "https://github.com/ocornut/imgui/tree/2a38b6df8cd6e170c652fc163d823a9e7e940eaa",
+        "https://github.com/ocornut/imgui/blob/2a38b6df8cd6e170c652fc163d823a9e7e940eaa/README.md"
+      ]
+    },
+    {
+      "requested_repo": "wolfpld/tracy",
+      "canonical_repo": "wolfpld/tracy",
+      "url": "https://github.com/wolfpld/tracy",
+      "reviewed_revision": "4c17824b3d7a6370db00ec188fa141ef8a8cae15",
+      "license_reported": "BSD-3-Clause",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Native instrumentation/profiler client is not needed now. Use Godot profiler first; no downloaded native server or PC profiler requirement.",
+      "evidence": [
+        "https://github.com/wolfpld/tracy/tree/4c17824b3d7a6370db00ec188fa141ef8a8cae15",
+        "https://github.com/wolfpld/tracy/blob/4c17824b3d7a6370db00ec188fa141ef8a8cae15/LICENSE"
+      ]
+    },
+    {
+      "requested_repo": "nexu-io/opengame",
+      "canonical_repo": "nexu-io/opengame",
+      "url": "https://github.com/nexu-io/opengame",
+      "reviewed_revision": "f450d2d0943874012022e1718ff87f201f7cfb24",
+      "license_reported": "Apache-2.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Separate local Studio/MCP/template workflow; setup can change client config and publishing/auth state. Optional generation services and template licenses need separate review. No blind installer, engine switch or template assets copied.",
+      "evidence": [
+        "https://github.com/nexu-io/opengame/tree/f450d2d0943874012022e1718ff87f201f7cfb24",
+        "https://github.com/nexu-io/opengame/blob/f450d2d0943874012022e1718ff87f201f7cfb24/README.md"
+      ]
+    },
+    {
+      "requested_repo": "ZSeven-W/dsh-game-studio",
+      "canonical_repo": "ZSeven-W/dsh-game-studio",
+      "url": "https://github.com/ZSeven-W/dsh-game-studio",
+      "reviewed_revision": "0b830dd81cfede23b9299e732d1f7e525ab8f94e",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "DSH/browser studio needs another harness and local Chrome/Edge; optional AI art uses credentials. No installer, bridge, API key or publication enabled.",
+      "evidence": [
+        "https://github.com/ZSeven-W/dsh-game-studio/tree/0b830dd81cfede23b9299e732d1f7e525ab8f94e",
+        "https://github.com/ZSeven-W/dsh-game-studio/blob/0b830dd81cfede23b9299e732d1f7e525ab8f94e/README.md"
+      ]
+    },
+    {
+      "requested_repo": "op7418/guizang-game-skill",
+      "canonical_repo": "op7418/guizang-game-skill",
+      "url": "https://github.com/op7418/guizang-game-skill",
+      "reviewed_revision": "6001e56e1eaa60be49e5aa4ef81d08b746a1b4e2",
+      "license_reported": "AGPL-3.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "license-restricted-content",
+      "reason": "Skill code is AGPL-3.0, but demo art/models/audio/text are separately all-rights-reserved according to README. No demo assets copied, no paid Tripo/image pipeline installed. Not needed for current Godot workflow.",
+      "evidence": [
+        "https://github.com/op7418/guizang-game-skill/tree/6001e56e1eaa60be49e5aa4ef81d08b746a1b4e2",
+        "https://github.com/op7418/guizang-game-skill/blob/6001e56e1eaa60be49e5aa4ef81d08b746a1b4e2/README.md"
+      ]
+    },
+    {
+      "requested_repo": "StarKnightt/world-taste",
+      "canonical_repo": "StarKnightt/world-taste",
+      "url": "https://github.com/StarKnightt/world-taste",
+      "reviewed_revision": "27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "reference-downloaded",
+      "reason": "MIT skill and text references pinned locally. Browser/three.js-specific code is not a Godot integration; art-direction guidance only. Gallery photos/assets and reference-fetch scripts not copied or run.",
+      "evidence": [
+        "https://github.com/StarKnightt/world-taste/tree/27467c233d857dd2d8ba62c6d07fdb9c59a00edd",
+        "https://github.com/StarKnightt/world-taste/blob/27467c233d857dd2d8ba62c6d07fdb9c59a00edd/README.md"
+      ]
+    },
+    {
+      "requested_repo": "wrong-nebula/forma",
+      "canonical_repo": "wrong-nebula/sculta",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "reviewed_revision": "c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+      "license_reported": "GPL-3.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "installed-tested",
+      "reason": "Repo redirects to wrong-nebula/sculta; pinned sculta-3d 0.4.6 npm/WASM installed with scripts disabled. Offline manifold GLB and PNG export tested. GPL tool isolated from game runtime. No native CLI, MCP server or .blend bridge started.",
+      "evidence": [
+        "https://github.com/wrong-nebula/sculta/tree/c2d1aa94b5be42c4445678d0114efd30eaaed51a",
+        "https://github.com/wrong-nebula/sculta/blob/c2d1aa94b5be42c4445678d0114efd30eaaed51a/README.md"
+      ]
+    },
+    {
+      "requested_repo": "IgorAherne/Spellcast3D",
+      "canonical_repo": "IgorAherne/Spellcast3d",
+      "url": "https://github.com/IgorAherne/Spellcast3d",
+      "reviewed_revision": "6c1b0d459256246fbfe5bcc0e300b5bb398fa4b4",
+      "license_reported": "AGPL-3.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "hardware-and-license-blocked",
+      "reason": "Requires NVIDIA GPU with at least 8 GB VRAM and 16 GB RAM; not available here. Model/component licenses vary, some non-commercial. No weights/downloads/GPU rental/API service installed.",
+      "evidence": [
+        "https://github.com/IgorAherne/Spellcast3d/tree/6c1b0d459256246fbfe5bcc0e300b5bb398fa4b4",
+        "https://github.com/IgorAherne/Spellcast3d/blob/6c1b0d459256246fbfe5bcc0e300b5bb398fa4b4/README.md"
+      ]
+    },
+    {
+      "requested_repo": "danielwh2/sprite-stacking",
+      "canonical_repo": "danielwh2/sprite-stacking",
+      "url": "https://github.com/danielwh2/sprite-stacking",
+      "reviewed_revision": "9cdad390731c235c1fab6f743f5e1c0d6647e23d",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Pixel-view stacking is a different asset style from true first-person 3D. Retain older 2D work; no extra sprite pipeline.",
+      "evidence": [
+        "https://github.com/danielwh2/sprite-stacking/tree/9cdad390731c235c1fab6f743f5e1c0d6647e23d",
+        "https://github.com/danielwh2/sprite-stacking/blob/9cdad390731c235c1fab6f743f5e1c0d6647e23d/README.md"
+      ]
+    },
+    {
+      "requested_repo": "Orama-Interactive/Pixelorama",
+      "canonical_repo": "Orama-Interactive/Pixelorama",
+      "url": "https://github.com/Orama-Interactive/Pixelorama",
+      "reviewed_revision": "0ed4d8064b1d5ab71eb5b6f0a044f3a176efea85",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Free pixel-art editor, useful for 2D work but not needed for current first-person build. No desktop app download or PC setup.",
+      "evidence": [
+        "https://github.com/Orama-Interactive/Pixelorama/tree/0ed4d8064b1d5ab71eb5b6f0a044f3a176efea85",
+        "https://github.com/Orama-Interactive/Pixelorama/blob/0ed4d8064b1d5ab71eb5b6f0a044f3a176efea85/README.md"
+      ]
+    },
+    {
+      "requested_repo": "deepnight/ldtk",
+      "canonical_repo": "deepnight/ldtk",
+      "url": "https://github.com/deepnight/ldtk",
+      "reviewed_revision": "2b7b5512f2f88fa281cb6492debbb26ead7838d4",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "2D level editor, not needed for this 3D courtyard. No desktop app requirement.",
+      "evidence": [
+        "https://github.com/deepnight/ldtk/tree/2b7b5512f2f88fa281cb6492debbb26ead7838d4",
+        "https://github.com/deepnight/ldtk/blob/2b7b5512f2f88fa281cb6492debbb26ead7838d4/README.md"
+      ]
+    },
+    {
+      "requested_repo": "mrdoob/three.js",
+      "canonical_repo": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "reviewed_revision": "b0de39fe2f7710777c0a4185a1f52bcc71ebc100",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative browser rendering stack, not a Godot dependency. world-taste browser recipes do not justify an engine switch.",
+      "evidence": [
+        "https://github.com/mrdoob/three.js/tree/b0de39fe2f7710777c0a4185a1f52bcc71ebc100",
+        "https://github.com/mrdoob/three.js/blob/b0de39fe2f7710777c0a4185a1f52bcc71ebc100/README.md"
+      ]
+    },
+    {
+      "requested_repo": "phaserjs/phaser",
+      "canonical_repo": "phaserjs/phaser",
+      "url": "https://github.com/phaserjs/phaser",
+      "reviewed_revision": "e2b24e79772ca15ff2d2143d1f7952f9d1b5ba86",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative 2D browser framework; project stays Godot first-person 3D.",
+      "evidence": [
+        "https://github.com/phaserjs/phaser/tree/e2b24e79772ca15ff2d2143d1f7952f9d1b5ba86",
+        "https://github.com/phaserjs/phaser/blob/e2b24e79772ca15ff2d2143d1f7952f9d1b5ba86/README.md"
+      ]
+    },
+    {
+      "requested_repo": "meshy-dev/ThreeRT",
+      "canonical_repo": "meshy-dev/ThreeRT",
+      "url": "https://github.com/meshy-dev/ThreeRT",
+      "reviewed_revision": "127d7a4ab563bf6ea71d372011845701d70b9604",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative three.js runtime, unnecessary for Godot. Promotional performance/platform claims not independently verified.",
+      "evidence": [
+        "https://github.com/meshy-dev/ThreeRT/tree/127d7a4ab563bf6ea71d372011845701d70b9604",
+        "https://github.com/meshy-dev/ThreeRT/blob/127d7a4ab563bf6ea71d372011845701d70b9604/README.md"
+      ]
+    },
+    {
+      "requested_repo": "dimforge/rapier",
+      "canonical_repo": "dimforge/rapier",
+      "url": "https://github.com/dimforge/rapier",
+      "reviewed_revision": "475caa3ff4646fd9a796b67d14116256f4962bc7",
+      "license_reported": "Apache-2.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "not-needed",
+      "reason": "Alternative physics library for Rust/JS integrations, not needed alongside GodotPhysics3D.",
+      "evidence": [
+        "https://github.com/dimforge/rapier/tree/475caa3ff4646fd9a796b67d14116256f4962bc7",
+        "https://github.com/dimforge/rapier/blob/475caa3ff4646fd9a796b67d14116256f4962bc7/README.md"
+      ]
+    },
+    {
+      "requested_repo": "maximilianfeix/plinkfx",
+      "canonical_repo": "maximilianfeix/plinkfx",
+      "url": "https://github.com/maximilianfeix/plinkfx",
+      "reviewed_revision": "7e5f6a477037679a29df9c5141e9853b1267e7d8",
+      "license_reported": "MIT code; CC0-1.0 sounds",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "installed-tested",
+      "reason": "Pinned plinkfx 0.3.0 installed. MIT code and CC0-1.0 sound definitions/rendered audio. All 274 definitions available; eight deterministic finite/unclipped WAV exports tested. No JS/audio service added to game runtime.",
+      "evidence": [
+        "https://github.com/maximilianfeix/plinkfx/tree/7e5f6a477037679a29df9c5141e9853b1267e7d8",
+        "https://github.com/maximilianfeix/plinkfx/blob/7e5f6a477037679a29df9c5141e9853b1267e7d8/LICENSE"
+      ]
+    },
+    {
+      "requested_repo": "erkamyaman/rea-games",
+      "canonical_repo": "erkamyaman/rea-games",
+      "url": "https://github.com/erkamyaman/rea-games",
+      "reviewed_revision": "f462b6a4550df757f586e47b3059e27ff63bec22",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "reference-downloaded",
+      "reason": "MIT skill/spec/NOTICE subset downloaded; game originals and media intentionally excluded. No port/reconstruction requested, no frame-equivalence claim and no browser/package setup executed.",
+      "evidence": [
+        "https://github.com/erkamyaman/rea-games/tree/f462b6a4550df757f586e47b3059e27ff63bec22",
+        "https://github.com/erkamyaman/rea-games/blob/f462b6a4550df757f586e47b3059e27ff63bec22/README.md"
+      ]
+    },
+    {
+      "requested_repo": "itchio/butler",
+      "canonical_repo": "itchio/butler",
+      "url": "https://github.com/itchio/butler",
+      "reviewed_revision": "0679357663e9b27a6968b19603c9f1da25ce2966",
+      "license_reported": "MIT",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "deferred",
+      "reason": "Free publishing CLI, not required until a release is requested. No itch.io account authentication, upload or public publication.",
+      "evidence": [
+        "https://github.com/itchio/butler/tree/0679357663e9b27a6968b19603c9f1da25ce2966",
+        "https://github.com/itchio/butler/blob/0679357663e9b27a6968b19603c9f1da25ce2966/README.md"
+      ]
+    },
+    {
+      "requested_repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "canonical_repo": "thedivergentai/Game-Dev-Agentic-Skills",
+      "url": "https://github.com/thedivergentai/Game-Dev-Agentic-Skills",
+      "reviewed_revision": "db004d74c40686ca2f7a35fe067b119a9cda593e",
+      "license_reported": "LGPL-3.0",
+      "license_scope": "Root/project license only; not a blanket asset/dependency clearance. Non-downloaded repositories received metadata/README review, not a complete code audit.",
+      "decision": "reference-and-reader-tested",
+      "reason": "LGPL-3.0 references and selected scripts downloaded with license: reader, Godot-rea, FPS, combat, world building, lighting/materials, animation, navigation. Reader/emitter self-tests run only on owned/packaged fixtures. Emitter targets Godot 4.7 Forward+, not this 4.3 game; never run it on project root.",
+      "evidence": [
+        "https://github.com/thedivergentai/Game-Dev-Agentic-Skills/tree/db004d74c40686ca2f7a35fe067b119a9cda593e",
+        "https://github.com/thedivergentai/Game-Dev-Agentic-Skills/blob/db004d74c40686ca2f7a35fe067b119a9cda593e/README.md"
+      ]
+    }
+  ],
+  "extra_commands": [
+    {
+      "command": "npx rea-agents setup --client antigravity",
+      "decision": "not-run",
+      "reason": "Different package from rea-games. Current rea-agents 7.0.0 requires Node ^22.23.4 / ^24.22.1 / >=26.12.1, above this sandbox 22.22.3; many dependencies and client setup side effects. No automatic global config rewrite."
+    },
+    {
+      "command": "npx skills add ... -g",
+      "decision": "not-run",
+      "reason": "Selected GDAS source subsets downloaded at exact revision into isolated tooling/vendor; licenses retained and hashes checked. No mutable global skill installer needed."
+    }
+  ]
+}

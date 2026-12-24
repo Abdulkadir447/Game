@@ -33,3 +33,6 @@ node_modules/
 # ECC agent harness — local tooling only, never committed
 .claude/
 ci-logs/
+
+# agent-vision working dir (per skills/gdas-godot/godot-agent-vision rules)
+.gdskills/

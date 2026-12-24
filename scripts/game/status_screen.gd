@@ -9,12 +9,24 @@ extends Control
 const Theme2 = preload("res://scripts/game/ui_theme.gd")
 const Data = preload("res://scripts/game/data.gd")
 const Rpg = preload("res://scripts/game/rpg.gd")
+const Rig = preload("res://scripts/game/rig.gd")
+const Appearances = preload("res://scripts/game/appearances.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
 
 var radar: Control = null
 var right_pane: Control = null
 var tab_buttons: Dictionary = {}
 var active_tab: String = "attributes"
 var identity_values: Dictionary = {}
+# v3: the player's explicit request — the ENTIRE body, standing in an
+# A-POSE, rendered live in this window (rotate with Q/E).
+var body_container: SubViewportContainer = null
+var body_viewport: SubViewport = null
+var body_world: Node3D = null
+var body_model: Node3D = null
+var body_yaw: float = 0.0
+var _dragging: bool = false
+var _last_drag_x: float = 0.0
 
 class RadarChart extends Control:
 	# Inner classes do not see the outer script's scope: preloads must be repeated here.
@@ -124,27 +136,40 @@ func _build() -> void:
 	add_child(crest)
 	# --- identity column (left) ---
 	var rows: Array = [["NAME", "name"], ["AGE", "age"], ["STYLE", "style"], ["CLASS", "class"], ["TITLE", "title"]]
-	var y: float = 116.0
+	var y: float = 112.0
 	for row in rows:
 		var box: Label = Theme2.boxed_label(row[0], Theme2.FONT_SMALL, Vector2(110, 34))
 		box.position = Vector2(90, y)
 		add_child(box)
 		var value: Label = Theme2.label("-", Theme2.FONT_MED, Theme2.TEXT)
 		value.position = Vector2(216, y + 3)
-		value.size = Vector2(360, 28)
+		value.size = Vector2(220, 28)
 		add_child(value)
 		identity_values[row[1]] = value
-		y += 52.0
+		y += 46.0
 	var flavor: Label = Theme2.label("", Theme2.FONT_SMALL, Theme2.TEXT_DIM)
 	flavor.position = Vector2(216, y - 14.0)
-	flavor.size = Vector2(360, 20)
+	flavor.size = Vector2(220, 34)
+	flavor.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(flavor)
 	identity_values["flavor"] = flavor
-	# --- radar (centre) ---
+	# --- radar (centre, shifted right to make room for the body view) ---
 	radar = RadarChart.new()
-	radar.position = Vector2(300, 240)
-	radar.size = Vector2(460, 380)
+	radar.position = Vector2(468, 246)
+	radar.size = Vector2(340, 350)
 	add_child(radar)
+	# --- v3: full-body A-pose view (between the identity rows and the radar) ---
+	var body_frame: Panel = Panel.new()
+	body_frame.position = Vector2(84, 384)
+	body_frame.size = Vector2(256, 244)
+	body_frame.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.05, 0.04, 0.08, 1.0), Theme2.GOLD_DIM))
+	add_child(body_frame)
+	_build_body_view()
+	var body_tag: Label = Theme2.label("YOUR AVATAR — A-pose  (drag to rotate)", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	body_tag.position = Vector2(84, 632)
+	body_tag.size = Vector2(256, 16)
+	body_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(body_tag)
 	# --- left lower: resources + combat stats ---
 	_build_stat_columns()
 	# --- right pane ---
@@ -165,6 +190,99 @@ func _build() -> void:
 	hint.position = Vector2(1080, 652)
 	add_child(hint)
 
+func _build_body_view() -> void:
+	body_container = SubViewportContainer.new()
+	body_container.position = Vector2(86, 386)
+	body_container.size = Vector2(252, 240)
+	body_container.stretch = true
+	add_child(body_container)
+	body_container.gui_input.connect(_body_view_input)
+	body_viewport = SubViewport.new()
+	body_viewport.size = Vector2i(252, 240)
+	body_viewport.own_world_3d = true
+	body_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	body_container.add_child(body_viewport)
+	body_world = Node3D.new()
+	body_viewport.add_child(body_world)
+	if MeshKit.headless():
+		return
+	var env: WorldEnvironment = WorldEnvironment.new()
+	var environment: Environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.06, 0.05, 0.09)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.6, 0.6, 0.72)
+	environment.ambient_light_energy = 1.15
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.environment = environment
+	body_world.add_child(env)
+	var key: DirectionalLight3D = DirectionalLight3D.new()
+	key.light_color = Color(1.0, 0.96, 0.9)
+	key.light_energy = 2.3
+	key.rotation_degrees = Vector3(-28, 26, 0)
+	body_world.add_child(key)
+	var rim: DirectionalLight3D = DirectionalLight3D.new()
+	rim.light_color = Color(0.5, 0.75, 1.0)
+	rim.light_energy = 1.3
+	rim.rotation_degrees = Vector3(-8, 160, 0)
+	body_world.add_child(rim)
+	var plinth: MeshInstance3D = MeshKit.textured_cyl(0.62, 0.74, 0.12, "stone_block", Color(0.48, 0.46, 0.53), Vector3(0, 0.06, 0), 16)
+	body_world.add_child(plinth)
+	var ring: MeshInstance3D = MeshKit.cyl_inst(0.8, 0.025, Color(0.85, 0.71, 0.42), Vector3(0, 0.02, 0), 24)
+	ring.material_override = preload("res://scripts/game/materials.gd").portal(Color(0.85, 0.71, 0.42), 0.5)
+	body_world.add_child(ring)
+	var cam: Camera3D = Camera3D.new()
+	cam.fov = 33.0
+	cam.position = Vector3(0, 0.92, 3.9)
+	cam.rotation = Vector3(deg_to_rad(-2.0), 0, 0)
+	body_world.add_child(cam)
+	cam.current = true
+
+func _body_view_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			_last_drag_x = mb.position.x
+	elif event is InputEventMouseMotion and _dragging:
+		var mm: InputEventMouseMotion = event
+		body_yaw += (mm.position.x - _last_drag_x) * 0.012
+		_last_drag_x = mm.position.x
+		if body_model != null and is_instance_valid(body_model):
+			body_model.rotation.y = body_yaw
+
+func _refresh_body_view() -> void:
+	## The ENTIRE body in an A-pose — rebuilt whenever the window opens.
+	if body_viewport == null:
+		return
+	body_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var player = Game.player
+	if player == null or not is_instance_valid(player):
+		return
+	if MeshKit.headless():
+		return
+	if body_model != null and is_instance_valid(body_model):
+		body_model.queue_free()
+	var cfg: Dictionary = player.appearance_cfg()
+	# equipped armor tier brightens the torso, same as the world model
+	if Game.inventory != null:
+		var armor_id: String = Game.inventory.equipped_item("armor")
+		if armor_id != "":
+			var tier: int = int(Data.ITEMS.get(armor_id, {}).get("tier", 1))
+			var tc: Color = cfg.get("torso_color", Color(0.6, 0.6, 0.65))
+			cfg["torso_color"] = tc.lerp(Color(0.95, 0.93, 0.88), 0.08 * float(tier))
+	body_model = Rig.humanoid(cfg)
+	body_model.position = Vector3(0, 0.1, 0)
+	body_world.add_child(body_model)
+	Rig.pose_apose(body_model)
+	body_model.rotation.y = body_yaw
+	# equipped weapon floats beside the right hand (whole set visible at once)
+	if not player.unarmed:
+		var w: Node3D = Rig.weapon(player._current_weapon_kind(), player._current_weapon_tier(), player._current_weapon_tint())
+		w.position = Vector3(0.95, 1.1, 0)
+		w.rotation_degrees = Vector3(0, 0, -10)
+		body_model.add_child(w)
+
 func _build_stat_columns() -> void:
 	pass  # filled in _refresh_left (values change per frame)
 
@@ -174,8 +292,8 @@ func _refresh_left() -> void:
 	if left_stats_box != null:
 		left_stats_box.queue_free()
 	left_stats_box = Control.new()
-	left_stats_box.position = Vector2(90, 400)
-	left_stats_box.size = Vector2(240, 250)
+	left_stats_box.position = Vector2(420, 606)
+	left_stats_box.size = Vector2(400, 50)
 	add_child(left_stats_box)
 	var player = Game.player
 	if player == null or not is_instance_valid(player):
@@ -196,23 +314,33 @@ func _refresh_left() -> void:
 		["Lightning resist", "%.0f%%" % (float(player.stats["resist_lightning"]) * 100.0)],
 		["Poison resist", "%.0f%%" % (float(player.stats["resist_poison"]) * 100.0)],
 	]
+	# compact two-column block of combat numbers under the radar chart
+	var i: int = 0
 	for row in rows:
+		@warning_ignore("integer_division")
+		var col: int = i / 7
+		var row_i: int = i % 7
+		var x: float = float(col) * 196.0
 		var name_l: Label = Theme2.label(row[0], Theme2.FONT_TINY, Theme2.TEXT_DIM)
-		name_l.position = Vector2(0, y)
+		name_l.position = Vector2(x, float(row_i) * 15.0)
 		left_stats_box.add_child(name_l)
 		var val_l: Label = Theme2.label(row[1], Theme2.FONT_TINY, Theme2.TEXT)
-		val_l.position = Vector2(150, y)
+		val_l.position = Vector2(x + 118.0, float(row_i) * 15.0)
 		left_stats_box.add_child(val_l)
-		y += 17.0
+		i += 1
 
 # ---------------------------------------------------------------------------
 func open_screen() -> void:
 	visible = true
 	active_tab = "attributes"
+	body_yaw = -0.35
 	_refresh_all()
+	_refresh_body_view()
 
 func close_screen() -> void:
 	visible = false
+	if body_viewport != null:
+		body_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func _set_tab(tab: String) -> void:
 	active_tab = tab
@@ -226,7 +354,7 @@ func _refresh_all() -> void:
 	var attrs: Dictionary = player.display_attrs()
 	identity_values["name"].text = str(Game.profile.get("name", "Giyoung")).to_upper()
 	identity_values["age"].text = str(int(Game.profile.get("age", 25)))
-	identity_values["style"].text = str(Data.style_title(attrs)).to_upper()
+	identity_values["style"].text = ("%s · %s" % [str(Game.profile.get("gender", "male")), str(Data.style_title(attrs))]).to_upper()
 	identity_values["class"].text = str(Data.class_name_of(player.class_id)).to_upper()
 	var title_text: String = Game.title if Game.title != "" else "NONE"
 	identity_values["title"].text = title_text.to_upper()

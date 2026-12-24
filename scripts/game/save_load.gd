@@ -105,7 +105,7 @@ static func save_dir_hint() -> String:
 # JSON returns all numbers as floats; coerce known integer fields recursively.
 static func _json_numbers(d: Dictionary) -> Dictionary:
 	var int_keys: Array = ["version", "level", "xp", "age", "gold", "kills", "deaths",
-		"playtime_seconds", "unlocked_waystones"]
+		"playtime_seconds", "unlocked_waystones", "skin", "hair_color"]
 	var out: Dictionary = {}
 	for key in d:
 		var v = d[key]
@@ -136,10 +136,11 @@ static func _json_numbers_array(a: Array) -> Array:
 # Settings (ConfigFile; separate from the save slot)
 # ---------------------------------------------------------------------------
 const SETTINGS_DEFAULTS: Dictionary = {
-	"render_scale": 0.75,
-	"view_distance": 0,      # 0 low, 1 medium, 2 high
-	"shadows": false,
-	"fps_cap": 30,
+	# v3: the low-spec restrictions are GONE — high quality out of the box.
+	"render_scale": 1.0,
+	"view_distance": 2,      # 0 low, 1 medium, 2 high
+	"shadows": true,
+	"fps_cap": 60,
 	"music_volume": 0.6,
 	"sfx_volume": 0.8,
 	"mouse_sens": 0.5,

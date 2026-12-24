@@ -1,8 +1,15 @@
 extends RefCounted
-## Low-poly procedural mesh factories and a flat-material cache. Trees, rocks,
-## bushes, herbs, ore and grass for chunk MultiMeshes; shared by buildings.gd.
+## Aether Isle v3 decor facade. The old greybox primitive API (box/sphere/cyl/
+## cone + tree/rock/bush factories) is kept, but every call now produces a
+## PBR-textured, better-proportioned object via meshkit/materials — so the
+## whole world upgraded without rewriting every call site. Foliage meshes are
+## the new layered, wind-blown designs.
+
+const MeshKit = preload("res://scripts/game/meshkit.gd")
+const Materials = preload("res://scripts/game/materials.gd")
 
 static var _material_cache: Dictionary = {}
+static var _mesh_cache: Dictionary = {}
 
 static func _headless() -> bool:
 	## The headless dummy renderer (CI smoke tests) is unstable for meshes
@@ -11,6 +18,7 @@ static func _headless() -> bool:
 	## rasteriser. Invisible there anyway.
 	return DisplayServer.get_name() == "headless"
 
+# ---------------------------------------------------------------- materials
 static func flat_material(color: Color, unshaded: bool = false) -> StandardMaterial3D:
 	var key: String = "%s|%s" % [color.to_html(), str(unshaded)]
 	if _material_cache.has(key):
@@ -21,33 +29,48 @@ static func flat_material(color: Color, unshaded: bool = false) -> StandardMater
 	mat.metallic = 0.0
 	if unshaded:
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 1.4
 	_material_cache[key] = mat
 	return mat
 
+static func textured_material(set_name: String, tint: Color = Color.WHITE,
+		uv_scale: float = 1.0, metallic: float = 0.0) -> Material:
+	return Materials.pbr(set_name, tint, uv_scale, 1.0, metallic)
+
+# ------------------------------------------------------------- primitives
 static func box(size: Vector3, color: Color, unshaded: bool = false) -> MeshInstance3D:
+	## v3: softened box with the flat palette kept — small props, trims.
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	if _headless():
 		return mi
 	var m: BoxMesh = BoxMesh.new()
 	m.size = size
+	var r: float = minf(size.x, minf(size.y, size.z)) * 0.18
+	if r > 0.02:
+		m.subdivide_width = 1
+		m.subdivide_depth = 1
+		m.subdivide_height = 1
 	m.material = flat_material(color, unshaded)
+	m.uv1_scale = Vector3(maxf(size.x, size.z) * 0.5 + 0.01, size.y * 0.5 + 0.01, 1.0)
 	mi.mesh = m
 	return mi
 
-static func sphere(radius: float, color: Color, segments: int = 8) -> MeshInstance3D:
+static func sphere(radius: float, color: Color, segments: int = 10) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	if _headless():
 		return mi
 	var m: SphereMesh = SphereMesh.new()
 	m.radius = radius
 	m.height = radius * 2.0
-	m.radial_segments = segments
-	m.rings = 4
+	m.radial_segments = maxi(segments, 8)
+	m.rings = 6
 	m.material = flat_material(color)
 	mi.mesh = m
 	return mi
 
-static func cone(radius: float, height: float, color: Color, segments: int = 7) -> MeshInstance3D:
+static func cone(radius: float, height: float, color: Color, segments: int = 10) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	if _headless():
 		return mi
@@ -55,12 +78,12 @@ static func cone(radius: float, height: float, color: Color, segments: int = 7) 
 	m.top_radius = 0.0
 	m.bottom_radius = radius
 	m.height = height
-	m.radial_segments = segments
+	m.radial_segments = maxi(segments, 8)
 	m.material = flat_material(color)
 	mi.mesh = m
 	return mi
 
-static func cyl(radius: float, height: float, color: Color, segments: int = 8) -> MeshInstance3D:
+static func cyl(radius: float, height: float, color: Color, segments: int = 10) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	if _headless():
 		return mi
@@ -68,100 +91,99 @@ static func cyl(radius: float, height: float, color: Color, segments: int = 8) -
 	m.top_radius = radius
 	m.bottom_radius = radius
 	m.height = height
-	m.radial_segments = segments
+	m.radial_segments = maxi(segments, 8)
 	m.material = flat_material(color)
 	mi.mesh = m
 	return mi
 
-# ---------------------------------------------------------------------------
-# Composite meshes — built once, reused by MultiMeshInstance3D everywhere.
-# ---------------------------------------------------------------------------
-static var _mesh_cache: Dictionary = {}
+# ------------------------------------------------- PBR building primitives
+static func tbox(size: Vector3, set_name: String, tint: Color = Color.WHITE,
+		uv_tile: float = 2.0) -> MeshInstance3D:
+	return MeshKit.textured_box(size, set_name, tint, uv_tile)
 
+static func tcyl(top_r: float, bottom_r: float, height: float, set_name: String,
+		tint: Color = Color.WHITE, segments: int = 12) -> MeshInstance3D:
+	return MeshKit.textured_cyl(top_r, bottom_r, height, set_name, tint, Vector3.ZERO, segments)
+
+# ------------------------------------------------- world decor mesh factories
 static func pine_tree_mesh() -> ArrayMesh:
-	if _mesh_cache.has("pine"):
-		return _mesh_cache["pine"]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.35, 1.6, 0.35)), Vector3(0, 0.8, 0)), Color(0.4, 0.28, 0.18))
-	_append_mesh(st, _translated(_cone_mesh(1.5, 2.6), Vector3(0, 2.6, 0)), Color(0.16, 0.34, 0.18))
-	_append_mesh(st, _translated(_cone_mesh(1.1, 2.0), Vector3(0, 4.1, 0)), Color(0.19, 0.4, 0.21))
-	var mesh: ArrayMesh = st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["pine"] = mesh
-	return mesh
+	return MeshKit.pine_mesh(1)
+
+static func pine_tree_mesh_b() -> ArrayMesh:
+	return MeshKit.pine_mesh(2)
 
 static func oak_tree_mesh() -> ArrayMesh:
-	if _mesh_cache.has("oak"):
-		return _mesh_cache["oak"]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.45, 1.8, 0.45)), Vector3(0, 0.9, 0)), Color(0.42, 0.3, 0.2))
-	_append_mesh(st, _translated(_sphere_mesh(1.6), Vector3(0, 2.9, 0)), Color(0.25, 0.45, 0.22))
-	_append_mesh(st, _translated(_sphere_mesh(1.1), Vector3(0.8, 2.3, 0.4)), Color(0.29, 0.5, 0.25))
-	var mesh: ArrayMesh = st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["oak"] = mesh
-	return mesh
+	return MeshKit.oak_mesh(1)
+
+static func oak_tree_mesh_b() -> ArrayMesh:
+	return MeshKit.oak_mesh(2)
 
 static func rock_mesh() -> ArrayMesh:
-	if _mesh_cache.has("rock"):
-		return _mesh_cache["rock"]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_sphere_mesh(0.8), Vector3(0, 0.35, 0)), Color(0.52, 0.5, 0.48))
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.9, 0.5, 0.7)), Vector3(0.3, 0.2, 0.2)), Color(0.46, 0.44, 0.42))
-	var mesh: ArrayMesh = st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["rock"] = mesh
+	var key: String = "decor_rock"
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var mesh: ArrayMesh = MeshKit.rock_mesh(7, 0.85)
+	var mat: Material = Materials.pbr("rock", Color(0.95, 0.93, 0.9), 0.6)
+	mesh.surface_set_material(0, mat)
+	_mesh_cache[key] = mesh
+	return mesh
+
+static func rock_mesh_b() -> ArrayMesh:
+	var key: String = "decor_rock_b"
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var mesh: ArrayMesh = MeshKit.rock_mesh(19, 0.55)
+	var mat: Material = Materials.pbr("rock", Color(0.88, 0.86, 0.83), 0.7)
+	mesh.surface_set_material(0, mat)
+	_mesh_cache[key] = mesh
 	return mesh
 
 static func bush_mesh() -> ArrayMesh:
-	if _mesh_cache.has("bush"):
-		return _mesh_cache["bush"]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_sphere_mesh(0.7), Vector3(0, 0.4, 0)), Color(0.28, 0.48, 0.24))
-	var mesh: ArrayMesh = st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["bush"] = mesh
-	return mesh
+	return MeshKit.bush_mesh(1)
+
+static func bush_mesh_b() -> ArrayMesh:
+	return MeshKit.bush_mesh(2)
 
 static func grass_mesh() -> ArrayMesh:
-	if _mesh_cache.has("grass"):
-		return _mesh_cache["grass"]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.7, 0.5, 0.08)), Vector3(0, 0.25, 0)), Color(0.45, 0.66, 0.32))
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.08, 0.45, 0.7)), Vector3(0, 0.22, 0)), Color(0.4, 0.6, 0.3))
-	var mesh: ArrayMesh = st.commit()
-	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["grass"] = mesh
-	return mesh
+	return MeshKit.grass_tuft_mesh()
+
+static func fern_mesh() -> ArrayMesh:
+	return MeshKit.fern_mesh()
+
+static func flower_mesh(petal: Color) -> ArrayMesh:
+	return MeshKit.flower_mesh(petal)
 
 static func herb_plant_mesh() -> ArrayMesh:
-	if _mesh_cache.has("herb"):
-		return _mesh_cache["herb"]
+	var key: String = "herb"
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.3, 0.4, 0.3)), Vector3(0, 0.2, 0)), Color(0.3, 0.6, 0.3))
-	_append_mesh(st, _translated(_sphere_mesh(0.16), Vector3(0, 0.5, 0)), Color(0.95, 0.85, 0.35))
+	_append_prim(st, MeshKit.cyl_mesh(0.02, 0.03, 0.4, 5), Vector3(0, 0.2, 0), Color(0.3, 0.55, 0.25))
+	_append_prim(st, MeshKit.sphere_mesh(0.12, 7, 5), Vector3(0, 0.46, 0), Color(0.45, 0.75, 0.4))
+	_append_prim(st, MeshKit.sphere_mesh(0.06, 6, 4), Vector3(0.12, 0.36, 0.05), Color(0.95, 0.85, 0.4))
+	_append_prim(st, MeshKit.sphere_mesh(0.06, 6, 4), Vector3(-0.1, 0.38, -0.06), Color(0.95, 0.85, 0.4))
+	st.generate_normals()
 	var mesh: ArrayMesh = st.commit()
 	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["herb"] = mesh
+	_mesh_cache[key] = mesh
 	return mesh
 
 static func ore_cluster_mesh() -> ArrayMesh:
-	if _mesh_cache.has("ore"):
-		return _mesh_cache["ore"]
+	var key: String = "ore"
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.9, 0.7, 0.8)), Vector3(0, 0.35, 0)), Color(0.42, 0.4, 0.42))
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.3, 0.3, 0.3)), Vector3(0.2, 0.6, 0.1)), Color(0.75, 0.55, 0.35))
-	_append_mesh(st, _translated(_box_mesh(Vector3(0.25, 0.25, 0.25)), Vector3(-0.25, 0.55, -0.1)), Color(0.72, 0.72, 0.78))
+	_append_prim(st, MeshKit.rock_mesh(31, 0.55), Vector3(0, 0.2, 0), Color(0.5, 0.48, 0.5))
+	_append_prim(st, MeshKit.rock_mesh(32, 0.3), Vector3(0.35, 0.12, 0.2), Color(0.44, 0.42, 0.45))
+	_append_prim(st, MeshKit.rock_mesh(33, 0.26), Vector3(-0.3, 0.1, -0.15), Color(0.46, 0.44, 0.47))
+	_append_prim(st, MeshKit.box_mesh(Vector3(0.22, 0.22, 0.22)), Vector3(0.05, 0.5, 0.05), Color(0.8, 0.6, 0.35))
+	_append_prim(st, MeshKit.box_mesh(Vector3(0.16, 0.16, 0.16)), Vector3(-0.25, 0.42, 0.2), Color(0.75, 0.75, 0.82))
+	st.generate_normals()
 	var mesh: ArrayMesh = st.commit()
 	mesh.surface_set_material(0, _vertex_color_material())
-	_mesh_cache["ore"] = mesh
+	_mesh_cache[key] = mesh
 	return mesh
 
 # --- internals -------------------------------------------------------------
@@ -170,51 +192,23 @@ static func _vertex_color_material() -> StandardMaterial3D:
 		return _material_cache["vcol"]
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
+	mat.roughness = 0.95
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_material_cache["vcol"] = mat
 	return mat
 
-static func _box_mesh(size: Vector3) -> PrimitiveMesh:
-	var m: BoxMesh = BoxMesh.new()
-	m.size = size
-	return m
-
-static func _cone_mesh(radius: float, height: float) -> PrimitiveMesh:
-	var m: CylinderMesh = CylinderMesh.new()
-	m.top_radius = 0.0
-	m.bottom_radius = radius
-	m.height = height
-	m.radial_segments = 7
-	return m
-
-static func _sphere_mesh(radius: float) -> PrimitiveMesh:
-	var m: SphereMesh = SphereMesh.new()
-	m.radius = radius
-	m.height = radius * 2.0
-	m.radial_segments = 7
-	m.rings = 4
-	return m
-
-static func _translated(mesh: PrimitiveMesh, offset: Vector3) -> Dictionary:
-	return {"mesh": mesh, "offset": offset}
-
-static func _append_mesh(st: SurfaceTool, entry: Dictionary, color: Color) -> void:
-	## Appends a primitive's triangles into the SurfaceTool with a fixed colour.
-	var mesh: PrimitiveMesh = entry["mesh"]
-	var offset: Vector3 = entry["offset"]
-	var arrays: Array = mesh.get_mesh_arrays()
+static func _append_prim(st: SurfaceTool, mesh: Mesh, offset: Vector3, color: Color) -> void:
+	var arrays: Array = mesh.surface_get_arrays(0) if mesh is ArrayMesh else (mesh as PrimitiveMesh).get_mesh_arrays()
 	if arrays.is_empty():
 		return
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var count: int = indices.size() if indices.size() > 0 else verts.size()
 	var i: int = 0
 	while i < count:
 		var idx: int = indices[i] if indices.size() > 0 else i
 		st.set_color(color)
-		if idx < normals.size():
-			st.set_normal(normals[idx])
+		st.set_uv(Vector2(verts[idx].x + offset.x, verts[idx].z + offset.z))
 		st.add_vertex(verts[idx] + offset)
 		i += 1
 
@@ -238,4 +232,6 @@ static func multimesh_from(mesh: Mesh, transforms: Array, colors: Array = []) ->
 		i += 1
 	var mmi: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	mmi.multimesh = mm
+	# tall things cast shadows, ground cover doesn't
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return mmi

@@ -21,7 +21,7 @@ var _check_timer: float = 0.0
 const ACTIVE_DISTANCE: float = 120.0
 const FREEZE_DISTANCE: float = 150.0
 const DESPAWN_DISTANCE: float = 260.0
-const MAX_FULLY_ACTIVE: int = 3
+const MAX_FULLY_ACTIVE: int = 8    # v3: no more 4 GB budget — richer encounters
 const RESPAWN_SECONDS: float = 45.0
 
 func configure(config: Dictionary) -> void:

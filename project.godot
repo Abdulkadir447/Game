@@ -1,5 +1,6 @@
 ; Engine configuration file — Aether Isle, a complete fantasy RPG
-; Godot 4.3, gl_compatibility renderer, built for 4 GB RAM / 1.10 GHz floor spec.
+; Godot 4.3, gl_compatibility renderer. v3: full quality — the old 4 GB floor-spec
+; restrictions are gone; shadows, PBR textures and post-processing are on.
 ; All input actions are registered in code by res://scripts/game/input_setup.gd
 ; (avoids fragile hand-serialized InputEvent objects in this file).
 
@@ -8,10 +9,10 @@ config_version=5
 [application]
 
 config/name="Aether Isle"
-config/description="A complete single-player fantasy RPG on a 15 km island, built to run on a 4 GB RAM / 1.10 GHz PC."
+config/description="A complete single-player fantasy RPG on a 15 km island. v3: fully textured PBR world, rigged animated characters, dynamic day/night."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-run/max_fps=30
+run/max_fps=60
 config/icon="res://icon.svg"
 
 [autoload]

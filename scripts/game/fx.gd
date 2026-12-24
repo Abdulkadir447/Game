@@ -81,16 +81,20 @@ static func burst(pos: Vector3, color: Color, amount: int = 12, speed: float = 3
 				p.queue_free())
 
 static func _spark_mesh(color: Color) -> Mesh:
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(0.09, 0.09, 0.09)
+	## v3: soft glowing motes instead of cubes.
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(0.14, 0.14)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = color
 	mat.emission_enabled = true
 	mat.emission = color
-	mat.emission_energy_multiplier = 1.5
-	box.material = mat
-	return box
+	mat.emission_energy_multiplier = 1.8
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.vertex_color_use_as_albedo = true
+	quad.material = mat
+	return quad
 
 static func slash_arc(pos: Vector3, yaw: float, color: Color, radius: float = 1.2) -> void:
 	if _headless():
@@ -180,6 +184,20 @@ static func hit_flash(mesh: MeshInstance3D, flash_color: Color = Color(1, 1, 1))
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = flash_color
 	var original: Material = mesh.material_override
+	var sm: ShaderMaterial = original as ShaderMaterial
+	if sm != null:
+		# v3 character shader: use its own flash uniform, no material swap
+		var prev_flash = sm.get_shader_parameter("flash")
+		sm.set_shader_parameter("flash", 1.0)
+		var tree_s: SceneTree = mesh.get_tree()
+		if tree_s == null:
+			return
+		tree_s.create_timer(0.1).timeout.connect(func() -> void:
+			if is_instance_valid(mesh):
+				var cur: ShaderMaterial = mesh.material_override as ShaderMaterial
+				if cur != null:
+					cur.set_shader_parameter("flash", prev_flash if prev_flash != null else 0.0))
+		return
 	mesh.material_override = mat
 	var tree: SceneTree = mesh.get_tree()
 	if tree == null:

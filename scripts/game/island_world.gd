@@ -3,7 +3,8 @@ extends Node3D
 ## (reusing the Phase 1 chunk registry math), ocean, day/night sky, all
 ## landmark structures, NPCs, enemy region spawners and interactables.
 ## Chunk meshes carry their own trimesh collision, so the player always walks
-## on exactly what is rendered. Built for a 4 GB / 1.10 GHz machine.
+## on exactly what is rendered. v3: PBR splat terrain, shader ocean, layered
+## flora and full-quality lighting — the old low-spec budget is gone.
 
 const Data = preload("res://scripts/game/data.gd")
 const WorldGen = preload("res://scripts/game/world_gen.gd")
@@ -11,13 +12,15 @@ const ChunkRegistryScript = preload("res://scripts/chunk_registry.gd")
 const Decor = preload("res://scripts/game/decor.gd")
 const Buildings = preload("res://scripts/game/buildings.gd")
 const DayNight = preload("res://scripts/game/day_night.gd")
+const Materials = preload("res://scripts/game/materials.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
 
 const CHUNK_SIZE: float = 64.0
-const CHUNK_QUADS: int = 8              # 8x8 quads => 9x9 verts per chunk
+const CHUNK_QUADS: int = 24             # v3: 24x24 quads — rolling ground, not facets
 const BUILD_RADIUS_BY_SETTING: Array = [2, 3, 4]   # view distance low/med/high
 const UNLOAD_MARGIN: int = 1
 const BUILDS_PER_FRAME: int = 1
-const MAP_RES: int = 128
+const MAP_RES: int = 256                 # v3: crisp island map
 
 var registry = null
 var is_built: bool = false
@@ -80,18 +83,17 @@ func apply_settings() -> void:
 			cam.far = 180.0 + float(setting) * 120.0
 
 func _build_water() -> void:
+	# v3: stylized fantasy ocean — animated dual-wave shader, sun glints
 	var water: MeshInstance3D = MeshInstance3D.new()
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(Data.WORLD_HALF * 2.0 + 400.0, Data.WORLD_HALF * 2.0 + 400.0)
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.32, 0.45, 0.82)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.25
-	mat.metallic = 0.1
+	plane.subdivide_width = 64
+	plane.subdivide_depth = 64
 	water.mesh = plane
-	water.material_override = mat
+	water.material_override = Materials.water()
 	water.position = Vector3(0, 0, 0)
 	water.name = "Ocean"
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 
 # ---------------------------------------------------------------------------
@@ -360,9 +362,11 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colors: PackedColorArray = PackedColorArray()
 	var indices: PackedInt32Array = PackedInt32Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
 	verts.resize(n * n)
 	normals.resize(n * n)
 	colors.resize(n * n)
+	uvs.resize(n * n)
 	iz = 0
 	while iz < n:
 		var ix2: int = 0
@@ -378,7 +382,8 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 			var hd: float = float(heights[maxi(iz - 1, 0) * n + ix2])
 			var hu: float = float(heights[mini(iz + 1, n - 1) * n + ix2])
 			normals[vindex] = Vector3(hl - hr, 2.0 * step, hd - hu).normalized()
-			colors[vindex] = _cheap_terrain_color(vx, vz, h)
+			colors[vindex] = _splat_at(vx, vz, h, normals[vindex])
+			uvs[vindex] = Vector2(vx, vz)
 			ix2 += 1
 		iz += 1
 	iz = 0
@@ -397,93 +402,164 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _terrain_material())
 	return mesh
 
-func _cheap_terrain_color(x: float, z: float, h: float) -> Color:
-	## Fast biome tint for vertices (avoids the full biome_at cost per vertex).
-	var v: float = (WorldGen.value_noise(x * 0.35, z * 0.35, WorldGen.SEED + 505) - 0.5) * 0.1
-	var base: Color
-	if h < 0.05:
-		base = Color(0.25, 0.32, 0.34)
-	elif h < 1.8:
-		base = Color(0.83, 0.76, 0.55)
-	elif h > 44.0:
-		base = Color(0.52, 0.5, 0.48)
-	elif h > 30.0:
-		base = Color(0.5, 0.55, 0.38)
-	elif Vector2(x, z).distance_to(Data.VILLAGE_SPAWN) < 150.0:
-		base = Color(0.42, 0.62, 0.3)
-	elif WorldGen.moisture_at(x, z) > 0.16:
-		base = Color(0.24, 0.42, 0.22)
-	else:
-		base = Color(0.42, 0.62, 0.3)
-	return Color(clampf(base.r + v, 0.0, 1.0), clampf(base.g + v, 0.0, 1.0), clampf(base.b + v, 0.0, 1.0))
+func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
+	## v3 splat weights for the terrain shader:
+	## R forest floor, G dirt path/pad, B sand, A rock. Grass takes the rest.
+	var forest_w: float = 0.0
+	var dirt_w: float = 0.0
+	var sand_w: float = 0.0
+	var rock_w: float = 0.0
+	var jitter: float = (WorldGen.value_noise(x * 0.11, z * 0.11, WorldGen.SEED + 505) - 0.5)
+	# beach band + sea bed
+	sand_w = clampf((1.9 - h) * 0.8 + jitter * 0.3, 0.0, 1.0)
+	# village clearing: packed earth near the well, grass around
+	var d_village: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
+	if d_village < 46.0:
+		dirt_w = clampf((46.0 - d_village) / 26.0, 0.0, 1.0) * 0.85
+	# roads
+	var road_mask: float = float(WorldGen.road_info(x, z)["mask"])
+	dirt_w = maxf(dirt_w, clampf(road_mask * 1.4 + jitter * 0.2, 0.0, 1.0))
+	# landmark pads read as trodden dirt
+	dirt_w = maxf(dirt_w, WorldGen.pad_mask_at(x, z) * 0.8)
+	# the monster forest: everything past the village grass ring
+	if h > 1.5 and h < 30.0:
+		var moist: float = WorldGen.moisture_at(x, z)
+		if d_village > 150.0:
+			forest_w = clampf((moist - 0.02) * 3.2 + 0.55 + jitter * 0.5, 0.0, 1.0)
+		else:
+			forest_w = clampf((moist - 0.16) * 3.0 + jitter * 0.4, 0.0, 1.0)
+		forest_w *= clampf(1.0 - dirt_w * 1.3, 0.0, 1.0)
+		forest_w *= clampf((h - 1.4) * 0.8, 0.0, 1.0)
+	# rock: highlands, mountains, steep faces
+	rock_w = clampf((h - 26.0) / 12.0 + jitter * 0.3, 0.0, 1.0)
+	rock_w = maxf(rock_w, clampf((0.82 - nrm.y) * 4.0, 0.0, 1.0))
+	rock_w *= clampf(1.0 - sand_w, 0.0, 1.0)
+	return Color(forest_w, dirt_w, sand_w, rock_w)
 
-static var _terrain_mat: StandardMaterial3D = null
+func _terrain_material() -> Material:
+	## v3: PBR splat shader (grass/forest/dirt/sand/rock blend).
+	return Materials.terrain()
 
-func _terrain_material() -> StandardMaterial3D:
-	if _terrain_mat != null:
-		return _terrain_mat
-	_terrain_mat = StandardMaterial3D.new()
-	_terrain_mat.vertex_color_use_as_albedo = true
-	_terrain_mat.roughness = 1.0
-	# two-sided: immune to winding differences, negligible cost at this scale
-	_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return _terrain_mat
+func _scatter_rot(x: float, z: float, salt: int) -> Basis:
+	var yaw: float = WorldGen.hash2(int(x), int(z), salt) * TAU
+	return Basis(Vector3.UP, yaw)
 
 func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z: float) -> void:
+	## v3: layered flora — mixed pines & oaks, ferns, flowers, tufts, dual rocks.
 	var center_x: float = origin_x + CHUNK_SIZE * 0.5
 	var center_z: float = origin_z + CHUNK_SIZE * 0.5
 	var biome: String = WorldGen.biome_at(center_x, center_z)
-	var tree_transforms: Array = []
-	var rock_transforms: Array = []
+	var pines_a: Array = []
+	var pines_b: Array = []
+	var oaks_a: Array = []
+	var oaks_b: Array = []
+	var rocks_a: Array = []
+	var rocks_b: Array = []
 	var grass_transforms: Array = []
 	var bush_transforms: Array = []
-	if biome == "forest":
-		var pts: Array = WorldGen.scatter_in_chunk(cx, cz, 1, 14, CHUNK_SIZE)
+	var fern_transforms: Array = []
+	var flower_transforms: Array = []
+	var d_village: float = Vector2(center_x, center_z).distance_to(Data.VILLAGE_SPAWN)
+	if biome == "forest" or (d_village > 170.0 and biome == "grass" and WorldGen.moisture_at(center_x, center_z) > 0.05):
+		var tree_count: int = 20 if biome == "forest" else 8
+		var pts: Array = WorldGen.scatter_in_chunk(cx, cz, 1, tree_count, CHUNK_SIZE)
+		var ti: int = 0
 		for pt in pts:
 			var h: float = WorldGen.height_at(pt.x, pt.y)
-			if h > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
-				var t: Transform3D = Transform3D(Basis().scaled(Vector3.ONE * (0.8 + 0.5 * WorldGen.hash2(int(pt.x), int(pt.y), 5))), Vector3(pt.x, h, pt.y))
-				tree_transforms.append(t)
-	elif biome == "grass" or biome == "pad":
-		var gcount: int = 5 if biome == "grass" else 0
+			if h > 1.6 and h < 34.0 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+				var sc: float = 0.8 + 0.7 * WorldGen.hash2(int(pt.x), int(pt.y), 5)
+				var t: Transform3D = Transform3D(_scatter_rot(pt.x, pt.y, 15).scaled(Vector3(sc, sc * (0.9 + 0.35 * WorldGen.hash2(int(pt.x), int(pt.y), 16)), sc)), Vector3(pt.x, h - 0.1, pt.y))
+				var species: float = WorldGen.hash2(int(pt.x), int(pt.y), 17)
+				if species < 0.4:
+					pines_a.append(t)
+				elif species < 0.62:
+					pines_b.append(t)
+				elif species < 0.85:
+					oaks_a.append(t)
+				else:
+					oaks_b.append(t)
+			ti += 1
+		var fpts: Array = WorldGen.scatter_in_chunk(cx, cz, 6, 14, CHUNK_SIZE)
+		for pt in fpts:
+			var hf: float = WorldGen.height_at(pt.x, pt.y)
+			if hf > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3:
+				var fsc: float = 0.8 + 0.6 * WorldGen.hash2(int(pt.x), int(pt.y), 18)
+				fern_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 19).scaled(Vector3.ONE * fsc), Vector3(pt.x, hf, pt.y)))
+		var bpts2: Array = WorldGen.scatter_in_chunk(cx, cz, 3, 3, CHUNK_SIZE)
+		for pt in bpts2:
+			var h3f: float = WorldGen.height_at(pt.x, pt.y)
+			if h3f > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+				bush_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 20), Vector3(pt.x, h3f, pt.y)))
+	elif biome == "grass" or biome == "pad" or biome == "road":
+		var gcount: int = 26 if biome != "pad" else 8
 		var gpts: Array = WorldGen.scatter_in_chunk(cx, cz, 2, gcount, CHUNK_SIZE)
 		for pt in gpts:
 			var h2: float = WorldGen.height_at(pt.x, pt.y)
-			if h2 > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3:
-				grass_transforms.append(Transform3D(Basis(), Vector3(pt.x, h2, pt.y)))
-		var bpts: Array = WorldGen.scatter_in_chunk(cx, cz, 3, 1, CHUNK_SIZE)
+			if h2 > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.35:
+				var gsc: float = 0.8 + 0.7 * WorldGen.hash2(int(pt.x), int(pt.y), 21)
+				grass_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 22).scaled(Vector3.ONE * gsc), Vector3(pt.x, h2, pt.y)))
+		var flpts: Array = WorldGen.scatter_in_chunk(cx, cz, 8, 7, CHUNK_SIZE)
+		for pt in flpts:
+			var hfl: float = WorldGen.height_at(pt.x, pt.y)
+			if hfl > 1.7 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.25:
+				flower_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 23), Vector3(pt.x, hfl, pt.y)))
+		var bpts: Array = WorldGen.scatter_in_chunk(cx, cz, 3, 2, CHUNK_SIZE)
 		for pt in bpts:
 			var h3: float = WorldGen.height_at(pt.x, pt.y)
 			if h3 > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3 and biome == "grass":
-				bush_transforms.append(Transform3D(Basis(), Vector3(pt.x, h3, pt.y)))
+				bush_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 24), Vector3(pt.x, h3, pt.y)))
+		# occasional lone oak on the village meadow
+		if biome == "grass" and WorldGen.hash2(cx, cz, 25) > 0.6:
+			var opts2: Array = WorldGen.scatter_in_chunk(cx, cz, 9, 1, CHUNK_SIZE)
+			for pt in opts2:
+				var ho: float = WorldGen.height_at(pt.x, pt.y)
+				if ho > 1.6 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+					oaks_a.append(Transform3D(_scatter_rot(pt.x, pt.y, 26), Vector3(pt.x, ho - 0.1, pt.y)))
 	elif biome == "highland" or biome == "mountain":
-		var rpts: Array = WorldGen.scatter_in_chunk(cx, cz, 4, 4, CHUNK_SIZE)
+		var rpts: Array = WorldGen.scatter_in_chunk(cx, cz, 4, 7, CHUNK_SIZE)
 		for pt in rpts:
 			var h4: float = WorldGen.height_at(pt.x, pt.y)
 			if h4 > 2.0:
-				rock_transforms.append(Transform3D(Basis().scaled(Vector3.ONE * (0.7 + 0.8 * WorldGen.hash2(int(pt.x), int(pt.y), 6))), Vector3(pt.x, h4, pt.y)))
+				var rs: float = 0.7 + 1.3 * WorldGen.hash2(int(pt.x), int(pt.y), 6)
+				var tr: Transform3D = Transform3D(_scatter_rot(pt.x, pt.y, 27).scaled(Vector3.ONE * rs), Vector3(pt.x, h4 - rs * 0.25, pt.y))
+				if WorldGen.hash2(int(pt.x), int(pt.y), 28) > 0.5:
+					rocks_a.append(tr)
+				else:
+					rocks_b.append(tr)
 	elif biome == "beach":
-		var tpts: Array = WorldGen.scatter_in_chunk(cx, cz, 5, 1, CHUNK_SIZE)
+		var tpts: Array = WorldGen.scatter_in_chunk(cx, cz, 5, 2, CHUNK_SIZE)
 		for pt in tpts:
 			var h5: float = WorldGen.height_at(pt.x, pt.y)
-			if h5 > 1.0:
-				rock_transforms.append(Transform3D(Basis().scaled(Vector3.ONE * 0.6), Vector3(pt.x, h5, pt.y)))
-	if tree_transforms.size() > 0:
-		var use_pine: bool = WorldGen.hash2(cx, cz, 7) > 0.5
-		var mesh: Mesh = Decor.pine_tree_mesh() if use_pine else Decor.oak_tree_mesh()
-		chunk.add_child(Decor.multimesh_from(mesh, tree_transforms))
-	if rock_transforms.size() > 0:
-		chunk.add_child(Decor.multimesh_from(Decor.rock_mesh(), rock_transforms))
+			if h5 > 0.9:
+				rocks_b.append(Transform3D(_scatter_rot(pt.x, pt.y, 29).scaled(Vector3.ONE * 0.5), Vector3(pt.x, h5 - 0.1, pt.y)))
+	if pines_a.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.pine_tree_mesh(), pines_a))
+	if pines_b.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.pine_tree_mesh_b(), pines_b))
+	if oaks_a.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.oak_tree_mesh(), oaks_a))
+	if oaks_b.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.oak_tree_mesh_b(), oaks_b))
+	if rocks_a.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.rock_mesh(), rocks_a))
+	if rocks_b.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.rock_mesh_b(), rocks_b))
 	if grass_transforms.size() > 0:
 		chunk.add_child(Decor.multimesh_from(Decor.grass_mesh(), grass_transforms))
 	if bush_transforms.size() > 0:
 		chunk.add_child(Decor.multimesh_from(Decor.bush_mesh(), bush_transforms))
+	if fern_transforms.size() > 0:
+		chunk.add_child(Decor.multimesh_from(Decor.fern_mesh(), fern_transforms))
+	if flower_transforms.size() > 0:
+		var petal: Color = [Color(0.95, 0.85, 0.4), Color(0.9, 0.5, 0.5), Color(0.7, 0.6, 0.95)][posmod(cx + cz, 3)]
+		chunk.add_child(Decor.multimesh_from(Decor.flower_mesh(petal), flower_transforms))
 
 # ---------------------------------------------------------------------------
 # Helpers used across the game

@@ -34,7 +34,7 @@ var player: Node = null
 var ui: Node = null
 
 # Profile (persistent identity, separate from the Player node)
-var profile: Dictionary = {}   # {name, age, class_id, affinity}
+var profile: Dictionary = {}   # {name, age, class_id, affinity, gender, skin, hair_color, hair_style}
 var affinity: String = ""       # mage-only: fire / water / earth / wind
 var title: String = ""
 var titles: Array = []
@@ -130,6 +130,11 @@ func new_game(new_profile: Dictionary) -> void:
 		"age": clampi(int(new_profile.get("age", 25)), Data.AGE_MIN, Data.AGE_MAX),
 		"class_id": picked_class,
 		"affinity": rolled_affinity,
+		# v3: the creation choices that shape the rigged body
+		"gender": "female" if str(new_profile.get("gender", "male")) == "female" else "male",
+		"skin": clampi(int(new_profile.get("skin", 1)), 0, 4),
+		"hair_color": clampi(int(new_profile.get("hair_color", 0)), 0, 5),
+		"hair_style": str(new_profile.get("hair_style", "short")),
 	}
 	title = ""
 	titles = []
@@ -186,6 +191,10 @@ func save_game(silent: bool = false) -> bool:
 	player_state["age"] = int(profile.get("age", 25))
 	player_state["class_id"] = profile.get("class_id", "swordsman")
 	player_state["affinity"] = profile.get("affinity", "")
+	player_state["gender"] = profile.get("gender", "male")
+	player_state["skin"] = int(profile.get("skin", 1))
+	player_state["hair_color"] = int(profile.get("hair_color", 0))
+	player_state["hair_style"] = str(profile.get("hair_style", "short"))
 	player_state["title"] = title
 	player_state["titles"] = titles.duplicate()
 	player_state["kill_counts"] = kill_counts.duplicate()
@@ -212,7 +221,12 @@ func load_save() -> Dictionary:
 	var d: Dictionary = result["data"]
 	var p: Dictionary = d["player"]
 	affinity = str(p.get("affinity", ""))
-	profile = {"name": str(p.get("name", "Giyoung")), "age": int(p.get("age", 25)), "class_id": str(p.get("class_id", "swordsman")), "affinity": affinity}
+	profile = {"name": str(p.get("name", "Giyoung")), "age": int(p.get("age", 25)), "class_id": str(p.get("class_id", "swordsman")), "affinity": affinity,
+		# v1/v2 saves predate body choice: default to the male build
+		"gender": "female" if str(p.get("gender", "male")) == "female" else "male",
+		"skin": clampi(int(p.get("skin", 1)), 0, 4),
+		"hair_color": clampi(int(p.get("hair_color", 0)), 0, 5),
+		"hair_style": str(p.get("hair_style", "short"))}
 	# v1 saves predate affinities: a v1 mage save rolls one now (migration)
 	if profile["class_id"] == "mage" and affinity == "":
 		affinity = roll_affinity()

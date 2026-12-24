@@ -5,6 +5,8 @@ extends Node3D
 
 const Decor = preload("res://scripts/game/decor.gd")
 const Fx = preload("res://scripts/game/fx.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
+const Materials = preload("res://scripts/game/materials.gd")
 
 var velocity: Vector3 = Vector3.ZERO
 var gravity: float = 0.0
@@ -38,16 +40,41 @@ func setup(p_from_player: bool, p_damage: float, p_velocity: Vector3, opts: Dict
 	pierce = bool(opts.get("pierce", false))
 	knockback = float(opts.get("knockback", 0.0))
 
+var _visual: Node3D = null
+var _trail_t: float = 0.0
+
 func _ready() -> void:
-	var visual: MeshInstance3D
+	# v3: proper visuals — fletched arrow or layered magic bolt with a light
 	if is_magic:
-		visual = Decor.sphere(clampf(radius, 0.12, 0.5), color, 6)
-		visual.material_override = Decor.flat_material(color, true)
+		_visual = Node3D.new()
+		var core: MeshInstance3D = MeshKit.orb(clampf(radius * 0.6, 0.08, 0.3), color, Vector3.ZERO)
+		core.material_override = Materials.glow(color, 2.6)
+		_visual.add_child(core)
+		var halo: MeshInstance3D = MeshKit.orb(clampf(radius * 1.3, 0.14, 0.55), color.lightened(0.3), Vector3.ZERO)
+		halo.material_override = Materials.glow(Color(color.r, color.g, color.b, 0.35), 1.2)
+		_visual.add_child(halo)
+		var l: OmniLight3D = OmniLight3D.new()
+		l.light_color = color
+		l.light_energy = 1.2
+		l.omni_range = 3.5
+		_visual.add_child(l)
+		add_child(_visual)
 	else:
-		visual = Decor.box(Vector3(0.08, 0.08, 0.8), color)
-	add_child(visual)
+		_visual = Node3D.new()
+		var shaft: MeshInstance3D = MeshKit.cyl_inst(0.022, 0.7, Color(0.6, 0.48, 0.3), Vector3.ZERO, 6)
+		shaft.rotation_degrees = Vector3(90, 0, 0)
+		_visual.add_child(shaft)
+		var tip: MeshInstance3D = MeshKit.cone_mesh_inst(0.045, 0.14, 4)
+		tip.position = Vector3(0, 0, 0.42)
+		tip.rotation_degrees = Vector3(90, 0, 0)
+		tip.material_override = MeshKit._flat(Color(0.75, 0.75, 0.8))
+		_visual.add_child(tip)
+		var fl1: MeshInstance3D = MeshKit.simple(Vector3(0.02, 0.1, 0.16), color, Vector3(0, 0.03, -0.3))
+		_visual.add_child(fl1)
+		add_child(_visual)
 	if velocity.length() > 0.01:
-		look_at(global_position + velocity.normalized(), Vector3.UP)
+		var up_dir: Vector3 = Vector3.UP if absf(velocity.normalized().dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+		look_at(global_position + velocity.normalized(), up_dir)
 
 func _physics_process(delta: float) -> void:
 	if dead:
@@ -62,6 +89,12 @@ func _physics_process(delta: float) -> void:
 	if _trace(from, to):
 		return
 	global_position = to
+	# magic bolts shed small sparks as they fly
+	if is_magic and _visual != null:
+		_trail_t -= delta
+		if _trail_t <= 0.0 and not MeshKit.headless():
+			_trail_t = 0.05
+			Fx.burst(global_position, color, 1, 0.4)
 	# Ocean / ground splashdown
 	if global_position.y < 0.05:
 		_explode_and_free(null)

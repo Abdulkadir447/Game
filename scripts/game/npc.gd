@@ -6,6 +6,9 @@ extends Node3D
 const Data = preload("res://scripts/game/data.gd")
 const Decor = preload("res://scripts/game/decor.gd")
 const WorldGen = preload("res://scripts/game/world_gen.gd")
+const Rig = preload("res://scripts/game/rig.gd")
+const Appearances = preload("res://scripts/game/appearances.gd")
+const AnimatorScript = preload("res://scripts/game/animator.gd")
 
 var npc_id: String = ""
 var def: Dictionary = {}
@@ -24,6 +27,9 @@ var _marker: Label3D = null
 var _name_label: Label3D = null
 var _facing_yaw: float = 0.0
 var _marker_timer: float = 0.0
+var animator: Node = null       # v3: walk/idle animation
+var _walk_blend: float = 0.0
+var _held_prop: String = ""
 
 static func create(p_npc_id: String) -> Node3D:
 	var script = load("res://scripts/game/npc.gd")
@@ -53,30 +59,44 @@ func _ready() -> void:
 func _build_visual() -> void:
 	_visual = Node3D.new()
 	add_child(_visual)
+	# ---- v3: every villager is a fully modelled, animated person
+	var cfg: Dictionary = Appearances.npc_cfg(npc_id)
 	var tunic: Color = def.get("tunic", Color(0.6, 0.6, 0.6))
-	var skin: Color = def.get("skin", Color(0.85, 0.72, 0.6))
-	var hair: Color = def.get("hair", Color(0.3, 0.25, 0.2))
-	var body: MeshInstance3D = Decor.box(Vector3(0.65, 0.95, 0.45), tunic)
-	body.position = Vector3(0, 1.0, 0)
-	_visual.add_child(body)
-	var head: MeshInstance3D = Decor.box(Vector3(0.42, 0.42, 0.42), skin)
-	head.position = Vector3(0, 1.75, 0)
-	_visual.add_child(head)
-	var hair_m: MeshInstance3D = Decor.box(Vector3(0.46, 0.2, 0.46), hair)
-	hair_m.position = Vector3(0, 1.97, -0.03)
-	_visual.add_child(hair_m)
-	var leg_l: MeshInstance3D = Decor.box(Vector3(0.22, 0.55, 0.22), Color(0.3, 0.28, 0.3))
-	leg_l.position = Vector3(-0.18, 0.28, 0)
-	_visual.add_child(leg_l)
-	var leg_r: MeshInstance3D = Decor.box(Vector3(0.22, 0.55, 0.22), Color(0.3, 0.28, 0.3))
-	leg_r.position = Vector3(0.18, 0.28, 0)
-	_visual.add_child(leg_r)
+	if not cfg.has("torso_color"):
+		cfg["torso_color"] = tunic
+	var rig_model: Node3D = Rig.humanoid(cfg)
+	_visual.add_child(rig_model)
+	animator = AnimatorScript.new()
+	add_child(animator)
+	animator.call("setup", rig_model, "humanoid")
+	# role props: guards carry spears, the smith a hammer, hunters bows
+	var prop: String = ""
+	match npc_id:
+		"aldric":
+			prop = "spear"
+		"ketta":
+			prop = "hammer"
+		"vill_sigrid":
+			prop = "bow"
+	_held_prop = prop
+	if prop != "" and not Rig.MeshKit.headless():
+		var hand: Node3D = rig_model.find_child("hand_r", true, false) as Node3D
+		if hand != null:
+			var wkind: String = "staff"     # spear: long shaft + glinting head
+			if prop == "hammer":
+				wkind = "mace"
+			elif prop == "bow":
+				wkind = "bow"
+			var w: Node3D = Rig.weapon(wkind, 1, Color(0.6, 0.55, 0.5))
+			hand.add_child(w)
+			w.position = Vector3(0, -0.03, 0.02)
+			w.rotation_degrees = Vector3(-90, 0, 0)
 	_name_label = Label3D.new()
 	_name_label.text = "%s\n[%s]" % [display_name, role]
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_name_label.font_size = 22
 	_name_label.pixel_size = 0.005
-	_name_label.position = Vector3(0, 2.35, 0)
+	_name_label.position = Vector3(0, 2.25 * float(cfg.get("scale", 1.0)), 0)
 	_name_label.modulate = Color(0.9, 0.92, 1.0)
 	_name_label.visible = false
 	add_child(_name_label)
@@ -84,7 +104,7 @@ func _build_visual() -> void:
 	_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_marker.font_size = 40
 	_marker.pixel_size = 0.006
-	_marker.position = Vector3(0, 2.9, 0)
+	_marker.position = Vector3(0, 2.75 * float(cfg.get("scale", 1.0)), 0)
 	_marker.text = ""
 	add_child(_marker)
 
@@ -116,12 +136,16 @@ func _wander(delta: float) -> void:
 	var pos2b: Vector2 = Vector2(position.x, position.z)
 	var to: Vector2 = _target - pos2b
 	var dist: float = to.length()
-	if dist > 0.15:
+	var walking: bool = dist > 0.15
+	if walking:
 		var step: Vector2 = to.normalized() * minf(_speed * delta, dist)
 		var np: Vector2 = pos2b + step
 		var h: float = WorldGen.height_at(np.x, np.y)
 		position = Vector3(np.x, h, np.y)
 		_facing_yaw = atan2(-to.x, -to.y)
+	_walk_blend = lerpf(_walk_blend, 1.0 if walking else 0.0, minf(delta * 6.0, 1.0))
+	if animator != null:
+		animator.call("set_move", _walk_blend * 0.55)
 	# face the player when close
 	if Game.player != null and is_instance_valid(Game.player):
 		var to_player: Vector3 = Game.player.global_position - global_position

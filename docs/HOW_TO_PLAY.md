@@ -1,9 +1,29 @@
-# How to Play — Aether Isle (v2)
+# How to Play — Aether Isle (v3)
 
 You begin in a neural capsule. The login is a **full dive** — cyan System
 text, a `[ SYSTEM ]` window calling you *Player* — and then you open your
 eyes **first person** in a small beginner village. Past its palisade, the
 whole island is a forest full of monsters.
+
+**v3 is the full visual rework.** Everything you see is textured PBR
+material: timber-framed plaster houses with tile roofs and glowing windows,
+a stone temple with an eternal flame, a forge that lights its own smithy.
+The island runs a splat-blended terrain shader (grass, forest floor, dirt
+paths, sand, rock on cliffs), an animated ocean with sun glints, wind-blown
+pines and oaks, ferns and wildflowers. Days have warm sun with soft
+shadows; nights have a cool moon, lanterns in the village and fog on the
+water. Characters — you, every villager, every enemy — are fully modelled
+and **animated**: arms and legs swing when they walk, blades arc when they
+strike, bodies crumple when they fall.
+
+**Character creation (v3): choose MALE or FEMALE.** The creation screen
+shows your avatar as a live 3D model in an A-pose — body type, skin tone,
+hair colour, hair style and your class outfit, all rotating on a plinth
+while you pick. Body shape is cosmetic only; it never changes your stats.
+
+**The Status window (C) now shows your ENTIRE BODY standing in an A-pose**
+inside the panel — drag it to rotate — with your equipped weapon displayed
+beside your hand.
 
 ## Controls
 
@@ -23,7 +43,7 @@ whole island is a forest full of monsters.
 | **Q / E / R** | Your **3 active skills** (rank them up with skill points) |
 | **F** | Interact — talk, gather, fish, open chests, rest, attune waystones, take crystals |
 | **1 / 2 / 3** | Drink health / mana / food |
-| **C** | **Status window** — identity, attribute chart, skills, your passive, affinity |
+| **C** | **Status window** — your full body in an **A-pose** (drag to rotate), identity, attribute chart, skills, passive, affinity |
 | **I** or **Tab** | **Inventory — exactly 10 slots, stacks of max 5** |
 | **J** | Quest journal — track quests here (tracked quest shows on the HUD) |
 | **M** | Map of the isle — discovered landmarks, attuned waystones, **fast travel** |

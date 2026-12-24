@@ -53,6 +53,7 @@ func _build_menu_backdrop() -> void:
 		add_child(world)
 		Game.world = world
 		world.build_world()
+		world.apply_settings()
 		var spawn: Vector2 = Data.VILLAGE_SPAWN
 		world.prebuild_around(Vector3(spawn.x, 0, spawn.y))
 	if menu_camera == null:
@@ -466,6 +467,48 @@ func _run_smoke_test() -> void:
 		_smoke_fail("village should hold multiple NPCs (found %d)" % get_tree().get_nodes_in_group("npc").size())
 		return
 	_smoke_step("SMOKE: %d village NPCs present" % get_tree().get_nodes_in_group("npc").size())
+	# ---- v3 checks: body choice (male/female) + A-pose status body ----
+	player = Game.player
+	if player.gender != "male" and player.gender != "female":
+		_smoke_fail("player gender invalid: '%s'" % player.gender)
+		return
+	_smoke_step("SMOKE: v3 body type '%s' active" % player.gender)
+	var rig_lib = load("res://scripts/game/rig.gd")
+	var lib_app = load("res://scripts/game/appearances.gd")
+	var cfg_m: Dictionary = lib_app.player_cfg("male", 1, 0, "short", "swordsman")
+	var cfg_f: Dictionary = lib_app.player_cfg("female", 1, 0, "long", "mage")
+	var model_m: Node3D = rig_lib.humanoid(cfg_m)
+	var model_f: Node3D = rig_lib.humanoid(cfg_f)
+	add_child(model_m)
+	add_child(model_f)
+	var hips_m: Node3D = model_m.find_child("hips", true, false) as Node3D
+	var hips_f: Node3D = model_f.find_child("hips", true, false) as Node3D
+	if hips_m == null or hips_f == null:
+		_smoke_fail("rig humanoid is missing its hips joint")
+		return
+	if not (hips_f.position.y < hips_m.position.y):
+		_smoke_fail("female build should stand lower than the male build")
+		return
+	var sh_l: Node3D = model_m.find_child("shoulder_l", true, false) as Node3D
+	rig_lib.pose_apose(model_m)
+	if sh_l == null or absf(sh_l.rotation.z) < 0.3:
+		_smoke_fail("A-pose did not raise the arms (shoulder_l rot.z=%s)" % str(sh_l.rotation.z if sh_l != null else -1.0))
+		return
+	model_m.queue_free()
+	model_f.queue_free()
+	_smoke_step("SMOKE: male+female rigs build; A-pose raises arms")
+	if Game.profile.get("gender", "") != "male":
+		_smoke_fail("new game did not store the body type in the profile")
+		return
+	Game.ui.open_screen("status")
+	await tree.process_frame
+	await tree.process_frame
+	if Game.ui.status_screen.body_viewport == null:
+		_smoke_fail("status screen has no body viewport (A-pose view)")
+		return
+	Game.ui.close_screen_to_game()
+	await tree.process_frame
+	_smoke_step("SMOKE: status A-pose body view wired OK")
 	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)
 
@@ -504,10 +547,28 @@ func _run_capture_shots() -> void:
 	while i < 20:
 		await tree.process_frame
 		i += 1
-	# 1. title menu over the live island
+	# 1. title menu over the live island (v3 lighting: ACES, shadows, fog)
 	await _shot(tree, "01_title_menu")
-	# 2. first person in the beginner village
-	Game.new_game({"name": "Giyoung", "age": 25, "class_id": "swordsman"})
+	# 1b. v3 character creation — male body, swordsman, live A-pose preview
+	Game.ui.menus.visible = true
+	Game.ui.menus.show_creation()
+	i = 0
+	while i < 25:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "01b_create_male")
+	# 1c. the same screen with the FEMALE body chosen — the user's ask
+	Game.ui.menus._select_gender("female")
+	Game.ui.menus._select_class("healer")
+	i = 0
+	while i < 25:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "01c_create_female")
+	Game.ui.menus.hide_all()
+	Game.ui.menus.visible = false
+	# 2. first person in the beginner village (v3 PBR buildings + rigged NPCs)
+	Game.new_game({"name": "Giyoung", "age": 25, "class_id": "swordsman", "gender": "male"})
 	i = 0
 	while i < 30:
 		await tree.process_frame
@@ -520,7 +581,25 @@ func _run_capture_shots() -> void:
 		await tree.process_frame
 		i += 1
 	await _shot(tree, "02_village_fp")
-	# 3. the Status window (reference-image layout, now with the passive)
+	# 2b. village beauty shot from above — palisade, roofs, day/night light
+	var beauty_cam: Camera3D = Camera3D.new()
+	beauty_cam.fov = 58.0
+	beauty_cam.far = 400.0
+	add_child(beauty_cam)
+	var bc: Vector2 = Data.VILLAGE_SPAWN
+	var bh: float = WorldGen.height_at(bc.x, bc.y)
+	beauty_cam.global_position = Vector3(bc.x - 34.0, bh + 22.0, bc.y + 46.0)
+	beauty_cam.look_at(Vector3(bc.x + 4.0, bh + 2.0, bc.y - 6.0), Vector3.UP)
+	beauty_cam.make_current()
+	i = 0
+	while i < 8:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "02b_village_beauty")
+	if Game.player != null:
+		Game.player.get_camera().make_current()
+	beauty_cam.queue_free()
+	# 3. the Status window — v3: ENTIRE BODY in an A-pose inside the panel
 	Game.ui.open_screen("status")
 	i = 0
 	while i < 10:
@@ -539,7 +618,7 @@ func _run_capture_shots() -> void:
 		i += 1
 	await _shot(tree, "04_inventory_10slots")
 	Game.ui.close_screen_to_game()
-	# 5. dialogue with Elder Maren
+	# 5. dialogue with Elder Maren (v3 rigged elder)
 	var npcs: Array = get_tree().get_nodes_in_group("npc")
 	for n in npcs:
 		if str(n.get("npc_id")) == "maren":
@@ -559,7 +638,7 @@ func _run_capture_shots() -> void:
 		i += 1
 	await _shot(tree, "06_island_map")
 	Game.ui.close_screen_to_game()
-	# 7. first person in the monster forest — fists out, wolf with rank label
+	# 7. first person in the monster forest — v3 rigged wolf, real fist arms
 	if Game.player != null:
 		var px: float = Game.player.global_position.x
 		var pz: float = Game.player.global_position.z - 190.0  # north, into the wolf ring
@@ -572,7 +651,6 @@ func _run_capture_shots() -> void:
 	while i < 50:
 		await tree.process_frame
 		i += 1
-	# a wolf in front of the lens for the shot
 	var enemy_script = load("res://scripts/game/enemy.gd")
 	var wolf_pos: Vector3 = Game.player.global_position + Vector3(1.6, 0, -4.2)
 	if world != null:
@@ -584,7 +662,24 @@ func _run_capture_shots() -> void:
 		await tree.process_frame
 		i += 1
 	await _shot(tree, "07_forest_fp_fists")
-	# 8. the village by night (lanterns)
+	# 7b. the forest itself — pines, ferns, splat terrain, from a hill
+	var forest_cam: Camera3D = Camera3D.new()
+	forest_cam.fov = 62.0
+	forest_cam.far = 400.0
+	add_child(forest_cam)
+	var fp0: Vector3 = Game.player.global_position
+	forest_cam.global_position = Vector3(fp0.x + 8.0, fp0.y + 9.0, fp0.z + 10.0)
+	forest_cam.look_at(Vector3(fp0.x - 10.0, fp0.y + 1.0, fp0.z - 22.0), Vector3.UP)
+	forest_cam.make_current()
+	i = 0
+	while i < 8:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "07b_forest_scenery")
+	if Game.player != null:
+		Game.player.get_camera().make_current()
+	forest_cam.queue_free()
+	# 8. the village by night (lanterns, moonlit fog)
 	Game.time_minutes = 22.0 * 60.0
 	if Game.player != null:
 		var spawn: Vector2 = Data.VILLAGE_SPAWN
@@ -597,5 +692,19 @@ func _run_capture_shots() -> void:
 		await tree.process_frame
 		i += 1
 	await _shot(tree, "08_village_night")
+	# 9. a female hero's Status window — female body, A-pose, full outfit
+	Game.new_game({"name": "Sera", "age": 24, "class_id": "healer", "gender": "female",
+		"skin": 2, "hair_color": 3, "hair_style": "braid"})
+	i = 0
+	while i < 30:
+		await tree.process_frame
+		i += 1
+	Game.ui.open_screen("status")
+	i = 0
+	while i < 12:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "09_status_female_apose")
+	Game.ui.close_screen_to_game()
 	print("SHOTS: OK")
-	tree.quit(0)
+	get_tree().quit(0)

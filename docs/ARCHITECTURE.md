@@ -1,9 +1,45 @@
 # Architecture — Aether Isle
 
-Everything lives in `scripts/game/` (31 GDScript files, ~9 500 lines) and is
-preloaded explicitly — there are **no `class_name` declarations** and no
+Everything lives in `scripts/game/` (38 GDScript files) and is preloaded
+explicitly — there are **no `class_name` declarations** and no
 editor-imported resources, so the project parses and runs from a fresh clone
 with zero import side-effects.
+
+**v3 visual layer.** The old low-spec budget is gone; the game now ships a
+full art pipeline, all procedural and generated in-repo:
+
+- `textures/` — 18 baked PBR sets (albedo + normal + roughness each) made
+  by `tools/gen_textures.py` (numpy/PIL): grass, forest floor, dirt, sand,
+  rock, snow, wood, plaster, roof tiles, cobble, bark, leaves, linen,
+  leather, metal, lava, dressed stone, canvas — seamless, 1024².
+- `scripts/game/shaders/` — 6 custom spatial shaders: terrain splat
+  (vertex-colour RGBA weights → 5 PBR layers + slope rock + macro
+  variation + wet shoreline), animated water (dual-wave normals, fresnel,
+  foam), wind-swaying foliage (vertex-colour sway weight), character
+  (tinted base PBR + rim light + hit-flash uniform), portal rune swirl,
+  waving banner cloth.
+- `materials.gd` — cached material foundry (terrain/water/foliage/pbr/
+  character/portal/banner/glow), headless-safe.
+- `meshkit.gd` — procedural mesh foundry: lathe-turned limbs, faceted
+  boulders, layered pines, canopy oaks, bushes, grass tufts, ferns,
+  flowers, plus cached textured box/cylinder instances.
+- `rig.gd` — the character foundry. Articulated humanoid rigs (male and
+  female build proportions, joint tree hips→spine→chest→neck→head,
+  shoulders/elbows/hands, legs/knees/feet) with pose/gait/attack/stagger/
+  block/death animation functions; a quadruped wolf with gait + lunge; a
+  spider; and a weapon forge (sword, greatsword, daggers, mace, bow,
+  staff, holy staff, shield, axe — tier glows, origin at the grip).
+- `appearances.gd` — the look bible: skin tones, hair colours/styles per
+  gender, per-class outfits, 9 villager looks, 6 enemy looks (incl. wolf/
+  spider kinds) → cfg dicts for the rig.
+- `animator.gd` — procedural animation driver node: blends gait/attack/
+  stagger/block/death poses each frame + idle breathing; works on humanoids,
+  wolves and spiders.
+
+Character creation offers **male/female** body type plus skin/hair choices
+with a live rotating A-pose SubViewport preview; the Status window renders
+the player's **entire body in an A-pose** in its own SubViewport
+(`Rig.pose_apose`), rebuilt each time the window opens.
 
 ## Boot order
 
@@ -39,15 +75,15 @@ victory`. The SceneTree is paused for every overlay; UI runs in
 
 | File | Role |
 | --- | --- |
-| `island_world.gd` | Chunk streaming (64 m chunks, 8×8 quads, one shared vertex-colour material, trimesh collision ring), village & landmark construction, decor multimeshes, NPCs/enemy spawners/interactables placement, baked 128² map image, discovery & boundary checks |
-| `buildings.gd` / `decor.gd` | Procedural buildings (enterable houses) and primitive-composite nature meshes |
-| `day_night.gd` | Sun/moon arc, ProceduralSky + fog lerp from `Game.time_minutes` |
-| `player.gd` | First-person-third-person hybrid controller: combo/heavy, block+parry window, dodge, roll, slide, swim, stealth, stamina, abilities Q/E/R, buffs, levels, serialisation |
-| `enemy.gd` / `enemy_spawner.gd` | FSM AI (idle/patrol/chase/windup/recover/stagger/dead), pack alert, kiting, heavy slams with telegraphs, boss volleys + adds, taunt/stun/slow/burn, distance-LOD activation |
-| `npc.gd` | Villagers: schedules-lite wandering, quest markers (!/?/…), greetings, services |
-| `interactable.gd` | Chests, herbs, ore, fishing spots, campfires, shrines, waystones, signposts |
-| `projectile.gd` | Manual-motion projectiles with ray + swept-sphere hit detection, splash, burn/slow payloads |
-| `fx.gd` | Self-freeing VFX: damage numbers (capped at 24), bursts, slash arcs, telegraphs, level pillars |
+| `island_world.gd` | Chunk streaming (64 m chunks, 24×24 quads with splat vertex colours, PBR terrain shader, trimesh collision ring), village & landmark construction, layered flora multimeshes (mixed pine/oak species, ferns, flowers, tufts, dual rocks), NPCs/enemy spawners/interactables placement, baked 256² map image, discovery & boundary checks |
+| `buildings.gd` / `decor.gd` | v3 architecture from textured PBR primitives: timber-framed plaster houses with tile roofs, chimneys, glowing windows, furnished interiors; temple with eternal flame; forge with glowing coals; palisade with pennants; rune waystones. decor.gd is now a thin facade over MeshKit/Materials (same public API) |
+| `day_night.gd` | v3: ACES tonemapping, glow, aerial fog that thickens at dawn/dusk, warm sun with dual-cascade shadows, cool moon arc at night, dawn/dusk sky gradients, exposure shaping — all from `Game.time_minutes` |
+| `player.gd` | First-person controller with **animated arms** (v3: two forearm rigs with fists — jab/cross/hook punches, slash/smash/stab weapon swings, bow draw, casts, block guard, stow/draw flourish, sway, bob, landing dip) over a full rigged body (male/female build, class outfit, weapon in hand). Combo/heavy, block+parry window, dodge, slide, swim, stealth, stamina, abilities Q/E/R, buffs, levels, serialisation. Owns the Status-window A-pose mannequin API (show_mannequin/refresh_mannequin) |
+| `enemy.gd` / `enemy_spawner.gd` | FSM AI (idle/patrol/chase/windup/recover/stagger/dead), pack alert, kiting, heavy slams with telegraphs, boss volleys + adds, taunt/stun/slow/burn. v3: every enemy is a rigged, animated model from the appearance bible (humanoids with weapons, wolves with gait+lunge, spiders), hit stagger, animated death collapse. Distance-LOD activation |
+| `npc.gd` | Villagers as fully modelled, animated people (per-NPC look, role props, walk cycle, idle breathing), quest markers (!/?/…), greetings, services |
+| `interactable.gd` | v3 visuals: banded oak chests with glowing locks, faceted glowing crystals, shrines with rune glow, campfire with flame cones + light, waystones with portal-shader runes, ore veins, herb sparkles |
+| `projectile.gd` | v3: fletched arrows and layered magic bolts with light + spark trail; ray + swept-sphere hit detection, splash, burn/slow payloads |
+| `fx.gd` | Self-freeing VFX: damage numbers (capped at 24), glowing billboard motes (was cubes), slash arcs, telegraphs, level pillars, shader-aware hit flash |
 
 **UI (CanvasLayer, absolute layout in a 1280×720 canvas_items canvas)**
 

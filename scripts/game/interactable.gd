@@ -8,6 +8,8 @@ const Data = preload("res://scripts/game/data.gd")
 const WorldGen = preload("res://scripts/game/world_gen.gd")
 const Buildings = preload("res://scripts/game/buildings.gd")
 const Decor = preload("res://scripts/game/decor.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
+const Materials = preload("res://scripts/game/materials.gd")
 
 var kind: String = "signpost"   # chest / herb / ore / fish / campfire / shrine / waystone / signpost / crystal
 var crystal_id: String = ""     # v2: dropped magic crystal (pickup)
@@ -55,53 +57,73 @@ func _ready() -> void:
 func _build_visual() -> void:
 	match kind:
 		"chest":
-			var base: MeshInstance3D = Decor.box(Vector3(1.1, 0.7, 0.8), Color(0.45, 0.3, 0.18))
-			base.position = Vector3(0, 0.35, 0)
+			# banded oak chest with iron straps and a glowing lock
+			var base: MeshInstance3D = MeshKit.textured_box(Vector3(1.1, 0.7, 0.8), "wood", Color(0.75, 0.55, 0.35), 1.0, Vector3(0, 0.35, 0))
 			_visual_root.add_child(base)
-			var lid: MeshInstance3D = Decor.box(Vector3(1.15, 0.25, 0.85), Color(0.55, 0.38, 0.22))
-			lid.position = Vector3(0, 0.82, 0)
+			var lid: MeshInstance3D = MeshKit.textured_box(Vector3(1.15, 0.28, 0.85), "wood", Color(0.82, 0.6, 0.38), 1.0, Vector3(0, 0.84, 0))
 			_visual_root.add_child(lid)
-			var trim: MeshInstance3D = Decor.box(Vector3(0.3, 0.3, 0.9), Color(0.85, 0.71, 0.42))
-			trim.position = Vector3(0, 0.6, 0)
-			_visual_root.add_child(trim)
+			for lx in [-0.36, 0.36]:
+				var strap: MeshInstance3D = MeshKit.textured_box(Vector3(0.14, 0.74, 0.86), "metal", Color(0.45, 0.43, 0.4), 1.0, Vector3(lx, 0.38, 0), Vector3.ZERO, 0.8)
+				_visual_root.add_child(strap)
+			var lock_plate: MeshInstance3D = MeshKit.textured_box(Vector3(0.3, 0.32, 0.06), "metal", Color(0.85, 0.68, 0.3), 1.0, Vector3(0, 0.62, 0.44), Vector3.ZERO, 0.9)
+			_visual_root.add_child(lock_plate)
+			var lock_glow: MeshInstance3D = MeshKit.simple(Vector3(0.1, 0.12, 0.05), Color(0.4, 0.8, 1.0), Vector3(0, 0.62, 0.49), true)
+			lock_glow.material_override = Materials.glow(Color(0.4, 0.8, 1.0), 1.6)
+			_visual_root.add_child(lock_glow)
 		"herb":
 			var plant: MeshInstance3D = MeshInstance3D.new()
 			plant.mesh = Decor.herb_plant_mesh()
 			_visual_root.add_child(plant)
+			var sparkle: MeshInstance3D = MeshKit.orb(0.05, Color(0.95, 0.9, 0.5), Vector3(0.15, 0.55, 0.1))
+			sparkle.material_override = Materials.glow(Color(0.95, 0.9, 0.5), 1.4)
+			_visual_root.add_child(sparkle)
 		"ore":
 			var rocks: MeshInstance3D = MeshInstance3D.new()
 			rocks.mesh = Decor.ore_cluster_mesh()
 			_visual_root.add_child(rocks)
+			var vein: MeshInstance3D = MeshKit.orb(0.1, Color(1.0, 0.7, 0.35), Vector3(0.1, 0.55, 0.15))
+			vein.material_override = Materials.glow(Color(1.0, 0.7, 0.35), 1.0)
+			_visual_root.add_child(vein)
 		"fish":
-			var float_bob: MeshInstance3D = Decor.sphere(0.14, Color(0.9, 0.4, 0.3), 6)
-			float_bob.position = Vector3(0, 0.25, 0)
+			var float_bob: MeshInstance3D = MeshKit.sphere_inst(0.13, Color(0.9, 0.4, 0.3), Vector3(0, 0.25, 0))
 			_visual_root.add_child(float_bob)
-			var bobber_base: MeshInstance3D = Decor.cyl(0.3, 0.15, Color(0.5, 0.4, 0.3))
-			bobber_base.position = Vector3(0, 0.1, 0)
+			var float_tip: MeshInstance3D = MeshKit.sphere_inst(0.05, Color(0.95, 0.95, 0.9), Vector3(0, 0.38, 0))
+			_visual_root.add_child(float_tip)
+			var bobber_base: MeshInstance3D = MeshKit.textured_cyl(0.3, 0.34, 0.16, "wood", Color(0.7, 0.6, 0.5), Vector3(0, 0.1, 0), 8)
 			_visual_root.add_child(bobber_base)
 		"campfire":
 			_visual_root.add_child(Buildings.campfire())
 		"shrine":
-			var stone: MeshInstance3D = Decor.box(Vector3(0.9, 1.6, 0.6), Color(0.85, 0.83, 0.78))
-			stone.position = Vector3(0, 0.8, 0)
+			# wayside shrine: carved slab, glowing rune, offerings bowl
+			var plinth: MeshInstance3D = MeshKit.textured_box(Vector3(1.3, 0.3, 1.0), "stone_block", Color(0.88, 0.86, 0.8), 1.2, Vector3(0, 0.15, 0))
+			_visual_root.add_child(plinth)
+			var stone: MeshInstance3D = MeshKit.textured_box(Vector3(0.9, 1.7, 0.5), "stone_block", Color(0.92, 0.9, 0.85), 1.2, Vector3(0, 1.15, 0))
 			_visual_root.add_child(stone)
-			var glow: MeshInstance3D = Decor.box(Vector3(0.5, 0.5, 0.15), Color(1.0, 0.9, 0.6), true)
-			glow.position = Vector3(0, 1.4, 0.3)
+			var cap: MeshInstance3D = MeshKit.textured_cyl(0.2, 0.5, 0.4, "stone_block", Color(0.85, 0.83, 0.78), Vector3(0, 2.15, 0), 4)
+			_visual_root.add_child(cap)
+			var glow: MeshInstance3D = MeshKit.simple(Vector3(0.5, 0.7, 0.1), Color(1.0, 0.9, 0.6), Vector3(0, 1.5, 0.3), true)
+			glow.material_override = Materials.portal(Color(1.0, 0.9, 0.6), 1.2)
 			_visual_root.add_child(glow)
+			var bowl: MeshInstance3D = MeshKit.textured_cyl(0.3, 0.2, 0.18, "metal", Color(0.75, 0.62, 0.4), Vector3(0, 0.4, 0.75), 10, Vector3.ZERO, 0.6)
+			_visual_root.add_child(bowl)
 		"waystone":
 			_visual_root.add_child(Buildings.waystone())
 		"signpost":
 			_visual_root.add_child(Buildings.signpost())
 		"crystal":
-			# v2: a dropped magic crystal — glowing shard, bobbing
-			var shard: MeshInstance3D = Decor.sphere(0.24, Color(0.55, 0.85, 1.0), 6)
-			shard.position = Vector3(0, 0.5, 0)
-			shard.material_override = Decor.flat_material(Color(0.55, 0.85, 1.0), true)
+			# dropped magic crystal: faceted shard spinning in a glow halo
+			var shard: MeshInstance3D = MeshKit.instance(MeshKit.cone_mesh(0.16, 0.5, 6), Materials.glow(Color(0.45, 0.8, 1.0), 1.8), Vector3(0, 0.55, 0), Vector3(180, 0, 0))
 			_visual_root.add_child(shard)
-			var inner: MeshInstance3D = Decor.box(Vector3(0.2, 0.34, 0.2), Color(0.85, 0.95, 1.0), true)
-			inner.position = Vector3(0, 0.5, 0)
-			inner.rotation_degrees = Vector3(45, 45, 0)
-			_visual_root.add_child(inner)
+			var shard2: MeshInstance3D = MeshKit.instance(MeshKit.cone_mesh(0.12, 0.36, 6), Materials.glow(Color(0.6, 0.9, 1.0), 2.2), Vector3(0.16, 0.45, 0.06), Vector3(200, 40, 20))
+			_visual_root.add_child(shard2)
+			var halo: MeshInstance3D = MeshKit.instance(MeshKit.cyl_mesh(0.3, 0.3, 0.03, 16), Materials.portal(Color(0.45, 0.8, 1.0), 1.6), Vector3(0, 0.06, 0))
+			_visual_root.add_child(halo)
+			var crystal_light: OmniLight3D = OmniLight3D.new()
+			crystal_light.light_color = Color(0.5, 0.85, 1.0)
+			crystal_light.light_energy = 0.9
+			crystal_light.omni_range = 3.0
+			crystal_light.position = Vector3(0, 0.6, 0)
+			_visual_root.add_child(crystal_light)
 			_start_bob()
 			_start_despawn()
 

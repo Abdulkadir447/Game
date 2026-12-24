@@ -1,15 +1,21 @@
 extends CharacterBody3D
-## The player — FIRST PERSON (v2): eye-level camera, FP viewmodel (weapon
-## or bare fists). Every class can stow their weapon and fight hand to hand
-## (jab-jab-cross-hook). 3 active skills + 1 passive per class, mage affinity
-## magic, tank parry stance (perfect parry keeps the skill ready; a whiff
-## puts it on cooldown). Movement, buffs, XP/levels and save state as ever.
+## The player — FIRST PERSON (v2 rules) on v3 art. A fully articulated,
+## animated body (male or female build, chosen at creation): arms swing when
+## you punch, your blade arcs through the frame, the bowstring draws. Every
+## class can stow their weapon and fight hand to hand (jab-jab-cross-hook).
+## 3 active skills + 1 passive per class, mage affinity magic, tank parry
+## stance (perfect parry keeps the skill ready; a whiff puts it on cooldown).
+## Also owns the world-side A-pose mannequin the Status window displays.
 
 const Data = preload("res://scripts/game/data.gd")
 const Rpg = preload("res://scripts/game/rpg.gd")
 const Decor = preload("res://scripts/game/decor.gd")
 const Fx = preload("res://scripts/game/fx.gd")
 const Projectile = preload("res://scripts/game/projectile.gd")
+const Rig = preload("res://scripts/game/rig.gd")
+const Appearances = preload("res://scripts/game/appearances.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
+const Materials = preload("res://scripts/game/materials.gd")
 
 # --- progression -----------------------------------------------------------
 var class_id: String = "swordsman"
@@ -25,12 +31,18 @@ var hp: float = 100.0
 var mp: float = 50.0
 var stam: float = 100.0
 
+# --- appearance (v3) -------------------------------------------------------
+var gender: String = "male"
+var skin_tone: int = 1
+var hair_color_i: int = 0
+var hair_style: String = "short"
+
 # --- runtime state ---------------------------------------------------------
 var buffs: Dictionary = {}           # name -> {time, power}
 var cooldowns: Dictionary = {}       # ability_id -> seconds left
 var combo_index: int = 0
 var combo_reset: float = 0.0
-var unarmed: bool = false            # v2: stowed weapon, fists out (any class)
+var unarmed: bool = false            # stowed weapon, fists out (any class)
 var parry_stance: float = 0.0        # tank: active parry stance window
 var parry_stance_id: String = ""     # which ability opened the stance
 var passive_fx: Dictionary = {}      # class passive effects (cached)
@@ -64,18 +76,32 @@ var cam_pitch: float = 0.0
 var camera: Camera3D = null
 
 # --- visuals ---------------------------------------------------------------
-var visual: Node3D = null
+var visual: Node3D = null            # the articulated body (seen in mirrors/menus)
+var body_rig: Node3D = null          # rig.humanoid instance
 var weapon_holder: Node3D = null
-var weapon_mesh: MeshInstance3D = null
-var shield_mesh: MeshInstance3D = null
-var body_mesh: MeshInstance3D = null
 var viewmodel: Node3D = null         # FP hands / weapon, child of the camera
 var vm_weapon: Node3D = null
-var vm_fist_l: MeshInstance3D = null
-var vm_fist_r: MeshInstance3D = null
+var vm_arm_r: Node3D = null          # FP right arm pivot (swings!)
+var vm_arm_l: Node3D = null          # FP left arm pivot (guard / bow hand)
 var _meshes: Array = []
 
+# FP animation state
+var _fp_anim_t: float = -1.0         # >=0 while a swing/punch/cast plays
+var _fp_anim_kind: String = "slash"
+var _fp_anim_speed: float = 2.4
+var _fp_block_blend: float = 0.0
+var _fp_draw_t: float = -1.0         # weapon stow/draw flourish
+var _fp_sway: Vector2 = Vector2.ZERO
+var _fp_sway_target: Vector2 = Vector2.ZERO
+var _land_dip: float = 0.0
+var _was_on_floor: bool = true
+
+# status-window mannequin (world space, shown while Status is open)
+var preview_anchor: Node3D = null
+var preview_camera: Camera3D = null
+
 const GRAVITY: float = 22.0
+const VM_POS: Vector3 = Vector3(0.31, -0.26, -0.5)
 
 func _ready() -> void:
 	add_to_group("player")
@@ -89,10 +115,24 @@ func initialize(p_class_id: String, p_allocated: Dictionary = {}, p_level: int =
 	xp = maxi(p_xp, 0)
 	allocated = p_allocated.duplicate()
 	ability_ranks = p_ranks.duplicate()
+	_appearance_from_profile()
 	recompute_stats()
 	hp = stats["max_hp"]
 	mp = stats["max_mp"]
 	stam = stats["max_stam"]
+
+func _appearance_from_profile() -> void:
+	## v3: body shape follows the creation choices (male/female, skin, hair).
+	if Game == null or not ("profile" in Game):
+		return
+	var prof: Dictionary = Game.profile
+	gender = "female" if str(prof.get("gender", "male")) == "female" else "male"
+	skin_tone = clampi(int(prof.get("skin", 1)), 0, Appearances.SKIN_TONES.size() - 1)
+	hair_color_i = clampi(int(prof.get("hair_color", 0)), 0, Appearances.HAIR_COLORS.size() - 1)
+	var styles: Array = Appearances.HAIR_STYLES_MALE if gender == "male" else Appearances.HAIR_STYLES_FEMALE
+	hair_style = str(prof.get("hair_style", str(styles[0])))
+	if not styles.has(hair_style):
+		hair_style = str(styles[0])
 
 func _build_collision() -> void:
 	var col: CollisionShape3D = CollisionShape3D.new()
@@ -103,201 +143,360 @@ func _build_collision() -> void:
 	col.position = Vector3(0, 0.9, 0)
 	add_child(col)
 
-func _build_visual() -> void:
-	visual = Node3D.new()
-	add_child(visual)  # kept hidden — first person; still anchors facing
+# ---------------------------------------------------------------------------
+# Visuals — v3 rigged body + animated first-person arms
+# ---------------------------------------------------------------------------
+func appearance_cfg() -> Dictionary:
+	return Appearances.player_cfg(gender, skin_tone, hair_color_i, hair_style, class_id)
 
 func rebuild_visual() -> void:
-	## (Re)build the greybox body to reflect class and equipment.
+	## (Re)build the rigged body to reflect class, equipment and appearance.
 	if visual == null:
 		return
 	for child in visual.get_children():
 		child.queue_free()
 	_meshes.clear()
-	var cls: Dictionary = Data.CLASSES.get(class_id, {})
-	var color: Color = cls.get("color", Color(0.7, 0.7, 0.75))
+	var cfg: Dictionary = appearance_cfg()
+	# armor tier lightens/brightens the class colours
 	var armor_id: String = ""
 	if Game.inventory != null:
 		armor_id = Game.inventory.equipped_item("armor")
-	var tint: Color = color
 	if armor_id != "":
 		var tier: int = int(Data.ITEMS.get(armor_id, {}).get("tier", 1))
-		tint = color.lerp(Color(0.95, 0.93, 0.88), 0.15 * float(tier))
-	body_mesh = Decor.box(Vector3(0.62, 0.95, 0.4), tint)
-	body_mesh.position = Vector3(0, 1.05, 0)
-	visual.add_child(body_mesh)
-	_meshes.append(body_mesh)
-	var head: MeshInstance3D = Decor.box(Vector3(0.42, 0.42, 0.42), Color(0.88, 0.76, 0.64))
-	head.position = Vector3(0, 1.78, 0)
-	visual.add_child(head)
-	var hair: MeshInstance3D = Decor.box(Vector3(0.46, 0.22, 0.46), Color(0.25, 0.2, 0.18))
-	hair.position = Vector3(0, 1.99, -0.02)
-	visual.add_child(hair)
-	var leg_l: MeshInstance3D = Decor.box(Vector3(0.22, 0.6, 0.24), Color(0.32, 0.3, 0.34))
-	leg_l.position = Vector3(-0.17, 0.3, 0)
-	visual.add_child(leg_l)
-	var leg_r: MeshInstance3D = Decor.box(Vector3(0.22, 0.6, 0.24), Color(0.32, 0.3, 0.34))
-	leg_r.position = Vector3(0.17, 0.3, 0)
-	visual.add_child(leg_r)
-	var arm_l: MeshInstance3D = Decor.box(Vector3(0.2, 0.85, 0.22), tint.darkened(0.15))
-	arm_l.position = Vector3(-0.45, 1.05, 0)
-	visual.add_child(arm_l)
-	var arm_r: MeshInstance3D = Decor.box(Vector3(0.2, 0.85, 0.22), tint.darkened(0.15))
-	arm_r.position = Vector3(0.45, 1.05, 0)
-	visual.add_child(arm_r)
+		var tc: Color = cfg.get("torso_color", Color(0.6, 0.6, 0.65))
+		cfg["torso_color"] = tc.lerp(Color(0.95, 0.93, 0.88), 0.08 * float(tier))
+	body_rig = Rig.humanoid(cfg)
+	visual.add_child(body_rig)
 	weapon_holder = Node3D.new()
-	weapon_holder.position = Vector3(0.55, 1.0, 0.1)
 	visual.add_child(weapon_holder)
-	_rebuild_weapon_mesh()
-	visual.visible = false  # v2: first person — the body never blocks the lens
+	# grip sits in the right hand when seen from outside (mirrors, shadow)
+	_attach_body_weapon()
+	visual.visible = false  # first person — the body never blocks the lens
 	rebuild_viewmodel()
 
-func _rebuild_weapon_mesh() -> void:
-	if weapon_holder == null:
+func _attach_body_weapon() -> void:
+	if weapon_holder == null or body_rig == null:
 		return
 	for child in weapon_holder.get_children():
 		child.queue_free()
+	var kind: String = _current_weapon_kind()
+	if kind == "" or unarmed:
+		return
+	var w: Node3D = Rig.weapon(kind, _current_weapon_tier(), _current_weapon_tint())
+	var hand: Node3D = body_rig.find_child("hand_r", true, false) as Node3D
+	if hand != null:
+		weapon_holder.position = Vector3.ZERO
+		hand.add_child(w)
+		w.position = Vector3(0, -0.03, 0.02)
+		w.rotation_degrees = Vector3(-90, 0, 0)
+	else:
+		weapon_holder.add_child(w)
+
+func _current_weapon_kind() -> String:
+	## Equipped weapon decides the model; class default as fallback.
 	var weapon_id: String = ""
-	if Game.inventory != null:
+	if Game.inventory != null and Data.ITEMS.has(Game.inventory.equipped_item("weapon")):
 		weapon_id = Game.inventory.equipped_item("weapon")
-	var weapon_kind: String = str(Data.CLASSES.get(class_id, {}).get("weapon_kind", "sword"))
-	var weapon_color: Color = Color(0.8, 0.8, 0.85)
 	if weapon_id != "":
-		var tier: int = int(Data.ITEMS.get(weapon_id, {}).get("tier", 1))
-		weapon_color = [Color(0.75, 0.75, 0.8), Color(0.85, 0.82, 0.7), Color(0.6, 0.75, 0.95)][clampi(tier - 1, 0, 2)]
-	match weapon_kind:
-		"sword":
-			weapon_mesh = Decor.box(Vector3(0.1, 1.1, 0.22), weapon_color)
-			weapon_mesh.position = Vector3(0, 0.5, 0.25)
-		"daggers":
-			weapon_mesh = Decor.box(Vector3(0.08, 0.55, 0.14), weapon_color)
-			weapon_mesh.position = Vector3(0, 0.3, 0.2)
-			var off: MeshInstance3D = Decor.box(Vector3(0.08, 0.55, 0.14), weapon_color)
-			off.position = Vector3(-1.0, 0.3, 0.2)
-			weapon_holder.add_child(off)
-		"bow":
-			weapon_mesh = Decor.box(Vector3(0.1, 1.3, 0.16), Color(0.5, 0.36, 0.22))
-			weapon_mesh.position = Vector3(0, 0.3, 0.25)
-		"staff", "holy_staff":
-			weapon_mesh = Decor.box(Vector3(0.12, 1.7, 0.12), Color(0.45, 0.32, 0.2))
-			weapon_mesh.position = Vector3(0, 0.6, 0.2)
-			var gem: MeshInstance3D = Decor.sphere(0.14, Color(0.5, 0.7, 1.0) if weapon_kind == "staff" else Color(1.0, 0.9, 0.5), 6)
-			gem.position = Vector3(0, 1.55, 0.2)
-			weapon_holder.add_child(gem)
-		"mace":
-			weapon_mesh = Decor.box(Vector3(0.12, 0.9, 0.12), Color(0.4, 0.35, 0.3))
-			weapon_mesh.position = Vector3(0, 0.4, 0.2)
-			var mace_head: MeshInstance3D = Decor.box(Vector3(0.4, 0.4, 0.4), weapon_color)
-			mace_head.position = Vector3(0, 0.95, 0.2)
-			weapon_holder.add_child(mace_head)
-		_:
-			weapon_mesh = Decor.box(Vector3(0.1, 1.0, 0.2), weapon_color)
-	weapon_holder.add_child(weapon_mesh)
-	# shield
-	var offhand_id: String = ""
-	if Game.inventory != null:
-		offhand_id = Game.inventory.equipped_item("offhand")
-	if offhand_id != "":
-		shield_mesh = Decor.box(Vector3(0.12, 0.9, 0.7), Color(0.5, 0.45, 0.4))
-		shield_mesh.position = Vector3(-1.1, 0.2, 0.15)
-		weapon_holder.add_child(shield_mesh)
+		var def: Dictionary = Data.ITEMS.get(weapon_id, {})
+		var wname: String = str(def.get("name", ""))
+		if "Bow" in wname:
+			return "bow"
+		if "Dagger" in wname:
+			return "daggers"
+		if "Staff" in wname and "Holy" in wname:
+			return "holy_staff"
+		if "Staff" in wname:
+			return "staff"
+		if "Mace" in wname:
+			return "mace"
+		var wkind: String = str(Data.CLASSES.get(class_id, {}).get("weapon_kind", "sword"))
+		if wkind == "sword" and ("Knight" in wname or "Great" in wname or "blade" in wname.to_lower()):
+			return "greatsword"
+		return wkind
+	return str(Data.CLASSES.get(class_id, {}).get("weapon_kind", "sword"))
+
+func _current_weapon_tier() -> int:
+	if Game.inventory == null:
+		return 1
+	var wid: String = Game.inventory.equipped_item("weapon")
+	if wid == "":
+		return 1
+	return int(Data.ITEMS.get(wid, {}).get("tier", 1))
+
+func _current_weapon_tint() -> Color:
+	var tier: int = _current_weapon_tier()
+	return [Color(0.72, 0.72, 0.78), Color(0.85, 0.82, 0.7), Color(0.6, 0.72, 0.95)][clampi(tier - 1, 0, 2)]
 
 func _build_camera() -> void:
-	# v2: FIRST PERSON — the camera is the player's eyes.
+	# FIRST PERSON — the camera is the player's eyes.
 	camera = Camera3D.new()
-	camera.fov = 74.0
-	camera.near = 0.08
+	camera.fov = 76.0
+	camera.near = 0.06
 	camera.far = 300.0
 	camera.position = Vector3(0, 1.62, 0)
 	add_child(camera)
 	camera.make_current()
 	_build_viewmodel()
 
+func _skin_color() -> Color:
+	return Appearances.SKIN_TONES[clampi(skin_tone, 0, Appearances.SKIN_TONES.size() - 1)]
+
+func _sleeve_color() -> Color:
+	var look: Dictionary = Appearances.CLASS_LOOKS.get(class_id, {})
+	var base: Color = look.get("torso_color", Color(0.5, 0.5, 0.55))
+	if bool(look.get("bare", false)) or class_id == "assassin":
+		return base
+	return base.darkened(0.06)
+
+func _make_fp_arm(side: float, skin: Color) -> Node3D:
+	## One first-person forearm: sleeve → bracer → fist. Pivot at the elbow.
+	var pivot: Node3D = Node3D.new()
+	var sleeve_len: float = 0.3
+	var mat_sleeve: Material = Materials.character("linen", _sleeve_color(), 0.0, 1.1, 3.0)
+	var mat_skin: Material = Materials.character("linen", skin, 0.0, 1.3, 3.0)
+	var bracer_col: Color = Appearances.CLASS_LOOKS.get(class_id, {}).get("bracers", Color(0.32, 0.24, 0.16))
+	var mat_bracer: Material = Materials.character("leather", bracer_col, 0.0, 1.0, 3.0)
+	if not MeshKit.headless():
+		var upper: MeshInstance3D = MeshInstance3D.new()
+		upper.mesh = MeshKit.lathe([Vector2(0.062, 0.0), Vector2(0.056, -sleeve_len * 0.5), Vector2(0.05, -sleeve_len)], 9)
+		upper.material_override = mat_sleeve
+		pivot.add_child(upper)
+		var bracer: MeshInstance3D = MeshInstance3D.new()
+		bracer.mesh = MeshKit.lathe([Vector2(0.058, -sleeve_len * 0.45), Vector2(0.052, -sleeve_len * 0.95)], 9)
+		bracer.material_override = mat_bracer
+		pivot.add_child(bracer)
+		var wrist: MeshInstance3D = MeshInstance3D.new()
+		wrist.mesh = MeshKit.lathe([Vector2(0.045, -sleeve_len), Vector2(0.048, -sleeve_len - 0.05)], 8)
+		wrist.material_override = mat_skin
+		pivot.add_child(wrist)
+		# fist: knuckles read as a proper closed hand
+		var fist: MeshInstance3D = MeshInstance3D.new()
+		fist.mesh = MeshKit.box_mesh(Vector3(0.105, 0.115, 0.125))
+		fist.material_override = mat_skin
+		fist.position = Vector3(0, -sleeve_len - 0.11, 0.01)
+		fist.rotation_degrees = Vector3(6, 0, 0)
+		pivot.add_child(fist)
+		var thumb: MeshInstance3D = MeshInstance3D.new()
+		thumb.mesh = MeshKit.box_mesh(Vector3(0.035, 0.08, 0.05))
+		thumb.material_override = mat_skin
+		thumb.position = Vector3(side * 0.062, -sleeve_len - 0.09, 0.02)
+		thumb.rotation_degrees = Vector3(0, 0, side * 18)
+		pivot.add_child(thumb)
+	return pivot
+
 func _build_viewmodel() -> void:
-	## First-person hands: fists always exist, weapon shows when armed.
+	## v3 first-person: two real forearms with fists; the weapon grows out of
+	## the right hand. Both arms animate (punch combos, swings, draws).
 	viewmodel = Node3D.new()
-	viewmodel.position = Vector3(0.3, -0.24, -0.62)
+	viewmodel.position = VM_POS
 	camera.add_child(viewmodel)
-	var skin: Color = Color(0.88, 0.74, 0.62)
-	# bare fists sit low in the frame, like a guard stance
-	vm_fist_r = Decor.box(Vector3(0.09, 0.09, 0.13), skin)
-	vm_fist_r.position = Vector3(0.04, -0.1, 0.05)
-	vm_fist_r.rotation_degrees = Vector3(-14, 0, 0)
-	viewmodel.add_child(vm_fist_r)
-	vm_fist_l = Decor.box(Vector3(0.09, 0.09, 0.13), skin)
-	vm_fist_l.position = Vector3(-0.4, -0.14, 0.1)
-	vm_fist_l.rotation_degrees = Vector3(-14, 18, 0)
-	viewmodel.add_child(vm_fist_l)
-	vm_weapon = Node3D.new()
-	vm_weapon.position = Vector3(0.04, 0.02, -0.04)
-	vm_weapon.rotation_degrees = Vector3(14, 0, -8)
-	viewmodel.add_child(vm_weapon)
 	rebuild_viewmodel()
 
 func rebuild_viewmodel() -> void:
-	## Shows either the class weapon (armed) or bare fists (unarmed).
-	if vm_weapon == null:
-		return
-	for child in vm_weapon.get_children():
-		child.queue_free()
-	var show_weapon: bool = not unarmed
-	if vm_fist_l != null:
-		vm_fist_l.visible = unarmed
-	if vm_fist_r != null:
-		vm_fist_r.visible = unarmed
-	vm_weapon.visible = show_weapon
-	if not show_weapon:
-		return
-	var weapon_id: String = ""
-	if Game.inventory != null:
-		weapon_id = Game.inventory.equipped_item("weapon")
-	var weapon_kind: String = str(Data.CLASSES.get(class_id, {}).get("weapon_kind", "sword"))
-	var weapon_color: Color = Color(0.8, 0.8, 0.85)
-	if weapon_id != "":
-		var tier: int = int(Data.ITEMS.get(weapon_id, {}).get("tier", 1))
-		weapon_color = [Color(0.75, 0.75, 0.8), Color(0.85, 0.82, 0.7), Color(0.6, 0.75, 0.95)][clampi(tier - 1, 0, 2)]
-	match weapon_kind:
-		"bow":
-			var limb: MeshInstance3D = Decor.box(Vector3(0.05, 0.42, 0.07), Color(0.5, 0.36, 0.22))
-			limb.position = Vector3(0, 0.05, 0)
-			vm_weapon.add_child(limb)
-		"staff", "holy_staff":
-			var rod: MeshInstance3D = Decor.box(Vector3(0.05, 0.5, 0.05), Color(0.45, 0.32, 0.2))
-			rod.position = Vector3(0, 0.05, 0)
-			vm_weapon.add_child(rod)
-			var gem: MeshInstance3D = Decor.sphere(0.055, Color(0.5, 0.7, 1.0) if weapon_kind == "staff" else Color(1.0, 0.9, 0.5), 6)
-			gem.position = Vector3(0, 0.34, 0)
-			vm_weapon.add_child(gem)
-		"daggers":
-			var knife: MeshInstance3D = Decor.box(Vector3(0.04, 0.2, 0.07), weapon_color)
-			knife.position = Vector3(0, 0.02, -0.02)
-			vm_weapon.add_child(knife)
-		"mace":
-			var haft: MeshInstance3D = Decor.box(Vector3(0.045, 0.3, 0.045), Color(0.4, 0.35, 0.3))
-			haft.position = Vector3(0, 0.03, 0)
-			vm_weapon.add_child(haft)
-			var head: MeshInstance3D = Decor.box(Vector3(0.14, 0.14, 0.14), weapon_color)
-			head.position = Vector3(0, 0.22, 0)
-			vm_weapon.add_child(head)
-		_:
-			# sword / default blade — held low and angled, not a pillar
-			var blade: MeshInstance3D = Decor.box(Vector3(0.035, 0.34, 0.06), weapon_color)
-			blade.position = Vector3(0, 0.14, -0.02)
-			vm_weapon.add_child(blade)
-			var guard: MeshInstance3D = Decor.box(Vector3(0.09, 0.03, 0.05), Color(0.5, 0.45, 0.3))
-			guard.position = Vector3(0, -0.04, -0.02)
-			vm_weapon.add_child(guard)
-			var grip: MeshInstance3D = Decor.box(Vector3(0.045, 0.11, 0.045), Color(0.35, 0.27, 0.18))
-			grip.position = Vector3(0, -0.11, -0.02)
-			vm_weapon.add_child(grip)
-
-func _viewmodel_kick(strength: float = 1.0) -> void:
-	## Quick jab/swing lunge on the FP viewmodel.
 	if viewmodel == null:
 		return
-	var tween: Tween = create_tween()
-	tween.tween_property(viewmodel, "position:z", -0.62 + 0.2 * strength, 0.06)
-	tween.tween_property(viewmodel, "position:z", -0.62, 0.16)
+	for child in viewmodel.get_children():
+		child.queue_free()
+	var skin: Color = _skin_color()
+	vm_arm_r = _make_fp_arm(1.0, skin)
+	vm_arm_l = _make_fp_arm(-1.0, skin)
+	# right arm: low guard stance, angled in from the right edge
+	vm_arm_r.position = Vector3(0.06, -0.06, 0.1)
+	vm_arm_r.rotation_degrees = Vector3(-72, 6, 14)
+	viewmodel.add_child(vm_arm_r)
+	# left arm: guard position across the lower frame
+	vm_arm_l.position = Vector3(-0.34, -0.13, 0.16)
+	vm_arm_l.rotation_degrees = Vector3(-68, 24, -22)
+	viewmodel.add_child(vm_arm_l)
+	vm_weapon = Node3D.new()
+	var grip_y: float = -0.42   # where the fist is along the arm
+	vm_weapon.position = Vector3(0, grip_y, 0.02)
+	vm_weapon.rotation_degrees = Vector3(96, 0, 0)
+	vm_arm_r.add_child(vm_weapon)
+	var show_weapon: bool = not unarmed
+	vm_weapon.visible = show_weapon
+	# left fist hides when a two-handed fantasy is implied (bow/staff) — else stays guarding
+	if not show_weapon:
+		return
+	var kind: String = _current_weapon_kind()
+	var w: Node3D = Rig.weapon(kind, _current_weapon_tier(), _current_weapon_tint())
+	w.name = "fp_weapon"
+	vm_weapon.add_child(w)
+	# orient per weapon so the blade/staff rises through the frame
+	match kind:
+		"sword", "greatsword", "daggers":
+			vm_weapon.rotation_degrees = Vector3(112, 8, -10)
+		"mace", "axe":
+			vm_weapon.rotation_degrees = Vector3(108, 6, -8)
+		"bow":
+			vm_weapon.rotation_degrees = Vector3(180, 0, 0)
+		"staff", "holy_staff":
+			vm_weapon.rotation_degrees = Vector3(14, 0, -6)
+
+func _fp_play(kind: String, duration: float) -> void:
+	_fp_anim_t = 0.0
+	_fp_anim_kind = kind
+	_fp_anim_speed = 1.0 / maxf(duration, 0.08)
+
+func _viewmodel_kick(strength: float = 1.0) -> void:
+	## Legacy entry point — now plays a proper arm animation.
+	if unarmed:
+		_fp_play("jab", 0.26 / maxf(strength, 0.5))
+	else:
+		var kind: String = _current_weapon_kind()
+		match kind:
+			"bow":
+				_fp_play("bow", 0.4)
+			"staff", "holy_staff":
+				_fp_play("cast", 0.34)
+			_:
+				_fp_play("slash" if strength < 1.5 else "smash", 0.3 / maxf(strength * 0.8, 0.5))
+
+func _animate_viewmodel(delta: float, moving: bool) -> void:
+	if viewmodel == null or vm_arm_r == null or vm_arm_l == null:
+		return
+	# ---- idle sway from mouse look (weapon lags behind turns)
+	_fp_sway = _fp_sway.lerp(_fp_sway_target, minf(delta * 8.0, 1.0))
+	_fp_sway_target = _fp_sway_target.lerp(Vector2.ZERO, minf(delta * 3.0, 1.0))
+	var bob_t: float = _vm_bob_t
+	var bob_y: float = absf(sin(bob_t)) * (0.022 if moving else 0.0)
+	var breathe: float = sin(Time.get_ticks_msec() * 0.0021) * 0.004
+	# ---- landing dip
+	_land_dip = maxf(_land_dip - delta * 0.5, 0.0)
+	# ---- base pose
+	var base_r: Vector3 = Vector3(0.06, -0.06 + bob_y + breathe, 0.1)
+	var base_l: Vector3 = Vector3(-0.34, -0.13 + bob_y * 0.8 + breathe, 0.16)
+	var rot_r: Vector3 = Vector3(-72, 6, 14)
+	var rot_l: Vector3 = Vector3(-68, 24, -22)
+	# stealth lowers the guard
+	if buffs.has("stealth") or crouching:
+		base_r.y -= 0.05
+		base_l.y -= 0.05
+	# block/parry raises the left forearm across the face
+	_fp_block_blend = lerpf(_fp_block_blend, 1.0 if (blocking or parry_stance > 0.0) else 0.0, minf(delta * 12.0, 1.0))
+	if _fp_block_blend > 0.01:
+		base_l = base_l.lerp(Vector3(-0.16, 0.06, 0.02), _fp_block_blend)
+		rot_l = rot_l.lerp(Vector3(-30, 65, -60), _fp_block_blend)
+		base_r.y -= 0.04 * _fp_block_blend
+	# attack animation overlays
+	if _fp_anim_t >= 0.0:
+		_fp_anim_t += delta * _fp_anim_speed
+		if _fp_anim_t >= 1.0:
+			_fp_anim_t = -1.0
+	if _fp_anim_t >= 0.0:
+		var t: float = _fp_anim_t
+		var wind: float = clampf(t * 2.4, 0.0, 1.0)
+		var strike: float = clampf((t - 0.3) * 3.4, 0.0, 1.0)
+		var settle: float = clampf((t - 0.7) * 3.4, 0.0, 1.0)
+		match _fp_anim_kind:
+			"jab":
+				# right fist snaps forward, twists, returns
+				var jab: float = sin(clampf(t * 1.35, 0.0, 1.0) * PI)
+				base_r += Vector3(-0.1, 0.16, -0.3) * jab
+				rot_r += Vector3(35, -18, -8) * jab
+				# left fist tucks to guard the chin
+				base_l += Vector3(0.06, 0.05, 0.02) * jab
+			"hook":
+				var hook: float = sin(clampf(t * 1.25, 0.0, 1.0) * PI)
+				base_r += Vector3(-0.32, 0.2, -0.24) * hook
+				rot_r += Vector3(20, -55, -30) * hook
+				base_l += Vector3(0.08, 0.06, 0.0) * hook
+			"uppercut":
+				var up: float = sin(clampf(t * 1.3, 0.0, 1.0) * PI)
+				base_r += Vector3(-0.08, 0.34, -0.2) * up
+				rot_r += Vector3(60, -8, 10) * up
+			"haymaker":
+				var hw: float = sin(clampf(t * 1.2, 0.0, 1.0) * PI)
+				base_r += Vector3(-0.3, 0.26, -0.34) * hw
+				rot_r += Vector3(30, -70, -25) * hw
+				base_l += Vector3(0.12, 0.08, 0.02) * hw
+			"slash":
+				# diagonal cut: wind up right-high, sweep down-left
+				base_r += Vector3(0.1, 0.1, 0.06) * wind
+				base_r += Vector3(-0.34, -0.14, -0.24) * strike
+				rot_r += Vector3(-30, 22, 16) * wind
+				rot_r += Vector3(58, -34, -44) * strike
+				base_r += Vector3(0.24, 0.04, 0.1) * settle
+				rot_r += Vector3(-28, 12, 28) * settle
+			"smash":
+				base_r += Vector3(0.04, 0.3, 0.1) * wind
+				base_r += Vector3(-0.3, -0.3, -0.22) * strike
+				rot_r += Vector3(-66, 0, 0) * wind
+				rot_r += Vector3(96, -20, -30) * strike
+			"stab":
+				base_r += Vector3(0.06, 0.02, 0.08) * wind
+				base_r += Vector3(-0.16, 0.1, -0.42) * strike
+				rot_r += Vector3(18, -10, 0) * strike
+			"cast":
+				var push: float = sin(clampf(t * 1.2, 0.0, 1.0) * PI)
+				base_r += Vector3(-0.1, 0.2, -0.3) * push
+				base_l += Vector3(0.14, 0.16, -0.26) * push
+				rot_r += Vector3(40, -20, 0) * push
+				rot_l += Vector3(40, 20, 0) * push
+			"bow":
+				# draw: left arm extends, right pulls back to the cheek, then loose
+				var draw: float = wind * (1.0 - strike)
+				base_l += Vector3(0.1, 0.14, -0.2) * draw
+				rot_l += Vector3(30, -40, 10) * draw
+				base_r += Vector3(0.14, 0.18, 0.12) * draw + Vector3(-0.06, 0.06, -0.06) * strike
+				rot_r += Vector3(24, -30, -14) * draw
+	# draw/stow flourish (weapon rising or falling out of frame)
+	if _fp_draw_t >= 0.0:
+		_fp_draw_t += delta * 3.2
+		if _fp_draw_t >= 1.0:
+			_fp_draw_t = -1.0
+		else:
+			var f: float = sin(_fp_draw_t * PI)
+			base_r += Vector3(0.06, -0.22, 0.08) * f
+			rot_r += Vector3(40, 0, 20) * f
+	vm_arm_r.position = vm_arm_r.position.lerp(base_r, minf(delta * 22.0, 1.0))
+	vm_arm_l.position = vm_arm_l.position.lerp(base_l, minf(delta * 22.0, 1.0))
+	vm_arm_r.rotation_degrees = vm_arm_r.rotation_degrees.lerp(rot_r, minf(delta * 22.0, 1.0))
+	vm_arm_l.rotation_degrees = vm_arm_l.rotation_degrees.lerp(rot_l, minf(delta * 22.0, 1.0))
+	viewmodel.position = Vector3(VM_POS.x + _fp_sway.x * 0.03, VM_POS.y + bob_y - _land_dip + breathe, VM_POS.z)
+	viewmodel.rotation = Vector3(-_fp_sway.y * 0.05, _fp_sway.x * 0.04, 0)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Game.is_gameplay_input_allowed():
+		var mm: InputEventMouseMotion = event
+		var sens: float = 0.0015 + float(Game.settings.get("mouse_sens", 0.5)) * 0.0035
+		cam_yaw -= mm.relative.x * sens
+		cam_pitch = clampf(cam_pitch - mm.relative.y * sens, -1.35, 1.35)
+		_fp_sway_target = Vector2(clampf(-mm.relative.x * 0.004, -1.0, 1.0), clampf(-mm.relative.y * 0.004, -1.0, 1.0))
+	_update_camera()
+
+func _update_camera() -> void:
+	## first person: the camera sits at the eyes and rotates with the mouse.
+	if camera == null:
+		return
+	var eye_height: float = 1.62 if gender == "male" else 1.52
+	if crouching:
+		eye_height = 1.12
+	if sliding:
+		eye_height = 0.85
+	var bob: float = 0.0
+	if is_on_floor() and (velocity.length() > 0.5):
+		bob = sin(Time.get_ticks_msec() * 0.011) * 0.03
+	camera.position = Vector3(0, eye_height + bob, 0)
+	camera.rotation = Vector3(cam_pitch, cam_yaw, 0)
+
+func _flat_forward() -> Vector3:
+	## Horizontal unit vector the player is looking toward.
+	var f: Vector3 = -camera.global_transform.basis.z if camera != null else Vector3.FORWARD
+	f.y = 0.0
+	if f.length() < 0.01:
+		return Vector3.FORWARD
+	return f.normalized()
+
+func _process(delta: float) -> void:
+	_update_camera()
+	var moving: bool = velocity.length() > 0.6 and is_on_floor() and not swimming
+	if moving:
+		_vm_bob_t += delta * (11.0 if sprinting else 7.0)
+	_animate_viewmodel(delta, moving)
+	if visual != null:
+		visual.rotation.y = cam_yaw
 
 func get_camera() -> Camera3D:
 	return camera
@@ -394,10 +593,11 @@ func is_unarmed() -> bool:
 	return unarmed
 
 func toggle_unarmed() -> void:
-	## v2: ANY class can stow their weapon and fight hand to hand.
+	## ANY class can stow their weapon and fight hand to hand.
 	unarmed = not unarmed
 	rebuild_viewmodel()
-	_rebuild_weapon_mesh()
+	_attach_body_weapon()
+	_fp_draw_t = 0.0
 	if unarmed:
 		Game.notify("Weapon stowed — fists out. (X to draw)", Color(0.9, 0.85, 0.7))
 		AudioSys.play_sfx("dodge", 0.4, 1.4)
@@ -554,19 +754,21 @@ func _handle_movement(delta: float) -> void:
 	# gravity / swim buoyancy
 	var vy: float = velocity.y - GRAVITY * delta
 	if swimming:
-		vy = clampf(( -0.35 - global_position.y) * 4.0, -3.0, 3.0)
+		vy = clampf((-0.35 - global_position.y) * 4.0, -3.0, 3.0)
 	# jump
 	if input_allowed and Input.is_action_just_pressed("jump") and is_on_floor() and not swimming:
 		velocity.y = 7.5
 		AudioSys.play_sfx("jump", 0.6)
 	vy = velocity.y if (input_allowed and Input.is_action_just_pressed("jump") and is_on_floor() and not swimming) else vy
-	velocity = Vector3(horizontal.x, vy if not is_on_floor() else maxf(vy, -1.0), horizontal.z)
-	if is_on_floor() and velocity.y < 0.0:
+	var on_floor_now: bool = is_on_floor()
+	velocity = Vector3(horizontal.x, vy if not on_floor_now else maxf(vy, -1.0), horizontal.z)
+	if on_floor_now and velocity.y < 0.0:
 		velocity.y = -0.5
 	move_and_slide()
-	# facing — first person: the body always matches the view yaw
-	if visual != null:
-		visual.rotation.y = cam_yaw
+	# landing dip for the FP camera
+	if is_on_floor() and not _was_on_floor and velocity.y <= 0.1:
+		_land_dip = 0.06
+	_was_on_floor = is_on_floor()
 	# dodge trigger
 	if input_allowed and Input.is_action_just_pressed("dodge") and dodge_timer <= 0.0 and stam >= 15.0 and not swimming:
 		dodge_timer = 0.32
@@ -581,52 +783,8 @@ func _handle_movement(delta: float) -> void:
 	if is_on_floor() and direction.length() > 0.1 and not swimming:
 		_step_timer -= delta
 		if _step_timer <= 0.0:
-			_step_timer = 0.32 if sprinting else 0.48
+			_step_timer = 0.3 if sprinting else 0.46
 			AudioSys.play_sfx("footstep", 0.5, randf_range(0.85, 1.15))
-	# FP viewmodel bob while walking, cheap but readable
-	if viewmodel != null:
-		_vm_bob_t += delta * (9.0 if sprinting else 6.0)
-		var vm_bob: float = 0.0
-		if direction.length() > 0.1 and is_on_floor():
-			vm_bob = absf(sin(_vm_bob_t)) * 0.025
-		viewmodel.position.y = -0.24 + vm_bob - (0.05 if crouching else 0.0)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Game.is_gameplay_input_allowed():
-		var mm: InputEventMouseMotion = event
-		var sens: float = 0.0015 + float(Game.settings.get("mouse_sens", 0.5)) * 0.0035
-		cam_yaw -= mm.relative.x * sens
-		cam_pitch = clampf(cam_pitch - mm.relative.y * sens, -1.35, 1.35)
-	_update_camera()
-
-func _update_camera() -> void:
-	## v2 first person: the camera sits at the eyes and rotates with the mouse.
-	if camera == null:
-		return
-	var eye_height: float = 1.62
-	if crouching:
-		eye_height = 1.12
-	if sliding:
-		eye_height = 0.85
-	var bob: float = 0.0
-	if is_on_floor() and (velocity.length() > 0.5):
-		bob = sin(Time.get_ticks_msec() * 0.011) * 0.03
-	camera.position = Vector3(0, eye_height + bob, 0)
-	camera.rotation = Vector3(cam_pitch, cam_yaw, 0)
-
-func _flat_forward() -> Vector3:
-	## Horizontal unit vector the player is looking toward.
-	var f: Vector3 = -camera.global_transform.basis.z if camera != null else Vector3.FORWARD
-	f.y = 0.0
-	if f.length() < 0.01:
-		return Vector3.FORWARD
-	return f.normalized()
-
-func _process(_delta: float) -> void:
-	_update_camera()
-	# stealth: lower the viewmodel a touch so hiding reads from the eyes
-	if viewmodel != null and buffs.has("stealth"):
-		viewmodel.position.y = -0.3
 
 # ---------------------------------------------------------------------------
 # Combat
@@ -643,7 +801,7 @@ func _handle_combat_input(_delta: float) -> void:
 		block_pressed_at = Time.get_ticks_msec() / 1000.0
 		parry_window = 0.25
 	blocking = Input.is_action_pressed("block") and not swimming and stam > 2.0
-	# v2: stow / draw weapon — every class can choose fists
+	# stow / draw weapon — every class can choose fists
 	if Input.is_action_just_pressed("toggle_weapon"):
 		toggle_unarmed()
 	# basic attack
@@ -687,12 +845,14 @@ func _quickslot(candidates: Array) -> void:
 				var def: Dictionary = Data.ITEMS.get(item_id, {})
 				Game.notify("Used %s" % def.get("name", item_id), Color(0.7, 0.95, 0.7))
 				AudioSys.play_sfx("potion")
+				_fp_play("cast", 0.4)
 				Game.stats_changed.emit()
 			return
 	Game.notify("Nothing usable in that slot.", Color(0.9, 0.7, 0.6))
 	AudioSys.play_sfx("error", 0.6)
 
 func _apply_heal(heal: Dictionary) -> void:
+	## healed by a potion / food item
 	var heal_mult: float = 1.0 + float(passive_fx.get("heal_mult", 0.0))
 	hp = minf(hp + float(heal.get("hp", 0.0)) * heal_mult, stats["max_hp"])
 	mp = minf(mp + float(heal.get("mp", 0.0)), stats["max_mp"])
@@ -707,8 +867,8 @@ func _attack_buff_mult() -> float:
 	return 1.0 + _buff_power("attack_up")
 
 func _unarmed_attack(heavy: bool) -> void:
-	## v2 hand-to-hand: jab, jab, cross, hook — fast fists, short reach.
-	## Works for EVERY class: the staff stays on your back, the hands do the rest.
+	## hand-to-hand: jab, jab, cross, hook — fast fists, short reach.
+	## Works for EVERY class.
 	var attrs_now: Dictionary = display_attrs()
 	if heavy:
 		if stam < 12.0:
@@ -717,7 +877,7 @@ func _unarmed_attack(heavy: bool) -> void:
 		stam -= 12.0
 		stam_regen_delay = 0.7
 		heavy_timer = 0.6
-		_viewmodel_kick(1.6)
+		_fp_play("haymaker", 0.42)
 		AudioSys.play_sfx("swing", 0.85, 0.75)
 		var hay: float = Rpg.unarmed_damage(attrs_now, 3) * 1.45 * _attack_buff_mult()
 		var hit_h: bool = false
@@ -746,7 +906,16 @@ func _unarmed_attack(heavy: bool) -> void:
 	combo_reset = 0.9
 	var dmg: float = Rpg.unarmed_damage(attrs_now, combo_index) * _attack_buff_mult()
 	var facing: Vector3 = _flat_forward()
-	_viewmodel_kick(1.5 if combo_index == Data.UNARMED_COMBO_MULTS.size() - 1 else 1.0)
+	# v3: real boxing animation — left jab, right jab, straight cross, big hook
+	match combo_index:
+		0:
+			_fp_play("jab", 0.24)
+		1:
+			_fp_play("jab", 0.22)
+		2:
+			_fp_play("jab", 0.26)
+		3:
+			_fp_play("hook", 0.34)
 	AudioSys.play_sfx("swing", 0.55, randf_range(1.15, 1.3))
 	var hit_any: bool = false
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -783,7 +952,14 @@ func _melee_attack(heavy: bool) -> void:
 	var multipliers: Array = [1.0, 1.15, 1.4]
 	var dmg: float = stats["melee"] * float(multipliers[combo_index]) * _attack_buff_mult()
 	var facing: Vector3 = _flat_forward()
-	_viewmodel_kick(1.2)
+	# v3: alternating real swings — cut, backhand, thrust
+	match combo_index:
+		0:
+			_fp_play("slash", 0.3)
+		1:
+			_fp_play("slash", 0.28)
+		2:
+			_fp_play("stab", 0.3)
 	Fx.slash_arc(global_position, cam_yaw, Color(1.0, 0.95, 0.8), 1.3)
 	AudioSys.play_sfx("swing", 0.8, randf_range(0.95, 1.1))
 	var hit_any: bool = false
@@ -825,7 +1001,7 @@ func _heavy_attack() -> void:
 	heavy_timer = 0.75
 	AudioSys.play_sfx("swing", 0.9, 0.8)
 	var facing: Vector3 = _flat_forward()
-	_viewmodel_kick(1.7)
+	_fp_play("smash", 0.5)
 	Fx.slash_arc(global_position, cam_yaw, Color(1.0, 0.8, 0.5), 1.7)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy.is_alive():
@@ -846,6 +1022,7 @@ func _heavy_attack() -> void:
 
 func _ranged_attack(heavy: bool) -> void:
 	var is_magic_user: bool = class_id == "mage" or class_id == "healer"
+	var weapon_kind: String = _current_weapon_kind()
 	if heavy:
 		if stam < 14.0 and not is_magic_user:
 			Game.notify("Not enough stamina.", Color(0.9, 0.7, 0.6))
@@ -860,6 +1037,12 @@ func _ranged_attack(heavy: bool) -> void:
 		if is_magic_user and mp < 3.0:
 			return
 		attack_timer = Rpg.attack_interval(0.55, stats["attack_speed"])
+	if is_magic_user:
+		_fp_play("cast", 0.4 if heavy else 0.3)
+	elif weapon_kind == "bow":
+		_fp_play("bow", 0.5 if heavy else 0.38)
+	else:
+		_fp_play("slash", 0.3)
 	var damage_stat: float = stats["magic"] if is_magic_user else stats["melee"]
 	var dmg: float = damage_stat * (1.8 if heavy else 1.0) * _attack_buff_mult()
 	var from: Vector3 = global_position + Vector3(0, 1.4, 0)
@@ -869,10 +1052,14 @@ func _ranged_attack(heavy: bool) -> void:
 	if is_magic_user:
 		mp -= 8.0 if heavy else 3.0
 		opts["magic"] = true
-		opts["color"] = Color(0.55, 0.7, 1.0) if class_id == "mage" else Color(1.0, 0.9, 0.55)
+		var spell_color: Color = Color(0.55, 0.7, 1.0) if class_id == "mage" else Color(1.0, 0.9, 0.55)
+		if class_id == "mage" and Game.affinity != "":
+			spell_color = Data.AFFINITIES.get(Game.affinity, {}).get("color", spell_color)
+		opts["color"] = spell_color
 		opts["radius"] = 0.22
 		speed = 20.0
 		AudioSys.play_sfx("zap" if heavy else "frost", 0.6)
+		Fx.burst(from + aim_dir * 0.5, spell_color, 6, 1.5)
 	else:
 		stam -= 14.0 if heavy else 2.0
 		stam_regen_delay = 0.6
@@ -920,6 +1107,7 @@ func _use_ability(ability_id: String) -> void:
 		parry_stance = float(ab.get("buff_time", 1.6))
 		parry_stance_id = ability_id
 		AudioSys.play_sfx("block", 0.8, 1.2)
+		_fp_play("cast", 0.35)
 		Fx.burst(global_position + Vector3(0, 1.2, 0), Color(0.75, 0.85, 1.0), 8, 1.6)
 		Game.notify("Parry stance — meet the blow!", Color(0.75, 0.85, 1.0))
 		Game.stats_changed.emit()
@@ -927,8 +1115,19 @@ func _use_ability(ability_id: String) -> void:
 	cooldowns[ability_id] = float(ab.get("cooldown", 5.0))
 	var rank: int = ability_rank(ability_id)
 	var power: float = Rpg.ability_power(ability_id, rank)
+	_ability_anim(str(ab.get("kind", "")))
 	_dispatch_ability(ab, power)
 	Game.stats_changed.emit()
+
+func _ability_anim(kind: String) -> void:
+	## v3: every skill has a matching FP gesture.
+	match kind:
+		"melee_aoe", "melee_stun", "dash_strike", "dot_strike", "teleport_strike":
+			_fp_play("smash", 0.4)
+		"projectile_strong", "rain_aoe", "projectile_holy":
+			_fp_play("bow", 0.45) if class_id == "archer" else _fp_play("cast", 0.4)
+		"projectile_aoe", "projectile_fast", "projectile_gale", "chain", "nova_root", "magic_barrier", "heal_self", "buff_regen_attack", "buff_defense_heal", "buff_attack", "taunt_buff", "smoke_stealth", "leap_back_slow":
+			_fp_play("cast", 0.4)
 
 func _spell_mult(ab: Dictionary) -> float:
 	## Mage passive (Attunement): +20% damage on affinity-element spells.
@@ -968,7 +1167,7 @@ func _dispatch_ability(ab: Dictionary, power: float) -> void:
 			AudioSys.play_sfx("swing", 1.0, 0.9)
 			for enemy in _enemies_in_radius(global_position, radius):
 				enemy.take_damage_from_player(stats["melee"] * power * _attack_buff_mult(), false, {})
-			Fx.slash_arc(global_position, visual.rotation.y, Color(1.0, 0.9, 0.6), radius)
+			Fx.slash_arc(global_position, cam_yaw, Color(1.0, 0.9, 0.6), radius)
 		"dash_strike":
 			var dir: Vector3 = -visual.global_transform.basis.z
 			dash_timer = 0.28
@@ -1177,7 +1376,7 @@ func take_damage_from_enemy(damage: float, is_magic: bool) -> Dictionary:
 		result["dodged"] = true
 		Fx.damage_number(global_position + Vector3(0, 2.2, 0), "DODGE", Color(0.7, 0.9, 1.0))
 		return result
-	# v2 tank parry stance: land it and the skill stays ready (no cooldown)
+	# tank parry stance: land it and the skill stays ready (no cooldown)
 	if parry_stance > 0.0:
 		result["parried"] = true
 		parry_stance = 0.0
@@ -1239,15 +1438,23 @@ func _die() -> void:
 	dead = true
 	hp = 0.0
 	AudioSys.play_sfx("player_death")
-	if visual != null:
+	# v3: the viewmodel collapses — the screen drops as you fall
+	if viewmodel != null:
 		var tween: Tween = create_tween()
-		tween.tween_property(visual, "rotation:x", PI / 2.0, 0.6)
+		tween.tween_property(viewmodel, "position:y", VM_POS.y - 0.5, 0.6)
+	if camera != null:
+		var tween2: Tween = create_tween()
+		tween2.tween_property(camera, "rotation:z", 0.5, 0.7)
+	if visual != null:
+		visual.visible = false
 	Game.on_player_died()
 
 func respawn_at(pos: Vector3) -> void:
 	dead = false
-	if visual != null:
-		visual.rotation.x = 0.0
+	if viewmodel != null:
+		viewmodel.position = VM_POS
+	if camera != null:
+		camera.rotation.z = 0.0
 	var target: Vector3 = pos
 	if Game.world != null:
 		target = Game.world.dry_spawn_near(pos)
@@ -1260,6 +1467,94 @@ func respawn_at(pos: Vector3) -> void:
 	iframes = 2.0
 	since_last_damage = 99.0
 	Game.stats_changed.emit()
+
+# ---------------------------------------------------------------------------
+# The Status-window mannequin (v3, the player's explicit request):
+# the ENTIRE body standing in an A-pose, lit on a holo pedestal, in world
+# space just in front of the camera. A SubViewport textures it onto the
+# Status screen; the world is paused while Status is open, so the mannequin
+# animates in the UI (slow turntable) instead.
+# ---------------------------------------------------------------------------
+func show_mannequin() -> void:
+	if preview_anchor != null and is_instance_valid(preview_anchor):
+		refresh_mannequin()
+		return
+	if MeshKit.headless():
+		# headless smoke: keep the API alive without meshes
+		preview_anchor = Node3D.new()
+		add_child(preview_anchor)
+		return
+	preview_anchor = Node3D.new()
+	preview_anchor.name = "StatusMannequin"
+	add_child(preview_anchor)
+	# place it a few metres in front of the player's position
+	var fwd: Vector3 = _flat_forward()
+	preview_anchor.global_position = global_position + Vector3(0, 0.1, 0) + fwd * 2.4
+	preview_anchor.rotation = Vector3(0, cam_yaw + PI, 0)
+	# holo pedestal + ring light
+	var pedestal: MeshInstance3D = MeshInstance3D.new()
+	pedestal.mesh = MeshKit.cyl_mesh(0.66, 0.78, 0.1, 24)
+	pedestal.material_override = Materials.portal(Color(0.35, 0.8, 1.0), 0.5)
+	pedestal.position = Vector3(0, 0.05, 0)
+	preview_anchor.add_child(pedestal)
+	var key_light: OmniLight3D = OmniLight3D.new()
+	key_light.light_color = Color(1.0, 0.96, 0.9)
+	key_light.light_energy = 2.6
+	key_light.omni_range = 6.0
+	key_light.position = Vector3(1.6, 2.3, 1.8)
+	preview_anchor.add_child(key_light)
+	var rim_light: OmniLight3D = OmniLight3D.new()
+	rim_light.light_color = Color(0.45, 0.8, 1.0)
+	rim_light.light_energy = 1.6
+	rim_light.omni_range = 5.0
+	rim_light.position = Vector3(-1.8, 1.8, -1.4)
+	preview_anchor.add_child(rim_light)
+	refresh_mannequin()
+	# dedicated camera for the SubViewport — full body, headroom, slight low angle
+	preview_camera = Camera3D.new()
+	preview_camera.fov = 34.0
+	preview_camera.near = 0.1
+	preview_camera.far = 30.0
+	preview_anchor.add_child(preview_camera)
+	var body_h: float = 1.8 if gender == "male" else 1.66
+	preview_camera.position = Vector3(0, body_h * 0.52, 3.3)
+	preview_camera.rotation = Vector3(deg_to_rad(-4.0), 0, 0)
+	preview_camera.current = false
+
+func refresh_mannequin() -> void:
+	if preview_anchor == null or not is_instance_valid(preview_anchor):
+		return
+	var old: Node = preview_anchor.get_node_or_null("mannequin")
+	if old != null:
+		old.queue_free()
+	if MeshKit.headless():
+		return
+	var mannequin: Node3D = Rig.humanoid(appearance_cfg())
+	mannequin.name = "mannequin"
+	preview_anchor.add_child(mannequin)
+	mannequin.position = Vector3(0, 0.1, 0)
+	Rig.pose_apose(mannequin)
+	# equipped weapon displayed floating beside the right hand (not gripped)
+	if not unarmed:
+		var kind: String = _current_weapon_kind()
+		var w: Node3D = Rig.weapon(kind, _current_weapon_tier(), _current_weapon_tint())
+		w.position = Vector3(0.95, 1.15, 0)
+		w.rotation_degrees = Vector3(0, 0, -12)
+		mannequin.add_child(w)
+
+func mannequin_camera() -> Camera3D:
+	return preview_camera
+
+func mannequin_node() -> Node3D:
+	if preview_anchor == null or not is_instance_valid(preview_anchor):
+		return null
+	return preview_anchor.get_node_or_null("mannequin") as Node3D
+
+func hide_mannequin() -> void:
+	if preview_anchor != null and is_instance_valid(preview_anchor):
+		preview_anchor.queue_free()
+	preview_anchor = null
+	preview_camera = null
 
 # ---------------------------------------------------------------------------
 # Interaction
@@ -1309,6 +1604,7 @@ func serialize_state() -> Dictionary:
 		"ability_ranks": ability_ranks.duplicate(),
 		"hp": hp, "mp": mp, "stam": stam,
 		"unarmed": unarmed,
+		"gender": gender, "skin": skin_tone, "hair_color": hair_color_i, "hair_style": hair_style,
 		"pos": [global_position.x, global_position.y, global_position.z],
 	}
 
@@ -1325,12 +1621,16 @@ func apply_loaded_state(d: Dictionary) -> void:
 	if ranks is Dictionary:
 		for k in ranks:
 			ability_ranks[str(k)] = int(ranks[k])
+	gender = str(d.get("gender", gender))
+	skin_tone = int(d.get("skin", skin_tone))
+	hair_color_i = int(d.get("hair_color", hair_color_i))
+	hair_style = str(d.get("hair_style", hair_style))
 	recompute_stats()
 	hp = clampf(float(d.get("hp", stats["max_hp"])), 1.0, stats["max_hp"])
 	mp = clampf(float(d.get("mp", stats["max_mp"])), 0.0, stats["max_mp"])
 	stam = clampf(float(d.get("stam", stats["max_stam"])), 0.0, stats["max_stam"])
 	unarmed = bool(d.get("unarmed", false))
-	rebuild_viewmodel()
+	rebuild_visual()
 	var pos = d.get("pos", null)
 	if pos is Array and pos.size() == 3:
 		global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))

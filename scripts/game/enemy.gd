@@ -9,6 +9,9 @@ const Data = preload("res://scripts/game/data.gd")
 const Decor = preload("res://scripts/game/decor.gd")
 const Fx = preload("res://scripts/game/fx.gd")
 const Projectile = preload("res://scripts/game/projectile.gd")
+const Rig = preload("res://scripts/game/rig.gd")
+const Appearances = preload("res://scripts/game/appearances.gd")
+const AnimatorScript = preload("res://scripts/game/animator.gd")
 
 signal died(enemy)
 
@@ -55,6 +58,10 @@ var _name_label: Label3D = null
 var _hp_fill: MeshInstance3D = null
 var _hp_back: MeshInstance3D = null
 var _active: bool = true
+var animator: Node = null          # v3: procedural animation driver
+var _rig_model: Node3D = null      # the articulated rig (humanoid/wolf/spider)
+var _weapon_model: Node3D = null
+var _move_blend: float = 0.0
 
 static func create(p_enemy_id: String, p_position: Vector3) -> CharacterBody3D:
 	var script = load("res://scripts/game/enemy.gd")
@@ -91,7 +98,6 @@ func _ready() -> void:
 
 func _build_visual() -> void:
 	var size_factor: float = float(def.get("size", 1.0))
-	var color: Color = def.get("color", Color(0.6, 0.6, 0.6))
 	_visual = Node3D.new()
 	add_child(_visual)
 	var shape: CollisionShape3D = CollisionShape3D.new()
@@ -101,50 +107,60 @@ func _build_visual() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.9 * size_factor, 0)
 	add_child(shape)
-	if ai == "melee_pack":
-		# wolf: low forward body
-		_body_mesh = Decor.box(Vector3(1.3, 0.7, 0.7) * size_factor, color)
-		_body_mesh.position = Vector3(0, 0.6 * size_factor, 0)
-		_visual.add_child(_body_mesh)
-		var head: MeshInstance3D = Decor.box(Vector3(0.5, 0.5, 0.6) * size_factor, color.darkened(0.15))
-		head.position = Vector3(0, 0.85 * size_factor, 0.65 * size_factor)
-		_visual.add_child(head)
-		var tail: MeshInstance3D = Decor.box(Vector3(0.15, 0.15, 0.6) * size_factor, color.darkened(0.25))
-		tail.position = Vector3(0, 0.75 * size_factor, -0.75 * size_factor)
-		tail.rotation.x = -0.5
-		_visual.add_child(tail)
-	else:
-		# humanoid-ish greybox
-		_body_mesh = Decor.box(Vector3(0.75, 1.1, 0.5) * size_factor, color)
-		_body_mesh.position = Vector3(0, 1.05 * size_factor, 0)
-		_visual.add_child(_body_mesh)
-		var head2: MeshInstance3D = Decor.box(Vector3(0.45, 0.45, 0.45) * size_factor, color.lightened(0.2))
-		head2.position = Vector3(0, 1.85 * size_factor, 0)
-		_visual.add_child(head2)
-		var arm_l: MeshInstance3D = Decor.box(Vector3(0.22, 0.9, 0.22) * size_factor, color.darkened(0.2))
-		arm_l.position = Vector3(-0.55 * size_factor, 1.05 * size_factor, 0)
-		_visual.add_child(arm_l)
-		var arm_r: MeshInstance3D = Decor.box(Vector3(0.22, 0.9, 0.22) * size_factor, color.darkened(0.2))
-		arm_r.position = Vector3(0.55 * size_factor, 1.05 * size_factor, 0)
-		_visual.add_child(arm_r)
-		var leg_l: MeshInstance3D = Decor.box(Vector3(0.26, 0.6, 0.26) * size_factor, color.darkened(0.3))
-		leg_l.position = Vector3(-0.2 * size_factor, 0.3 * size_factor, 0)
-		_visual.add_child(leg_l)
-		var leg_r: MeshInstance3D = Decor.box(Vector3(0.26, 0.6, 0.26) * size_factor, color.darkened(0.3))
-		leg_r.position = Vector3(0.2 * size_factor, 0.3 * size_factor, 0)
-		_visual.add_child(leg_r)
-		if enemy_id == "skeleton" or enemy_id == "skeleton_guardian":
-			var eye_color: Color = Color(0.4, 1.0, 0.5) if enemy_id == "skeleton_guardian" else Color(0.9, 0.3, 0.3)
-			var eyes: MeshInstance3D = Decor.box(Vector3(0.3, 0.1, 0.1) * size_factor, eye_color, true)
-			eyes.position = Vector3(0, 1.9 * size_factor, 0.24 * size_factor)
-			_visual.add_child(eyes)
-		if enemy_id == "ashen_warden":
-			var crown: MeshInstance3D = Decor.box(Vector3(0.7, 0.25, 0.5) * size_factor, Color(1.0, 0.5, 0.2), true)
-			crown.position = Vector3(0, 2.15 * size_factor, 0)
-			_visual.add_child(crown)
-			var core: MeshInstance3D = Decor.box(Vector3(0.4, 0.5, 0.2) * size_factor, Color(1.0, 0.45, 0.15), true)
-			core.position = Vector3(0, 1.15 * size_factor, 0.3 * size_factor)
-			_visual.add_child(core)
+	# ---- v3: rigged, animated model from the appearance bible
+	var look: Dictionary = Appearances.enemy_cfg(enemy_id)
+	var kind: String = str(look.get("kind", "humanoid"))
+	animator = AnimatorScript.new()
+	add_child(animator)
+	match kind:
+		"wolf":
+			_rig_model = Rig.wolf({"fur": look.get("fur", def.get("color", Color(0.5, 0.47, 0.44))),
+				"size": size_factor, "alpha": int(def.get("rank", 1)) >= 3})
+			_visual.add_child(_rig_model)
+			animator.call("setup", _rig_model, "wolf")
+		"spider":
+			_rig_model = Rig.spider({"chitin": look.get("chitin", Color(0.25, 0.2, 0.28)), "size": size_factor})
+			_visual.add_child(_rig_model)
+			animator.call("setup", _rig_model, "spider")
+		_:
+			var cfg: Dictionary = look.duplicate()
+			if int(def.get("rank", 1)) >= 4:
+				cfg["ember"] = true
+			_rig_model = Rig.humanoid(cfg)
+			_visual.add_child(_rig_model)
+			animator.call("setup", _rig_model, "humanoid")
+			# weapon in the right hand (skeletons carry rusted blades, etc.)
+			var wkind: String = str(look.get("weapon", ""))
+			if wkind != "":
+				var tint: Color = Color(0.62, 0.6, 0.55) if enemy_id == "skeleton" else Color(0.72, 0.72, 0.78)
+				if enemy_id == "ashen_warden":
+					tint = Color(0.35, 0.25, 0.22)
+				_weapon_model = Rig.weapon(wkind, 2 if int(def.get("rank", 1)) >= 3 else 1, tint)
+				var hand: Node3D = _rig_model.find_child("hand_r", true, false) as Node3D
+				if hand != null:
+					hand.add_child(_weapon_model)
+					_weapon_model.position = Vector3(0, -0.03, 0.02)
+					_weapon_model.rotation_degrees = Vector3(-90, 0, 0)
+			# ember boss: glowing core + horn crown
+			if enemy_id == "ashen_warden" and not Rig.MeshKit.headless():
+				var core: MeshInstance3D = Decor.box(Vector3(0.3, 0.4, 0.16), Color(1.0, 0.45, 0.15), true)
+				core.position = Vector3(0, 1.15 * size_factor, 0.24 * size_factor)
+				_visual.add_child(core)
+				for side in [-1.0, 1.0]:
+					var horn: MeshInstance3D = Decor.cone(0.09, 0.5, Color(0.2, 0.16, 0.14))
+					horn.position = Vector3(side * 0.24 * size_factor, 2.1 * size_factor, 0)
+					horn.rotation_degrees = Vector3(0, 0, side * -24.0)
+					_visual.add_child(horn)
+	# keep a mesh for hit feedback — never the shared HP-bar quads
+	_body_mesh = null
+	if _rig_model != null:
+		var stack: Array = [_rig_model]
+		while stack.size() > 0 and _body_mesh == null:
+			var node: Node = stack.pop_back()
+			if node is MeshInstance3D:
+				_body_mesh = node
+			for c in node.get_children():
+				stack.append(c)
 	# name + hp bar billboards
 	_name_label = Label3D.new()
 	var rank: int = int(def.get("rank", 1))
@@ -152,8 +168,10 @@ func _build_visual() -> void:
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_name_label.font_size = 26
 	_name_label.pixel_size = 0.005
-	_name_label.position = Vector3(0, 2.45 * size_factor, 0)
+	var label_h: float = 2.45 * size_factor if kind != "wolf" else 1.5 * size_factor
+	_name_label.position = Vector3(0, label_h, 0)
 	_name_label.modulate = _rank_color(rank) if ai != "boss" else Color(1.0, 0.55, 0.35)
+	_name_label.visible = ai == "boss"   # names appear once a fight starts
 	add_child(_name_label)
 	var back_quad: QuadMesh = QuadMesh.new()
 	back_quad.size = Vector2(1.2, 0.14)
@@ -165,7 +183,7 @@ func _build_visual() -> void:
 	back_quad.material = back_mat
 	_hp_back = MeshInstance3D.new()
 	_hp_back.mesh = back_quad
-	_hp_back.position = Vector3(0, 2.3 * size_factor, 0)
+	_hp_back.position = Vector3(0, label_h - 0.15, 0)
 	add_child(_hp_back)
 	var fill_quad: QuadMesh = QuadMesh.new()
 	fill_quad.size = Vector2(1.16, 0.1)
@@ -176,7 +194,7 @@ func _build_visual() -> void:
 	fill_quad.material = fill_mat
 	_hp_fill = MeshInstance3D.new()
 	_hp_fill.mesh = fill_quad
-	_hp_fill.position = Vector3(0, 2.3 * size_factor, 0.01)
+	_hp_fill.position = Vector3(0, label_h - 0.15, 0.01)
 	add_child(_hp_fill)
 	_update_hp_bar()
 
@@ -211,6 +229,8 @@ func set_active(active: bool) -> void:
 		return
 	_active = active
 	visible = active
+	if animator != null:
+		animator.set_process(active)
 	if _name_label != null:
 		_name_label.visible = active and (hp < max_hp or ai == "boss")
 	set_physics_process(active)
@@ -228,6 +248,10 @@ func _physics_process(delta: float) -> void:
 	if think_timer <= 0.0:
 		think_timer = randf_range(0.15, 0.35)
 		_think()
+	var speed_now: float = Vector2(velocity.x, velocity.z).length()
+	_move_blend = lerpf(_move_blend, clampf(speed_now / maxf(speed, 0.1), 0.0, 1.0), minf(delta * 8.0, 1.0))
+	if animator != null and _active:
+		animator.call("set_move", _move_blend)
 	match ai_state:
 		AIState.IDLE:
 			_gravity_move(Vector3.ZERO, delta)
@@ -410,6 +434,15 @@ func _execute_attack() -> void:
 	attack_cooldown = attack_time
 	ai_state = AIState.RECOVER
 	state_timer = 0.45
+	if animator != null:
+		var anim: String = "slash"
+		if ai == "ranged_kite":
+			anim = "bow"
+		elif _is_slam_attack():
+			anim = "smash"
+		elif enemy_id == "wolf":
+			anim = "stab"   # the wolf's pounce-bite crouch+strike
+		animator.call("play_attack", anim, 0.5)
 	var player: Node = _player()
 	if player == null or not player.is_alive():
 		return
@@ -473,6 +506,8 @@ func _boss_volley() -> void:
 func _stagger(duration: float) -> void:
 	ai_state = AIState.STAGGER
 	state_timer = duration
+	if animator != null:
+		animator.call("play_stagger", duration)
 
 func _face(dir: Vector3) -> void:
 	if dir.length_squared() < 0.0001:
@@ -511,6 +546,8 @@ func take_damage_from_player(damage: float, is_magic: bool, opts: Dictionary = {
 		slow_time = maxf(slow_time, float(opts["slow_time"]))
 	hp -= dmg
 	_update_hp_bar()
+	if animator != null:
+		animator.call("play_stagger", 0.28)
 	if _body_mesh != null:
 		Fx.hit_flash(_body_mesh)
 	Fx.damage_number(global_position + Vector3(0, 2.0 * float(def.get("size", 1.0)), 0), str(int(round(dmg))), Color(1.0, 0.9, 0.7))
@@ -569,14 +606,18 @@ func _die() -> void:
 		drop.position = global_position + Vector3(0, 0.1, 0)
 		get_parent().add_child(drop)
 		Game.notify("%s dropped a magic crystal!" % str(def.get("name", enemy_id)), Color(0.6, 0.9, 1.0))
-	# corpse fade
-	var tween: Tween = create_tween()
-	tween.tween_property(_visual, "scale", Vector3(1.0, 0.15, 1.0), 0.4)
-	tween.tween_interval(0.5)
-	tween.tween_property(_visual, "scale", Vector3(0.01, 0.01, 0.01), 0.5)
-	tween.tween_callback(func() -> void:
-		if is_instance_valid(self):
-			queue_free())
+	# v3: the rig crumples — then the body fades into the forest floor
+	if animator != null:
+		animator.call("play_death")
+	if _visual != null:
+		var tween: Tween = create_tween()
+		tween.tween_interval(1.1)
+		tween.tween_property(_visual, "scale", Vector3(0.02, 0.02, 0.02), 0.6)
+		tween.tween_callback(func() -> void:
+			if is_instance_valid(self):
+				queue_free())
+	else:
+		queue_free.call_deferred()
 	for child in get_children():
 		if child is CollisionShape3D:
 			child.set_deferred("disabled", true)

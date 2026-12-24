@@ -9,6 +9,9 @@ extends Control
 const Theme2 = preload("res://scripts/game/ui_theme.gd")
 const Data = preload("res://scripts/game/data.gd")
 const SaveLoad = preload("res://scripts/game/save_load.gd")
+const Rig = preload("res://scripts/game/rig.gd")
+const Appearances = preload("res://scripts/game/appearances.gd")
+const MeshKit = preload("res://scripts/game/meshkit.gd")
 
 signal start_new_game(profile: Dictionary)
 signal continue_game
@@ -54,6 +57,20 @@ var class_buttons: Dictionary = {}
 var class_detail: Control = null
 var continue_button: Button = null
 var settings_controls: Dictionary = {}
+# v3 character creation: body choice + live 3D preview
+var selected_gender: String = "male"
+var selected_skin: int = 1
+var selected_hair_color: int = 0
+var selected_hair_style: String = "short"
+var gender_buttons: Dictionary = {}
+var skin_buttons: Array = []
+var hair_color_buttons: Array = []
+var hair_style_buttons: Dictionary = {}
+var preview_container: SubViewportContainer = null
+var preview_viewport: SubViewport = null
+var preview_world: Node3D = null
+var preview_model: Node3D = null
+var preview_rotate: float = 0.0
 
 func _ready() -> void:
 	position = Vector2.ZERO
@@ -247,6 +264,10 @@ func _boot_all_typed() -> String:
 func _process(delta: float) -> void:
 	_process_boot(delta)
 	_process_affinity_roll(delta)
+	# v3: the creation mannequin turns slowly while you build your hero
+	if creation != null and creation.visible and preview_model != null and is_instance_valid(preview_model):
+		preview_rotate += delta * 0.6
+		preview_model.rotation.y = preview_rotate
 
 # ---------------------------------------------------------------------------
 # Main menu
@@ -327,35 +348,101 @@ func _build_creation() -> void:
 	add_child(creation)
 	creation.add_child(Theme2.dimmer(Color(0.03, 0.02, 0.05, 0.9)))
 	var frame: Panel = Panel.new()
-	frame.position = Vector2(90, 40)
-	frame.size = Vector2(1100, 640)
+	frame.position = Vector2(50, 30)
+	frame.size = Vector2(1230, 656)
 	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
 	creation.add_child(frame)
 	var title: Label = Theme2.label("Create Your Character", Theme2.FONT_TITLE, Theme2.GOLD_BRIGHT)
-	title.position = Vector2(120, 56)
+	title.position = Vector2(80, 46)
 	creation.add_child(title)
-	# identity row
-	var name_box: Label = Theme2.boxed_label("NAME", Theme2.FONT_SMALL, Vector2(90, 36))
-	name_box.position = Vector2(120, 120)
+	var sys_frame: Label = Theme2.label("[ SYSTEM ]  Player registration — shape your avatar, choose your class.", Theme2.FONT_SMALL, Theme2.CYAN)
+	sys_frame.position = Vector2(80, 86)
+	creation.add_child(sys_frame)
+	# ---- identity row
+	var name_box: Label = Theme2.boxed_label("NAME", Theme2.FONT_SMALL, Vector2(80, 34))
+	name_box.position = Vector2(80, 118)
 	creation.add_child(name_box)
 	name_edit = LineEdit.new()
-	name_edit.position = Vector2(226, 120)
-	name_edit.size = Vector2(280, 36)
+	name_edit.position = Vector2(176, 118)
+	name_edit.size = Vector2(220, 34)
 	name_edit.text = "Giyoung"
 	name_edit.max_length = 20
 	name_edit.add_theme_font_size_override("font_size", Theme2.FONT_MED)
 	creation.add_child(name_edit)
-	var age_box: Label = Theme2.boxed_label("AGE", Theme2.FONT_SMALL, Vector2(90, 36))
-	age_box.position = Vector2(540, 120)
+	var age_box: Label = Theme2.boxed_label("AGE", Theme2.FONT_SMALL, Vector2(80, 34))
+	age_box.position = Vector2(414, 118)
 	creation.add_child(age_box)
 	age_spin = SpinBox.new()
-	age_spin.position = Vector2(646, 120)
-	age_spin.size = Vector2(120, 36)
+	age_spin.position = Vector2(510, 118)
+	age_spin.size = Vector2(100, 34)
 	age_spin.min_value = Data.AGE_MIN
 	age_spin.max_value = Data.AGE_MAX
 	age_spin.value = Data.AGE_DEFAULT
 	creation.add_child(age_spin)
-	# class cards 3x2 grid
+	# ---- BODY TYPE: male or female (Elden Ring "Type A / Type B" idea)
+	var body_box: Label = Theme2.boxed_label("BODY", Theme2.FONT_SMALL, Vector2(80, 34))
+	body_box.position = Vector2(80, 166)
+	creation.add_child(body_box)
+	var male_b: Button = Theme2.button("Male", Theme2.FONT_MED, Vector2(150, 34))
+	male_b.toggle_mode = true
+	male_b.position = Vector2(176, 166)
+	male_b.pressed.connect(func() -> void:
+		_select_gender("male"))
+	creation.add_child(male_b)
+	gender_buttons["male"] = male_b
+	var female_b: Button = Theme2.button("Female", Theme2.FONT_MED, Vector2(150, 34))
+	female_b.toggle_mode = true
+	female_b.position = Vector2(334, 166)
+	female_b.pressed.connect(func() -> void:
+		_select_gender("female"))
+	creation.add_child(female_b)
+	gender_buttons["female"] = female_b
+	var body_note: Label = Theme2.label("Body shape only — no bearing on strength or magic.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	body_note.position = Vector2(504, 173)
+	creation.add_child(body_note)
+	# ---- skin tone swatches
+	var skin_box: Label = Theme2.boxed_label("SKIN", Theme2.FONT_SMALL, Vector2(80, 34))
+	skin_box.position = Vector2(80, 214)
+	creation.add_child(skin_box)
+	var si: int = 0
+	while si < Appearances.SKIN_TONES.size():
+		var sw: Button = Button.new()
+		sw.toggle_mode = true
+		sw.position = Vector2(176 + float(si) * 52.0, 214)
+		sw.size = Vector2(44, 34)
+		var tone: Color = Appearances.SKIN_TONES[si]
+		sw.add_theme_stylebox_override("normal", _swatch_style(tone, false))
+		sw.add_theme_stylebox_override("hover", _swatch_style(tone.lightened(0.15), false))
+		sw.add_theme_stylebox_override("pressed", _swatch_style(tone, true))
+		sw.pressed.connect(func() -> void:
+			_select_skin(skin_buttons.find(sw)))
+		creation.add_child(sw)
+		skin_buttons.append(sw)
+		si += 1
+	# ---- hair colour swatches
+	var hair_box: Label = Theme2.boxed_label("HAIR", Theme2.FONT_SMALL, Vector2(80, 34))
+	hair_box.position = Vector2(80, 262)
+	creation.add_child(hair_box)
+	var hi: int = 0
+	while hi < Appearances.HAIR_COLORS.size():
+		var hw: Button = Button.new()
+		hw.toggle_mode = true
+		hw.position = Vector2(176 + float(hi) * 52.0, 262)
+		hw.size = Vector2(44, 34)
+		var hcol: Color = Appearances.HAIR_COLORS[hi]
+		hw.add_theme_stylebox_override("normal", _swatch_style(hcol, false))
+		hw.add_theme_stylebox_override("hover", _swatch_style(hcol.lightened(0.15), false))
+		hw.add_theme_stylebox_override("pressed", _swatch_style(hcol, true))
+		hw.pressed.connect(func() -> void:
+			_select_hair_color(hair_color_buttons.find(hw)))
+		creation.add_child(hw)
+		hair_color_buttons.append(hw)
+		hi += 1
+	# ---- hair style buttons (set refreshed by gender)
+	var style_box: Label = Theme2.boxed_label("STYLE", Theme2.FONT_SMALL, Vector2(80, 34))
+	style_box.position = Vector2(80, 310)
+	creation.add_child(style_box)
+	# ---- class cards 3x2 grid (compact, left column)
 	var i: int = 0
 	for class_id in Data.CLASS_IDS:
 		var cls: Dictionary = Data.CLASSES[class_id]
@@ -364,8 +451,8 @@ func _build_creation() -> void:
 		var col: int = i % 3
 		@warning_ignore("integer_division")
 		var row: int = i / 3
-		card.position = Vector2(120 + float(col) * 240.0, 190 + float(row) * 150.0)
-		card.size = Vector2(224, 136)
+		card.position = Vector2(80 + float(col) * 216.0, 362 + float(row) * 118.0)
+		card.size = Vector2(202, 106)
 		card.text = "%s  %s\n%s\n%s" % [cls["glyph"], cls["name"], cls["role"], cls["style"]]
 		card.add_theme_font_size_override("font_size", Theme2.FONT_TINY)
 		card.add_theme_color_override("font_color", Theme2.TEXT)
@@ -379,27 +466,39 @@ func _build_creation() -> void:
 		creation.add_child(card)
 		class_buttons[class_id] = card
 		i += 1
-	# detail panel
+	var class_hdr: Label = Theme2.label("CLASS", Theme2.FONT_SMALL, Theme2.GOLD)
+	class_hdr.position = Vector2(80, 340)
+	creation.add_child(class_hdr)
+	# ---- live 3D preview (right side): rotating A-pose avatar on a plinth
+	var preview_frame: Panel = Panel.new()
+	preview_frame.position = Vector2(760, 118)
+	preview_frame.size = Vector2(300, 420)
+	preview_frame.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.05, 0.04, 0.08, 1.0), Theme2.GOLD_DIM))
+	creation.add_child(preview_frame)
+	_build_creation_preview()
+	var preview_tag: Label = Theme2.label("Your avatar — A-pose preview", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	preview_tag.position = Vector2(760, 544)
+	preview_tag.size = Vector2(300, 18)
+	preview_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	creation.add_child(preview_tag)
+	# ---- detail panel (far right)
 	class_detail = Control.new()
-	class_detail.position = Vector2(860, 190)
-	class_detail.size = Vector2(310, 300)
+	class_detail.position = Vector2(1076, 118)
+	class_detail.size = Vector2(196, 460)
 	creation.add_child(class_detail)
-	# buttons
+	# ---- buttons
 	var start_b: Button = Theme2.button("Begin the Voyage", Theme2.FONT_LARGE, Vector2(280, 52))
-	start_b.position = Vector2(820, 560)
+	start_b.position = Vector2(966, 596)
 	start_b.pressed.connect(_start_pressed)
 	creation.add_child(start_b)
 	var back_b: Button = Theme2.button("Back", Theme2.FONT_MED, Vector2(140, 44))
-	back_b.position = Vector2(120, 566)
+	back_b.position = Vector2(80, 618)
 	back_b.pressed.connect(func() -> void:
 		AudioSys.play_sfx("ui_close")
 		show_main_menu())
 	creation.add_child(back_b)
-	var sys_frame: Label = Theme2.label("[ SYSTEM ]  Player registration — choose your class.", Theme2.FONT_SMALL, Theme2.CYAN)
-	sys_frame.position = Vector2(120, 92)
-	creation.add_child(sys_frame)
 	var hint: Label = Theme2.label("Five free attribute points await you in the Status window (C) after you begin.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
-	hint.position = Vector2(120, 640)
+	hint.position = Vector2(240, 628)
 	creation.add_child(hint)
 	# affinity roll overlay (mage only): fire / water / earth / wind
 	affinity_panel = Control.new()
@@ -428,9 +527,150 @@ func _build_creation() -> void:
 	ahint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	affinity_panel.add_child(ahint)
 
+func _swatch_style(color: Color, selected: bool) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.border_color = Theme2.GOLD_BRIGHT if selected else Color(0.2, 0.17, 0.24)
+	sb.set_border_width_all(3 if selected else 1)
+	sb.set_corner_radius_all(4)
+	return sb
+
+func _build_creation_preview() -> void:
+	## SubViewport with a lit plinth; the avatar rebuilds on every choice.
+	preview_container = SubViewportContainer.new()
+	preview_container.position = Vector2(762, 120)
+	preview_container.size = Vector2(296, 416)
+	preview_container.stretch = true
+	creation.add_child(preview_container)
+	preview_viewport = SubViewport.new()
+	preview_viewport.size = Vector2i(296, 416)
+	preview_viewport.own_world_3d = true
+	preview_viewport.transparent_bg = false
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	preview_container.add_child(preview_viewport)
+	preview_world = Node3D.new()
+	preview_viewport.add_child(preview_world)
+	if MeshKit.headless():
+		return
+	# studio lighting: dark backdrop, warm key, cool rim
+	var env: WorldEnvironment = WorldEnvironment.new()
+	var environment: Environment = Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.07, 0.06, 0.1)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.55, 0.55, 0.7)
+	environment.ambient_light_energy = 1.1
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.environment = environment
+	preview_world.add_child(env)
+	var key: DirectionalLight3D = DirectionalLight3D.new()
+	key.light_color = Color(1.0, 0.95, 0.88)
+	key.light_energy = 2.2
+	key.rotation_degrees = Vector3(-32, 32, 0)
+	preview_world.add_child(key)
+	var rim: DirectionalLight3D = DirectionalLight3D.new()
+	rim.light_color = Color(0.45, 0.7, 1.0)
+	rim.light_energy = 1.2
+	rim.rotation_degrees = Vector3(-10, 150, 0)
+	preview_world.add_child(rim)
+	# plinth + holo ring
+	var plinth: MeshInstance3D = MeshKit.textured_cyl(0.72, 0.85, 0.16, "stone_block", Color(0.5, 0.48, 0.55), Vector3(0, 0.08, 0), 16)
+	preview_world.add_child(plinth)
+	var ring: MeshInstance3D = MeshKit.cyl_inst(0.92, 0.03, Color(0.4, 0.8, 1.0), Vector3(0, 0.03, 0), 24)
+	ring.material_override = preload("res://scripts/game/materials.gd").portal(Color(0.4, 0.8, 1.0), 0.7)
+	preview_world.add_child(ring)
+	var cam: Camera3D = Camera3D.new()
+	cam.fov = 34.0
+	cam.position = Vector3(0, 1.12, 3.6)
+	cam.rotation = Vector3(deg_to_rad(-3.0), 0, 0)
+	preview_world.add_child(cam)
+	cam.current = true
+
+func _refresh_creation_preview() -> void:
+	## Rebuild the avatar model from every current choice, in an A-pose.
+	if preview_viewport == null:
+		return
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if MeshKit.headless():
+		return
+	if preview_model != null and is_instance_valid(preview_model):
+		preview_model.queue_free()
+	var cfg: Dictionary = Appearances.player_cfg(selected_gender, selected_skin, selected_hair_color, selected_hair_style, selected_class)
+	preview_model = Rig.humanoid(cfg)
+	preview_model.position = Vector3(0, 0.16, 0)
+	preview_world.add_child(preview_model)
+	Rig.pose_apose(preview_model)
+	preview_rotate = -0.35
+
+func _select_gender(gender: String) -> void:
+	selected_gender = gender
+	AudioSys.play_sfx("ui_click")
+	for g in gender_buttons:
+		gender_buttons[g].button_pressed = (g == gender)
+	# hair style options depend on the body choice
+	var styles: Array = Appearances.HAIR_STYLES_MALE if gender == "male" else Appearances.HAIR_STYLES_FEMALE
+	if not styles.has(selected_hair_style):
+		selected_hair_style = str(styles[0])
+	_rebuild_hair_style_buttons(styles)
+	_refresh_creation_preview()
+
+func _rebuild_hair_style_buttons(styles: Array) -> void:
+	for key in hair_style_buttons:
+		var b: Button = hair_style_buttons[key]
+		if is_instance_valid(b):
+			b.queue_free()
+	hair_style_buttons.clear()
+	var i: int = 0
+	for style_id in styles:
+		var sb: Button = Theme2.button(str(style_id).capitalize(), Theme2.FONT_SMALL, Vector2(108, 34))
+		sb.toggle_mode = true
+		sb.position = Vector2(176 + float(i) * 116.0, 310)
+		sb.button_pressed = (str(style_id) == selected_hair_style)
+		sb.pressed.connect(func() -> void:
+			_select_hair_style(str(style_id)))
+		creation.add_child(sb)
+		hair_style_buttons[str(style_id)] = sb
+		i += 1
+
+func _select_hair_style(style_id: String) -> void:
+	selected_hair_style = style_id
+	AudioSys.play_sfx("ui_click")
+	for key in hair_style_buttons:
+		hair_style_buttons[key].button_pressed = (key == style_id)
+	_refresh_creation_preview()
+
+func _select_skin(idx: int) -> void:
+	if idx < 0:
+		return
+	selected_skin = idx
+	AudioSys.play_sfx("ui_click")
+	var i: int = 0
+	for sw in skin_buttons:
+		var tone: Color = Appearances.SKIN_TONES[i]
+		sw.button_pressed = (i == idx)
+		sw.add_theme_stylebox_override("normal", _swatch_style(tone, i == idx))
+		i += 1
+	_refresh_creation_preview()
+
+func _select_hair_color(idx: int) -> void:
+	if idx < 0:
+		return
+	selected_hair_color = idx
+	AudioSys.play_sfx("ui_click")
+	var i: int = 0
+	for hw in hair_color_buttons:
+		var hcol: Color = Appearances.HAIR_COLORS[i]
+		hw.button_pressed = (i == idx)
+		hw.add_theme_stylebox_override("normal", _swatch_style(hcol, i == idx))
+		i += 1
+	_refresh_creation_preview()
+
 func show_creation() -> void:
 	hide_all()
 	creation.visible = true
+	_select_gender(selected_gender)
+	_select_skin(selected_skin)
+	_select_hair_color(selected_hair_color)
 	_select_class("swordsman")
 
 func _select_class(class_id: String) -> void:
@@ -439,68 +679,75 @@ func _select_class(class_id: String) -> void:
 	for cid in class_buttons:
 		class_buttons[cid].button_pressed = (cid == class_id)
 	_refresh_class_detail()
+	_refresh_creation_preview()
 
 func _refresh_class_detail() -> void:
 	for child in class_detail.get_children():
 		child.queue_free()
 	var cls: Dictionary = Data.CLASSES.get(selected_class, {})
 	var y: float = 0.0
-	var name_l: Label = Theme2.label("%s %s" % [cls.get("glyph", ""), cls.get("name", "")], Theme2.FONT_LARGE, cls.get("color", Theme2.TEXT))
+	var name_l: Label = Theme2.label("%s %s" % [cls.get("glyph", ""), cls.get("name", "")], Theme2.FONT_MED, cls.get("color", Theme2.TEXT))
 	name_l.position = Vector2(0, y)
 	class_detail.add_child(name_l)
-	y += 36.0
-	var desc: Label = Theme2.label(str(cls.get("desc", "")), Theme2.FONT_SMALL, Theme2.TEXT)
+	y += 28.0
+	var desc: Label = Theme2.label(str(cls.get("desc", "")), Theme2.FONT_TINY, Theme2.TEXT)
 	desc.position = Vector2(0, y)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(300, 0)
+	desc.custom_minimum_size = Vector2(190, 0)
+	desc.size = Vector2(190, 0)
 	class_detail.add_child(desc)
-	y += 92.0
-	var attrs_header: Label = Theme2.label("Starting attributes", Theme2.FONT_SMALL, Theme2.GOLD)
+	y += 118.0
+	var attrs_header: Label = Theme2.label("Starting attributes", Theme2.FONT_TINY, Theme2.GOLD)
 	attrs_header.position = Vector2(0, y)
 	class_detail.add_child(attrs_header)
-	y += 24.0
+	y += 20.0
 	var rpg = load("res://scripts/game/rpg.gd")
 	var base: Dictionary = rpg.base_attrs_for_class(selected_class)
 	var col_i: int = 0
 	for attr_id in Data.ATTRS:
 		var l: Label = Theme2.label("%s %d" % [Data.attr_name(attr_id).substr(0, 3), int(base[attr_id])], Theme2.FONT_TINY, Theme2.TEXT_DIM)
-		l.position = Vector2(float(col_i % 4) * 76.0, y + float(floori(float(col_i) / 4.0)) * 20.0)
+		l.position = Vector2(float(col_i % 4) * 48.0, y + float(floori(float(col_i) / 4.0)) * 18.0)
 		class_detail.add_child(l)
 		col_i += 1
-	y += 52.0
-	var ab_header: Label = Theme2.label("3 Skills + 1 Passive", Theme2.FONT_SMALL, Theme2.GOLD)
+	y += 44.0
+	var ab_header: Label = Theme2.label("3 Skills + 1 Passive", Theme2.FONT_TINY, Theme2.GOLD)
 	ab_header.position = Vector2(0, y)
 	class_detail.add_child(ab_header)
-	y += 24.0
+	y += 20.0
 	for ab_id in cls.get("abilities", []):
 		var aid: String = str(ab_id)
 		var l2: Label
 		if aid == "affinity":
-			l2 = Theme2.label("• Affinity Spell (rolled: fire / water / earth / wind)", Theme2.FONT_TINY, Theme2.CYAN)
+			l2 = Theme2.label("• Affinity Spell (rolled)", Theme2.FONT_TINY, Theme2.CYAN)
 		else:
 			var ab: Dictionary = Data.ABILITIES.get(aid, {})
 			l2 = Theme2.label("• %s" % ab.get("name", aid), Theme2.FONT_TINY, Theme2.TEXT)
 		l2.position = Vector2(0, y)
 		class_detail.add_child(l2)
-		y += 20.0
+		y += 18.0
 	var passive: Dictionary = cls.get("passive", {})
 	if not passive.is_empty():
-		var lp: Label = Theme2.label("◆ Passive — %s: %s" % [passive.get("name", ""), passive.get("desc", "")], Theme2.FONT_TINY, Theme2.ACCENT_GREEN)
-		lp.position = Vector2(0, y + 4.0)
+		var lp: Label = Theme2.label("◆ %s" % passive.get("name", ""), Theme2.FONT_TINY, Theme2.ACCENT_GREEN)
+		lp.position = Vector2(0, y + 2.0)
 		lp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lp.custom_minimum_size = Vector2(300, 0)
+		lp.custom_minimum_size = Vector2(190, 0)
+		lp.size = Vector2(190, 0)
 		class_detail.add_child(lp)
+		y += 34.0
 	var fists: Label = Theme2.label("Every class can stow their weapon and fight hand-to-hand (X).", Theme2.FONT_TINY, Theme2.TEXT_DIM)
-	fists.position = Vector2(0, 244.0)
+	fists.position = Vector2(0, y + 6.0)
 	fists.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fists.custom_minimum_size = Vector2(300, 0)
+	fists.custom_minimum_size = Vector2(190, 0)
+	fists.size = Vector2(190, 0)
 	class_detail.add_child(fists)
 
 func _start_pressed() -> void:
 	var player_name: String = name_edit.text.strip_edges()
 	if player_name == "":
 		player_name = "Giyoung"
-	var profile: Dictionary = {"name": player_name, "age": int(age_spin.value), "class_id": selected_class}
+	var profile: Dictionary = {"name": player_name, "age": int(age_spin.value), "class_id": selected_class,
+		"gender": selected_gender, "skin": selected_skin,
+		"hair_color": selected_hair_color, "hair_style": selected_hair_style}
 	if selected_class == "mage":
 		# v2: mage = a CHANCE of one of four affinities — fire, water, earth,
 		# wind. Roll it with a flashy manhwa-style reveal, then dive.
@@ -575,7 +822,7 @@ func _build_settings() -> void:
 	settings_controls["view_distance"] = vd_option
 	y += 52.0
 	# shadows toggle
-	var sh_label: Label = Theme2.label("Sun shadows (costly on old PCs)", Theme2.FONT_MED, Theme2.TEXT)
+	var sh_label: Label = Theme2.label("Sun shadows (soft, dual-cascade)", Theme2.FONT_MED, Theme2.TEXT)
 	sh_label.position = Vector2(380, y)
 	settings_panel.add_child(sh_label)
 	var sh_check: CheckBox = CheckBox.new()
@@ -646,6 +893,7 @@ func _apply_settings() -> void:
 	s["sfx_volume"] = float(settings_controls["sfx_volume"].value)
 	s["mouse_sens"] = float(settings_controls["mouse_sens"].value)
 	Game.save_settings()
+	Game.apply_settings()
 	AudioSys.play_sfx("ui_click")
 	if _settings_return_to == "pause":
 		show_pause()

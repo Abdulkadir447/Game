@@ -64,9 +64,12 @@ func _ready() -> void:
 	# atmospheric fog
 	env.fog_enabled = true
 	env.fog_light_color = SKY_HOR_DAY
-	env.fog_density = 0.0035
-	env.fog_aerial_perspective = 0.4
-	env.fog_sky_affect = 0.35
+	env.fog_density = 0.0022
+	# Aerial perspective kept low on purpose: a strong value washes the ground
+	# out to the sky colour from any raised camera and the island reads as if it
+	# were flooded.
+	env.fog_aerial_perspective = 0.12
+	env.fog_sky_affect = 0.2
 	# gentle contrast/colour shaping
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 0.98

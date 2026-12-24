@@ -466,11 +466,11 @@ func _terrain_color(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	var rock_w: float = w.a
 	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w, 0.0, 1.0)
 	var jitter: float = WorldGen.value_noise(x * 0.35, z * 0.35, WorldGen.SEED + 611) - 0.5
-	var grass: Color = Color(0.30, 0.47, 0.19).lerp(Color(0.42, 0.56, 0.24), clampf(h / 26.0, 0.0, 1.0))
-	var forest: Color = Color(0.19, 0.26, 0.13)
-	var dirt: Color = Color(0.44, 0.33, 0.21)
-	var sand: Color = Color(0.83, 0.76, 0.56)
-	var rock: Color = Color(0.48, 0.47, 0.45)
+	var grass: Color = Color(0.40, 0.60, 0.26).lerp(Color(0.55, 0.68, 0.32), clampf(h / 26.0, 0.0, 1.0))
+	var forest: Color = Color(0.26, 0.36, 0.18)
+	var dirt: Color = Color(0.62, 0.49, 0.32)
+	var sand: Color = Color(0.88, 0.81, 0.62)
+	var rock: Color = Color(0.58, 0.57, 0.55)
 	var c: Color = grass * grass_w + forest * forest_w + dirt * dirt_w + sand * sand_w + rock * rock_w
 	if h > 40.0:
 		c = c.lerp(Color(0.92, 0.94, 0.98), clampf((h - 40.0) / 10.0, 0.0, 1.0))
@@ -489,8 +489,8 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	sand_w = clampf((1.9 - h) * 0.8 + jitter * 0.3, 0.0, 1.0)
 	# village clearing: packed earth near the well, grass around
 	var d_village: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
-	if d_village < 46.0:
-		dirt_w = clampf((46.0 - d_village) / 26.0, 0.0, 1.0) * 0.85
+	if d_village < 15.0:
+		dirt_w = clampf((15.0 - d_village) / 8.0, 0.0, 1.0) * 0.8
 	# roads
 	var road_mask: float = float(WorldGen.road_info(x, z)["mask"])
 	dirt_w = maxf(dirt_w, clampf(road_mask * 1.4 + jitter * 0.2, 0.0, 1.0))

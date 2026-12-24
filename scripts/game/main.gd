@@ -879,15 +879,16 @@ func _run_capture_shots() -> void:
 	while i < 8:
 		await tree.process_frame
 		i += 1
-	if day_night != null and day_night.env != null:
-		var e: Environment = day_night.env
-		print("TERRAIN-DEBUG t=", Game.time_minutes, " day_factor=", day_night.day_factor,
-			" sky_top=", day_night.sky_mat.sky_top_color,
-			" sky_hor=", day_night.sky_mat.sky_horizon_color,
+	var dn: Node = world.day_night if world != null else null
+	if dn != null and dn.env != null:
+		var e: Environment = dn.env
+		print("TERRAIN-DEBUG t=", Game.time_minutes, " day_factor=", dn.day_factor,
+			" sky_top=", dn.sky_mat.sky_top_color,
+			" sky_hor=", dn.sky_mat.sky_horizon_color,
 			" fog_col=", e.fog_light_color, " fog_dens=", e.fog_density,
 			" amb_col=", e.ambient_light_color, " amb_e=", e.ambient_light_energy,
-			" amb_src=", e.ambient_light_source, " sun_col=", day_night.sun.light_color,
-			" sun_e=", day_night.sun.light_energy, " sun_rot=", day_night.sun.rotation_degrees,
+			" amb_src=", e.ambient_light_source, " sun_col=", dn.sun.light_color,
+			" sun_e=", dn.sun.light_energy, " sun_rot=", dn.sun.rotation_degrees,
 			" tonemap=", e.tonemap_mode, " glow=", e.glow_enabled, " adj=", e.adjustment_enabled)
 	await _shot(tree, "07b_forest_scenery")
 	if Game.player != null:

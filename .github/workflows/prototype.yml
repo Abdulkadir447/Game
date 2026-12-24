@@ -37,7 +37,7 @@ jobs:
 
   godot-headless-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -146,23 +146,7 @@ jobs:
           GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1 libegl1 libgles2 > /dev/null 2>&1
-          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1
-          # second pass: same shots but terrain forced to a flat debug material,
-          # so we can tell "terrain fails to build" from "terrain fails to shade"
-          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --terrain-debug > /tmp/shots_dbg_out.txt 2>&1 || true
-          # third pass: land painted solid RED with the ocean hidden — proves
-          # whether the sea covers the ground or the terrain never draws at all
-          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --solid-terrain --no-ocean > /tmp/shots_red_out.txt 2>&1 || true
-          mkdir -p ci-logs/red-shots
-          find ~/.local/share/godot -path "*redshots*" -name "*.png" -exec cp {} ci-logs/red-shots/ \; 2>/dev/null || true
-          # fourth pass: normal terrain but NO world environment — if the blue
-          # disappears, we were looking at the SKY's ground hemisphere, not water
-          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --no-env > /tmp/shots_noenv_out.txt 2>&1 || true
-          mkdir -p ci-logs/noenv-shots
-          find ~/.local/share/godot -path "*shots*" -name "*.png" -newermt "-10 minutes" -exec cp {} ci-logs/noenv-shots/ \; 2>/dev/null || true
-          grep "TERRAIN-DEBUG" /tmp/shots_out.txt >> /tmp/shots_dbg_out.txt || true
-          mkdir -p ci-logs/debug-shots
-          find ~/.local/share/godot -path "*dbgshots*" -name "*.png" -exec cp {} ci-logs/debug-shots/ \; 2>/dev/null || true
+          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1
           echo "shots exit=$?" >> /tmp/shots_out.txt
           mkdir -p ci-logs/screenshots
           find ~/.local/share/godot -path "*shots*" -name "*.png" -exec cp {} ci-logs/screenshots/ \; 2>/dev/null
@@ -170,12 +154,6 @@ jobs:
             echo "=== rendered capture (xvfb + Mesa llvmpipe) ==="
             grep "TERRAIN-DEBUG" /tmp/shots_out.txt || echo "no terrain debug lines"
             tail -c 20000 /tmp/shots_out.txt
-            echo "=== diagnostic flags seen by each pass ==="
-            grep "TERRAIN-DEBUG ocean hidden\|TERRAIN-DEBUG environment cleared" /tmp/shots_red_out.txt /tmp/shots_noenv_out.txt || echo "NO DIAGNOSTIC FLAG LINE — flags did not apply"
-            grep "TERRAIN-DEBUG player=" /tmp/shots_red_out.txt | head -2 || true
-            echo "=== debug-material pass (flat vertex-colour terrain) ==="
-            grep "TERRAIN-DEBUG" /tmp/shots_dbg_out.txt || true
-            tail -c 4000 /tmp/shots_dbg_out.txt
             echo ""
             echo "=== screenshots captured ==="
             ls -la ci-logs/screenshots/ 2>/dev/null || echo "none"

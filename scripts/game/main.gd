@@ -70,6 +70,7 @@ func _build_menu_backdrop() -> void:
 		world._debug_terrain = _dbg_terrain
 		world._debug_solid_red = _dbg_red
 		world._legacy_world = _dbg_legacy
+		world._magenta_test = OS.get_cmdline_user_args().has("--magenta-terrain")
 		add_child(world)
 		Game.world = world
 		world.build_world()
@@ -792,6 +793,10 @@ func _run_capture_shots() -> void:
 	while i < 8:
 		await tree.process_frame
 		i += 1
+	print("TERRAIN-DEBUG beautycam pos=", beauty_cam.global_position, " near=", beauty_cam.near,
+		" far=", beauty_cam.far, " fov=", beauty_cam.fov, " cull_mask=", beauty_cam.cull_mask,
+		" current=", (get_viewport().get_camera_3d() == beauty_cam),
+		" chunks=", world.loaded_chunks.size())
 	await _shot(tree, "02b_village_beauty")
 	if Game.player != null:
 		Game.player.get_camera().make_current()

@@ -84,6 +84,7 @@ func apply_settings() -> void:
 
 var ocean_node: MeshInstance3D = null
 var _legacy_world: bool = false
+var _magenta_test: bool = false
 
 func _build_water() -> void:
 	# --legacy-world: the flat translucent plane the shipped v2 build used
@@ -526,6 +527,11 @@ func _terrain_material() -> Material:
 		if _terrain_mat != null:
 			return _terrain_mat
 		_terrain_mat = StandardMaterial3D.new()
+		if _magenta_test:
+			_terrain_mat.albedo_color = Color(1.0, 0.0, 1.0)
+			_terrain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			return _terrain_mat
 		_terrain_mat.vertex_color_use_as_albedo = true
 		_terrain_mat.roughness = 1.0
 		_terrain_mat.metallic_specular = 0.1

@@ -146,7 +146,7 @@ jobs:
           GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1 libegl1 libgles2 > /dev/null 2>&1
-          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1
+          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --magenta-terrain > /tmp/shots_out.txt 2>&1
           echo "shots exit=$?" >> /tmp/shots_out.txt
           grep "TERRAIN-DEBUG red slab" /tmp/shots_out.txt | while IFS= read -r line; do
             echo "::notice title=slab::$line"

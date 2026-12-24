@@ -22,7 +22,7 @@ SMOKE: day/night skip OK
 SMOKE: first-person camera at eye level OK
 SMOKE: hand-to-hand toggle OK (every class)
 SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled wind)
+SMOKE: mage affinity roll OK (rolled water)
 SMOKE: 3 active skills + passive 'Blade Discipline' OK
 SMOKE: 9 village NPCs present
 SMOKE: v3 body type 'male' active
@@ -33,6 +33,4 @@ SMOKE: all 6 shaders load OK
 SMOKE: PASS
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2284)
 smoke exit=0

@@ -525,6 +525,20 @@ func debug_dump_terrain() -> void:
 					lo = minf(lo, v.y)
 					hi = maxf(hi, v.y)
 				var c0: Color = cols[0] if cols.size() > 0 else Color.BLACK
+				# DOES THE MESH ACTUALLY HAVE TRIANGLES? A mesh can report a
+				# valid AABB and 625 vertices yet submit nothing to the GPU if
+				# its index array is empty — which renders as pure invisibility.
+				var idx = md[Mesh.ARRAY_INDEX]
+				var idx_n: int = 0
+				if idx != null:
+					idx_n = (idx as PackedInt32Array).size()
+				var tang = md[Mesh.ARRAY_TANGENT]
+				var tang_n: int = 0
+				if tang != null:
+					tang_n = (tang as PackedFloat32Array).size()
+				print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
+					m.get_surface_count(), m.surface_get_array_len(0), idx_n, tang_n,
+					m.surface_get_primitive_type(0), m.surface_get_format(0)])
 				print("TERRAIN-DEBUG chunk=%s verts=%d y[%.2f..%.2f] color0=%s mat=%s vis=%s layers=%d aabb=%s chunkpos=%s mipos=%s parent=%s in_tree=%s" % [
 					k, verts.size(), lo, hi, str(c0),
 					str(mi.mesh.surface_get_material(0)), str(mi.visible), mi.layers,

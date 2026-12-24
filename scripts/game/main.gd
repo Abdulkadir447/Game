@@ -24,14 +24,7 @@ func _ready() -> void:
 	Game.ui = ui
 	_connect_menu_signals()
 	Game.game_started.connect(_on_game_started)
-	# terrain diagnostics must be parsed BEFORE the world builds its first
-	# chunks (the ones under the player are built right here in _ready)
 	var uargs: PackedStringArray = OS.get_cmdline_user_args()
-	_dbg_terrain = uargs.has("--terrain-debug") or uargs.has("--solid-terrain")
-	_dbg_red = uargs.has("--solid-terrain")
-	_dbg_no_ocean = uargs.has("--no-ocean")
-	_dbg_legacy = uargs.has("--legacy-world")
-	_dbg_no_world_env = uargs.has("--no-env")
 	_build_menu_backdrop()
 	if OS.get_cmdline_user_args().has("--smoke-test"):
 		ui.show_main_menu()   # headless smoke skips the VR boot animation
@@ -55,38 +48,15 @@ func _connect_menu_signals() -> void:
 # ---------------------------------------------------------------------------
 # Menu backdrop: the real island, slow orbital camera over Oakheart
 # ---------------------------------------------------------------------------
-var _dbg_terrain: bool = false
-var _dbg_red: bool = false
-var _dbg_no_ocean: bool = false
-var _dbg_no_world_env: bool = false
-var _dbg_legacy: bool = false
+
 
 func _build_menu_backdrop() -> void:
 	if world == null:
 		world = WorldScript.new()
 		world.name = "IslandWorld"
-		# diagnostics must be set BEFORE the world enters the tree, because
-		# build_world() constructs the ocean and the environment
-		world._debug_terrain = _dbg_terrain
-		world._debug_solid_red = _dbg_red
-		world._legacy_world = _dbg_legacy
-		world._magenta_test = OS.get_cmdline_user_args().has("--magenta-terrain")
 		add_child(world)
 		Game.world = world
 		world.build_world()
-		if _dbg_legacy:
-			for ch in world.get_children():
-				if ch.has_method("apply_time"):
-					ch._legacy_env = true
-					ch._ready()
-		if _dbg_no_ocean and world.ocean_node != null:
-			world.ocean_node.visible = false
-			print("TERRAIN-DEBUG ocean hidden")
-		if _dbg_no_world_env:
-			for ch in world.get_children():
-				if ch is WorldEnvironment:
-					ch.environment = null
-					print("TERRAIN-DEBUG environment cleared")
 		world.apply_settings()
 		# Build the ground around the village right away: the title menu camera
 		# orbits Oakheart and there is no player yet, so streaming has nothing
@@ -581,77 +551,13 @@ func _shot(tree: SceneTree, shot_name: String) -> void:
 	await tree.process_frame
 	var img: Image = get_viewport().get_texture().get_image()
 	var dir: String = "user://shots"
-	if _dbg_red:
-		dir = "user://redshots"
-	elif _dbg_terrain:
-		dir = "user://dbgshots"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var err: int = img.save_png(dir + "/" + shot_name + ".png")
 	print("SHOT: %s -> %s" % [shot_name, "ok" if err == OK else "error %d" % err])
 
-func _search_mesh(variant: int, ox: float, oz: float, base_h: float) -> Mesh:
-	## variant 0: verts+normals+indices only (the v2 recipe that rendered fine)
-	## variant 1: + colors
-	## variant 2: + tangents + uvs (the current v3 recipe)
-	## variant 3: a stock PlaneMesh, as a control
-	if variant == 3:
-		var pm: PlaneMesh = PlaneMesh.new()
-		pm.size = Vector2(7.0, 7.0)
-		var pmi: ArrayMesh = ArrayMesh.new()
-		var st3: SurfaceTool = SurfaceTool.new()
-		st3.create_from(pm, 0)
-		st3.commit(pmi)
-		return pmi
-	var n: int = 6
-	var step: float = 1.2
-	var verts: PackedVector3Array = PackedVector3Array()
-	var norms: PackedVector3Array = PackedVector3Array()
-	var cols: PackedColorArray = PackedColorArray()
-	var uvs: PackedVector2Array = PackedVector2Array()
-	var tangs: PackedFloat32Array = PackedFloat32Array()
-	var idxs: PackedInt32Array = PackedInt32Array()
-	verts.resize(n * n); norms.resize(n * n); cols.resize(n * n); uvs.resize(n * n)
-	tangs.resize(n * n * 4)
-	var iz: int = 0
-	while iz < n:
-		var ix: int = 0
-		while ix < n:
-			var h: float = base_h + sin(float(ix) * 0.7) * 0.25 + cos(float(iz) * 0.7) * 0.25
-			var vi: int = iz * n + ix
-			verts[vi] = Vector3(ox + float(ix) * step, h, oz + float(iz) * step)
-			norms[vi] = Vector3.UP
-			cols[vi] = Color(0.5, 0.5, 0.5, 1.0)
-			uvs[vi] = Vector2(float(ix), float(iz))
-			tangs[vi * 4 + 0] = 1.0; tangs[vi * 4 + 1] = 0.0
-			tangs[vi * 4 + 2] = 0.0; tangs[vi * 4 + 3] = 1.0
-			ix += 1
-		iz += 1
-	iz = 0
-	while iz < n - 1:
-		var ix2: int = 0
-		while ix2 < n - 1:
-			var a: int = iz * n + ix2
-			idxs.append_array(PackedInt32Array([a, a + n, a + 1, a + 1, a + n, a + n + 1]))
-			ix2 += 1
-		iz += 1
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = norms
-	arrays[Mesh.ARRAY_INDEX] = idxs
-	if variant >= 1:
-		arrays[Mesh.ARRAY_COLOR] = cols
-	if variant >= 2:
-		arrays[Mesh.ARRAY_TANGENT] = tangs
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-	var m: ArrayMesh = ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return m
-
 func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
-	# diagnostic: --terrain-debug swaps in a flat unshaded vertex-colour terrain
 	if world != null and Game.player != null and is_instance_valid(Game.player):
 		# rebuild the chunks under the player so a debug material actually applies
 		world.prebuild_around(Game.player.global_position)
@@ -705,81 +611,7 @@ func _run_capture_shots() -> void:
 	while i < 10:
 		await tree.process_frame
 		i += 1
-	# ---- BINARY SEARCH: build the same 20x20 heightfield four different ways,
-	# side by side, each a different colour. Whichever appear tells us exactly
-	# which vertex array breaks rendering.
-	if OS.get_cmdline_user_args().has("--mesh-search") and world != null:
-		var sv2: Vector2 = Data.VILLAGE_SPAWN
-		var base_h: float = WorldGen.height_at(sv2.x, sv2.y)
-		for variant in 4:
-			var mi2: MeshInstance3D = MeshInstance3D.new()
-			mi2.mesh = _search_mesh(variant, sv2.x - 12.0 + float(variant) * 8.0, sv2.y - 6.0, base_h)
-			var mm: StandardMaterial3D = StandardMaterial3D.new()
-			var cols: Array = [Color(0,1,0), Color(0,0,1), Color(1,1,0), Color(1,0,1)]
-			mm.albedo_color = cols[variant]
-			mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mm.cull_mode = BaseMaterial3D.CULL_DISABLED
-			mi2.material_override = mm
-			world.add_child(mi2)
-			print("TERRAIN-DEBUG variant %d built" % variant)
-		await tree.process_frame
-		await tree.process_frame
-	# MEASURING POLE: a vertical red/white banded pole from y=0 to y=25 right
-	# beside the player, so the screenshot shows EXACTLY where the water
-	# surface sits relative to the ground (y=14.75) and the camera (y=16.3).
-	if OS.get_cmdline_user_args().has("--pole-test") and world != null:
-		var svp: Vector2 = Data.VILLAGE_SPAWN
-		var ph: float = WorldGen.height_at(svp.x, svp.y)
-		for seg in 26:
-			var seg_mi: MeshInstance3D = MeshInstance3D.new()
-			var seg_bm: BoxMesh = BoxMesh.new()
-			seg_bm.size = Vector3(0.35, 1.0, 0.35)
-			seg_mi.mesh = seg_bm
-			var seg_m: StandardMaterial3D = StandardMaterial3D.new()
-			seg_m.albedo_color = Color(1,0,0) if (seg % 2 == 0) else Color(1,1,1)
-			seg_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			seg_mi.material_override = seg_m
-			seg_mi.global_position = Vector3(svp.x - 3.0, float(seg) + 0.5, svp.y - 3.0)
-			world.add_child(seg_mi)
-		# green marker exactly AT ground level, right beside the pole
-		var gm: MeshInstance3D = MeshInstance3D.new()
-		var gb: BoxMesh = BoxMesh.new()
-		gb.size = Vector3(1.4, 0.25, 1.4)
-		gm.mesh = gb
-		var gmat: StandardMaterial3D = StandardMaterial3D.new()
-		gmat.albedo_color = Color(0, 1, 0)
-		gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		gm.material_override = gmat
-		gm.global_position = Vector3(svp.x - 3.0, ph + 0.15, svp.y - 3.0)
-		world.add_child(gm)
-		var oc: MeshInstance3D = world.ocean_node
-		if oc != null:
-			print("TERRAIN-DEBUG ocean global=", oc.global_position, " aabb=", oc.get_aabb(),
-				" vis=", oc.visible, " parent=", oc.get_parent().name)
-		print("TERRAIN-DEBUG ground_y=", ph, " cam_y=", ph + 1.62)
-		await tree.process_frame
-		await tree.process_frame
-	# ISOLATION TEST: a plain red slab exactly where the ground should be.
-	# If THIS renders but the terrain does not, the bug is in the terrain mesh.
-	if OS.get_cmdline_user_args().has("--red-slab") and world != null:
-		var slab: MeshInstance3D = MeshInstance3D.new()
-		var bm: BoxMesh = BoxMesh.new()
-		bm.size = Vector3(40.0, 1.0, 40.0)
-		slab.mesh = bm
-		var rm: StandardMaterial3D = StandardMaterial3D.new()
-		rm.albedo_color = Color(1.0, 0.0, 0.0)
-		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		slab.material_override = rm
-		var sv: Vector2 = Data.VILLAGE_SPAWN
-		var sh: float = WorldGen.height_at(sv.x, sv.y)
-		slab.global_position = Vector3(sv.x, sh - 0.5, sv.y)
-		world.add_child(slab)
-		print("TERRAIN-DEBUG red slab at y=%.2f (ground %.2f)" % [sh - 0.5, sh])
-		await tree.process_frame
-		await tree.process_frame
 	await _shot(tree, "02_village_fp")
-	if world != null:
-		world.debug_dump_terrain()
 	# 2b. village beauty shot from above — palisade, roofs, day/night light
 	var beauty_cam: Camera3D = Camera3D.new()
 	beauty_cam.fov = 58.0
@@ -794,10 +626,6 @@ func _run_capture_shots() -> void:
 	while i < 8:
 		await tree.process_frame
 		i += 1
-	print("TERRAIN-DEBUG beautycam pos=", beauty_cam.global_position, " near=", beauty_cam.near,
-		" far=", beauty_cam.far, " fov=", beauty_cam.fov, " cull_mask=", beauty_cam.cull_mask,
-		" current=", (get_viewport().get_camera_3d() == beauty_cam),
-		" chunks=", world.loaded_chunks.size())
 	await _shot(tree, "02b_village_beauty")
 	if Game.player != null:
 		Game.player.get_camera().make_current()
@@ -850,7 +678,6 @@ func _run_capture_shots() -> void:
 		Game.player.cam_yaw = 0.35
 		Game.player.cam_pitch = -0.08
 		world.prebuild_around(Game.player.global_position)
-		world.debug_decor_around(Game.player.global_position)
 	i = 0
 	while i < 50:
 		await tree.process_frame
@@ -879,17 +706,6 @@ func _run_capture_shots() -> void:
 	while i < 8:
 		await tree.process_frame
 		i += 1
-	var dn: Node = world.day_night if world != null else null
-	if dn != null and dn.env != null:
-		var e: Environment = dn.env
-		print("TERRAIN-DEBUG t=", Game.time_minutes, " day_factor=", dn.day_factor,
-			" sky_top=", dn.sky_mat.sky_top_color,
-			" sky_hor=", dn.sky_mat.sky_horizon_color,
-			" fog_col=", e.fog_light_color, " fog_dens=", e.fog_density,
-			" amb_col=", e.ambient_light_color, " amb_e=", e.ambient_light_energy,
-			" amb_src=", e.ambient_light_source, " sun_col=", dn.sun.light_color,
-			" sun_e=", dn.sun.light_energy, " sun_rot=", dn.sun.rotation_degrees,
-			" tonemap=", e.tonemap_mode, " glow=", e.glow_enabled, " adj=", e.adjustment_enabled)
 	await _shot(tree, "07b_forest_scenery")
 	if Game.player != null:
 		Game.player.get_camera().make_current()

@@ -10,7 +10,6 @@ var sky_mat: ProceduralSkyMaterial = null
 var day_factor: float = 1.0   # 1 = full day, 0 = deep night
 var _update_timer: float = 0.0
 var shadows_enabled: bool = false
-var _legacy_env: bool = false
 
 const SKY_TOP_DAY: Color = Color(0.12, 0.3, 0.66)
 const SKY_TOP_NIGHT: Color = Color(0.05, 0.08, 0.18)
@@ -75,25 +74,6 @@ func _ready() -> void:
 	env.fog_aerial_perspective = 0.0
 	env.fog_sky_affect = 1.0
 	env.adjustment_enabled = false
-	if _legacy_env:
-		# exactly the environment the shipped v2 build rendered with
-		sun.shadow_enabled = false
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		sun.directional_shadow_max_distance = 60.0
-		sun.light_angular_distance = 0.0
-		sky.radiance_size = Sky.RADIANCE_SIZE_32
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = AMBIENT_DAY
-		env.ambient_light_energy = 0.55
-		env.glow_enabled = false
-		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-		env.fog_enabled = true
-		env.fog_light_color = SKY_HOR_DAY
-		env.fog_density = 0.0045
-		env.fog_aerial_perspective = 0.0
-		env.fog_sky_affect = 1.0
-		env.adjustment_enabled = false
-		print("TERRAIN-DEBUG legacy environment active")
 	world_env.environment = env
 	add_child(world_env)
 	apply_time(480.0)

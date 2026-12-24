@@ -83,28 +83,8 @@ func apply_settings() -> void:
 			cam.far = 180.0 + float(setting) * 120.0
 
 var ocean_node: MeshInstance3D = null
-var _legacy_world: bool = false
-var _magenta_test: bool = false
 
 func _build_water() -> void:
-	# --legacy-world: the flat translucent plane the shipped v2 build used
-	if _legacy_world:
-		var lwater: MeshInstance3D = MeshInstance3D.new()
-		var lplane: PlaneMesh = PlaneMesh.new()
-		lplane.size = Vector2(Data.WORLD_HALF * 2.0 + 400.0, Data.WORLD_HALF * 2.0 + 400.0)
-		var lmat: StandardMaterial3D = StandardMaterial3D.new()
-		lmat.albedo_color = Color(0.16, 0.32, 0.45, 0.82)
-		lmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		lmat.roughness = 0.25
-		lmat.metallic = 0.1
-		lwater.mesh = lplane
-		lwater.material_override = lmat
-		lwater.position = Vector3(0, 0, 0)
-		lwater.name = "Ocean"
-		add_child(lwater)
-		ocean_node = lwater
-		print("TERRAIN-DEBUG legacy ocean built")
-		return
 	# v3: stylized fantasy ocean — animated dual-wave shader, sun glints
 	var water: MeshInstance3D = MeshInstance3D.new()
 	var plane: PlaneMesh = PlaneMesh.new()
@@ -511,150 +491,21 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	rock_w *= clampf(1.0 - sand_w, 0.0, 1.0)
 	return Color(forest_w, dirt_w, sand_w, rock_w)
 
-var _debug_terrain: bool = false
-var _debug_solid_red: bool = false
-var _debug_reported: bool = false
-
 var _terrain_mat: StandardMaterial3D = null
 
 func _terrain_material() -> Material:
-	## Terrain surface. Vertex colours already carry the biome blend (grass /
-	## forest floor / dirt / sand / rock / snow), so a plain vertex-colour
-	## material renders it — the same proven setup the shipped v2 build used.
-	## The PBR splat shader is kept in scripts/game/shaders/terrain.gdshader
-	## for when the mesh carries UVs.
-	if not _debug_terrain and not _debug_solid_red:
-		if _terrain_mat != null:
-			return _terrain_mat
-		_terrain_mat = StandardMaterial3D.new()
-		if _magenta_test:
-			_terrain_mat.albedo_color = Color(1.0, 0.0, 1.0)
-			_terrain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			return _terrain_mat
-		_terrain_mat.vertex_color_use_as_albedo = true
-		_terrain_mat.roughness = 1.0
-		_terrain_mat.metallic_specular = 0.1
-		_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	## Terrain surface. The vertex colours already carry the biome blend
+	## (grass / forest floor / dirt / sand / rock / snow), so a plain
+	## vertex-colour material renders it cleanly. The PBR splat shader lives in
+	## scripts/game/shaders/terrain.gdshader for when the mesh carries UVs.
+	if _terrain_mat != null:
 		return _terrain_mat
-	if _debug_terrain:
-		var dm: StandardMaterial3D = StandardMaterial3D.new()
-		if _debug_solid_red:
-			# flat unmissable red, no shading, no culling: if the land still
-			# does not appear, the mesh is genuinely not being drawn at all
-			dm.albedo_color = Color(1.0, 0.0, 0.0)
-		else:
-			dm.vertex_color_use_as_albedo = true
-		dm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		return dm
-	return Materials.terrain()
-
-func debug_decor_around(pos: Vector3) -> void:
-	## Report what decor actually got placed in the chunk under `pos`.
-	var cx: int = int(floor(pos.x / CHUNK_SIZE))
-	var cz: int = int(floor(pos.z / CHUNK_SIZE))
-	var key: String = "%d,%d" % [cx, cz]
-	var biome: String = WorldGen.biome_at(float(cx) * CHUNK_SIZE + CHUNK_SIZE * 0.5,
-		float(cz) * CHUNK_SIZE + CHUNK_SIZE * 0.5)
-	var dv: float = Vector2(pos.x, pos.z).distance_to(Data.VILLAGE_SPAWN)
-	var moist: float = WorldGen.moisture_at(pos.x, pos.z)
-	print("TERRAIN-DEBUG decor chunk=", key, " loaded=", loaded_chunks.has(key),
-		" biome=", biome, " d_village=", dv, " moist=", moist,
-		" ground_y=", WorldGen.height_at(pos.x, pos.z))
-	if not loaded_chunks.has(key):
-		return
-	var c: Node = loaded_chunks[key]
-	var mm: int = 0
-	var insts: int = 0
-	for ch in c.get_children():
-		if ch is MultiMeshInstance3D:
-			mm += 1
-			if ch.multimesh != null:
-				insts += ch.multimesh.instance_count
-	print("TERRAIN-DEBUG decor multimeshes=", mm, " total_instances=", insts,
-		" children=", c.get_child_count())
-
-func debug_dump_terrain() -> void:
-	## Diagnostic: report the terrain chunk the player is standing on.
-	var order: Array = []
-	if Game.player != null and is_instance_valid(Game.player):
-		var pp0: Vector3 = Game.player.global_position
-		var cc0: Vector2i = Vector2i(floori(pp0.x / CHUNK_SIZE), floori(pp0.z / CHUNK_SIZE))
-		var pkey0: String = "%d,%d" % [cc0.x, cc0.y]
-		if loaded_chunks.has(pkey0):
-			order.append(pkey0)
-	for k0 in loaded_chunks:
-		if not order.has(k0):
-			order.append(k0)
-	var count: int = 0
-	for k in order:
-		var c: Node = loaded_chunks[k]
-		if c is Node3D and c.get_child_count() > 0:
-			var mi: MeshInstance3D = c.get_child(0) as MeshInstance3D
-			if mi != null and mi.mesh != null:
-				var m: ArrayMesh = mi.mesh
-				var md: Array = m.surface_get_arrays(0)
-				var verts: PackedVector3Array = md[Mesh.ARRAY_VERTEX]
-				var cols: PackedColorArray = md[Mesh.ARRAY_COLOR]
-				var lo: float = 1e9
-				var hi: float = -1e9
-				for v in verts:
-					lo = minf(lo, v.y)
-					hi = maxf(hi, v.y)
-				var c0: Color = cols[0] if cols.size() > 0 else Color.BLACK
-				# DOES THE MESH ACTUALLY HAVE TRIANGLES? A mesh can report a
-				# valid AABB and 625 vertices yet submit nothing to the GPU if
-				# its index array is empty — which renders as pure invisibility.
-				var idx = md[Mesh.ARRAY_INDEX]
-				var idx_n: int = 0
-				if idx != null:
-					idx_n = (idx as PackedInt32Array).size()
-				var tang = md[Mesh.ARRAY_TANGENT]
-				var tang_n: int = 0
-				if tang != null:
-					tang_n = (tang as PackedFloat32Array).size()
-				var c4: Color = md[Mesh.ARRAY_COLOR][12]
-				var n4: Vector3 = md[Mesh.ARRAY_NORMAL][12]
-				print("TERRAIN-DEBUG colour@12=", c4, " normal@12=", n4,
-					" shadow_off=", (mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
-				print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
-					m.get_surface_count(), m.surface_get_array_len(0), idx_n, tang_n,
-					m.surface_get_primitive_type(0), m.surface_get_format(0)])
-				print("TERRAIN-DEBUG chunk=%s verts=%d y[%.2f..%.2f] color0=%s mat=%s vis=%s layers=%d aabb=%s chunkpos=%s mipos=%s parent=%s in_tree=%s" % [
-					k, verts.size(), lo, hi, str(c0),
-					str(mi.mesh.surface_get_material(0)), str(mi.visible), mi.layers,
-					str(m.get_aabb()), str((c as Node3D).position), str(mi.position),
-					str(c.get_parent().name) if c.get_parent() != null else "none", str(mi.is_inside_tree())])
-				count += 1
-				if count >= 3:
-					break
-	print("TERRAIN-DEBUG loaded_chunks=%d terrain_root_children=%d debug_mat=%s" % [
-		loaded_chunks.size(), terrain_root.get_child_count() if terrain_root != null else -1, str(_debug_terrain)])
-	# which chunk is the player standing on, and is it loaded + rendered?
-	if Game.player != null and is_instance_valid(Game.player):
-		var pp: Vector3 = Game.player.global_position
-		var cc: Vector2i = Vector2i(floori(pp.x / CHUNK_SIZE), floori(pp.z / CHUNK_SIZE))
-		var pkey: String = "%d,%d" % [cc.x, cc.y]
-		print("TERRAIN-DEBUG player=%s chunk=%s loaded=%s haskey=%s cam_far=%s cam_near=%s" % [
-			str(pp), pkey, str(loaded_chunks.has(pkey)), str(loaded_chunks.keys().slice(0, 12)),
-			str(Game.player.get_camera().far) if Game.player.get_camera() != null else "nocam",
-			str(Game.player.get_camera().near) if Game.player.get_camera() != null else "nocam"])
-		# sample the ground height the player actually stands on
-		print("TERRAIN-DEBUG ground_here=%.2f player_y=%.2f" % [
-			WorldGen.height_at(pp.x, pp.z), pp.y])
-		# WORLD-space position of a real rendered vertex + the transform chain
-		if loaded_chunks.has(pkey):
-			var pc: Node3D = loaded_chunks[pkey]
-			var pmi: MeshInstance3D = pc.get_child(0) as MeshInstance3D
-			if pmi != null and pmi.mesh != null:
-				var pv: PackedVector3Array = (pmi.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-				var v0: Vector3 = pv[0]
-				print("TERRAIN-DEBUG v0_local=%s v0_world=%s mi_global=%s chunk_global=%s root_global=%s world_global=%s cam_y=%.2f" % [
-					str(v0), str(pmi.global_transform * v0), str(pmi.global_transform.origin),
-					str(pc.global_transform.origin), str(terrain_root.global_transform.origin),
-					str(global_transform.origin),
-					Game.player.get_camera().global_position.y if Game.player.get_camera() != null else -1.0])
+	_terrain_mat = StandardMaterial3D.new()
+	_terrain_mat.vertex_color_use_as_albedo = true
+	_terrain_mat.roughness = 1.0
+	_terrain_mat.metallic_specular = 0.1
+	_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _terrain_mat
 
 func _localize(_transforms: Array, _origin_x: float, _origin_z: float, _base_y: float = 0.0) -> void:
 	## Deliberately a no-op. Terrain vertices are stored in ABSOLUTE WORLD

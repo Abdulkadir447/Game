@@ -106,24 +106,24 @@ func _build_boot() -> void:
 	boot_screen.add_child(boot_progress)
 	# the [ SYSTEM ] welcome window — appears after the dive link is stable
 	boot_system_box = Panel.new()
-	boot_system_box.position = Vector2(340, 200)
-	boot_system_box.size = Vector2(600, 260)
+	boot_system_box.position = Vector2(340, 176)
+	boot_system_box.size = Vector2(600, 300)
 	boot_system_box.add_theme_stylebox_override("panel", Theme2.holo_box(2))
 	boot_screen.add_child(boot_system_box)
 	var sys_tag: Label = Theme2.label("[  SYSTEM  ]", Theme2.FONT_LARGE, Theme2.CYAN_BRIGHT)
-	sys_tag.position = Vector2(540, 230)
+	sys_tag.position = Vector2(540, 204)
 	sys_tag.size = Vector2(200, 32)
 	sys_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sys_tag.name = "sys_tag"
 	boot_screen.add_child(sys_tag)
 	var sys_text: Label = Theme2.label("A full-dive connection has been established.\nThis world is AETHER ISLE.\n\nYou have been granted the right to become a Player.\nWelcome, Player.", Theme2.FONT_MED, Theme2.CYAN)
-	sys_text.position = Vector2(380, 282)
-	sys_text.size = Vector2(520, 130)
+	sys_text.position = Vector2(380, 252)
+	sys_text.size = Vector2(520, 140)
 	sys_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sys_text.name = "sys_text"
 	boot_screen.add_child(sys_text)
 	var enter_b: Button = Theme2.button("Enter", Theme2.FONT_LARGE, Vector2(200, 48))
-	enter_b.position = Vector2(540, 400)
+	enter_b.position = Vector2(540, 414)
 	enter_b.name = "enter_button"
 	enter_b.add_theme_color_override("font_color", Theme2.CYAN_BRIGHT)
 	enter_b.pressed.connect(func() -> void:

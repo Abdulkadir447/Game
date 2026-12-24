@@ -216,17 +216,21 @@ func _build_camera() -> void:
 func _build_viewmodel() -> void:
 	## First-person hands: fists always exist, weapon shows when armed.
 	viewmodel = Node3D.new()
-	viewmodel.position = Vector3(0.32, -0.3, -0.55)
+	viewmodel.position = Vector3(0.3, -0.24, -0.62)
 	camera.add_child(viewmodel)
 	var skin: Color = Color(0.88, 0.74, 0.62)
-	vm_fist_r = Decor.box(Vector3(0.16, 0.16, 0.24), skin)
-	vm_fist_r.position = Vector3(0.02, -0.02, 0.02)
+	# bare fists sit low in the frame, like a guard stance
+	vm_fist_r = Decor.box(Vector3(0.11, 0.11, 0.17), skin)
+	vm_fist_r.position = Vector3(0.03, -0.05, 0.05)
+	vm_fist_r.rotation_degrees = Vector3(-12, 0, 0)
 	viewmodel.add_child(vm_fist_r)
-	vm_fist_l = Decor.box(Vector3(0.16, 0.16, 0.24), skin)
-	vm_fist_l.position = Vector3(-0.5, -0.08, 0.12)
+	vm_fist_l = Decor.box(Vector3(0.11, 0.11, 0.17), skin)
+	vm_fist_l.position = Vector3(-0.42, -0.1, 0.1)
+	vm_fist_l.rotation_degrees = Vector3(-12, 18, 0)
 	viewmodel.add_child(vm_fist_l)
 	vm_weapon = Node3D.new()
-	vm_weapon.position = Vector3(0.05, 0.05, -0.1)
+	vm_weapon.position = Vector3(0.04, 0.02, -0.04)
+	vm_weapon.rotation_degrees = Vector3(14, 0, -8)
 	viewmodel.add_child(vm_weapon)
 	rebuild_viewmodel()
 
@@ -254,34 +258,37 @@ func rebuild_viewmodel() -> void:
 		weapon_color = [Color(0.75, 0.75, 0.8), Color(0.85, 0.82, 0.7), Color(0.6, 0.75, 0.95)][clampi(tier - 1, 0, 2)]
 	match weapon_kind:
 		"bow":
-			var limb: MeshInstance3D = Decor.box(Vector3(0.06, 0.7, 0.1), Color(0.5, 0.36, 0.22))
-			limb.position = Vector3(0, 0.1, 0)
+			var limb: MeshInstance3D = Decor.box(Vector3(0.05, 0.42, 0.07), Color(0.5, 0.36, 0.22))
+			limb.position = Vector3(0, 0.05, 0)
 			vm_weapon.add_child(limb)
 		"staff", "holy_staff":
-			var rod: MeshInstance3D = Decor.box(Vector3(0.07, 0.9, 0.07), Color(0.45, 0.32, 0.2))
-			rod.position = Vector3(0, 0.15, 0)
+			var rod: MeshInstance3D = Decor.box(Vector3(0.05, 0.5, 0.05), Color(0.45, 0.32, 0.2))
+			rod.position = Vector3(0, 0.05, 0)
 			vm_weapon.add_child(rod)
-			var gem: MeshInstance3D = Decor.sphere(0.09, Color(0.5, 0.7, 1.0) if weapon_kind == "staff" else Color(1.0, 0.9, 0.5), 6)
-			gem.position = Vector3(0, 0.68, 0)
+			var gem: MeshInstance3D = Decor.sphere(0.055, Color(0.5, 0.7, 1.0) if weapon_kind == "staff" else Color(1.0, 0.9, 0.5), 6)
+			gem.position = Vector3(0, 0.34, 0)
 			vm_weapon.add_child(gem)
 		"daggers":
-			var knife: MeshInstance3D = Decor.box(Vector3(0.05, 0.3, 0.1), weapon_color)
-			knife.position = Vector3(0, 0.05, -0.05)
+			var knife: MeshInstance3D = Decor.box(Vector3(0.04, 0.2, 0.07), weapon_color)
+			knife.position = Vector3(0, 0.02, -0.02)
 			vm_weapon.add_child(knife)
 		"mace":
-			var haft: MeshInstance3D = Decor.box(Vector3(0.06, 0.5, 0.06), Color(0.4, 0.35, 0.3))
-			haft.position = Vector3(0, 0.1, 0)
+			var haft: MeshInstance3D = Decor.box(Vector3(0.045, 0.3, 0.045), Color(0.4, 0.35, 0.3))
+			haft.position = Vector3(0, 0.03, 0)
 			vm_weapon.add_child(haft)
-			var head: MeshInstance3D = Decor.box(Vector3(0.22, 0.22, 0.22), weapon_color)
-			head.position = Vector3(0, 0.42, 0)
+			var head: MeshInstance3D = Decor.box(Vector3(0.14, 0.14, 0.14), weapon_color)
+			head.position = Vector3(0, 0.22, 0)
 			vm_weapon.add_child(head)
 		_:
-			# sword / default blade
-			var blade: MeshInstance3D = Decor.box(Vector3(0.05, 0.6, 0.1), weapon_color)
-			blade.position = Vector3(0, 0.25, -0.05)
+			# sword / default blade — held low and angled, not a pillar
+			var blade: MeshInstance3D = Decor.box(Vector3(0.035, 0.34, 0.06), weapon_color)
+			blade.position = Vector3(0, 0.14, -0.02)
 			vm_weapon.add_child(blade)
-			var grip: MeshInstance3D = Decor.box(Vector3(0.07, 0.16, 0.07), Color(0.35, 0.27, 0.18))
-			grip.position = Vector3(0, -0.12, -0.05)
+			var guard: MeshInstance3D = Decor.box(Vector3(0.09, 0.03, 0.05), Color(0.5, 0.45, 0.3))
+			guard.position = Vector3(0, -0.04, -0.02)
+			vm_weapon.add_child(guard)
+			var grip: MeshInstance3D = Decor.box(Vector3(0.045, 0.11, 0.045), Color(0.35, 0.27, 0.18))
+			grip.position = Vector3(0, -0.11, -0.02)
 			vm_weapon.add_child(grip)
 
 func _viewmodel_kick(strength: float = 1.0) -> void:
@@ -289,8 +296,8 @@ func _viewmodel_kick(strength: float = 1.0) -> void:
 	if viewmodel == null:
 		return
 	var tween: Tween = create_tween()
-	tween.tween_property(viewmodel, "position:z", -0.55 + 0.22 * strength, 0.06)
-	tween.tween_property(viewmodel, "position:z", -0.55, 0.16)
+	tween.tween_property(viewmodel, "position:z", -0.62 + 0.2 * strength, 0.06)
+	tween.tween_property(viewmodel, "position:z", -0.62, 0.16)
 
 func get_camera() -> Camera3D:
 	return camera
@@ -582,7 +589,7 @@ func _handle_movement(delta: float) -> void:
 		var vm_bob: float = 0.0
 		if direction.length() > 0.1 and is_on_floor():
 			vm_bob = absf(sin(_vm_bob_t)) * 0.025
-		viewmodel.position.y = -0.3 + vm_bob - (0.06 if crouching else 0.0)
+		viewmodel.position.y = -0.24 + vm_bob - (0.05 if crouching else 0.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Game.is_gameplay_input_allowed():
@@ -619,7 +626,7 @@ func _process(_delta: float) -> void:
 	_update_camera()
 	# stealth: lower the viewmodel a touch so hiding reads from the eyes
 	if viewmodel != null and buffs.has("stealth"):
-		viewmodel.position.y = -0.38
+		viewmodel.position.y = -0.3
 
 # ---------------------------------------------------------------------------
 # Combat

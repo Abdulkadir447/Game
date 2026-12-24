@@ -503,8 +503,8 @@ const WAYSTONES: Dictionary = {
 
 # The old roads have been swallowed; only short forest trails remain near the village.
 const ROADS: Array = [
-	{"from": Vector2(0.0, 1560.0), "to": Vector2(-140.0, 1480.0), "width": 3.0},
-	{"from": Vector2(0.0, 1560.0), "to": Vector2(150.0, 1430.0), "width": 3.0},
+	[Vector2(0.0, 1560.0), Vector2(-140.0, 1480.0)],
+	[Vector2(0.0, 1560.0), Vector2(150.0, 1430.0)],
 ]
 
 const VILLAGE_SPAWN: Vector2 = Vector2(2.0, 1546.0)

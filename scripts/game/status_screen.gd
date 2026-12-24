@@ -325,23 +325,20 @@ func _build_attributes_tab(player) -> void:
 					AudioSys.play_sfx("ui_click")
 					_refresh_all())
 			right_pane.add_child(plus2)
-		y += 42.0
+		y += 38.0
 	# passive (always on) — 3 active skills + 1 passive is the rule
 	var passive: Dictionary = Rpg.passive_info(player.class_id)
 	if not passive.is_empty():
+		y = minf(y, 468.0)   # keep the passive clear of the tab buttons
 		var p_header: Label = Theme2.label("PASSIVE", Theme2.FONT_MED, Theme2.GOLD_BRIGHT)
 		p_header.position = Vector2(0, y)
 		right_pane.add_child(p_header)
-		y += 26.0
-		var p_name: Label = Theme2.label("◆ %s" % passive.get("name", ""), Theme2.FONT_SMALL, Theme2.ACCENT_GREEN)
+		y += 24.0
+		var p_name: Label = Theme2.label("◆ %s — %s" % [passive.get("name", ""), passive.get("desc", "")], Theme2.FONT_TINY, Theme2.ACCENT_GREEN)
 		p_name.position = Vector2(4, y)
+		p_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p_name.custom_minimum_size = Vector2(370, 0)
 		right_pane.add_child(p_name)
-		y += 20.0
-		var p_desc: Label = Theme2.label(str(passive.get("desc", "")), Theme2.FONT_TINY, Theme2.TEXT_DIM)
-		p_desc.position = Vector2(4, y)
-		p_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		p_desc.custom_minimum_size = Vector2(330, 0)
-		right_pane.add_child(p_desc)
 	# mage affinity line
 	if player.class_id == "mage" and Game.affinity != "":
 		var aff: Dictionary = Data.AFFINITIES.get(Game.affinity, {})

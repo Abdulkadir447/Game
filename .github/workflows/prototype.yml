@@ -88,6 +88,12 @@ jobs:
           git config user.name "aether-isle-ci"
           git config user.email "ci@users.noreply.github.com"
           grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"
+          if grep -q "SCRIPT ERROR" /tmp/smoke_out.txt; then
+            echo "SCRIPT ERRORS DURING SMOKE:"
+            grep "SCRIPT ERROR" /tmp/smoke_out.txt | sort | uniq -c | sort -rn | head
+            exit 1
+          fi
+          echo "NO SCRIPT ERRORS"
 
       - name: Rendered screenshots under xvfb (Mesa software GL)
         run: |

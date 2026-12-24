@@ -550,6 +550,31 @@ func _terrain_material() -> Material:
 		return dm
 	return Materials.terrain()
 
+func debug_decor_around(pos: Vector3) -> void:
+	## Report what decor actually got placed in the chunk under `pos`.
+	var cx: int = int(floor(pos.x / CHUNK_SIZE))
+	var cz: int = int(floor(pos.z / CHUNK_SIZE))
+	var key: String = "%d,%d" % [cx, cz]
+	var biome: String = WorldGen.biome_at(float(cx) * CHUNK_SIZE + CHUNK_SIZE * 0.5,
+		float(cz) * CHUNK_SIZE + CHUNK_SIZE * 0.5)
+	var dv: float = Vector2(pos.x, pos.z).distance_to(Data.VILLAGE_SPAWN)
+	var moist: float = WorldGen.moisture_at(pos.x, pos.z)
+	print("TERRAIN-DEBUG decor chunk=", key, " loaded=", loaded_chunks.has(key),
+		" biome=", biome, " d_village=", dv, " moist=", moist,
+		" ground_y=", WorldGen.height_at(pos.x, pos.z))
+	if not loaded_chunks.has(key):
+		return
+	var c: Node = loaded_chunks[key]
+	var mm: int = 0
+	var insts: int = 0
+	for ch in c.get_children():
+		if ch is MultiMeshInstance3D:
+			mm += 1
+			if ch.multimesh != null:
+				insts += ch.multimesh.instance_count
+	print("TERRAIN-DEBUG decor multimeshes=", mm, " total_instances=", insts,
+		" children=", c.get_child_count())
+
 func debug_dump_terrain() -> void:
 	## Diagnostic: report the terrain chunk the player is standing on.
 	var order: Array = []

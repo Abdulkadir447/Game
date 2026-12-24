@@ -850,6 +850,7 @@ func _run_capture_shots() -> void:
 		Game.player.cam_yaw = 0.35
 		Game.player.cam_pitch = -0.08
 		world.prebuild_around(Game.player.global_position)
+		world.debug_decor_around(Game.player.global_position)
 	i = 0
 	while i < 50:
 		await tree.process_frame

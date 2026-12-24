@@ -84,6 +84,13 @@ jobs:
             find ~/.local/share/godot -name "smoke_progress.txt" -exec cat {} \; 2>/dev/null || true
           } > ci-logs/last_smoke.log
           tail -c 3000 /tmp/smoke_out.txt
+          # ALSO surface the failure in the job summary (readable via the API)
+          {
+            echo "## Headless smoke output"
+            echo '```'
+            tail -c 6000 /tmp/smoke_out.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           # push the log back to the branch so it can be read from the repo —
           # ALWAYS, pass or fail, so a red run is still debuggable from here
           git config user.name "aether-isle-ci"

@@ -30,6 +30,7 @@ func _ready() -> void:
 	_dbg_terrain = uargs.has("--terrain-debug") or uargs.has("--solid-terrain")
 	_dbg_red = uargs.has("--solid-terrain")
 	_dbg_no_ocean = uargs.has("--no-ocean")
+	_dbg_legacy = uargs.has("--legacy-world")
 	_dbg_no_world_env = uargs.has("--no-env")
 	_build_menu_backdrop()
 	if OS.get_cmdline_user_args().has("--smoke-test"):
@@ -58,17 +59,25 @@ var _dbg_terrain: bool = false
 var _dbg_red: bool = false
 var _dbg_no_ocean: bool = false
 var _dbg_no_world_env: bool = false
+var _dbg_legacy: bool = false
 
 func _build_menu_backdrop() -> void:
 	if world == null:
 		world = WorldScript.new()
 		world.name = "IslandWorld"
-		add_child(world)
-		Game.world = world
-		# apply terrain diagnostics BEFORE any chunk is built
+		# diagnostics must be set BEFORE the world enters the tree, because
+		# build_world() constructs the ocean and the environment
 		world._debug_terrain = _dbg_terrain
 		world._debug_solid_red = _dbg_red
+		world._legacy_world = _dbg_legacy
+		add_child(world)
+		Game.world = world
 		world.build_world()
+		if _dbg_legacy:
+			for ch in world.get_children():
+				if ch.has_method("apply_time"):
+					ch._legacy_env = true
+					ch._ready()
 		if _dbg_no_ocean and world.ocean_node != null:
 			world.ocean_node.visible = false
 			print("TERRAIN-DEBUG ocean hidden")

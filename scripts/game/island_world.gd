@@ -83,8 +83,27 @@ func apply_settings() -> void:
 			cam.far = 180.0 + float(setting) * 120.0
 
 var ocean_node: MeshInstance3D = null
+var _legacy_world: bool = false
 
 func _build_water() -> void:
+	# --legacy-world: the flat translucent plane the shipped v2 build used
+	if _legacy_world:
+		var lwater: MeshInstance3D = MeshInstance3D.new()
+		var lplane: PlaneMesh = PlaneMesh.new()
+		lplane.size = Vector2(Data.WORLD_HALF * 2.0 + 400.0, Data.WORLD_HALF * 2.0 + 400.0)
+		var lmat: StandardMaterial3D = StandardMaterial3D.new()
+		lmat.albedo_color = Color(0.16, 0.32, 0.45, 0.82)
+		lmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lmat.roughness = 0.25
+		lmat.metallic = 0.1
+		lwater.mesh = lplane
+		lwater.material_override = lmat
+		lwater.position = Vector3(0, 0, 0)
+		lwater.name = "Ocean"
+		add_child(lwater)
+		ocean_node = lwater
+		print("TERRAIN-DEBUG legacy ocean built")
+		return
 	# v3: stylized fantasy ocean — animated dual-wave shader, sun glints
 	var water: MeshInstance3D = MeshInstance3D.new()
 	var plane: PlaneMesh = PlaneMesh.new()

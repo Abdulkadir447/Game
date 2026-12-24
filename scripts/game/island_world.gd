@@ -656,15 +656,13 @@ func debug_dump_terrain() -> void:
 					str(global_transform.origin),
 					Game.player.get_camera().global_position.y if Game.player.get_camera() != null else -1.0])
 
-func _localize(transforms: Array, origin_x: float, origin_z: float, base_y: float = 0.0) -> void:
-	## world-space Transform3D array -> chunk-local space (node sits at origin+base_y)
-	var off: Vector3 = Vector3(origin_x, base_y, origin_z)
-	var i: int = 0
-	while i < transforms.size():
-		var t: Transform3D = transforms[i]
-		t.origin = t.origin - off
-		transforms[i] = t
-		i += 1
+func _localize(_transforms: Array, _origin_x: float, _origin_z: float, _base_y: float = 0.0) -> void:
+	## Deliberately a no-op. Terrain vertices are stored in ABSOLUTE WORLD
+	## coordinates and every chunk node sits at the world origin, so the decor
+	## transforms are already in world space. Subtracting the chunk origin here
+	## threw every tree, rock and bush ~1.5 km away from where it belongs, which
+	## is why the monster forest rendered completely empty.
+	pass
 
 func _scatter_rot(x: float, z: float, salt: int) -> Basis:
 	var yaw: float = WorldGen.hash2(int(x), int(z), salt) * TAU
@@ -761,16 +759,6 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 				rocks_b.append(Transform3D(_scatter_rot(pt.x, pt.y, 29).scaled(Vector3.ONE * 0.5), Vector3(pt.x, h5 - 0.1, pt.y)))
 	# Decor transforms were authored in world space; the chunk node now carries
 	# the world origin, so shift every transform into chunk-local space.
-	_localize(pines_a, origin_x, origin_z, base_y)
-	_localize(pines_b, origin_x, origin_z, base_y)
-	_localize(oaks_a, origin_x, origin_z, base_y)
-	_localize(oaks_b, origin_x, origin_z, base_y)
-	_localize(rocks_a, origin_x, origin_z, base_y)
-	_localize(rocks_b, origin_x, origin_z, base_y)
-	_localize(grass_transforms, origin_x, origin_z, base_y)
-	_localize(bush_transforms, origin_x, origin_z, base_y)
-	_localize(fern_transforms, origin_x, origin_z, base_y)
-	_localize(flower_transforms, origin_x, origin_z, base_y)
 	if pines_a.size() > 0:
 		chunk.add_child(Decor.multimesh_from(Decor.pine_tree_mesh(), pines_a))
 	if pines_b.size() > 0:

@@ -584,9 +584,10 @@ func debug_dump_terrain() -> void:
 				if tang != null:
 					tang_n = (tang as PackedFloat32Array).size()
 				var c4: Color = md[Mesh.ARRAY_COLOR][12]
-		var n4: Vector3 = md[Mesh.ARRAY_NORMAL][12]
-		print("TERRAIN-DEBUG colour@12=", c4, " normal@12=", n4, " shadow_off=", (mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
-		print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
+				var n4: Vector3 = md[Mesh.ARRAY_NORMAL][12]
+				print("TERRAIN-DEBUG colour@12=", c4, " normal@12=", n4,
+					" shadow_off=", (mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+				print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
 					m.get_surface_count(), m.surface_get_array_len(0), idx_n, tang_n,
 					m.surface_get_primitive_type(0), m.surface_get_format(0)])
 				print("TERRAIN-DEBUG chunk=%s verts=%d y[%.2f..%.2f] color0=%s mat=%s vis=%s layers=%d aabb=%s chunkpos=%s mipos=%s parent=%s in_tree=%s" % [

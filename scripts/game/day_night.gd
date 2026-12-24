@@ -34,15 +34,17 @@ func _ready() -> void:
 	var world_env: WorldEnvironment = WorldEnvironment.new()
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
+	# NOTE: radiance_size, sun_angle_max and sun_curve are deliberately left at
+	# Godot's defaults. Overriding them in v3 (radiance 128, sun angle 12,
+	# curve 0.22) made the sky render violet whenever the camera faced the sun,
+	# and the forest floor rendered reddish to match. The defaults are what the
+	# shipped v2 build used and they render correctly.
 	var sky: Sky = Sky.new()
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	sky_mat = ProceduralSkyMaterial.new()
 	sky_mat.ground_bottom_color = Color(0.14, 0.17, 0.2)
 	sky_mat.ground_horizon_color = SKY_HOR_DAY
 	sky_mat.sky_top_color = SKY_TOP_DAY
 	sky_mat.sky_horizon_color = SKY_HOR_DAY
-	sky_mat.sun_angle_max = 12.0
-	sky_mat.sun_curve = 0.22
 	sky.sky_material = sky_mat
 	env.sky = sky
 	# ambient: sky-tinted but bounded, so shaded faces stay readable, not washed
@@ -138,8 +140,6 @@ func apply_time(time_minutes: float) -> void:
 	sky_mat.sky_horizon_color = horizon
 	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.16).lerp(Color(0.2, 0.24, 0.22), f)
 	sky_mat.ground_horizon_color = horizon.darkened(0.25)
-	# sun disc shrinks and reddens near the horizon; moon stays small & white
-	sky_mat.sun_angle_max = lerpf(6.0, 12.0, f)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
 	env.ambient_light_energy = lerpf(1.0, 0.9, f)
 	env.fog_light_color = horizon.lerp(AMBIENT_DAY, 0.25 * f)

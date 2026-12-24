@@ -104,9 +104,13 @@ jobs:
           SUMMARY=$(grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|ERROR:" /tmp/smoke_out.txt | head -3 | tr '\n' ' ' | cut -c1-160)
           git commit -q -m "ci: smoke log [skip ci] ${SUMMARY:-no-fail-line}" || true
           for i in 1 2 3; do
-            git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
+            if git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game; then
+              echo "ci-logs pushed"
+              break
+            fi
             sleep 3
           done
+          true   # never let the log-push step decide the job outcome
           grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"
           if grep -q "SCRIPT ERROR" /tmp/smoke_out.txt; then
             echo "SCRIPT ERRORS DURING SMOKE:"

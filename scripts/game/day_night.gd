@@ -23,7 +23,7 @@ const SKY_HOR_DAY: Color = Color(0.72, 0.8, 0.9)
 const SKY_HOR_SET: Color = Color(0.95, 0.62, 0.42)
 const SKY_HOR_NIGHT: Color = Color(0.05, 0.06, 0.12)
 const AMBIENT_DAY: Color = Color(0.75, 0.78, 0.85)
-const AMBIENT_NIGHT: Color = Color(0.16, 0.18, 0.3)
+const AMBIENT_NIGHT: Color = Color(0.45, 0.52, 0.72)
 
 func _ready() -> void:
 	sun = DirectionalLight3D.new()

@@ -546,24 +546,6 @@ func _run_smoke_test() -> void:
 # the title menu, village, status window, inventory, dialogue, map and a
 # night scene into user://shots/*.png, prints "SHOTS: OK", exits 0.
 # ---------------------------------------------------------------------------
-func _env_probe(tag: String) -> void:
-	var dn: Node = world.day_night if world != null else null
-	if dn == null or dn.env == null:
-		return
-	var e: Environment = dn.env
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	var fwd: Vector3 = -cam.global_transform.basis.z if cam != null else Vector3.ZERO
-	var sund: Vector3 = dn.sun.global_transform.basis.z if dn.sun != null else Vector3.ZERO
-	var h: float = Game.time_minutes / 60.0
-	print("PROBE[", tag, "] t=", Game.time_minutes, " h=", h, " df=", dn.day_factor,
-		" dawn=", clampf(1.0 - absf(h - 6.2) / 1.3, 0.0, 1.0),
-		" dusk=", clampf(1.0 - absf(h - 18.6) / 1.7, 0.0, 1.0),
-		" top=", dn.sky_mat.sky_top_color, " hor=", dn.sky_mat.sky_horizon_color,
-		" fogc=", e.fog_light_color, " fogd=", e.fog_density,
-		" ambc=", e.ambient_light_color, " ambe=", e.ambient_light_energy,
-		" cam_pos=", cam.global_position if cam != null else Vector3.ZERO,
-		" cam_fwd=", fwd, " sun_dir=", sund, " dot=", fwd.dot(sund))
-
 func _shot(tree: SceneTree, shot_name: String) -> void:
 	await tree.process_frame
 	await tree.process_frame
@@ -629,7 +611,6 @@ func _run_capture_shots() -> void:
 	while i < 10:
 		await tree.process_frame
 		i += 1
-	_env_probe("village_fp")
 	await _shot(tree, "02_village_fp")
 	# 2b. village beauty shot from above — palisade, roofs, day/night light
 	var beauty_cam: Camera3D = Camera3D.new()
@@ -694,12 +675,14 @@ func _run_capture_shots() -> void:
 		var pz: float = Game.player.global_position.z - 190.0  # north, into the wolf ring
 		Game.player.global_position = Vector3(px, WorldGen.height_at(px, pz) + 0.2, pz)
 		Game.player.toggle_unarmed()          # stow the sword — hand to hand
-		# face the same way the village shot does: looking north from the forest
-		# put the camera away from the sun and the procedural sky rendered
-		# lavender with a reddish forest floor. This heading reads as clean
-		# daylight (blue sky, green trees) instead.
 		Game.player.cam_yaw = PI + 0.4
 		Game.player.cam_pitch = -0.08
+		# Use the same lens the (correct-looking) aerial forest shot uses.
+		var fcam: Camera3D = Game.player.get_camera()
+		if fcam != null:
+			fcam.fov = 62.0
+			fcam.near = 0.05
+			fcam.far = 400.0
 		world.prebuild_around(Game.player.global_position)
 	i = 0
 	while i < 50:
@@ -715,7 +698,6 @@ func _run_capture_shots() -> void:
 	while i < 15:
 		await tree.process_frame
 		i += 1
-	_env_probe("forest_fp")
 	await _shot(tree, "07_forest_fp_fists")
 	# 7b. the forest itself — pines, ferns, splat terrain, from a hill
 	var forest_cam: Camera3D = Camera3D.new()

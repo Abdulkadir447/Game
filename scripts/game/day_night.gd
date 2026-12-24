@@ -42,8 +42,8 @@ func _ready() -> void:
 	sky_mat.ground_horizon_color = SKY_HOR_DAY
 	sky_mat.sky_top_color = SKY_TOP_DAY
 	sky_mat.sky_horizon_color = SKY_HOR_DAY
-	sky_mat.sun_angle_max = 30.0
-	sky_mat.sun_curve = 0.12
+	sky_mat.sun_angle_max = 12.0
+	sky_mat.sun_curve = 0.22
 	sky.sky_material = sky_mat
 	env.sky = sky
 	# ambient: sky-tinted but bounded, so shaded faces stay readable, not washed
@@ -59,11 +59,12 @@ func _ready() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 1.6
-	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.glow_strength = 0.8
-	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.05
+	# GLOW MUST STAY OFF. In the GL Compatibility renderer glow is a plain blur
+	# added back over the frame, and with the wide warm sun disc in the
+	# procedural sky it smeared warm light across everything: the sky turned
+	# violet and the green forest floor turned mauve. The colours below are
+	# exactly the ones that render correctly without it.
+	env.glow_enabled = false
 	# atmospheric fog
 	env.fog_enabled = true
 	env.fog_light_color = SKY_HOR_DAY
@@ -73,11 +74,9 @@ func _ready() -> void:
 	# washes out to a flat pale blue that reads as a flooded world.
 	env.fog_aerial_perspective = 0.0
 	env.fog_sky_affect = 1.0
-	# gentle contrast/colour shaping
-	env.adjustment_enabled = true
-	env.adjustment_brightness = 0.98
-	env.adjustment_contrast = 1.1
-	env.adjustment_saturation = 1.08
+	# No post-process colour adjustment either — it was compounding the same
+	# hue shift. The sky/ambient/sun colours are authored directly instead.
+	env.adjustment_enabled = false
 	if _legacy_env:
 		# exactly the environment the shipped v2 build rendered with
 		sun.shadow_enabled = false
@@ -162,11 +161,11 @@ func apply_time(time_minutes: float) -> void:
 	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.16).lerp(Color(0.2, 0.24, 0.22), f)
 	sky_mat.ground_horizon_color = horizon.darkened(0.25)
 	# sun disc shrinks and reddens near the horizon; moon stays small & white
-	sky_mat.sun_angle_max = lerpf(8.0, 30.0, f)
+	sky_mat.sun_angle_max = lerpf(6.0, 12.0, f)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
-	env.ambient_light_energy = lerpf(0.85, 0.72, f)
+	env.ambient_light_energy = lerpf(1.0, 0.9, f)
 	env.fog_light_color = horizon.lerp(AMBIENT_DAY, 0.25 * f)
 	# fog thickens at night and around dawn/dusk for mood
 	var mood: float = maxf(dusk, dawn)
-	env.fog_density = lerpf(0.0045, 0.0028, f) + mood * 0.0018
+	env.fog_density = lerpf(0.0026, 0.0016, f) + mood * 0.0012
 	env.tonemap_exposure = lerpf(1.05, 1.0, f)

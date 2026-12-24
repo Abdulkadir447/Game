@@ -28,14 +28,12 @@ SMOKE: day/night skip OK
 SMOKE: first-person camera at eye level OK
 SMOKE: hand-to-hand toggle OK (every class)
 SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled earth)
+SMOKE: mage affinity roll OK (rolled fire)
 SMOKE: 3 active skills + passive 'Blade Discipline' OK
 SMOKE: 9 village NPCs present
 SMOKE: PASS
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2284)
 smoke exit=0
 
 === flushed breadcrumbs (user://smoke_progress.txt) ===
@@ -61,7 +59,7 @@ SMOKE: day/night skip OK
 SMOKE: first-person camera at eye level OK
 SMOKE: hand-to-hand toggle OK (every class)
 SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled earth)
+SMOKE: mage affinity roll OK (rolled fire)
 SMOKE: 3 active skills + passive 'Blade Discipline' OK
 SMOKE: 9 village NPCs present
 SMOKE: PASS
@@ -102,31 +100,31 @@ shots exit=0
 
 === screenshots captured ===
 total 2816
-drwxr-xr-x 2 runner runner   4096 Dec 24 14:15 .
-drwxr-xr-x 3 runner runner   4096 Dec 24 14:15 ..
--rw-r--r-- 1 runner runner  22739 Dec 24 14:16 00_vr_login.png
--rw-rw-rw- 1 runner runner    786 Dec 24 14:15 00_vr_login.png.import
--rw-r--r-- 1 runner runner  69301 Dec 24 14:16 00b_vr_system_welcome.png
--rw-rw-rw- 1 runner runner    817 Dec 24 14:15 00b_vr_system_welcome.png.import
--rw-r--r-- 1 runner runner 241860 Dec 24 14:16 01_title_menu.png
--rw-rw-rw- 1 runner runner    793 Dec 24 14:15 01_title_menu.png.import
--rw-r--r-- 1 runner runner 387122 Dec 24 14:15 02_oakheart_day.png
--rw-rw-rw- 1 runner runner    799 Dec 24 14:15 02_oakheart_day.png.import
--rw-r--r-- 1 runner runner 345982 Dec 24 14:16 02_village_fp.png
--rw-rw-rw- 1 runner runner    792 Dec 24 14:15 02_village_fp.png.import
--rw-r--r-- 1 runner runner 147852 Dec 24 14:16 03_status_window.png
--rw-rw-rw- 1 runner runner    801 Dec 24 14:15 03_status_window.png.import
--rw-r--r-- 1 runner runner 132727 Dec 24 14:15 04_inventory.png
--rw-rw-rw- 1 runner runner    790 Dec 24 14:15 04_inventory.png.import
--rw-r--r-- 1 runner runner 128289 Dec 24 14:16 04_inventory_10slots.png
--rw-rw-rw- 1 runner runner    814 Dec 24 14:15 04_inventory_10slots.png.import
--rw-r--r-- 1 runner runner 341995 Dec 24 14:16 05_dialogue_maren.png
--rw-rw-rw- 1 runner runner    804 Dec 24 14:15 05_dialogue_maren.png.import
--rw-r--r-- 1 runner runner 158841 Dec 24 14:16 06_island_map.png
--rw-rw-rw- 1 runner runner    793 Dec 24 14:15 06_island_map.png.import
--rw-r--r-- 1 runner runner 399664 Dec 24 14:16 07_forest_fp_fists.png
--rw-rw-rw- 1 runner runner    808 Dec 24 14:15 07_forest_fp_fists.png.import
--rw-r--r-- 1 runner runner 213223 Dec 24 14:15 07_oakheart_night.png
--rw-rw-rw- 1 runner runner    805 Dec 24 14:15 07_oakheart_night.png.import
--rw-r--r-- 1 runner runner 201506 Dec 24 14:16 08_village_night.png
--rw-rw-rw- 1 runner runner    802 Dec 24 14:15 08_village_night.png.import
+drwxr-xr-x 2 runner runner   4096 Dec 24 14:21 .
+drwxr-xr-x 3 runner runner   4096 Dec 24 14:21 ..
+-rw-r--r-- 1 runner runner  22739 Dec 24 14:21 00_vr_login.png
+-rw-rw-rw- 1 runner runner    786 Dec 24 14:21 00_vr_login.png.import
+-rw-r--r-- 1 runner runner  69301 Dec 24 14:21 00b_vr_system_welcome.png
+-rw-rw-rw- 1 runner runner    817 Dec 24 14:21 00b_vr_system_welcome.png.import
+-rw-r--r-- 1 runner runner 241573 Dec 24 14:21 01_title_menu.png
+-rw-rw-rw- 1 runner runner    793 Dec 24 14:21 01_title_menu.png.import
+-rw-r--r-- 1 runner runner 387122 Dec 24 14:21 02_oakheart_day.png
+-rw-rw-rw- 1 runner runner    799 Dec 24 14:21 02_oakheart_day.png.import
+-rw-r--r-- 1 runner runner 345855 Dec 24 14:21 02_village_fp.png
+-rw-rw-rw- 1 runner runner    792 Dec 24 14:21 02_village_fp.png.import
+-rw-r--r-- 1 runner runner 147866 Dec 24 14:21 03_status_window.png
+-rw-rw-rw- 1 runner runner    801 Dec 24 14:21 03_status_window.png.import
+-rw-r--r-- 1 runner runner 132727 Dec 24 14:21 04_inventory.png
+-rw-rw-rw- 1 runner runner    790 Dec 24 14:21 04_inventory.png.import
+-rw-r--r-- 1 runner runner 130600 Dec 24 14:21 04_inventory_10slots.png
+-rw-rw-rw- 1 runner runner    814 Dec 24 14:21 04_inventory_10slots.png.import
+-rw-r--r-- 1 runner runner 341487 Dec 24 14:21 05_dialogue_maren.png
+-rw-rw-rw- 1 runner runner    804 Dec 24 14:21 05_dialogue_maren.png.import
+-rw-r--r-- 1 runner runner 158868 Dec 24 14:21 06_island_map.png
+-rw-rw-rw- 1 runner runner    793 Dec 24 14:21 06_island_map.png.import
+-rw-r--r-- 1 runner runner 399648 Dec 24 14:21 07_forest_fp_fists.png
+-rw-rw-rw- 1 runner runner    808 Dec 24 14:21 07_forest_fp_fists.png.import
+-rw-r--r-- 1 runner runner 213223 Dec 24 14:21 07_oakheart_night.png
+-rw-rw-rw- 1 runner runner    805 Dec 24 14:21 07_oakheart_night.png.import
+-rw-r--r-- 1 runner runner 208801 Dec 24 14:21 08_village_night.png
+-rw-rw-rw- 1 runner runner    802 Dec 24 14:21 08_village_night.png.import

@@ -722,6 +722,41 @@ func _run_capture_shots() -> void:
 			print("TERRAIN-DEBUG variant %d built" % variant)
 		await tree.process_frame
 		await tree.process_frame
+	# MEASURING POLE: a vertical red/white banded pole from y=0 to y=25 right
+	# beside the player, so the screenshot shows EXACTLY where the water
+	# surface sits relative to the ground (y=14.75) and the camera (y=16.3).
+	if OS.get_cmdline_user_args().has("--pole-test") and world != null:
+		var svp: Vector2 = Data.VILLAGE_SPAWN
+		var ph: float = WorldGen.height_at(svp.x, svp.y)
+		for seg in 26:
+			var seg_mi: MeshInstance3D = MeshInstance3D.new()
+			var seg_bm: BoxMesh = BoxMesh.new()
+			seg_bm.size = Vector3(0.35, 1.0, 0.35)
+			seg_mi.mesh = seg_bm
+			var seg_m: StandardMaterial3D = StandardMaterial3D.new()
+			seg_m.albedo_color = Color(1,0,0) if (seg % 2 == 0) else Color(1,1,1)
+			seg_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			seg_mi.material_override = seg_m
+			seg_mi.global_position = Vector3(svp.x - 3.0, float(seg) + 0.5, svp.y - 3.0)
+			world.add_child(seg_mi)
+		# green marker exactly AT ground level, right beside the pole
+		var gm: MeshInstance3D = MeshInstance3D.new()
+		var gb: BoxMesh = BoxMesh.new()
+		gb.size = Vector3(1.4, 0.25, 1.4)
+		gm.mesh = gb
+		var gmat: StandardMaterial3D = StandardMaterial3D.new()
+		gmat.albedo_color = Color(0, 1, 0)
+		gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gm.material_override = gmat
+		gm.global_position = Vector3(svp.x - 3.0, ph + 0.15, svp.y - 3.0)
+		world.add_child(gm)
+		var oc: MeshInstance3D = world.ocean_node
+		if oc != null:
+			print("TERRAIN-DEBUG ocean global=", oc.global_position, " aabb=", oc.get_aabb(),
+				" vis=", oc.visible, " parent=", oc.get_parent().name)
+		print("TERRAIN-DEBUG ground_y=", ph, " cam_y=", ph + 1.62)
+		await tree.process_frame
+		await tree.process_frame
 	# ISOLATION TEST: a plain red slab exactly where the ground should be.
 	# If THIS renders but the terrain does not, the bug is in the terrain mesh.
 	if OS.get_cmdline_user_args().has("--red-slab") and world != null:

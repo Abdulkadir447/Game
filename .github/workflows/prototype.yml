@@ -67,11 +67,17 @@ jobs:
           tail -5 /tmp/import_out.txt
 
       - name: Headless smoke test (compile-all + boot + play simulation)
+        id: smoke
         run: |
           set +e
           GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
           timeout 300 "$GODOT" --headless --path . --quit-after 5400 -- --smoke-test > /tmp/smoke_out.txt 2>&1
           echo "smoke exit=$?" >> /tmp/smoke_out.txt
+          # surface the first failure line as an annotation — annotations ARE
+          # readable through the checks API even when log blobs are blocked
+          grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|Parse Error" /tmp/smoke_out.txt | head -8 | while IFS= read -r line; do
+            echo "::error title=smoke::$line"
+          done
           mkdir -p ci-logs
           {
             echo "=== import ==="

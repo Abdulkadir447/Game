@@ -1,130 +1,483 @@
 === import ===
 Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/animator.gd:-1)
+ERROR: Failed to load script "res://scripts/game/animator.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/enemy.gd:-1)
+ERROR: Failed to load script "res://scripts/game/enemy.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Function "_build_visual()" not found in base self.
+          at: GDScript::reload (res://scripts/game/player.gd:109)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/status_screen.gd:-1)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/menus.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/ui_root.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/main.gd:-1)
+ERROR: Failed to load script "res://scripts/game/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/npc.gd:-1)
+ERROR: Failed to load script "res://scripts/game/npc.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
 import exit=0
 
 === smoke ===
 Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
+SCRIPT ERROR: Parse Error: Function "_build_visual()" not found in base self.
+          at: GDScript::reload (res://scripts/game/player.gd:109)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/status_screen.gd:-1)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/menus.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/ui_root.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/main.gd:-1)
+ERROR: Failed to load script "res://scripts/game/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid call. Nonexistent function 'weapon' in base 'GDScript'.
+          at: smithy (res://scripts/game/buildings.gd:224)
+SCRIPT ERROR: Invalid assignment of property or key 'position' with value of type 'Vector3' on a base object of type 'Nil'.
+          at: _place (res://scripts/game/island_world.gd:104)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'uv1_scale' with value of type 'Vector3' on a base object of type 'BoxMesh'.
+          at: box_mesh (res://scripts/game/meshkit.gd:62)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/animator.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/npc.gd:-1)
+ERROR: Failed to load script "res://scripts/game/npc.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
+SCRIPT ERROR: Invalid call. Nonexistent function 'humanoid' in base 'GDScript'.
+          at: _build_visual (res://scripts/game/npc.gd:67)
 SMOKE: compiling all scripts…
-SMOKE: compile-all OK
-SMOKE: world built, map baked
-SMOKE: new game started, player alive
-SMOKE: player moved 6.23 m
-SMOKE: combat maths and quest hooks OK
-SMOKE: equip OK
-SMOKE: save/load roundtrip OK (player rebuilt from save)
-SMOKE: toast + discovery OK
-SMOKE: status/inventory/quest log/map screens open and close OK
-SMOKE: dialogue with Elder Maren OK
-SMOKE: shop UI OK
-SMOKE: dialogue closed
-SMOKE: player still valid after dialogue
-SMOKE: player ref unchanged; now calling ability_unlocked
-SMOKE: ability unlock/rank/power logic OK
-SMOKE: whirlwind cast for real, cooldown applied
-SMOKE: projectile flew, physics frames done
-SMOKE: day/night skip OK
-SMOKE: first-person camera at eye level OK
-SMOKE: hand-to-hand toggle OK (every class)
-SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled fire)
-SMOKE: 3 active skills + passive 'Blade Discipline' OK
-SMOKE: 9 village NPCs present
-SMOKE: PASS
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:594)
+SCRIPT ERROR: Parse Error: Too few arguments for "_part()" call. Expected at least 4 but received 2.
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Parse Error: Invalid argument for "_part()" function: argument 2 should be "Mesh" but is "MeshInstance3D".
+          at: GDScript::reload (res://scripts/game/rig.gd:639)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/game/enemy.gd:-1)
+ERROR: Failed to load script "res://scripts/game/enemy.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SMOKE TEST: FAIL — scripts failed to compile: ["player.gd", "rig.gd"]
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
+SCRIPT ERROR: Invalid assignment of property or key 'visible' with value of type 'bool' on a base object of type 'Nil'.
+          at: _process (res://scripts/game/npc.gd:119)
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
-smoke exit=0
+ERROR: 8 RID allocations of type 'P11GodotBody3D' were leaked at exit.
+ERROR: 8 RID allocations of type 'P12GodotShape3D' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 64 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+smoke exit=1
 
 === flushed breadcrumbs (user://smoke_progress.txt) ===
 SMOKE: compiling all scripts…
-SMOKE: compile-all OK
-SMOKE: world built, map baked
-SMOKE: new game started, player alive
-SMOKE: player moved 6.23 m
-SMOKE: combat maths and quest hooks OK
-SMOKE: equip OK
-SMOKE: save/load roundtrip OK (player rebuilt from save)
-SMOKE: toast + discovery OK
-SMOKE: status/inventory/quest log/map screens open and close OK
-SMOKE: dialogue with Elder Maren OK
-SMOKE: shop UI OK
-SMOKE: dialogue closed
-SMOKE: player still valid after dialogue
-SMOKE: player ref unchanged; now calling ability_unlocked
-SMOKE: ability unlock/rank/power logic OK
-SMOKE: whirlwind cast for real, cooldown applied
-SMOKE: projectile flew, physics frames done
-SMOKE: day/night skip OK
-SMOKE: first-person camera at eye level OK
-SMOKE: hand-to-hand toggle OK (every class)
-SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled fire)
-SMOKE: 3 active skills + passive 'Blade Discipline' OK
-SMOKE: 9 village NPCs present
-SMOKE: PASS
-=== rendered capture (xvfb + Mesa llvmpipe) ===
-Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
-WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
-     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
-OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
-libpulse.so.0: cannot open shared object file: No such file or directory
-libpulse.so.0: cannot open shared object file: No such file or directory
-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
-ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
-   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
-WARNING: All audio drivers failed, falling back to the dummy driver.
-     at: initialize (servers/audio_server.cpp:247)
-
-SHOT: 00_vr_login -> ok
-SHOT: 00b_vr_system_welcome -> ok
-SHOT: 01_title_menu -> ok
-SHOT: 02_village_fp -> ok
-SHOT: 03_status_window -> ok
-SHOT: 04_inventory_10slots -> ok
-SHOT: 05_dialogue_maren -> ok
-SHOT: 06_island_map -> ok
-SHOT: 07_forest_fp_fists -> ok
-SHOT: 08_village_night -> ok
-SHOTS: OK
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2284)
-shots exit=0
-
-=== screenshots captured ===
-total 2816
-drwxr-xr-x 2 runner runner   4096 Dec 24 14:21 .
-drwxr-xr-x 3 runner runner   4096 Dec 24 14:21 ..
--rw-r--r-- 1 runner runner  22739 Dec 24 14:21 00_vr_login.png
--rw-rw-rw- 1 runner runner    786 Dec 24 14:21 00_vr_login.png.import
--rw-r--r-- 1 runner runner  69301 Dec 24 14:21 00b_vr_system_welcome.png
--rw-rw-rw- 1 runner runner    817 Dec 24 14:21 00b_vr_system_welcome.png.import
--rw-r--r-- 1 runner runner 241573 Dec 24 14:21 01_title_menu.png
--rw-rw-rw- 1 runner runner    793 Dec 24 14:21 01_title_menu.png.import
--rw-r--r-- 1 runner runner 387122 Dec 24 14:21 02_oakheart_day.png
--rw-rw-rw- 1 runner runner    799 Dec 24 14:21 02_oakheart_day.png.import
--rw-r--r-- 1 runner runner 345855 Dec 24 14:21 02_village_fp.png
--rw-rw-rw- 1 runner runner    792 Dec 24 14:21 02_village_fp.png.import
--rw-r--r-- 1 runner runner 147866 Dec 24 14:21 03_status_window.png
--rw-rw-rw- 1 runner runner    801 Dec 24 14:21 03_status_window.png.import
--rw-r--r-- 1 runner runner 132727 Dec 24 14:21 04_inventory.png
--rw-rw-rw- 1 runner runner    790 Dec 24 14:21 04_inventory.png.import
--rw-r--r-- 1 runner runner 130600 Dec 24 14:21 04_inventory_10slots.png
--rw-rw-rw- 1 runner runner    814 Dec 24 14:21 04_inventory_10slots.png.import
--rw-r--r-- 1 runner runner 341487 Dec 24 14:21 05_dialogue_maren.png
--rw-rw-rw- 1 runner runner    804 Dec 24 14:21 05_dialogue_maren.png.import
--rw-r--r-- 1 runner runner 158868 Dec 24 14:21 06_island_map.png
--rw-rw-rw- 1 runner runner    793 Dec 24 14:21 06_island_map.png.import
--rw-r--r-- 1 runner runner 399648 Dec 24 14:21 07_forest_fp_fists.png
--rw-rw-rw- 1 runner runner    808 Dec 24 14:21 07_forest_fp_fists.png.import
--rw-r--r-- 1 runner runner 213223 Dec 24 14:21 07_oakheart_night.png
--rw-rw-rw- 1 runner runner    805 Dec 24 14:21 07_oakheart_night.png.import
--rw-r--r-- 1 runner runner 208801 Dec 24 14:21 08_village_night.png
--rw-rw-rw- 1 runner runner    802 Dec 24 14:21 08_village_night.png.import
+SMOKE TEST: FAIL — scripts failed to compile: ["player.gd", "rig.gd"]

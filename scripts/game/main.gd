@@ -24,6 +24,13 @@ func _ready() -> void:
 	Game.ui = ui
 	_connect_menu_signals()
 	Game.game_started.connect(_on_game_started)
+	# terrain diagnostics must be parsed BEFORE the world builds its first
+	# chunks (the ones under the player are built right here in _ready)
+	var uargs: PackedStringArray = OS.get_cmdline_user_args()
+	_dbg_terrain = uargs.has("--terrain-debug") or uargs.has("--solid-terrain")
+	_dbg_red = uargs.has("--solid-terrain")
+	_dbg_no_ocean = uargs.has("--no-ocean")
+	_dbg_no_world_env = uargs.has("--no-env")
 	_build_menu_backdrop()
 	if OS.get_cmdline_user_args().has("--smoke-test"):
 		ui.show_main_menu()   # headless smoke skips the VR boot animation
@@ -47,13 +54,29 @@ func _connect_menu_signals() -> void:
 # ---------------------------------------------------------------------------
 # Menu backdrop: the real island, slow orbital camera over Oakheart
 # ---------------------------------------------------------------------------
+var _dbg_terrain: bool = false
+var _dbg_red: bool = false
+var _dbg_no_ocean: bool = false
+var _dbg_no_world_env: bool = false
+
 func _build_menu_backdrop() -> void:
 	if world == null:
 		world = WorldScript.new()
 		world.name = "IslandWorld"
 		add_child(world)
 		Game.world = world
+		# apply terrain diagnostics BEFORE any chunk is built
+		world._debug_terrain = _dbg_terrain
+		world._debug_solid_red = _dbg_red
 		world.build_world()
+		if _dbg_no_ocean and world.ocean_node != null:
+			world.ocean_node.visible = false
+			print("TERRAIN-DEBUG ocean hidden")
+		if _dbg_no_world_env:
+			for ch in world.get_children():
+				if ch is WorldEnvironment:
+					ch.environment = null
+					print("TERRAIN-DEBUG environment cleared")
 		world.apply_settings()
 		var spawn: Vector2 = Data.VILLAGE_SPAWN
 		world.prebuild_around(Vector3(spawn.x, 0, spawn.y))
@@ -544,7 +567,11 @@ func _shot(tree: SceneTree, shot_name: String) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	var img: Image = get_viewport().get_texture().get_image()
-	var dir: String = "user://dbgshots" if OS.get_cmdline_user_args().has("--terrain-debug") else "user://shots"
+	var dir: String = "user://shots"
+	if _dbg_red:
+		dir = "user://redshots"
+	elif _dbg_terrain:
+		dir = "user://dbgshots"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var err: int = img.save_png(dir + "/" + shot_name + ".png")
 	print("SHOT: %s -> %s" % [shot_name, "ok" if err == OK else "error %d" % err])
@@ -554,15 +581,8 @@ func _run_capture_shots() -> void:
 	var i: int = 0
 	# diagnostic: --terrain-debug swaps in a flat unshaded vertex-colour terrain
 	if world != null:
-		if OS.get_cmdline_user_args().has("--terrain-debug"):
-			world._debug_terrain = true
-		if OS.get_cmdline_user_args().has("--solid-terrain"):
-			world._debug_terrain = true
-			world._debug_solid_red = true
-		if OS.get_cmdline_user_args().has("--no-ocean"):
-			if world.ocean_node != null:
-				world.ocean_node.visible = false
-				print("TERRAIN-DEBUG ocean hidden")
+		# rebuild the chunks under the player so a debug material actually applies
+		world.prebuild_around(Game.player.global_position)
 	# 0. the VR full-dive login (manhwa-style boot sequence)
 	ui.show_boot()
 	while i < 55:  # let the cyan text type itself in

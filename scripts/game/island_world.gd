@@ -480,9 +480,19 @@ func _terrain_material() -> Material:
 	return Materials.terrain()
 
 func debug_dump_terrain() -> void:
-	## Diagnostic: report what the first built terrain chunk actually contains.
+	## Diagnostic: report the terrain chunk the player is standing on.
+	var order: Array = []
+	if Game.player != null and is_instance_valid(Game.player):
+		var pp0: Vector3 = Game.player.global_position
+		var cc0: Vector2i = Vector2i(floori(pp0.x / CHUNK_SIZE), floori(pp0.z / CHUNK_SIZE))
+		var pkey0: String = "%d,%d" % [cc0.x, cc0.y]
+		if loaded_chunks.has(pkey0):
+			order.append(pkey0)
+	for k0 in loaded_chunks:
+		if not order.has(k0):
+			order.append(k0)
 	var count: int = 0
-	for k in loaded_chunks:
+	for k in order:
 		var c: Node = loaded_chunks[k]
 		if c is Node3D and c.get_child_count() > 0:
 			var mi: MeshInstance3D = c.get_child(0) as MeshInstance3D

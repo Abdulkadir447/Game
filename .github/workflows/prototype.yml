@@ -89,7 +89,10 @@ jobs:
           git config user.name "aether-isle-ci"
           git config user.email "ci@users.noreply.github.com"
           git add -f ci-logs || true
-          git commit -q -m "ci: smoke log [skip ci]" || true
+          # put the failure summary in the commit subject so it is readable
+          # from the API even when the log blob host is unreachable
+          SUMMARY=$(grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|ERROR:" /tmp/smoke_out.txt | head -3 | tr '\n' ' ' | cut -c1-160)
+          git commit -q -m "ci: smoke log [skip ci] ${SUMMARY:-no-fail-line}" || true
           for i in 1 2 3; do
             git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
             sleep 3

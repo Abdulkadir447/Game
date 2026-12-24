@@ -12,13 +12,13 @@ var _update_timer: float = 0.0
 var shadows_enabled: bool = false
 
 const SKY_TOP_DAY: Color = Color(0.12, 0.3, 0.66)
-const SKY_TOP_NIGHT: Color = Color(0.012, 0.018, 0.05)
+const SKY_TOP_NIGHT: Color = Color(0.05, 0.08, 0.18)
 const SKY_HOR_DAY: Color = Color(0.52, 0.68, 0.86)
 const SKY_HOR_SET: Color = Color(1.0, 0.62, 0.35)
 const SKY_HOR_DAWN: Color = Color(0.95, 0.72, 0.55)
-const SKY_HOR_NIGHT: Color = Color(0.045, 0.06, 0.12)
+const SKY_HOR_NIGHT: Color = Color(0.13, 0.18, 0.32)
 const AMBIENT_DAY: Color = Color(0.72, 0.78, 0.9)
-const AMBIENT_NIGHT: Color = Color(0.3, 0.36, 0.55)
+const AMBIENT_NIGHT: Color = Color(0.45, 0.52, 0.72)
 
 func _ready() -> void:
 	sun = DirectionalLight3D.new()
@@ -116,7 +116,7 @@ func apply_time(time_minutes: float) -> void:
 		# moon: cool blue arc over the night, bright enough to navigate by
 		var night_phase: float = fposmod(h - 18.0, 24.0) / 12.0
 		pitch_deg = -(12.0 + sin(clampf(night_phase, 0.0, 1.0) * PI) * 42.0)
-		energy = 0.55
+		energy = 0.85
 		light_color = Color(0.66, 0.76, 1.0)
 	var yaw_deg: float = -70.0 + day_phase * 150.0
 	sun.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
@@ -133,12 +133,12 @@ func apply_time(time_minutes: float) -> void:
 	top = top.lerp(Color(0.2, 0.25, 0.5), dusk * 0.4 + dawn * 0.25)
 	sky_mat.sky_top_color = top
 	sky_mat.sky_horizon_color = horizon
-	sky_mat.ground_horizon_color = horizon.darkened(0.25)
 	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.16).lerp(Color(0.2, 0.24, 0.22), f)
+	sky_mat.ground_horizon_color = horizon.darkened(0.25)
 	# sun disc shrinks and reddens near the horizon; moon stays small & white
 	sky_mat.sun_angle_max = lerpf(8.0, 30.0, f)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
-	env.ambient_light_energy = lerpf(0.6, 0.72, f)
+	env.ambient_light_energy = lerpf(0.85, 0.72, f)
 	env.fog_light_color = horizon.lerp(AMBIENT_DAY, 0.25 * f)
 	# fog thickens at night and around dawn/dusk for mood
 	var mood: float = maxf(dusk, dawn)

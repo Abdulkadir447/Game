@@ -86,13 +86,20 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
 shots exit=0
 
 === screenshots captured ===
-total 1636
-drwxr-xr-x 2 runner runner   4096 Dec 24 11:12 .
-drwxr-xr-x 3 runner runner   4096 Dec 24 11:12 ..
--rw-r--r-- 1 runner runner 204128 Dec 24 11:12 01_title_menu.png
--rw-r--r-- 1 runner runner 387982 Dec 24 11:12 02_oakheart_day.png
--rw-r--r-- 1 runner runner 142888 Dec 24 11:12 03_status_window.png
--rw-r--r-- 1 runner runner 132548 Dec 24 11:12 04_inventory.png
--rw-r--r-- 1 runner runner 397363 Dec 24 11:12 05_dialogue_maren.png
--rw-r--r-- 1 runner runner 172045 Dec 24 11:12 06_island_map.png
--rw-r--r-- 1 runner runner 214712 Dec 24 11:12 07_oakheart_night.png
+total 1668
+drwxr-xr-x 2 runner runner   4096 Dec 24 11:18 .
+drwxr-xr-x 3 runner runner   4096 Dec 24 11:18 ..
+-rw-r--r-- 1 runner runner 205273 Dec 24 11:19 01_title_menu.png
+-rw-rw-rw- 1 runner runner    793 Dec 24 11:18 01_title_menu.png.import
+-rw-r--r-- 1 runner runner 387122 Dec 24 11:19 02_oakheart_day.png
+-rw-rw-rw- 1 runner runner    799 Dec 24 11:18 02_oakheart_day.png.import
+-rw-r--r-- 1 runner runner 142950 Dec 24 11:19 03_status_window.png
+-rw-rw-rw- 1 runner runner    801 Dec 24 11:18 03_status_window.png.import
+-rw-r--r-- 1 runner runner 132727 Dec 24 11:19 04_inventory.png
+-rw-rw-rw- 1 runner runner    790 Dec 24 11:18 04_inventory.png.import
+-rw-r--r-- 1 runner runner 397608 Dec 24 11:19 05_dialogue_maren.png
+-rw-rw-rw- 1 runner runner    804 Dec 24 11:18 05_dialogue_maren.png.import
+-rw-r--r-- 1 runner runner 172088 Dec 24 11:19 06_island_map.png
+-rw-rw-rw- 1 runner runner    793 Dec 24 11:18 06_island_map.png.import
+-rw-r--r-- 1 runner runner 213223 Dec 24 11:19 07_oakheart_night.png
+-rw-rw-rw- 1 runner runner    805 Dec 24 11:18 07_oakheart_night.png.import

@@ -574,7 +574,10 @@ func _run_capture_shots() -> void:
 		i += 1
 	# a wolf in front of the lens for the shot
 	var enemy_script = load("res://scripts/game/enemy.gd")
-	var wolf: CharacterBody3D = enemy_script.create("wolf", Game.player.global_position + Vector3(2.5, 0, -3.5))
+	var wolf_pos: Vector3 = Game.player.global_position + Vector3(1.6, 0, -4.2)
+	if world != null:
+		wolf_pos.y = world.ground_height(wolf_pos.x, wolf_pos.z)
+	var wolf: CharacterBody3D = enemy_script.create("wolf", wolf_pos)
 	add_child(wolf)
 	i = 0
 	while i < 15:

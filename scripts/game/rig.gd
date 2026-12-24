@@ -591,7 +591,8 @@ static func spider(cfg: Dictionary) -> Node3D:
 				_part(body_j, MeshKit.box_mesh(Vector3(0.5, 0.04, 0.05) * s), mat_c,
 					Vector3(side * 0.4 * s, -0.05 * s, 0.3 * s - float(i) * 0.18 * s),
 					Vector3(0, side * (18.0 - float(i) * 10.0), side * -28.0))
-			_part(body_j, MeshKit.orb(0.04 * s, Color(0.9, 0.2, 0.2), Vector3(side * 0.08 * s, 0.1 * s, 0.36 * s)))
+			_part(body_j, MeshKit.sphere_mesh(0.04 * s, 8, 5), Materials.glow(Color(0.9, 0.2, 0.2), 1.6),
+				Vector3(side * 0.08 * s, 0.1 * s, 0.36 * s))   # eye
 	return root
 
 # --------------------------------------------------------------- weapon forge
@@ -636,7 +637,8 @@ static func weapon(kind: String, tier: int = 1, tint: Color = Color(0.78, 0.78, 
 			_part(root, MeshKit.cyl_mesh(0.04, 0.04, 0.26, 7), mat_grip, Vector3(0, -0.24, 0))
 			_part(root, MeshKit.cone_mesh(0.05, 0.12, 6), mat_gold, Vector3(0, 1.14, 0))
 			var gem_col: Color = glow_col if kind == "staff" else Color(1.0, 0.9, 0.5)
-			_part(root, MeshKit.orb(0.075, gem_col, Vector3(0, 1.26, 0)))
+			_part(root, MeshKit.sphere_mesh(0.075, 10, 7), Materials.glow(gem_col, 1.8),
+				Vector3(0, 1.26, 0))   # floating gem
 			_part(root, MeshKit.cyl_mesh(0.05, 0.05, 0.06, 6), mat_gold, Vector3(0, 1.16, 0))
 		"shield":
 			_part(root, MeshKit.cyl_mesh(0.34, 0.3, 0.07, 12), mat_wood, Vector3(0, 0, 0),

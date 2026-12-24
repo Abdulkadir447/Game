@@ -53,13 +53,11 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 	st.add_vertex(c)
 
 # ------------------------------------------------------------------ shapes
-static func box_mesh(size: Vector3, uv_tile: float = 0.0) -> BoxMesh:
+static func box_mesh(size: Vector3, _uv_tile: float = 0.0) -> BoxMesh:
+	## NOTE: PrimitiveMesh in Godot 4.3 has no uv1_scale; world-scale tiling
+	## is applied on the material (see textured_box / Materials.pbr uv_scale).
 	var m: BoxMesh = BoxMesh.new()
 	m.size = size
-	if uv_tile > 0.0:
-		# world-ish uv scaling per face so textures don't stretch
-		var mat_scale: Vector3 = Vector3(maxf(size.x, size.z), size.y, 1.0) / uv_tile
-		m.uv1_scale = mat_scale
 	return m
 
 static func cyl_mesh(top_r: float, bottom_r: float, height: float, segments: int = 12) -> CylinderMesh:
@@ -320,10 +318,33 @@ static func textured_box(size: Vector3, set_name: String, tint: Color = Color.WH
 		uv_tile: float = 2.0, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO,
 		metallic: float = 0.0, rough: float = 1.0) -> MeshInstance3D:
 	## Box whose texture repeats in world scale (uv_tile metres per repeat).
-	var key: String = "tbox|%s|%s|%.2f|%.2f|%.2f|%.2f" % [str(size), set_name, uv_tile, tint.r + tint.g * 0.001, metallic, rough]
+	## Tiling lives on a per-size material so faces never stretch.
+	var tile_u: float = maxf(maxf(size.x, size.z), 0.2) / maxf(uv_tile, 0.05)
+	var tile_v: float = maxf(size.y, 0.2) / maxf(uv_tile, 0.05)
+	var key: String = "tbox|%s" % str(size)
 	if not _mesh_cache.has(key):
-		_mesh_cache[key] = box_mesh(size, uv_tile)
+		_mesh_cache[key] = box_mesh(size)
 	var mat: Material = Materials.pbr(set_name, tint, 1.0, rough, metallic)
+	if not headless():
+		# unique material per (set, tint, tiling) so uv1_scale can differ
+		var mkey: String = "tboxmat|%s|%s|%.2f|%.2f|%.2f|%.2f|%.2f" % [set_name,
+			tint.to_html(), tile_u, tile_v, rough, metallic, 0.0]
+		if not _mesh_cache.has(mkey):
+			var m: StandardMaterial3D = StandardMaterial3D.new()
+			var a: Texture2D = Materials.tex(set_name, "a")
+			if a != null:
+				m.albedo_texture = a
+				m.normal_enabled = true
+				m.normal_texture = Materials.tex(set_name, "n")
+				m.roughness_texture = Materials.tex(set_name, "r")
+				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+			m.albedo_color = tint
+			m.roughness = rough
+			m.metallic = metallic
+			m.uv1_scale = Vector3(tile_u, tile_v, 1.0)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			_mesh_cache[mkey] = m
+		mat = _mesh_cache[mkey]
 	return instance(_mesh_cache[key], mat, pos, rot_deg)
 
 static func textured_cyl(top_r: float, bottom_r: float, height: float, set_name: String,

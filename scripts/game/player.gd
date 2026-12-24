@@ -106,8 +106,16 @@ const VM_POS: Vector3 = Vector3(0.31, -0.26, -0.5)
 func _ready() -> void:
 	add_to_group("player")
 	_build_collision()
-	_build_visual()
+	_build_visual_root()
 	_build_camera()
+
+func _build_visual_root() -> void:
+	## The articulated body lives under this pivot (rebuilt on class/gear change).
+	visual = Node3D.new()
+	visual.name = "BodyVisual"
+	add_child(visual)
+	weapon_holder = Node3D.new()
+	visual.add_child(weapon_holder)
 
 func initialize(p_class_id: String, p_allocated: Dictionary = {}, p_level: int = 1, p_xp: int = 0, p_ranks: Dictionary = {}) -> void:
 	class_id = p_class_id
@@ -152,7 +160,7 @@ func appearance_cfg() -> Dictionary:
 func rebuild_visual() -> void:
 	## (Re)build the rigged body to reflect class, equipment and appearance.
 	if visual == null:
-		return
+		_build_visual_root()
 	for child in visual.get_children():
 		child.queue_free()
 	_meshes.clear()

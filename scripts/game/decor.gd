@@ -52,8 +52,7 @@ static func box(size: Vector3, color: Color, unshaded: bool = false) -> MeshInst
 		m.subdivide_width = 1
 		m.subdivide_depth = 1
 		m.subdivide_height = 1
-	m.material = flat_material(color, unshaded)
-	m.uv1_scale = Vector3(maxf(size.x, size.z) * 0.5 + 0.01, size.y * 0.5 + 0.01, 1.0)
+	m.material = flat_material(color, unshaded)   # uv1_scale lives on materials, not meshes
 	mi.mesh = m
 	return mi
 

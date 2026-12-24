@@ -426,21 +426,38 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
 			ix3 += 1
 		iz += 1
+	# ---- tangents, computed by hand ----------------------------------------
+	# The terrain shader writes NORMAL_MAP, so the surface needs tangents.
+	# DO NOT use SurfaceTool.generate_tangents() + commit() here: in Godot 4.3
+	# it stamps ARRAY_FORMAT_FLAG_COMPRESS_ATTRIBUTES (bit 35) onto a surface
+	# whose data is NOT compressed. The CPU-side arrays then read back perfect
+	# (correct vertex count and AABB) while the GPU reads garbage and draws
+	# nothing at all — the invisible-ground bug that survived every other fix.
+	var tangents: PackedFloat32Array = PackedFloat32Array()
+	tangents.resize(n * n * 4)
+	var vi: int = 0
+	while vi < n * n:
+		var nrm: Vector3 = normals[vi]
+		# project +X onto the tangent plane; for a heightfield U runs along +X
+		var t: Vector3 = Vector3(1.0, 0.0, 0.0) - nrm * nrm.x
+		if t.length_squared() < 0.0001:
+			t = Vector3(0.0, 0.0, 1.0) - nrm * nrm.z
+		t = t.normalized()
+		tangents[vi * 4 + 0] = t.x
+		tangents[vi * 4 + 1] = t.y
+		tangents[vi * 4 + 2] = t.z
+		tangents[vi * 4 + 3] = 1.0     # w = +1 -> bitangent = cross(normal, tangent)
+		vi += 1
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = ArrayMesh.new()
-	# TANGENTS ARE REQUIRED: the terrain shader writes NORMAL_MAP, and in
-	# Godot 4.3 GL Compatibility a NORMAL_MAP without tangents collapses
-	# the normal to NaN — every terrain pixel went black/invisible.
-	var st: SurfaceTool = SurfaceTool.new()
-	st.create_from_arrays(arrays)
-	st.generate_tangents()
-	st.commit(mesh)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _terrain_material())
 	return mesh
 

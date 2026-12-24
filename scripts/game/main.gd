@@ -78,8 +78,10 @@ func _build_menu_backdrop() -> void:
 					ch.environment = null
 					print("TERRAIN-DEBUG environment cleared")
 		world.apply_settings()
-		var spawn: Vector2 = Data.VILLAGE_SPAWN
-		world.prebuild_around(Vector3(spawn.x, 0, spawn.y))
+		# NOTE: no synchronous prebuild here. Chunks built inside _ready (while
+		# the scene is still coming up) reached the renderer in a bad state and
+		# the ground under the player never drew. Streaming builds every chunk
+		# through the same path instead.
 	if menu_camera == null:
 		menu_camera = Camera3D.new()
 		menu_camera.far = 400.0

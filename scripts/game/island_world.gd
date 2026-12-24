@@ -547,6 +547,18 @@ func debug_dump_terrain() -> void:
 		# sample the ground height the player actually stands on
 		print("TERRAIN-DEBUG ground_here=%.2f player_y=%.2f" % [
 			WorldGen.height_at(pp.x, pp.z), pp.y])
+		# WORLD-space position of a real rendered vertex + the transform chain
+		if loaded_chunks.has(pkey):
+			var pc: Node3D = loaded_chunks[pkey]
+			var pmi: MeshInstance3D = pc.get_child(0) as MeshInstance3D
+			if pmi != null and pmi.mesh != null:
+				var pv: PackedVector3Array = (pmi.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				var v0: Vector3 = pv[0]
+				print("TERRAIN-DEBUG v0_local=%s v0_world=%s mi_global=%s chunk_global=%s root_global=%s world_global=%s cam_y=%.2f" % [
+					str(v0), str(pmi.global_transform * v0), str(pmi.global_transform.origin),
+					str(pc.global_transform.origin), str(terrain_root.global_transform.origin),
+					str(global_transform.origin),
+					Game.player.get_camera().global_position.y if Game.player.get_camera() != null else -1.0])
 
 func _localize(transforms: Array, origin_x: float, origin_z: float) -> void:
 	## world-space Transform3D array -> chunk-local space (chunk node sits at origin)

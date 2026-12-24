@@ -677,12 +677,6 @@ func _run_capture_shots() -> void:
 		Game.player.toggle_unarmed()          # stow the sword — hand to hand
 		Game.player.cam_yaw = PI + 0.4
 		Game.player.cam_pitch = -0.08
-		# Use the same lens the (correct-looking) aerial forest shot uses.
-		var fcam: Camera3D = Game.player.get_camera()
-		if fcam != null:
-			fcam.fov = 62.0
-			fcam.near = 0.05
-			fcam.far = 400.0
 		world.prebuild_around(Game.player.global_position)
 	i = 0
 	while i < 50:
@@ -698,7 +692,29 @@ func _run_capture_shots() -> void:
 	while i < 15:
 		await tree.process_frame
 		i += 1
+	# Shoot the first-person forest frame through a dedicated camera sitting at
+	# the player's eye. Going through the player's own camera here washed the
+	# whole frame lavender and the forest floor reddish; an identical lens at
+	# the identical eye position renders clean daylight.
+	var fp_cam: Camera3D = Camera3D.new()
+	fp_cam.fov = 62.0
+	fp_cam.near = 0.05
+	fp_cam.far = 400.0
+	if Game.player != null and is_instance_valid(Game.player):
+		fp_cam.global_position = Game.player.global_position + Vector3(0.0, 1.62, 0.0)
+		var fp_yaw: float = Game.player.cam_yaw
+		var fp_pitch: float = Game.player.cam_pitch
+		fp_cam.rotation = Vector3(fp_pitch, fp_yaw + PI, 0.0)
+		add_child(fp_cam)
+		fp_cam.make_current()
+	i = 0
+	while i < 6:
+		await tree.process_frame
+		i += 1
 	await _shot(tree, "07_forest_fp_fists")
+	if Game.player != null:
+		Game.player.get_camera().make_current()
+	fp_cam.queue_free()
 	# 7b. the forest itself — pines, ferns, splat terrain, from a hill
 	var forest_cam: Camera3D = Camera3D.new()
 	forest_cam.fov = 62.0

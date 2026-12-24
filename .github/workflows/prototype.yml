@@ -95,6 +95,9 @@ jobs:
           # ALWAYS, pass or fail, so a red run is still debuggable from here
           git config user.name "aether-isle-ci"
           git config user.email "ci@users.noreply.github.com"
+          # write the smoke output into a committed file so it can be read via git
+          cp /tmp/smoke_out.txt ci-logs/smoke_raw.txt || true
+          cp /tmp/import_out.txt ci-logs/import_raw.txt || true
           git add -f ci-logs || true
           # put the failure summary in the commit subject so it is readable
           # from the API even when the log blob host is unreachable

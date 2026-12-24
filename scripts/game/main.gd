@@ -635,6 +635,24 @@ func _run_capture_shots() -> void:
 	while i < 10:
 		await tree.process_frame
 		i += 1
+	# ISOLATION TEST: a plain red slab exactly where the ground should be.
+	# If THIS renders but the terrain does not, the bug is in the terrain mesh.
+	if OS.get_cmdline_user_args().has("--red-slab") and world != null:
+		var slab: MeshInstance3D = MeshInstance3D.new()
+		var bm: BoxMesh = BoxMesh.new()
+		bm.size = Vector3(40.0, 1.0, 40.0)
+		slab.mesh = bm
+		var rm: StandardMaterial3D = StandardMaterial3D.new()
+		rm.albedo_color = Color(1.0, 0.0, 0.0)
+		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		slab.material_override = rm
+		var sv: Vector2 = Data.VILLAGE_SPAWN
+		var sh: float = WorldGen.height_at(sv.x, sv.y)
+		slab.global_position = Vector3(sv.x, sh - 0.5, sv.y)
+		world.add_child(slab)
+		print("TERRAIN-DEBUG red slab at y=%.2f (ground %.2f)" % [sh - 0.5, sh])
+		await tree.process_frame
+		await tree.process_frame
 	await _shot(tree, "02_village_fp")
 	if world != null:
 		world.debug_dump_terrain()

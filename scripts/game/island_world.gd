@@ -366,25 +366,14 @@ func _build_chunk(cx: int, cz: int) -> bool:
 	var mesh: ArrayMesh = _build_chunk_mesh(origin_x, origin_z, base_y)
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh
-	# PROCEDURAL MESHES MUST DECLARE THEIR OWN CULLING BOX.
-	# An ArrayMesh built at runtime can end up with a stale/degenerate AABB in
-	# the RenderingServer, and Godot then frustum-culls the very chunk the
-	# camera is standing in — the "flooded world / invisible ground" bug. Give
-	# every terrain chunk an explicit, generous local AABB plus a large cull
-	# margin so the ground under the player can never be culled away.
-	mi.custom_aabb = AABB(Vector3(-1.0, -256.0, -1.0),
-		Vector3(CHUNK_SIZE + 2.0, 512.0, CHUNK_SIZE + 2.0))
-	mi.extra_cull_margin = 64.0
-	mi.ignore_occlusion_culling = true
+	# DO NOT SET custom_aabb HERE.
+	# This mesh stores ABSOLUTE WORLD coordinates (the chunk node stays at the
+	# origin), so the culling box Godot derives from the vertices is already
+	# correct. A hand-written custom_aabb in chunk-local space (0..64) told the
+	# renderer the geometry lived at z = 0..64 while it actually sits at
+	# z = 1536..1600, so every chunk near the player was frustum-culled away —
+	# that was the "flooded world / invisible ground" bug.
 	chunk.add_child(mi)
-	# Belt and braces: chunks built during _ready (the block under the player,
-	# built for the menu backdrop) can reach the RenderingServer before the
-	# world is fully live. Force their instance to refresh on the first frame.
-	if is_inside_tree():
-		mi.visibility_range_begin = 0.0
-		mi.visibility_range_end = 0.0
-		mi.visibility_range_begin_margin = 0.0
-		mi.visibility_range_end_margin = 0.0
 	# collision from the render mesh itself: walk exactly what you see
 	var body: StaticBody3D = StaticBody3D.new()
 	var col: CollisionShape3D = CollisionShape3D.new()

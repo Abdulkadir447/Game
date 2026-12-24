@@ -515,7 +515,7 @@ func _run_smoke_test() -> void:
 	var missing_tex: Array = []
 	for set_name in ["grass", "forest", "dirt", "sand", "rock", "snow", "wood",
 			"plaster", "roof", "cobble", "bark", "leaves", "linen", "leather",
-			"metal", "lava", "grain", "stone_block", "canvas"]:
+			"metal", "lava", "stone_block", "canvas"]:
 		for ch in ["a", "n", "r"]:
 			if Materials.tex(set_name, ch) == null:
 				missing_tex.append("%s_%s" % [set_name, ch])

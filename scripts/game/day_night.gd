@@ -11,9 +11,12 @@ var day_factor: float = 1.0   # 1 = full day, 0 = deep night
 var _update_timer: float = 0.0
 var shadows_enabled: bool = false
 
-const SKY_TOP_DAY: Color = Color(0.12, 0.3, 0.66)
+# Sky colours deliberately match the shipped v2 build. The deeper, more
+# saturated blues v3 tried (top 0.12/0.30/0.66, horizon 0.52/0.68/0.86) rendered
+# violet towards the sun and dragged the forest floor reddish with them.
+const SKY_TOP_DAY: Color = Color(0.35, 0.55, 0.85)
 const SKY_TOP_NIGHT: Color = Color(0.05, 0.08, 0.18)
-const SKY_HOR_DAY: Color = Color(0.52, 0.68, 0.86)
+const SKY_HOR_DAY: Color = Color(0.72, 0.8, 0.9)
 const SKY_HOR_SET: Color = Color(1.0, 0.62, 0.35)
 const SKY_HOR_DAWN: Color = Color(0.95, 0.72, 0.55)
 const SKY_HOR_NIGHT: Color = Color(0.13, 0.18, 0.32)
@@ -112,18 +115,15 @@ func apply_time(time_minutes: float) -> void:
 	var energy: float = 0.0
 	var light_color: Color = Color(1.0, 0.95, 0.85)
 	if elevation > 0.0:
-		pitch_deg = -(6.0 + elevation * 66.0)
-		energy = 0.7 + elevation * 1.1
-		# warm the light near the horizon (morning / golden hour)
-		var low: float = clampf(1.0 - elevation * 2.2, 0.0, 1.0)
-		light_color = Color(1.0, 0.95, 0.85).lerp(Color(1.0, 0.72, 0.45), low * 0.7)
+		pitch_deg = -(8.0 + elevation * 70.0)
+		energy = 0.4 + elevation * 0.9
 	else:
 		# moon: cool blue arc over the night, bright enough to navigate by
 		var night_phase: float = fposmod(h - 18.0, 24.0) / 12.0
 		pitch_deg = -(12.0 + sin(clampf(night_phase, 0.0, 1.0) * PI) * 42.0)
 		energy = 0.85
 		light_color = Color(0.66, 0.76, 1.0)
-	var yaw_deg: float = -70.0 + day_phase * 150.0
+	var yaw_deg: float = -60.0 + day_phase * 140.0
 	sun.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
 	sun.light_energy = energy
 	sun.light_color = light_color
@@ -141,7 +141,7 @@ func apply_time(time_minutes: float) -> void:
 	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.16).lerp(Color(0.2, 0.24, 0.22), f)
 	sky_mat.ground_horizon_color = horizon.darkened(0.25)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
-	env.ambient_light_energy = lerpf(1.0, 0.9, f)
+	env.ambient_light_energy = lerpf(0.72, 0.58, f)
 	env.fog_light_color = horizon.lerp(AMBIENT_DAY, 0.25 * f)
 	# fog thickens at night and around dawn/dusk for mood
 	var mood: float = maxf(dusk, dawn)

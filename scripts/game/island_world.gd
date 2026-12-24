@@ -317,11 +317,16 @@ func _build_chunk(cx: int, cz: int) -> bool:
 		return false
 	var chunk: Node3D = Node3D.new()
 	chunk.name = "Chunk_%d_%d" % [cx, cz]
-	# The chunk node sits at its world origin; the mesh is built in LOCAL
-	# space around it. Building vertices in world space instead put the
-	# geometry kilometres away from the mesh's own bounding box, so Godot
-	# frustum-culled every chunk near the player — the "flooded world" bug.
-	chunk.position = Vector3(origin_x, 0.0, origin_z)
+	# THE CHUNK NODE MUST SIT *ON* ITS OWN GROUND, NOT AT y = 0.
+	# A runtime-built ArrayMesh can end up with a degenerate culling box, and
+	# Godot then culls the instance by its NODE ORIGIN. With the node at y = 0
+	# that origin is ~16 m below the player and outside the view frustum, so
+	# the ground right in front of the camera was culled away while distant
+	# chunks (whose y = 0 origin IS inside the frustum) still drew — the
+	# "flooded world / invisible terrain" bug. Putting the node on the terrain
+	# itself keeps its origin inside the frustum at all times.
+	var base_y: float = WorldGen.height_at(origin_x + CHUNK_SIZE * 0.5, origin_z + CHUNK_SIZE * 0.5)
+	chunk.position = Vector3(origin_x, base_y, origin_z)
 	if DisplayServer.get_name() == "headless":
 		# Dummy renderer (CI smoke): no ArrayMesh/trimesh — a flat box keeps
 		# the player standing and the dummy rasteriser out of trouble.
@@ -337,7 +342,7 @@ func _build_chunk(cx: int, cz: int) -> bool:
 		terrain_root.add_child(chunk)
 		loaded_chunks[key] = chunk
 		return true
-	var mesh: ArrayMesh = _build_chunk_mesh(origin_x, origin_z)
+	var mesh: ArrayMesh = _build_chunk_mesh(origin_x, origin_z, base_y)
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh
 	# PROCEDURAL MESHES MUST DECLARE THEIR OWN CULLING BOX.
@@ -367,12 +372,12 @@ func _build_chunk(cx: int, cz: int) -> bool:
 	col.shape = shape
 	body.add_child(col)
 	chunk.add_child(body)
-	_add_chunk_decor(chunk, cx, cz, origin_x, origin_z)
+	_add_chunk_decor(chunk, cx, cz, origin_x, origin_z, base_y)
 	terrain_root.add_child(chunk)
 	loaded_chunks[key] = chunk
 	return true
 
-func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
+func _build_chunk_mesh(origin_x: float, origin_z: float, base_y: float = 0.0) -> ArrayMesh:
 	var n: int = CHUNK_QUADS + 1
 	var step: float = CHUNK_SIZE / float(CHUNK_QUADS)
 	var heights: Array = []
@@ -404,7 +409,8 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 			var wz: float = origin_z + vz                # world z for sampling
 			var h: float = float(heights[iz * n + ix2])
 			var vindex: int = iz * n + ix2
-			verts[vindex] = Vector3(vx, h, vz)
+			# y is LOCAL to the chunk node, which sits at base_y on the ground
+			verts[vindex] = Vector3(vx, h - base_y, vz)
 			# normal from neighbouring heights
 			var hl: float = float(heights[iz * n + maxi(ix2 - 1, 0)])
 			var hr: float = float(heights[iz * n + mini(ix2 + 1, n - 1)])
@@ -591,9 +597,9 @@ func debug_dump_terrain() -> void:
 					str(global_transform.origin),
 					Game.player.get_camera().global_position.y if Game.player.get_camera() != null else -1.0])
 
-func _localize(transforms: Array, origin_x: float, origin_z: float) -> void:
-	## world-space Transform3D array -> chunk-local space (chunk node sits at origin)
-	var off: Vector3 = Vector3(origin_x, 0.0, origin_z)
+func _localize(transforms: Array, origin_x: float, origin_z: float, base_y: float = 0.0) -> void:
+	## world-space Transform3D array -> chunk-local space (node sits at origin+base_y)
+	var off: Vector3 = Vector3(origin_x, base_y, origin_z)
 	var i: int = 0
 	while i < transforms.size():
 		var t: Transform3D = transforms[i]
@@ -605,7 +611,8 @@ func _scatter_rot(x: float, z: float, salt: int) -> Basis:
 	var yaw: float = WorldGen.hash2(int(x), int(z), salt) * TAU
 	return Basis(Vector3.UP, yaw)
 
-func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z: float) -> void:
+func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z: float,
+		base_y: float = 0.0) -> void:
 	## v3: layered flora — mixed pines & oaks, ferns, flowers, tufts, dual rocks.
 	var center_x: float = origin_x + CHUNK_SIZE * 0.5
 	var center_z: float = origin_z + CHUNK_SIZE * 0.5
@@ -695,16 +702,16 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 				rocks_b.append(Transform3D(_scatter_rot(pt.x, pt.y, 29).scaled(Vector3.ONE * 0.5), Vector3(pt.x, h5 - 0.1, pt.y)))
 	# Decor transforms were authored in world space; the chunk node now carries
 	# the world origin, so shift every transform into chunk-local space.
-	_localize(pines_a, origin_x, origin_z)
-	_localize(pines_b, origin_x, origin_z)
-	_localize(oaks_a, origin_x, origin_z)
-	_localize(oaks_b, origin_x, origin_z)
-	_localize(rocks_a, origin_x, origin_z)
-	_localize(rocks_b, origin_x, origin_z)
-	_localize(grass_transforms, origin_x, origin_z)
-	_localize(bush_transforms, origin_x, origin_z)
-	_localize(fern_transforms, origin_x, origin_z)
-	_localize(flower_transforms, origin_x, origin_z)
+	_localize(pines_a, origin_x, origin_z, base_y)
+	_localize(pines_b, origin_x, origin_z, base_y)
+	_localize(oaks_a, origin_x, origin_z, base_y)
+	_localize(oaks_b, origin_x, origin_z, base_y)
+	_localize(rocks_a, origin_x, origin_z, base_y)
+	_localize(rocks_b, origin_x, origin_z, base_y)
+	_localize(grass_transforms, origin_x, origin_z, base_y)
+	_localize(bush_transforms, origin_x, origin_z, base_y)
+	_localize(fern_transforms, origin_x, origin_z, base_y)
+	_localize(flower_transforms, origin_x, origin_z, base_y)
 	if pines_a.size() > 0:
 		chunk.add_child(Decor.multimesh_from(Decor.pine_tree_mesh(), pines_a))
 	if pines_b.size() > 0:

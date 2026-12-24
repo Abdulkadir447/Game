@@ -3,7 +3,8 @@ extends RefCounted
 ## InputEvent serialization in project.godot. Keys follow the player's
 ## requested keybind list: WASD move, Shift sprint, Space jump, Ctrl crouch,
 ## Alt dodge, LMB attack, RMB block/parry, V heavy, Q/E/R abilities, F interact,
-## 1/2/3 potions, I/Tab inventory, C status, J quest log, M map, Esc pause.
+## 1/2/3 potions, X stow/draw weapon (hand-to-hand), I/Tab inventory, C status,
+## J quest log, M map, Esc pause.
 
 static func _key(action: String, keycode: Key) -> void:
 	var ev: InputEventKey = InputEventKey.new()
@@ -23,7 +24,7 @@ static func setup() -> void:
 	var actions: Array = ["move_forward", "move_back", "move_left", "move_right",
 		"jump", "sprint", "crouch", "dodge", "attack", "heavy", "block",
 		"ability_1", "ability_2", "ability_3", "interact",
-		"potion_1", "potion_2", "potion_3",
+		"potion_1", "potion_2", "potion_3", "toggle_weapon",
 		"toggle_inventory", "toggle_status", "toggle_quest_log", "toggle_map", "pause_game"]
 	for action in actions:
 		_add(action)
@@ -45,6 +46,7 @@ static func setup() -> void:
 	_key("potion_1", KEY_1)
 	_key("potion_2", KEY_2)
 	_key("potion_3", KEY_3)
+	_key("toggle_weapon", KEY_X)
 	_key("toggle_inventory", KEY_I)
 	_key("toggle_inventory", KEY_TAB)
 	_key("toggle_status", KEY_C)

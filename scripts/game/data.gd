@@ -62,6 +62,9 @@ const CLASSES: Dictionary = {
 		"growth": {"str": 2.0, "vit": 1.5, "end": 1.0, "mag": 0.2, "int": 0.4, "luk": 0.4, "agi": 1.0},
 		"potential": {"str": 95, "vit": 90, "end": 80, "mag": 30, "int": 45, "luk": 55, "agi": 75},
 		"abilities": ["whirlwind", "charge", "battle_cry"],
+		"passive": {"id": "blade_discipline", "name": "Blade Discipline",
+			"desc": "+10% melee damage, +5% block chance",
+			"effects": {"melee_mult": 0.10, "block_bonus": 0.05}},
 		"hp_mult": 1.0, "mp_mult": 0.8, "stam_mult": 1.0,
 		"block_chance": 0.18,
 	},
@@ -75,6 +78,9 @@ const CLASSES: Dictionary = {
 		"growth": {"str": 1.0, "vit": 0.8, "end": 1.0, "mag": 0.2, "int": 0.4, "luk": 1.0, "agi": 2.0},
 		"potential": {"str": 65, "vit": 65, "end": 75, "mag": 30, "int": 50, "luk": 80, "agi": 95},
 		"abilities": ["power_shot", "volley", "disengage"],
+		"passive": {"id": "eagle_eye", "name": "Eagle Eye",
+			"desc": "+15% critical chance",
+			"effects": {"crit_bonus": 0.15}},
 		"hp_mult": 0.9, "mp_mult": 0.9, "stam_mult": 1.1,
 		"block_chance": 0.06,
 	},
@@ -88,32 +94,41 @@ const CLASSES: Dictionary = {
 		"growth": {"str": 1.4, "vit": 0.6, "end": 0.8, "mag": 0.2, "int": 0.4, "luk": 1.6, "agi": 2.0},
 		"potential": {"str": 75, "vit": 55, "end": 65, "mag": 35, "int": 50, "luk": 95, "agi": 95},
 		"abilities": ["shadow_strike", "smoke_bomb", "venom"],
+		"passive": {"id": "backstabber", "name": "Backstabber",
+			"desc": "+25% damage from stealth, +0.15 critical damage",
+			"effects": {"stealth_dmg_mult": 0.25, "crit_mult_bonus": 0.15}},
 		"hp_mult": 0.85, "mp_mult": 0.85, "stam_mult": 1.05,
 		"block_chance": 0.05,
 	},
 	"mage": {
 		"name": "Mage", "role": "Sorcerer — magic damage / AoE",
-		"style": "Fire, ice, lightning spells; high damage but fragile",
-		"desc": "A scholar of the storm. Unleashes fire, frost and chain lightning, but ends fights quickly or not at all.",
+		"style": "Magic bullet, magic barrier and one affinity element: fire, water, earth or wind",
+		"desc": "A scholar of the storm. Every mage rolls one of four affinities — fire, water, earth or wind — and their third spell is born from it. Fragile, brilliant, never unarmed: a stowed staff means fists.",
 		"weapon_kind": "staff", "offhand_kind": "", "armor_kind": "light",
 		"color": Color(0.45, 0.62, 0.95), "glyph": "★",
 		"attrs": {"str": 0, "vit": 1, "end": 2, "mag": 7, "int": 7, "luk": 2, "agi": 1},
 		"growth": {"str": 0.3, "vit": 0.6, "end": 0.8, "mag": 2.0, "int": 2.0, "luk": 0.8, "agi": 0.6},
 		"potential": {"str": 30, "vit": 55, "end": 60, "mag": 99, "int": 99, "luk": 70, "agi": 50},
-		"abilities": ["fireball", "frost_nova", "chain_lightning"],
+		"abilities": ["magic_bullet", "magic_barrier", "affinity"],
+		"passive": {"id": "attunement", "name": "Attunement",
+			"desc": "+20% affinity spell damage, +30% mana regeneration",
+			"effects": {"affinity_dmg_mult": 0.20, "mana_regen_mult": 0.30}},
 		"hp_mult": 0.8, "mp_mult": 1.35, "stam_mult": 0.9,
 		"block_chance": 0.04,
 	},
 	"tank": {
 		"name": "Tank", "role": "Guardian — defense / crowd control",
-		"style": "Shields, taunts, high HP, protects teammates",
-		"desc": "A walking rampart. Taunts foes onto an iron shield, stuns with bash and outlasts everything that claws at it.",
+		"style": "Parry, taunt, shield bash — an unbroken wall",
+		"desc": "A walking rampart. The Guardian's art is the perfect parry: succeed and the skill stays ready; fail and it must recover. Taunts foes onto an iron shield and outlasts everything that claws at it.",
 		"weapon_kind": "mace", "offhand_kind": "shield", "armor_kind": "heavy",
 		"color": Color(0.85, 0.68, 0.4), "glyph": "■",
 		"attrs": {"str": 5, "vit": 8, "end": 6, "mag": 0, "int": 0, "luk": 0, "agi": 1},
 		"growth": {"str": 1.4, "vit": 2.2, "end": 1.6, "mag": 0.1, "int": 0.3, "luk": 0.3, "agi": 0.5},
 		"potential": {"str": 80, "vit": 99, "end": 95, "mag": 25, "int": 40, "luk": 45, "agi": 45},
-		"abilities": ["taunt", "shield_bash", "fortify"],
+		"abilities": ["shield_parry", "taunt", "shield_bash"],
+		"passive": {"id": "immovable", "name": "Immovable",
+			"desc": "+20% maximum health",
+			"effects": {"max_hp_mult": 0.20}},
 		"hp_mult": 1.35, "mp_mult": 0.7, "stam_mult": 1.15,
 		"block_chance": 0.3,
 	},
@@ -127,8 +142,10 @@ const CLASSES: Dictionary = {
 		"growth": {"str": 0.3, "vit": 1.2, "end": 1.0, "mag": 1.6, "int": 1.4, "luk": 0.8, "agi": 0.6},
 		"potential": {"str": 35, "vit": 80, "end": 75, "mag": 95, "int": 90, "luk": 70, "agi": 50},
 		"abilities": ["heal", "smite", "blessing"],
+		"passive": {"id": "grace", "name": "Grace",
+			"desc": "+25% healing done, +10% maximum mana",
+			"effects": {"heal_mult": 0.25, "mp_mult": 0.10}},
 		"hp_mult": 0.95, "mp_mult": 1.3, "stam_mult": 0.95,
-		"block_chance": 0.06,
 	},
 }
 
@@ -178,32 +195,47 @@ const ABILITIES: Dictionary = {
 		"cooldown": 10.0, "mana": 10.0, "stamina": 8.0, "power": 0.8, "per_rank": 0.2,
 		"radius": 1.6, "range": 0.0, "buff": "poison", "buff_time": 6.0,
 		"desc": "A coated strike that poisons the target over time."},
-	# Mage
-	"fireball": {"name": "Fireball", "kind": "projectile_aoe", "unlock_level": 1, "max_rank": 5,
-		"cooldown": 4.0, "mana": 16.0, "stamina": 0.0, "power": 2.0, "per_rank": 0.45,
+	# Mage — magic bullet, magic barrier, and one affinity spell (rolled at creation).
+	# The "affinity" slot resolves at runtime to fireball / water_ball /
+	# earth_spikes / wind_gale depending on the mage's rolled element.
+	"magic_bullet": {"name": "Magic Bullet", "kind": "projectile_fast", "unlock_level": 1, "max_rank": 5,
+		"cooldown": 1.6, "mana": 5.0, "stamina": 0.0, "power": 1.1, "per_rank": 0.25,
+		"radius": 0.0, "range": 30.0, "buff": "", "buff_time": 0.0,
+		"desc": "The mage's bread and butter: a fast, cheap bolt of raw magic."},
+	"magic_barrier": {"name": "Magic Barrier", "kind": "magic_barrier", "unlock_level": 3, "max_rank": 5,
+		"cooldown": 14.0, "mana": 20.0, "stamina": 0.0, "power": 0.35, "per_rank": 0.08,
+		"radius": 0.0, "range": 0.0, "buff": "barrier", "buff_time": 8.0,
+		"desc": "A shimmering barrier absorbs a share of incoming damage for 8 seconds."},
+	"fireball": {"name": "Fireball", "kind": "projectile_aoe", "unlock_level": 5, "max_rank": 5,
+		"cooldown": 6.0, "mana": 18.0, "stamina": 0.0, "power": 2.2, "per_rank": 0.5,
 		"radius": 2.8, "range": 30.0, "buff": "burn", "buff_time": 4.0,
-		"desc": "Hurl a burst of fire that explodes on impact."},
-	"frost_nova": {"name": "Frost Nova", "kind": "nova_root", "unlock_level": 3, "max_rank": 5,
-		"cooldown": 12.0, "mana": 22.0, "stamina": 0.0, "power": 1.4, "per_rank": 0.3,
-		"radius": 4.5, "range": 0.0, "buff": "slow", "buff_time": 5.0,
-		"desc": "A ring of frost damages and slows everything nearby."},
-	"chain_lightning": {"name": "Chain Lightning", "kind": "chain", "unlock_level": 6, "max_rank": 5,
-		"cooldown": 14.0, "mana": 26.0, "stamina": 0.0, "power": 1.8, "per_rank": 0.4,
-		"radius": 8.0, "range": 14.0, "buff": "", "buff_time": 0.0,
-		"desc": "Lightning arcs between up to four nearby enemies."},
-	# Tank
-	"taunt": {"name": "Taunt", "kind": "taunt_buff", "unlock_level": 1, "max_rank": 5,
+		"desc": "Affinity — Fire. Hurl a burst of flame that explodes and burns."},
+	"water_ball": {"name": "Water Ball", "kind": "projectile_aoe", "unlock_level": 5, "max_rank": 5,
+		"cooldown": 6.0, "mana": 17.0, "stamina": 0.0, "power": 1.9, "per_rank": 0.42,
+		"radius": 2.4, "range": 30.0, "buff": "slow", "buff_time": 4.0,
+		"desc": "Affinity — Water. A heavy sphere of water that drenches and slows."},
+	"earth_spikes": {"name": "Earth Spikes", "kind": "nova_root", "unlock_level": 5, "max_rank": 5,
+		"cooldown": 9.0, "mana": 20.0, "stamina": 0.0, "power": 2.0, "per_rank": 0.45,
+		"radius": 3.8, "range": 0.0, "buff": "stun", "buff_time": 1.6,
+		"desc": "Affinity — Earth. Stone spikes erupt around you, damaging and stunning."},
+	"wind_gale": {"name": "Wind Gale", "kind": "projectile_gale", "unlock_level": 5, "max_rank": 5,
+		"cooldown": 5.0, "mana": 16.0, "stamina": 0.0, "power": 2.0, "per_rank": 0.45,
+		"radius": 0.0, "range": 32.0, "buff": "", "buff_time": 0.0,
+		"desc": "Affinity — Wind. A piercing gale that cuts through everything in a line."},
+	# Tank — parry is the Guardian's signature: land it and it stays ready,
+	# whiff it and it goes on cooldown.
+	"shield_parry": {"name": "Perfect Parry", "kind": "parry_stance", "unlock_level": 1, "max_rank": 5,
+		"cooldown": 8.0, "mana": 6.0, "stamina": 12.0, "power": 0.0, "per_rank": 0.0,
+		"radius": 0.0, "range": 0.0, "buff": "parry_stance", "buff_time": 1.6,
+		"desc": "Enter a parry stance. Parry a blow while it holds and the skill stays ready; fail and it goes on cooldown."},
+	"taunt": {"name": "Taunt", "kind": "taunt_buff", "unlock_level": 3, "max_rank": 5,
 		"cooldown": 12.0, "mana": 8.0, "stamina": 10.0, "power": 0.2, "per_rank": 0.05,
 		"radius": 7.0, "range": 0.0, "buff": "defense_up", "buff_time": 8.0,
 		"desc": "Force nearby enemies to attack you and raise your defence."},
-	"shield_bash": {"name": "Shield Bash", "kind": "melee_stun", "unlock_level": 3, "max_rank": 5,
+	"shield_bash": {"name": "Shield Bash", "kind": "melee_stun", "unlock_level": 6, "max_rank": 5,
 		"cooldown": 8.0, "mana": 8.0, "stamina": 14.0, "power": 1.2, "per_rank": 0.25,
 		"radius": 2.0, "range": 0.0, "buff": "stun", "buff_time": 2.0,
 		"desc": "Bash an enemy with your shield, stunning it briefly."},
-	"fortify": {"name": "Fortify", "kind": "buff_defense_heal", "unlock_level": 6, "max_rank": 5,
-		"cooldown": 18.0, "mana": 14.0, "stamina": 0.0, "power": 0.3, "per_rank": 0.08,
-		"radius": 0.0, "range": 0.0, "buff": "defense_up", "buff_time": 10.0,
-		"desc": "Brace yourself: defence soars and wounds close slightly."},
 	# Healer
 	"heal": {"name": "Healing Light", "kind": "heal_self", "unlock_level": 1, "max_rank": 5,
 		"cooldown": 6.0, "mana": 18.0, "stamina": 0.0, "power": 0.35, "per_rank": 0.09,
@@ -218,6 +250,38 @@ const ABILITIES: Dictionary = {
 		"radius": 0.0, "range": 0.0, "buff": "regen", "buff_time": 14.0,
 		"desc": "A blessing of renewal: health regenerates and attacks empower."},
 }
+
+# ---------------------------------------------------------------------------
+# Mage affinities. Choosing the Mage class rolls one of four; the mage's
+# third skill is born from it (fireball / water_ball / earth_spikes / wind_gale).
+# ---------------------------------------------------------------------------
+const AFFINITY_IDS: Array = ["fire", "water", "earth", "wind"]
+const AFFINITIES: Dictionary = {
+	"fire": {"name": "Fire", "skill": "fireball", "color": Color(1.0, 0.5, 0.2),
+		"desc": "Your answers burn."},
+	"water": {"name": "Water", "skill": "water_ball", "color": Color(0.35, 0.7, 1.0),
+		"desc": "Patient, heavy, relentless."},
+	"earth": {"name": "Earth", "skill": "earth_spikes", "color": Color(0.72, 0.58, 0.36),
+		"desc": "The ground itself obeys."},
+	"wind": {"name": "Wind", "skill": "wind_gale", "color": Color(0.75, 0.95, 0.9),
+		"desc": "Nothing outruns the gale."},
+}
+
+# ---------------------------------------------------------------------------
+# Bag rules — the player's spec: 10 slots, stacks of 5. "Same" crystal means
+# same monster AND same rank; anything else takes another slot.
+# ---------------------------------------------------------------------------
+const BAG_SLOTS: int = 10
+const CRYSTAL_STACK_MAX: int = 5
+const STACK_MAX_DEFAULT: int = 5
+
+# ---------------------------------------------------------------------------
+# Unarmed (hand-to-hand) combat — every class can stow their weapon and box.
+# The combo is the classic jab-jab-cross-hook from the player's move list.
+# ---------------------------------------------------------------------------
+const UNARMED_COMBO_MULTS: Array = [1.0, 0.85, 1.15, 1.7]   # jab, jab, cross, hook
+const UNARMED_RANGE: float = 1.8
+const UNARMED_CRIT_BONUS: float = 0.10                     # hooks find jaws
 
 # ---------------------------------------------------------------------------
 # Items. rarity: 0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary.
@@ -343,9 +407,27 @@ const ITEMS: Dictionary = {
 		"stats": {}, "derived": {}, "desc": "Older than the village. Older, perhaps, than the tide."},
 	"mat_warden_core": {"name": "Wardstone Core", "kind": "quest", "slot": "", "classes": [], "tier": 1, "rarity": 4, "value": 0, "weight": 1.5,
 		"stats": {}, "derived": {}, "desc": "The cold heart of the Ashen Warden."},
+	# Magic crystals — dropped by monsters; stack by (monster, rank), max 5.
+	"crystal_wolf_r1": {"name": "Wolf Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 1, "rank": 1, "rarity": 0, "value": 12, "weight": 0.1, "enemy": "wolf",
+		"desc": "A faint grey crystal, still warm from the pack's heartbeat."},
+	"crystal_bandit_r1": {"name": "Bandit Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 1, "rank": 1, "rarity": 0, "value": 16, "weight": 0.1, "enemy": "bandit",
+		"desc": "A dull red crystal taken from a forest bandit."},
+	"crystal_bandit_archer_r2": {"name": "Archer's Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 2, "rank": 2, "rarity": 1, "value": 24, "weight": 0.1, "enemy": "bandit_archer",
+		"desc": "A green-flecked crystal that hums like a drawn bowstring."},
+	"crystal_skeleton_r2": {"name": "Bone Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 2, "rank": 2, "rarity": 1, "value": 30, "weight": 0.1, "enemy": "skeleton",
+		"desc": "A pale crystal that whispers when the wind blows through it."},
+	"crystal_guardian_r3": {"name": "Guardian Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 3, "rank": 3, "rarity": 2, "value": 70, "weight": 0.2, "enemy": "skeleton_guardian",
+		"desc": "A dense emerald shard from the ruins' oldest sentinel."},
+	"crystal_warden_r5": {"name": "Ashen Magic Crystal", "kind": "crystal", "slot": "", "classes": [], "tier": 5, "rank": 5, "rarity": 3, "value": 300, "weight": 0.3, "enemy": "ashen_warden",
+		"desc": "A dark crystal with an ember that never dies. The forest will remember this one."},
 }
-
 const EQUIP_SLOTS: Array = ["weapon", "offhand", "helmet", "armor", "gloves", "boots", "ring", "amulet"]
+
+# Crystal ids (also present in ITEMS above) — dropped by monsters, stacked by
+# (monster, rank): same monster same rank share a slot up to 5, anything else
+# takes a different slot. The bag is 10 slots.
+const CRYSTAL_IDS: Array = ["crystal_wolf_r1", "crystal_bandit_r1", "crystal_bandit_archer_r2",
+	"crystal_skeleton_r2", "crystal_guardian_r3", "crystal_warden_r5"]
 
 const STARTER_KIT: Dictionary = {
 	"swordsman": {"weapon": "wpn_sword_1", "offhand": "off_shield_1", "armor": "arm_medium_1"},
@@ -361,29 +443,35 @@ const STARTER_KIT: Dictionary = {
 # loot: list of {id, chance, min, max}. gold: [min, max].
 # ---------------------------------------------------------------------------
 const ENEMIES: Dictionary = {
-	"wolf": {"name": "Grey Wolf", "level": 1, "max_hp": 45.0, "melee": 7.0, "magic": 0.0, "def": 1.0,
+	"wolf": {"name": "Grey Wolf", "level": 1, "rank": 1, "max_hp": 45.0, "melee": 7.0, "magic": 0.0, "def": 1.0,
 		"speed": 5.2, "aggro_range": 11.0, "attack_range": 1.9, "attack_time": 1.3,
 		"xp": 18, "gold": [2, 6], "ai": "melee_pack", "color": Color(0.5, 0.47, 0.44), "size": 0.85,
+		"crystal": {"id": "crystal_wolf_r1", "chance": 0.35},
 		"loot": [{"id": "mat_wolf_pelt", "chance": 0.4, "min": 1, "max": 1}]},
-	"bandit": {"name": "Bandit", "level": 3, "max_hp": 85.0, "melee": 11.0, "magic": 0.0, "def": 3.0,
+	"bandit": {"name": "Forest Bandit", "level": 3, "rank": 1, "max_hp": 85.0, "melee": 11.0, "magic": 0.0, "def": 3.0,
 		"speed": 4.6, "aggro_range": 12.0, "attack_range": 2.0, "attack_time": 1.5,
 		"xp": 30, "gold": [6, 14], "ai": "melee", "color": Color(0.55, 0.24, 0.22), "size": 1.0,
+		"crystal": {"id": "crystal_bandit_r1", "chance": 0.30},
 		"loot": [{"id": "potion_health_s", "chance": 0.2, "min": 1, "max": 1}, {"id": "food_bread", "chance": 0.15, "min": 1, "max": 1}]},
-	"bandit_archer": {"name": "Bandit Archer", "level": 3, "max_hp": 62.0, "melee": 10.0, "magic": 0.0, "def": 1.0,
+	"bandit_archer": {"name": "Bandit Archer", "level": 4, "rank": 2, "max_hp": 62.0, "melee": 10.0, "magic": 0.0, "def": 1.0,
 		"speed": 4.4, "aggro_range": 16.0, "attack_range": 12.0, "attack_time": 2.0,
 		"xp": 30, "gold": [6, 14], "ai": "ranged_kite", "color": Color(0.3, 0.42, 0.28), "size": 1.0,
+		"crystal": {"id": "crystal_bandit_archer_r2", "chance": 0.30},
 		"loot": [{"id": "potion_mana_s", "chance": 0.15, "min": 1, "max": 1}]},
-	"skeleton": {"name": "Risen Skeleton", "level": 5, "max_hp": 115.0, "melee": 14.0, "magic": 0.0, "def": 4.0,
+	"skeleton": {"name": "Risen Skeleton", "level": 6, "rank": 2, "max_hp": 115.0, "melee": 14.0, "magic": 0.0, "def": 4.0,
 		"speed": 4.2, "aggro_range": 12.0, "attack_range": 2.0, "attack_time": 1.6,
 		"xp": 40, "gold": [8, 18], "ai": "melee", "color": Color(0.88, 0.86, 0.78), "size": 1.0,
+		"crystal": {"id": "crystal_skeleton_r2", "chance": 0.35},
 		"loot": [{"id": "mat_bone", "chance": 0.35, "min": 1, "max": 1}]},
-	"skeleton_guardian": {"name": "Ruins Guardian", "level": 7, "max_hp": 330.0, "melee": 20.0, "magic": 0.0, "def": 8.0,
+	"skeleton_guardian": {"name": "Ruins Guardian", "level": 9, "rank": 3, "max_hp": 330.0, "melee": 20.0, "magic": 0.0, "def": 8.0,
 		"speed": 4.0, "aggro_range": 13.0, "attack_range": 2.6, "attack_time": 1.9,
 		"xp": 150, "gold": [40, 60], "ai": "heavy", "color": Color(0.7, 0.85, 0.72), "size": 1.45,
+		"crystal": {"id": "crystal_guardian_r3", "chance": 0.60},
 		"loot": [{"id": "ring_warden", "chance": 0.25, "min": 1, "max": 1}, {"id": "mat_bone", "chance": 1.0, "min": 1, "max": 2}]},
-	"ashen_warden": {"name": "The Ashen Warden", "level": 12, "max_hp": 950.0, "melee": 26.0, "magic": 18.0, "def": 10.0,
+	"ashen_warden": {"name": "The Ashen Warden", "level": 14, "rank": 5, "max_hp": 950.0, "melee": 26.0, "magic": 18.0, "def": 10.0,
 		"speed": 4.4, "aggro_range": 16.0, "attack_range": 3.2, "attack_time": 2.1,
 		"xp": 600, "gold": [200, 300], "ai": "boss", "color": Color(0.22, 0.18, 0.2), "size": 1.9,
+		"crystal": {"id": "crystal_warden_r5", "chance": 1.0},
 		"loot": [{"id": "amulet_warden", "chance": 1.0, "min": 1, "max": 1}, {"id": "mat_warden_core", "chance": 1.0, "min": 1, "max": 1}]},
 }
 
@@ -395,101 +483,74 @@ const WORLD_HALF: float = 2560.0
 const ISLAND_RADIUS: float = 2185.0   # base land radius; noise adds +-220 m
 
 const LANDMARKS: Dictionary = {
-	"oakheart": {"name": "Oakheart Village", "pos": Vector2(0.0, 1560.0), "radius": 130.0,
-		"desc": "A tight knot of hearths on the southern bay."},
-	"farm": {"name": "Sunfield Farm", "pos": Vector2(-300.0, 1400.0), "radius": 90.0,
-		"desc": "Wheat, fences and worry about wolves."},
-	"dock": {"name": "Fisher's Rest", "pos": Vector2(430.0, 1650.0), "radius": 70.0,
-		"desc": "A creaky pier with excellent views."},
-	"bandit_camp": {"name": "Bandit Camp", "pos": Vector2(-1350.0, 300.0), "radius": 110.0,
-		"desc": "Smoke, stolen crates and poor life choices."},
-	"sunken_ruins": {"name": "Sunken Ruins", "pos": Vector2(-150.0, -250.0), "radius": 150.0,
-		"desc": "Pillars older than the village, humming faintly."},
-	"lake": {"name": "Mirror Lake", "pos": Vector2(950.0, -150.0), "radius": 190.0,
-		"desc": "Still water holding up the sky."},
-	"lighthouse": {"name": "Grey Lighthouse", "pos": Vector2(1450.0, -1050.0), "radius": 80.0,
-		"desc": "Dark since the last keeper left."},
-	"watcher_peak": {"name": "Watcher's Peak", "pos": Vector2(-350.0, -1750.0), "radius": 160.0,
-		"desc": "The mountain watches back."},
+	"oakheart": {"name": "Beginner Village", "pos": Vector2(0.0, 1560.0), "radius": 60.0,
+		"desc": "A small palisade of hearths — the only safe walls on the isle."},
+	"bandit_camp": {"name": "Bandit Glade", "pos": Vector2(-1350.0, 300.0), "radius": 110.0,
+		"desc": "A clearing the forest regrets: smoke, stolen crates, poor life choices."},
+	"sunken_ruins": {"name": "Whispering Ruins", "pos": Vector2(-150.0, -250.0), "radius": 150.0,
+		"desc": "Stones the forest grew through. Something still keeps watch."},
+	"lake": {"name": "Mirrorlake Forest", "pos": Vector2(950.0, -150.0), "radius": 190.0,
+		"desc": "Still water, dark pines, and things that drink here at dusk."},
 }
+const LANDMARK_IDS: Array = ["oakheart", "bandit_camp", "sunken_ruins", "lake"]
 
-const LANDMARK_IDS: Array = ["oakheart", "farm", "dock", "bandit_camp", "sunken_ruins", "lake", "lighthouse", "watcher_peak"]
-
-# Fast-travel waystones. pos = where the stone stands.
+# Waystones: one in the village, two out in the deep forest.
 const WAYSTONES: Dictionary = {
-	"ws_village": {"name": "Oakheart Waystone", "pos": Vector2(30.0, 1500.0)},
-	"ws_dock": {"name": "Bay Waystone", "pos": Vector2(400.0, 1610.0)},
-	"ws_ruins": {"name": "Ruins Waystone", "pos": Vector2(-120.0, -80.0)},
-	"ws_camp": {"name": "Forest Waystone", "pos": Vector2(-1250.0, 380.0)},
-	"ws_peak": {"name": "Peak Trail Waystone", "pos": Vector2(-330.0, -1520.0)},
-	"ws_lighthouse": {"name": "Cape Waystone", "pos": Vector2(1380.0, -980.0)},
+	"ws_village": {"name": "Village Waystone", "pos": Vector2(14.0, 1548.0)},
+	"ws_ruins": {"name": "Ruins Waystone", "pos": Vector2(-120.0, -280.0)},
+	"ws_lake": {"name": "Mirrorlake Waystone", "pos": Vector2(1115.0, -160.0)},
 }
 
-# Dirt roads between landmarks: list of [Vector2 a, Vector2 b] segments.
+# The old roads have been swallowed; only short forest trails remain near the village.
 const ROADS: Array = [
-	[Vector2(0.0, 1500.0), Vector2(-150.0, -80.0)],
-	[Vector2(-150.0, -80.0), Vector2(-1250.0, 380.0)],
-	[Vector2(0.0, 1560.0), Vector2(-300.0, 1400.0)],
-	[Vector2(0.0, 1560.0), Vector2(400.0, 1610.0)],
-	[Vector2(-150.0, -80.0), Vector2(-330.0, -1520.0)],
-	[Vector2(400.0, 1610.0), Vector2(1380.0, -980.0)],
+	{"from": Vector2(0.0, 1560.0), "to": Vector2(-140.0, 1480.0), "width": 3.0},
+	{"from": Vector2(0.0, 1560.0), "to": Vector2(150.0, 1430.0), "width": 3.0},
 ]
 
-const VILLAGE_SPAWN: Vector2 = Vector2(6.0, 1545.0)
+const VILLAGE_SPAWN: Vector2 = Vector2(2.0, 1546.0)
 
-# ---------------------------------------------------------------------------
-# NPCs. home is absolute world position. services list shop/dialogue services.
-# ---------------------------------------------------------------------------
 const NPCS: Dictionary = {
-	"maren": {"name": "Elder Maren", "role": "Village Elder", "home": Vector2(-20.0, 1530.0), "wander": 6.0,
+	"maren": {"name": "Elder Maren", "role": "Village Elder", "home": Vector2(-14.0, 1540.0), "wander": 4.0,
 		"tunic": Color(0.55, 0.45, 0.7), "hair": Color(0.9, 0.9, 0.92), "skin": Color(0.86, 0.72, 0.6),
-		"quests": ["q_wake", "q_wolves", "q_relic", "q_warden", "s_atlas"],
-		"greeting": "The tide brought you to Ashen Isle, traveller. Perhaps it meant to."},
-	"borin": {"name": "Borin", "role": "Merchant", "home": Vector2(35.0, 1575.0), "wander": 3.0,
+		"quests": ["q_wake", "q_wolves", "q_crystals", "q_relic", "q_warden"],
+		"greeting": "Welcome to the last safe roofs on the isle, Player. The forest has everything else."},
+	"borin": {"name": "Borin", "role": "Merchant", "home": Vector2(16.0, 1566.0), "wander": 2.0,
 		"tunic": Color(0.7, 0.55, 0.3), "hair": Color(0.35, 0.25, 0.15), "skin": Color(0.8, 0.65, 0.52),
 		"service": "shop", "stock": ["potion_health_s", "potion_mana_s", "food_bread", "wpn_sword_1", "wpn_bow_1", "wpn_daggers_1", "wpn_staff_1", "wpn_mace_1", "wpn_holystaff_1", "arm_light_1", "arm_medium_1", "arm_heavy_1", "helm_1", "glove_1", "boot_1"],
-		"quests": ["q_shipment"],
-		"greeting": "Borin's Goods! If it fit in a crate, I sell it. If it didn't, I sell the crate."},
-	"ketta": {"name": "Ketta", "role": "Blacksmith", "home": Vector2(-70.0, 1585.0), "wander": 2.0,
+		"quests": ["s_crystal_codex"],
+		"greeting": "Borin's Goods! Potions in, crystals out — that's the whole village economy now."},
+	"ketta": {"name": "Ketta", "role": "Blacksmith", "home": Vector2(-26.0, 1568.0), "wander": 1.5,
 		"tunic": Color(0.4, 0.28, 0.22), "hair": Color(0.2, 0.14, 0.1), "skin": Color(0.78, 0.62, 0.5),
 		"service": "smith", "stock": ["wpn_sword_2", "wpn_bow_2", "wpn_daggers_2", "wpn_staff_2", "wpn_mace_2", "wpn_holystaff_2", "off_shield_2", "arm_medium_2", "arm_heavy_2", "helm_2", "glove_2", "boot_2"],
 		"quests": ["q_steel"],
-		"greeting": "Steel speaks. Most people don't listen. I do."},
-	"amara": {"name": "Priestess Amara", "role": "Healer", "home": Vector2(60.0, 1535.0), "wander": 3.0,
+		"greeting": "Steel speaks. Most people don't listen. I do. Bring me ore and gold and I'll make yours sing."},
+	"amara": {"name": "Priestess Amara", "role": "Healer", "home": Vector2(22.0, 1542.0), "wander": 2.0,
 		"tunic": Color(0.92, 0.9, 0.8), "hair": Color(0.85, 0.75, 0.45), "skin": Color(0.82, 0.68, 0.55),
 		"service": "temple",
 		"quests": ["s_herbs"],
-		"greeting": "The light keeps a seat warm for you, always."},
-	"mara": {"name": "Mara", "role": "Innkeeper", "home": Vector2(10.0, 1595.0), "wander": 4.0,
+		"greeting": "The light keeps a seat warm for you, always. The forest keeps nothing warm."},
+	"mara": {"name": "Mara", "role": "Innkeeper", "home": Vector2(-2.0, 1572.0), "wander": 2.0,
 		"tunic": Color(0.72, 0.4, 0.35), "hair": Color(0.5, 0.3, 0.2), "skin": Color(0.85, 0.7, 0.58),
 		"service": "inn",
 		"quests": ["s_fish"],
-		"greeting": "A bed, a meal, a rumour — the inn provides all three."},
-	"tam": {"name": "Farmer Tam", "role": "Farmer", "home": Vector2(-290.0, 1395.0), "wander": 14.0,
-		"tunic": Color(0.5, 0.55, 0.35), "hair": Color(0.6, 0.5, 0.3), "skin": Color(0.8, 0.66, 0.5),
-		"quests": [],
-		"greeting": "Wolves in the fold again. I count sheep at night; the count keeps changing."},
-	"finn": {"name": "Old Finn", "role": "Fisherman", "home": Vector2(440.0, 1645.0), "wander": 5.0,
-		"tunic": Color(0.35, 0.45, 0.6), "hair": Color(0.75, 0.75, 0.72), "skin": Color(0.76, 0.62, 0.5),
-		"quests": [],
-		"greeting": "Fish don't tell lies. That's why I prefer them to people."},
-	"aldric": {"name": "Captain Aldric", "role": "Guard Captain", "home": Vector2(-40.0, 1512.0), "wander": 8.0,
+		"greeting": "A bed, a meal, a rumour — the inn provides all three. The forest provides none."},
+	"aldric": {"name": "Captain Aldric", "role": "Guard Captain", "home": Vector2(-20.0, 1552.0), "wander": 4.0,
 		"tunic": Color(0.35, 0.4, 0.5), "hair": Color(0.3, 0.22, 0.15), "skin": Color(0.79, 0.64, 0.52),
 		"service": "trainer",
-		"quests": ["s_justice"],
-		"greeting": "Keep your blade sharp and your sharper opinions sheathed."},
-	"vill_odin": {"name": "Odin the Younger", "role": "Villager", "home": Vector2(20.0, 1520.0), "wander": 18.0,
-		"tunic": Color(0.6, 0.6, 0.5), "hair": Color(0.55, 0.4, 0.25), "skin": Color(0.84, 0.7, 0.58),
+		"quests": ["q_deepwood"],
+		"greeting": "Beyond the palisade every tree has teeth. Keep your blade sharp and your opinions sheathed."},
+	"vill_tobin": {"name": "Tobin", "role": "Forager", "home": Vector2(8.0, 1536.0), "wander": 8.0,
+		"tunic": Color(0.5, 0.55, 0.35), "hair": Color(0.6, 0.5, 0.3), "skin": Color(0.8, 0.66, 0.5),
 		"quests": [],
-		"greeting": "They say the ruins hum at night. I say good night to the ruins, politely."},
-	"vill_sigrid": {"name": "Sigrid", "role": "Villager", "home": Vector2(-55.0, 1560.0), "wander": 16.0,
+		"greeting": "I pick herbs at the forest edge. One step further is the forest picking me."},
+	"vill_sigrid": {"name": "Sigrid", "role": "Hunter", "home": Vector2(-10.0, 1562.0), "wander": 7.0,
 		"tunic": Color(0.65, 0.5, 0.55), "hair": Color(0.75, 0.6, 0.35), "skin": Color(0.86, 0.72, 0.6),
 		"quests": [],
-		"greeting": "Ketta's hammer is our clock. Breakfast, work, supper, sleep, in that order."},
-	"vill_leif": {"name": "Leif", "role": "Villager", "home": Vector2(45.0, 1545.0), "wander": 20.0,
+		"greeting": "Wolves hunt in packs out there. So do the bandits. So, honestly, do we."},
+	"vill_leif": {"name": "Leif", "role": "Lookout", "home": Vector2(26.0, 1560.0), "wander": 6.0,
 		"tunic": Color(0.45, 0.55, 0.45), "hair": Color(0.25, 0.2, 0.15), "skin": Color(0.8, 0.67, 0.55),
 		"quests": [],
-		"greeting": "I saw a light on the peak last week. A light with opinions."},
+		"greeting": "I watch the tree line. Yesterday the tree line watched back."},
 }
 
 # ---------------------------------------------------------------------------
@@ -497,58 +558,58 @@ const NPCS: Dictionary = {
 # Objectives are shown together; a quest is turn-in ready when all are complete.
 # ---------------------------------------------------------------------------
 const QUESTS: Dictionary = {
-	"q_wake": {"name": "Wake of the Tide", "giver": "maren", "turnin": "maren", "main": true, "prereq": "", "require_level": 1,
-		"desc": "You washed ashore with nothing. Elder Maren is waiting by the well in Oakheart.",
-		"objectives": [{"type": "talk", "target": "maren", "count": 1, "text": "Speak with Elder Maren in Oakheart"}],
+	"q_wake": {"name": "First Light", "giver": "maren", "turnin": "maren", "main": true, "prereq": "", "require_level": 1,
+		"desc": "You woke in the beginner village with the forest breathing past the palisade. Elder Maren is waiting by the well.",
+		"objectives": [{"type": "talk", "target": "maren", "count": 1, "text": "Speak with Elder Maren in the village"}],
 		"rewards": {"xp": 40, "gold": 10, "items": [{"id": "potion_health_s", "count": 2}], "title": ""}},
-	"q_wolves": {"name": "Wolves at the Fold", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_wake", "require_level": 1,
-		"desc": "Grey wolves have been raiding Farmer Tam's flocks. Thin the pack on the grasslands between the village and the farm.",
-		"objectives": [{"type": "kill", "target": "wolf", "count": 5, "text": "Slay Grey Wolves"}],
+	"q_wolves": {"name": "Wolves at the Verge", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_wake", "require_level": 1,
+		"desc": "Grey wolves prowl the tree line by night and day. Thin the pack before it finds the palisade weak.",
+		"objectives": [{"type": "kill", "target": "wolf", "count": 5, "text": "Slay Grey Wolves in the forest"}],
 		"rewards": {"xp": 120, "gold": 25, "items": [{"id": "potion_health_s", "count": 2}], "title": "Wolf Slayer"}},
-	"q_shipment": {"name": "The Lost Shipment", "giver": "borin", "turnin": "borin", "main": true, "prereq": "q_wolves", "require_level": 2,
-		"desc": "Borin's supply wagon never arrived. Follow the western road to the bandit camp, teach it manners, and recover the crate.",
+	"q_crystals": {"name": "Resonance", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_wolves", "require_level": 2,
+		"desc": "Every monster carries a magic crystal — same monster, same rank, same crystal. Bring Maren wolf crystals and learn their song.",
+		"objectives": [{"type": "collect", "target": "crystal_wolf_r1", "count": 3, "text": "Collect Wolf Magic Crystals (dropped by wolves)"}],
+		"rewards": {"xp": 150, "gold": 30, "items": [{"id": "potion_mana_s", "count": 2}], "title": ""}},
+	"q_deepwood": {"name": "Into the Deepwood", "giver": "aldric", "turnin": "aldric", "main": true, "prereq": "q_crystals", "require_level": 3,
+		"desc": "Bandits hold a glade deep in the forest, and their archers rank above common wolves. Aldric wants both thinned and their crystals taken.",
 		"objectives": [
-			{"type": "kill", "target": "bandit", "count": 3, "text": "Defeat bandits"},
-			{"type": "collect", "target": "mat_shipment_crate", "count": 1, "text": "Recover the Shipment Crate (camp treasure chest)"}],
-		"rewards": {"xp": 200, "gold": 60, "items": [{"id": "ring_1", "count": 1}], "title": ""}},
-	"q_relic": {"name": "Relic of the Isle", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_shipment", "require_level": 4,
-		"desc": "The Sunken Ruins hold a relic of the isle — and its guardian. Follow the north road and bring the relic home.",
+			{"type": "kill", "target": "bandit", "count": 4, "text": "Defeat Forest Bandits"},
+			{"type": "collect", "target": "crystal_bandit_r1", "count": 2, "text": "Collect Bandit Magic Crystals"}],
+		"rewards": {"xp": 220, "gold": 60, "items": [{"id": "ring_1", "count": 1}], "title": ""}},
+	"q_relic": {"name": "The Whispering Ruins", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_deepwood", "require_level": 4,
+		"desc": "Stones the forest grew through hold a relic of the isle — and its guardian. Bring the relic home.",
 		"objectives": [
+			{"type": "discover", "target": "sunken_ruins", "count": 1, "text": "Find the Whispering Ruins"},
 			{"type": "kill", "target": "skeleton_guardian", "count": 1, "text": "Defeat the Ruins Guardian"},
 			{"type": "collect", "target": "mat_relic", "count": 1, "text": "Take the Relic from the ruins altar"}],
 		"rewards": {"xp": 350, "gold": 120, "items": [{"id": "amulet_1", "count": 1}], "title": "Relic Bearer"}},
 	"q_steel": {"name": "Steel for the Storm", "giver": "ketta", "turnin": "ketta", "main": true, "prereq": "q_relic", "require_level": 5,
-		"desc": "Ketta can reforge your weapon for what waits on the peak. Bring iron ore from the mountain rocks and have her upgrade your weapon.",
+		"desc": "Ketta can reforge your weapon for what waits in the deep forest. Bring iron ore from the forest outcrops and have her upgrade your weapon.",
 		"objectives": [
 			{"type": "gather", "target": "mat_iron_ore", "count": 3, "text": "Mine Iron Ore from rocky outcrops"},
 			{"type": "upgrade_weapon", "target": "any", "count": 1, "text": "Have Ketta upgrade your weapon (Smith service)"}],
 		"rewards": {"xp": 250, "gold": 80, "items": [], "title": ""}},
 	"q_warden": {"name": "The Ashen Warden", "giver": "maren", "turnin": "maren", "main": true, "prereq": "q_steel", "require_level": 6,
-		"desc": "The lights on Watcher's Peak have a name. Climb the northern trail and end the Ashen Warden's watch. Return to Maren.",
+		"desc": "Something ancient rules the deepest part of the forest. End the Ashen Warden's watch and bring its crystal home.",
 		"objectives": [
-			{"type": "discover", "target": "watcher_peak", "count": 1, "text": "Reach Watcher's Peak"},
-			{"type": "kill", "target": "ashen_warden", "count": 1, "text": "Defeat the Ashen Warden"}],
+			{"type": "kill", "target": "ashen_warden", "count": 1, "text": "Defeat the Ashen Warden"},
+			{"type": "collect", "target": "crystal_warden_r5", "count": 1, "text": "Claim the Ashen Magic Crystal"}],
 		"rewards": {"xp": 800, "gold": 300, "items": [], "title": "Warden's Bane"}},
 	"s_herbs": {"name": "Herbal Remedy", "giver": "amara", "turnin": "amara", "main": false, "prereq": "q_wake", "require_level": 1,
-		"desc": "Priestess Amara is low on sunleaf. Golden-flowered herbs grow in the grasslands and forest edges.",
+		"desc": "Priestess Amara is low on sunleaf. Golden-flowered herbs grow along the forest edge.",
 		"objectives": [{"type": "gather", "target": "mat_herb", "count": 5, "text": "Gather Sunleaf Herbs"}],
 		"rewards": {"xp": 80, "gold": 20, "items": [{"id": "potion_health_m", "count": 1}], "title": ""}},
 	"s_fish": {"name": "Fish Supper", "giver": "mara", "turnin": "mara", "main": false, "prereq": "q_wake", "require_level": 1,
-		"desc": "The inn's special is fish, and the inn is out of fish. Old Finn's pier and Mirror Lake are good spots.",
-		"objectives": [{"type": "gather", "target": "mat_fish", "count": 3, "text": "Catch fish at the pier or lakeshore"}],
+		"desc": "The inn's special is fish, and the inn is out of fish. The Mirrorlake shore is your best bet — mind what drinks there at dusk.",
+		"objectives": [{"type": "gather", "target": "mat_fish", "count": 3, "text": "Catch fish at the Mirrorlake shore"}],
 		"rewards": {"xp": 60, "gold": 15, "items": [{"id": "food_fish", "count": 2}], "title": ""}},
-	"s_justice": {"name": "Bandit Justice", "giver": "aldric", "turnin": "aldric", "main": false, "prereq": "q_wolves", "require_level": 2,
-		"desc": "Captain Aldric wants the western road safe again. The camp west of the ruins holds more than its share of bandits.",
-		"objectives": [{"type": "kill", "target": "bandit", "count": 6, "text": "Defeat bandits (anywhere on the isle)"}],
-		"rewards": {"xp": 180, "gold": 50, "items": [], "title": "Oakheart's Shield"}},
-	"s_atlas": {"name": "Cartographer's Dream", "giver": "maren", "turnin": "maren", "main": false, "prereq": "q_wake", "require_level": 1,
-		"desc": "Maren is making a map of the isle from stories. Walk to the four great landmarks so her map can be true.",
+	"s_crystal_codex": {"name": "Crystal Codex", "giver": "borin", "turnin": "borin", "main": false, "prereq": "q_wolves", "require_level": 1,
+		"desc": "Borin is cataloguing magic crystals. Same monster, same rank, same crystal — bring him three DIFFERENT kinds for the codex.",
 		"objectives": [
-			{"type": "discover", "target": "sunken_ruins", "count": 1, "text": "Discover the Sunken Ruins"},
-			{"type": "discover", "target": "bandit_camp", "count": 1, "text": "Discover the Bandit Camp"},
-			{"type": "discover", "target": "watcher_peak", "count": 1, "text": "Discover Watcher's Peak"},
-			{"type": "discover", "target": "lighthouse", "count": 1, "text": "Discover the Grey Lighthouse"}],
-		"rewards": {"xp": 150, "gold": 40, "items": [{"id": "ring_2", "count": 1}], "title": "Isle Explorer"}},
+			{"type": "collect", "target": "crystal_wolf_r1", "count": 1, "text": "Wolf Magic Crystal"},
+			{"type": "collect", "target": "crystal_bandit_r1", "count": 1, "text": "Bandit Magic Crystal"},
+			{"type": "collect", "target": "crystal_skeleton_r2", "count": 1, "text": "Bone Magic Crystal"}],
+		"rewards": {"xp": 180, "gold": 50, "items": [], "title": "Crystal Sage"}},
 }
 
 # Titles granted outside quests (achievement counters on the player).
@@ -562,14 +623,14 @@ const TITLE_NONE_FLAVOR: String = "You should train harder"
 
 # Rumours offered by villagers/inn (flavour + hints).
 const RUMOURS: Array = [
-	"They say the ruins hum at night. Bring a blunt object. Or a scholar.",
-	"Iron for Ketta's forge shows up in the rocky outcrops up the mountain trail.",
-	"The waystones woke when you washed ashore. Step close to one and listen.",
-	"Wolves fear fire and confident walking. In that order.",
-	"The lighthouse keeper left in a hurry. The lamp still wants lighting.",
-	"Mirror Lake is clear enough to count your regrets. I counted three.",
-	"Bandits took Borin's whole wagon. The crate is in their biggest tent, doubtless.",
-	"The Warden on the peak was once the isle's protector. Something soured.",
+	"They say the ruins hum at night. The forest says nothing, which is worse.",
+	"Magic crystals: same beast, same rank, same crystal. Five to a slot — the bag decides, not you.",
+	"A mage who stows their staff still has fists. I've seen one knock a wolf out. Twice.",
+	"The Guardian's parry never sleeps: land it and it stays ready. Whiff it and it sulkily recovers.",
+	"The further from the village you go, the worse the forest gets. Funny, that.",
+	"Mirrorlake is beautiful. Nothing that drinks there at dusk is.",
+	"The Elder says the crystal song and the forest song are the same song. I hum to neither.",
+	"Ten slots. Everything you own fits in ten slots. Choose like your life depends on it — it does.",
 ]
 
 # ---------------------------------------------------------------------------

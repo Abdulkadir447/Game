@@ -26,8 +26,7 @@ const ROAD_WIDTH: float = 9.0
 
 # Landmark flattening pads (lake deliberately absent: it stays water).
 const PADS: Dictionary = {
-	"oakheart": 135.0, "farm": 95.0, "dock": 80.0, "bandit_camp": 115.0,
-	"sunken_ruins": 155.0, "lighthouse": 75.0, "watcher_peak": 170.0,
+	"oakheart": 68.0, "bandit_camp": 95.0, "sunken_ruins": 140.0,
 }
 
 static var _pad_height_cache: Dictionary = {}
@@ -210,7 +209,11 @@ static func biome_at(x: float, z: float) -> String:
 		return "highland"
 	if h > 22.0 and _gauss(x, z, PEAK_POS.x, PEAK_POS.y, 600.0) > 0.25:
 		return "highland"
-	if moisture_at(x, z) > 0.54:
+	# v2: the island IS a monster forest — grass survives only near the village
+	var d_village: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
+	if d_village < 150.0:
+		return "grass"
+	if moisture_at(x, z) > 0.16:
 		return "forest"
 	return "grass"
 
@@ -261,29 +264,41 @@ static func scatter_in_chunk(cx: int, cz: int, salt: int, count: int, chunk_size
 # ---------------------------------------------------------------------------
 static func enemy_region_at(x: float, z: float) -> Dictionary:
 	## {"enemy": id or "", "density": 0..1} for natural (non-landmark) spawns.
+	## v2: rings of monsters by distance from the beginner village — the
+	## further out you walk into the forest, the worse it gets.
 	var h: float = height_at(x, z)
 	if h < 0.3:
 		return {"enemy": "", "density": 0.0}
 	var p: Vector2 = Vector2(x, z)
-	# Wolves: grasslands around village/farm and the wild east meadows.
-	if p.distance_to(Vector2(-150.0, 1450.0)) < 420.0:
-		return {"enemy": "wolf", "density": 0.5}
-	if p.distance_to(Vector2(900.0, 600.0)) < 500.0:
-		return {"enemy": "wolf", "density": 0.35}
-	if p.distance_to(Vector2(-150.0, -80.0)) < 620.0 and p.distance_to(Vector2(-150.0, -250.0)) > 190.0:
-		return {"enemy": "wolf", "density": 0.3}
-	# Bandits: western forest around their camp and along the west road.
-	if p.distance_to(Vector2(-1350.0, 300.0)) < 380.0:
-		return {"enemy": "bandit", "density": 0.65}
-	if p.distance_to(Vector2(-700.0, 160.0)) < 260.0:
-		return {"enemy": "bandit_archer", "density": 0.4}
-	# Skeletons: the Sunken Ruins.
+	var d: float = p.distance_to(Data.VILLAGE_SPAWN)
+	# the village itself is safe
+	if d < 100.0:
+		return {"enemy": "", "density": 0.0}
+	# fixed flavour pockets first
+	if p.distance_to(Vector2(-1350.0, 300.0)) < 300.0:
+		return {"enemy": "bandit", "density": 0.7}
 	if p.distance_to(Vector2(-150.0, -250.0)) < 260.0 and p.distance_to(Vector2(-150.0, -250.0)) > 60.0:
 		return {"enemy": "skeleton", "density": 0.6}
-	# Skeletons on the peak trail.
-	if p.distance_to(Vector2(-340.0, -1100.0)) < 320.0:
-		return {"enemy": "skeleton", "density": 0.35}
-	return {"enemy": "", "density": 0.0}
+	# ring 1: wolves just past the tree line (100 - 560 m)
+	if d < 560.0:
+		return {"enemy": "wolf", "density": 0.5}
+	# ring 2: bandits + archers in the mid forest (560 - 1300 m)
+	if d < 1300.0:
+		var pick: float = hash2(int(x / 97.0), int(z / 97.0), SEED + 41)
+		if pick > 0.62:
+			return {"enemy": "bandit_archer", "density": 0.4}
+		return {"enemy": "bandit", "density": 0.45}
+	# ring 3: bones in the deep forest (1300 - 1900 m)
+	if d < 1900.0:
+		var pick2: float = hash2(int(x / 89.0), int(z / 89.0), SEED + 57)
+		if pick2 > 0.55:
+			return {"enemy": "skeleton", "density": 0.5}
+		return {"enemy": "bandit_archer", "density": 0.35}
+	# ring 4: the deepest wood — ranks 3-5 stalk here
+	var pick3: float = hash2(int(x / 83.0), int(z / 83.0), SEED + 73)
+	if pick3 > 0.72:
+		return {"enemy": "skeleton_guardian", "density": 0.25}
+	return {"enemy": "skeleton", "density": 0.4}
 
 static func gatherable_at(x: float, z: float) -> String:
 	## What resource node (if any) naturally belongs at this point.
@@ -298,19 +313,17 @@ static func gatherable_at(x: float, z: float) -> String:
 
 # Fixed interactable placements (chests, altar, fish spots) — hand placed.
 const FIXED_NODES: Array = [
-	{"type": "chest", "id": "chest_camp", "pos": Vector2(-1360.0, 280.0), "items": [{"id": "mat_shipment_crate", "count": 1}, {"id": "potion_health_s", "count": 2}], "gold": 25},
+	{"type": "chest", "id": "chest_camp", "pos": Vector2(-1360.0, 280.0), "items": [{"id": "potion_health_s", "count": 2}], "gold": 25},
 	{"type": "chest", "id": "chest_ruins_altar", "pos": Vector2(-150.0, -260.0), "items": [{"id": "mat_relic", "count": 1}], "gold": 0},
-	{"type": "chest", "id": "chest_lighthouse", "pos": Vector2(1455.0, -1040.0), "items": [{"id": "ring_1", "count": 1}, {"id": "potion_mana_m", "count": 1}], "gold": 40},
+	{"type": "chest", "id": "chest_deepwood", "pos": Vector2(-980.0, 760.0), "items": [{"id": "ring_1", "count": 1}, {"id": "potion_mana_m", "count": 1}], "gold": 30},
 	{"type": "chest", "id": "chest_forest", "pos": Vector2(-900.0, 900.0), "items": [{"id": "potion_health_m", "count": 1}], "gold": 15},
-	{"type": "fish", "id": "fish_pier", "pos": Vector2(452.0, 1668.0)},
 	{"type": "fish", "id": "fish_lake_a", "pos": Vector2(880.0, -40.0)},
 	{"type": "fish", "id": "fish_lake_b", "pos": Vector2(1030.0, -260.0)},
 	{"type": "campfire", "id": "fire_camp", "pos": Vector2(-1330.0, 330.0)},
-	{"type": "campfire", "id": "fire_peak", "pos": Vector2(-320.0, -1470.0)},
-	{"type": "shrine", "id": "shrine_village", "pos": Vector2(66.0, 1524.0)},
+	{"type": "shrine", "id": "shrine_village", "pos": Vector2(28.0, 1544.0)},
 ]
 
-const BOSS_SPAWN: Dictionary = {"enemy": "ashen_warden", "pos": Vector2(-350.0, -1770.0)}
+const BOSS_SPAWN: Dictionary = {"enemy": "ashen_warden", "pos": Vector2(-420.0, -900.0)}
 const GUARDIAN_SPAWN: Dictionary = {"enemy": "skeleton_guardian", "pos": Vector2(-150.0, -240.0)}
 
 # ---------------------------------------------------------------------------

@@ -4,8 +4,9 @@ extends RefCounted
 
 const Data = preload("res://scripts/game/data.gd")
 
-const SAVE_VERSION: int = 1
-const SAVE_PATH: String = "user://aether_isle_save_v1.json"
+const SAVE_VERSION: int = 2
+const SAVE_PATH: String = "user://aether_isle_save_v1.json"   # same file, versioned inside
+const MIN_SUPPORTED_VERSION: int = 1                          # v1 saves migrate
 const SETTINGS_PATH: String = "user://aether_isle_settings.cfg"
 
 # ---------------------------------------------------------------------------
@@ -27,8 +28,9 @@ static func validate_save_dict(d: Dictionary) -> Dictionary:
 	## {"ok": bool, "reason": String, "data": Dictionary}
 	if d.is_empty():
 		return {"ok": false, "reason": "Save file is empty or unreadable.", "data": {}}
-	if int(d.get("version", -1)) != SAVE_VERSION:
-		return {"ok": false, "reason": "Save version %s is not supported (expected %d)." % [str(d.get("version", "missing")), SAVE_VERSION], "data": {}}
+	var version: int = int(d.get("version", -1))
+	if version < MIN_SUPPORTED_VERSION or version > SAVE_VERSION:
+		return {"ok": false, "reason": "Save version %s is not supported (expected %d or an older v1)." % [str(d.get("version", "missing")), SAVE_VERSION], "data": {}}
 	if str(d.get("game", "")) != "aether_isle":
 		return {"ok": false, "reason": "Save file belongs to another game.", "data": {}}
 	for key in ["player", "inventory", "quests", "world"]:

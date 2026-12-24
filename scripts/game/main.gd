@@ -24,7 +24,10 @@ func _ready() -> void:
 	_connect_menu_signals()
 	Game.game_started.connect(_on_game_started)
 	_build_menu_backdrop()
-	ui.show_main_menu()
+	if OS.get_cmdline_user_args().has("--smoke-test"):
+		ui.show_main_menu()   # headless smoke skips the VR boot animation
+	else:
+		ui.show_boot()  # v2: the game opens with the VR full-dive login (capture drives its own shots)
 	AudioSys.play_music("music_title")
 	if OS.get_cmdline_user_args().has("--smoke-test"):
 		_run_smoke_test()
@@ -141,22 +144,23 @@ func _build_player_from_profile(from_save: bool, player_state: Dictionary = {}) 
 	Game.set_state("playing")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if from_save:
-		Game.notify("Welcome back to Ashen Isle.", Color(0.7, 0.9, 1.0))
+		Game.notify("Welcome back, Player. The dive resumes.", Color(0.6, 0.9, 1.0))
 	else:
 		_intro_beats()
 
 func _intro_beats() -> void:
 	var cls_name: String = Data.class_name_of(str(Game.profile.get("class_id", "")))
-	Game.notify("You wash ashore near Oakheart — a %s with salt on their lips." % cls_name, Color(0.85, 0.92, 1.0))
+	Game.notify("[ SYSTEM ] Dive complete. You stand in the beginner village — a %s, first person, fists or steel." % cls_name, Color(0.55, 0.9, 1.0))
 	if Game.quests != null:
 		Game.quests.start_quest("q_wake")
 		Game.quests.set_tracked("q_wake")
 	var beats: Array = [
 		[2.5, "WASD move · mouse looks · Shift sprints · Space jumps", Color(0.9, 0.88, 0.8)],
-		[5.5, "LMB attack combo · V heavy · RMB hold to block, tap just before a hit to PARRY", Color(0.9, 0.88, 0.8)],
-		[8.5, "Q / E / R are your class abilities · 1/2/3 quaff potions", Color(0.9, 0.88, 0.8)],
-		[11.5, "Elder Maren waits by the well — follow the golden ! marker and press F to talk.", Color(1.0, 0.85, 0.5)],
-		[14.5, "C: Status sheet · I: Inventory · J: Quests · M: Map & fast travel · Esc: Pause", Color(0.9, 0.88, 0.8)],
+		[5.5, "LMB attacks · V heavy · X stows your weapon — EVERY class can fight hand to hand", Color(0.9, 0.88, 0.8)],
+		[8.5, "Q / E / R are your 3 skills · RMB blocks · 1/2/3 quaff potions", Color(0.9, 0.88, 0.8)],
+		[11.5, "Past the palisade the whole island is monster forest. Kills can drop magic crystals — grab them.", Color(0.6, 0.9, 1.0)],
+		[14.5, "Elder Maren waits by the well — follow the golden ! marker and press F to talk.", Color(1.0, 0.85, 0.5)],
+		[17.5, "C: Status · I: Inventory (10 slots, stacks of 5) · J: Quests · M: Map · Esc: Pause", Color(0.9, 0.88, 0.8)],
 	]
 	var tree: SceneTree = get_tree()
 	for beat in beats:
@@ -319,7 +323,7 @@ func _run_smoke_test() -> void:
 	_smoke_step("SMOKE: save/load roundtrip OK (player rebuilt from save)")
 	# dialogue/UI API smoke (no crash checks)
 	Game.notify("smoke toast")
-	Game.discover_landmark("farm")
+	Game.discover_landmark("lake")
 	_smoke_step("SMOKE: toast + discovery OK")
 	# ---- full UI sweep: open every screen for real, run frames, close ----
 	var ui_root = Game.ui
@@ -419,6 +423,49 @@ func _run_smoke_test() -> void:
 	Game.time_minutes = 12.0 * 60.0  # day
 	await tree.process_frame
 	_smoke_step("SMOKE: day/night skip OK")
+	# ---- v2 checks: first person, unarmed, bag rules, affinity, passives ----
+	player = Game.player
+	if player.camera == null or player.camera.position.y < 1.0:
+		_smoke_fail("first-person camera is not at eye level")
+		return
+	_smoke_step("SMOKE: first-person camera at eye level OK")
+	var was_unarmed: bool = player.is_unarmed()
+	player.toggle_unarmed()
+	if player.is_unarmed() == was_unarmed:
+		_smoke_fail("unarmed toggle did not flip")
+		return
+	player.toggle_unarmed()
+	_smoke_step("SMOKE: hand-to-hand toggle OK (every class)")
+	var rpg_v2 = load("res://scripts/game/rpg.gd")
+	if rpg_v2.max_stack_for("crystal_wolf_r1") != 5 or Data.BAG_SLOTS != 10:
+		_smoke_fail("bag rules constants wrong")
+		return
+	Game.grant_item("crystal_wolf_r1", 7)
+	var wolf_slots: int = 0
+	for si in Data.BAG_SLOTS:
+		var entry: Dictionary = Game.inventory.slot_at(si)
+		if not entry.is_empty() and entry["id"] == "crystal_wolf_r1":
+			wolf_slots += 1
+	if Game.inventory.count_of("crystal_wolf_r1") != 7 or wolf_slots != 2:
+		_smoke_fail("crystal stacking broken (7 crystals should fill 2 slots of max 5)")
+		return
+	_smoke_step("SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)")
+	var rolled: String = Game.roll_affinity()
+	if not Data.AFFINITIES.has(rolled):
+		_smoke_fail("affinity roll returned '%s'" % rolled)
+		return
+	_smoke_step("SMOKE: mage affinity roll OK (rolled %s)" % rolled)
+	if player.active_abilities().size() != 3:
+		_smoke_fail("every class must carry exactly 3 active skills")
+		return
+	if player.passive_name() == "":
+		_smoke_fail("class passive missing")
+		return
+	_smoke_step("SMOKE: 3 active skills + passive '%s' OK" % player.passive_name())
+	if get_tree().get_nodes_in_group("npc").size() < 7:
+		_smoke_fail("village should hold multiple NPCs (found %d)" % get_tree().get_nodes_in_group("npc").size())
+		return
+	_smoke_step("SMOKE: %d village NPCs present" % get_tree().get_nodes_in_group("npc").size())
 	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)
 
@@ -440,26 +487,40 @@ func _shot(tree: SceneTree, shot_name: String) -> void:
 func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
-	# 1. title menu over the live island
-	while i < 30:
+	# 0. the VR full-dive login (manhwa-style boot sequence)
+	ui.show_boot()
+	while i < 55:  # let the cyan text type itself in
 		await tree.process_frame
 		i += 1
+	await _shot(tree, "00_vr_login")
+	Game.ui.menus.boot_skip()   # jump to the [ SYSTEM ] welcome window
+	i = 0
+	while i < 12:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "00b_vr_system_welcome")
+	Game.ui.show_main_menu()
+	i = 0
+	while i < 20:
+		await tree.process_frame
+		i += 1
+	# 1. title menu over the live island
 	await _shot(tree, "01_title_menu")
-	# 2. new game at Oakheart
+	# 2. first person in the beginner village
 	Game.new_game({"name": "Giyoung", "age": 25, "class_id": "swordsman"})
 	i = 0
 	while i < 30:
 		await tree.process_frame
 		i += 1
 	if Game.player != null:
-		Game.player.cam_yaw = PI + 0.5   # look back across the village
-		Game.player.cam_pitch = -0.12
+		Game.player.cam_yaw = PI + 0.4   # look across the small village, FP
+		Game.player.cam_pitch = -0.06
 	i = 0
 	while i < 10:
 		await tree.process_frame
 		i += 1
-	await _shot(tree, "02_oakheart_day")
-	# 3. the Status window (reference-image layout)
+	await _shot(tree, "02_village_fp")
+	# 3. the Status window (reference-image layout, now with the passive)
 	Game.ui.open_screen("status")
 	i = 0
 	while i < 10:
@@ -467,15 +528,16 @@ func _run_capture_shots() -> void:
 		i += 1
 	await _shot(tree, "03_status_window")
 	Game.ui.close_screen_to_game()
-	# 4. inventory
+	# 4. inventory — 10 slots, crystal stacks of max 5
 	Game.grant_item("potion_health_s", 3)
-	Game.grant_item("wpn_sword_2", 1)
+	Game.grant_item("crystal_wolf_r1", 7)   # -> slots of 5 + 2
+	Game.grant_item("crystal_bandit_r1", 2)
 	Game.ui.open_screen("inventory")
 	i = 0
 	while i < 10:
 		await tree.process_frame
 		i += 1
-	await _shot(tree, "04_inventory")
+	await _shot(tree, "04_inventory_10slots")
 	Game.ui.close_screen_to_game()
 	# 5. dialogue with Elder Maren
 	var npcs: Array = get_tree().get_nodes_in_group("npc")
@@ -497,12 +559,40 @@ func _run_capture_shots() -> void:
 		i += 1
 	await _shot(tree, "06_island_map")
 	Game.ui.close_screen_to_game()
-	# 7. Oakheart by night (lanterns)
+	# 7. first person in the monster forest — fists out, wolf with rank label
+	if Game.player != null:
+		var px: float = Game.player.global_position.x
+		var pz: float = Game.player.global_position.z - 190.0  # north, into the wolf ring
+		Game.player.global_position = Vector3(px, WorldGen.height_at(px, pz) + 0.2, pz)
+		Game.player.toggle_unarmed()          # stow the sword — hand to hand
+		Game.player.cam_yaw = 0.35
+		Game.player.cam_pitch = -0.08
+		world.prebuild_around(Game.player.global_position)
+	i = 0
+	while i < 50:
+		await tree.process_frame
+		i += 1
+	# a wolf in front of the lens for the shot
+	var enemy_script = load("res://scripts/game/enemy.gd")
+	var wolf: CharacterBody3D = enemy_script.create("wolf", Game.player.global_position + Vector3(2.5, 0, -3.5))
+	add_child(wolf)
+	i = 0
+	while i < 15:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "07_forest_fp_fists")
+	# 8. the village by night (lanterns)
 	Game.time_minutes = 22.0 * 60.0
+	if Game.player != null:
+		var spawn: Vector2 = Data.VILLAGE_SPAWN
+		Game.player.global_position = Vector3(spawn.x, WorldGen.height_at(spawn.x, spawn.y) + 0.2, spawn.y)
+		Game.player.cam_yaw = PI + 0.4
+		Game.player.cam_pitch = -0.04
+		Game.player.toggle_unarmed()          # sword back out
 	i = 0
 	while i < 40:
 		await tree.process_frame
 		i += 1
-	await _shot(tree, "07_oakheart_night")
+	await _shot(tree, "08_village_night")
 	print("SHOTS: OK")
 	tree.quit(0)

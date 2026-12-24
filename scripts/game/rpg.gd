@@ -132,19 +132,23 @@ static func derived_stats(class_id: String, level: int, attrs: Dictionary, equip
 	var block_base: float = float(cls.get("block_chance", 0.05))
 	var lv: int = clampi(level, 1, Data.LEVEL_CAP)
 	var b: Dictionary = equip_bonus.get("derived", {})
+	var passive: Dictionary = cls.get("passive", {}).get("effects", {})
 
 	var s: Dictionary = {}
 	s["max_hp"] = (50.0 + float(attrs.get("vit", 0)) * 10.0 + float(lv) * 8.0) * hp_mult + float(b.get("max_hp", 0.0))
+	s["max_hp"] *= 1.0 + float(passive.get("max_hp_mult", 0.0))
 	s["max_mp"] = (20.0 + float(attrs.get("int", 0)) * 5.0 + float(attrs.get("mag", 0)) * 8.0 + float(lv) * 4.0) * mp_mult + float(b.get("max_mp", 0.0))
+	s["max_mp"] *= 1.0 + float(passive.get("mp_mult", 0.0))
 	s["max_stam"] = (50.0 + float(attrs.get("end", 0)) * 10.0 + float(lv) * 3.0) * stam_mult + float(b.get("max_stam", 0.0))
 	s["melee"] = 3.0 + float(attrs.get("str", 0)) * 1.6 + float(b.get("melee", 0.0))
+	s["melee"] *= 1.0 + float(passive.get("melee_mult", 0.0))
 	s["magic"] = 3.0 + float(attrs.get("mag", 0)) * 1.8 + float(attrs.get("int", 0)) * 0.6 + float(b.get("magic", 0.0))
 	s["def"] = float(attrs.get("vit", 0)) * 0.8 + float(attrs.get("end", 0)) * 0.5 + float(b.get("def", 0.0))
-	s["crit"] = clampf(0.03 + float(attrs.get("agi", 0)) * 0.004 + float(attrs.get("luk", 0)) * 0.006 + float(b.get("crit", 0.0)), 0.0, 0.75)
-	s["crit_mult"] = 1.5 + float(attrs.get("luk", 0)) * 0.01
+	s["crit"] = clampf(0.03 + float(attrs.get("agi", 0)) * 0.004 + float(attrs.get("luk", 0)) * 0.006 + float(b.get("crit", 0.0)) + float(passive.get("crit_bonus", 0.0)), 0.0, 0.75)
+	s["crit_mult"] = 1.5 + float(attrs.get("luk", 0)) * 0.01 + float(passive.get("crit_mult_bonus", 0.0))
 	s["attack_speed"] = 1.0 + float(attrs.get("agi", 0)) * 0.01
 	s["move_speed"] = 4.5 + float(attrs.get("agi", 0)) * 0.03
-	s["block"] = clampf(block_base + float(b.get("block", 0.0)) + float(attrs.get("end", 0)) * 0.002, 0.0, 0.6)
+	s["block"] = clampf(block_base + float(b.get("block", 0.0)) + float(attrs.get("end", 0)) * 0.002 + float(passive.get("block_bonus", 0.0)), 0.0, 0.6)
 	s["dodge"] = clampf(float(attrs.get("agi", 0)) * 0.003, 0.0, 0.25)
 	s["lifesteal"] = clampf(float(b.get("lifesteal", 0.0)), 0.0, 0.3)
 	s["resist_fire"] = clampf(float(b.get("resist_fire", 0.0)) + float(attrs.get("vit", 0)) * 0.002, 0.0, 0.6)
@@ -214,3 +218,48 @@ static func upgrade_cost(current_tier: int) -> Dictionary:
 	if next_tier > 3:
 		return {}
 	return {"gold": 60 * next_tier * next_tier, "ore": next_tier, "next_tier": next_tier}
+
+
+# ---------------------------------------------------------------------------
+# Class passives — 3 active skills + 1 passive is the rule of this isle.
+# ---------------------------------------------------------------------------
+static func passive_effects(class_id: String) -> Dictionary:
+	return Data.CLASSES.get(class_id, {}).get("passive", {}).get("effects", {})
+
+static func passive_info(class_id: String) -> Dictionary:
+	return Data.CLASSES.get(class_id, {}).get("passive", {})
+
+
+# ---------------------------------------------------------------------------
+# Unarmed (hand-to-hand) — every class fights with fists when the weapon is
+# stowed. jab-jab-cross-hook combo; fast, short reach, no steel required.
+# ---------------------------------------------------------------------------
+static func unarmed_damage(attrs: Dictionary, combo_index: int) -> float:
+	var base: float = 2.0 + float(attrs.get("str", 0)) * 1.1 + float(attrs.get("agi", 0)) * 0.9
+	var mult: float = float(Data.UNARMED_COMBO_MULTS[clampi(combo_index, 0, Data.UNARMED_COMBO_MULTS.size() - 1)])
+	return base * mult
+
+static func unarmed_attack_interval(attrs: Dictionary) -> float:
+	# fists are quicker than steel
+	return 0.62 / (1.0 + float(attrs.get("agi", 0)) * 0.015)
+
+static func unarmed_crit_bonus(combo_index: int) -> float:
+	# the hook (4th hit) finds jaws
+	return Data.UNARMED_CRIT_BONUS if combo_index == Data.UNARMED_COMBO_MULTS.size() - 1 else 0.0
+
+
+# ---------------------------------------------------------------------------
+# Bag rules — 10 slots, stacks of 5. "Same" crystal = same monster + same rank.
+# ---------------------------------------------------------------------------
+static func max_stack_for(item_id: String) -> int:
+	var def: Dictionary = Data.ITEMS.get(item_id, {})
+	if str(def.get("kind", "")) == "crystal":
+		return Data.CRYSTAL_STACK_MAX
+	return Data.STACK_MAX_DEFAULT
+
+static func crystal_id_for_enemy(enemy_id: String) -> String:
+	## Same monster, same rank -> same crystal id -> same stack.
+	var def: Dictionary = Data.ENEMIES.get(enemy_id, {})
+	if def.is_empty():
+		return ""
+	return str(def.get("crystal", {}).get("id", ""))

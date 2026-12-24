@@ -34,7 +34,8 @@ var player: Node = null
 var ui: Node = null
 
 # Profile (persistent identity, separate from the Player node)
-var profile: Dictionary = {}   # {name, age, class_id}
+var profile: Dictionary = {}   # {name, age, class_id, affinity}
+var affinity: String = ""       # mage-only: fire / water / earth / wind
 var title: String = ""
 var titles: Array = []
 var kill_counts: Dictionary = {}     # enemy_id -> count
@@ -113,10 +114,22 @@ func _fresh_world_flags() -> Dictionary:
 		"activated_waystones": ["ws_village"]}
 
 func new_game(new_profile: Dictionary) -> void:
+	var picked_class: String = str(new_profile.get("class_id", "swordsman"))
+	# v2: choosing the mage rolls ONE of four affinities — fire, water,
+	# earth or wind — and that fixes the 3rd skill. Others carry "".
+	var rolled_affinity: String = ""
+	if picked_class == "mage":
+		var forced: String = str(new_profile.get("affinity", ""))
+		if forced != "" and Data.AFFINITIES.has(forced):
+			rolled_affinity = forced
+		else:
+			rolled_affinity = roll_affinity()
+	affinity = rolled_affinity
 	profile = {
 		"name": str(new_profile.get("name", "Giyoung")),
 		"age": clampi(int(new_profile.get("age", 25)), Data.AGE_MIN, Data.AGE_MAX),
-		"class_id": str(new_profile.get("class_id", "swordsman")),
+		"class_id": picked_class,
+		"affinity": rolled_affinity,
 	}
 	title = ""
 	titles = []
@@ -135,6 +148,11 @@ func new_game(new_profile: Dictionary) -> void:
 	world_flags = _fresh_world_flags()
 	set_state("playing")
 	game_started.emit()
+
+static func roll_affinity() -> String:
+	## Chance of getting one of the four affinities: fire, water, earth, wind.
+	var ids: Array = Data.AFFINITY_IDS
+	return str(ids[randi() % ids.size()])
 
 func _connect_quest_signals() -> void:
 	quests.quest_started.connect(func(qid: String) -> void:
@@ -167,6 +185,7 @@ func save_game(silent: bool = false) -> bool:
 	player_state["name"] = profile.get("name", "Giyoung")
 	player_state["age"] = int(profile.get("age", 25))
 	player_state["class_id"] = profile.get("class_id", "swordsman")
+	player_state["affinity"] = profile.get("affinity", "")
 	player_state["title"] = title
 	player_state["titles"] = titles.duplicate()
 	player_state["kill_counts"] = kill_counts.duplicate()
@@ -192,7 +211,12 @@ func load_save() -> Dictionary:
 		return result
 	var d: Dictionary = result["data"]
 	var p: Dictionary = d["player"]
-	profile = {"name": str(p.get("name", "Giyoung")), "age": int(p.get("age", 25)), "class_id": str(p.get("class_id", "swordsman"))}
+	affinity = str(p.get("affinity", ""))
+	profile = {"name": str(p.get("name", "Giyoung")), "age": int(p.get("age", 25)), "class_id": str(p.get("class_id", "swordsman")), "affinity": affinity}
+	# v1 saves predate affinities: a v1 mage save rolls one now (migration)
+	if profile["class_id"] == "mage" and affinity == "":
+		affinity = roll_affinity()
+		profile["affinity"] = affinity
 	title = str(p.get("title", ""))
 	titles = []
 	for t in p.get("titles", []):
@@ -233,9 +257,15 @@ func notify(message: String, color: Color = Color(0.92, 0.92, 0.95)) -> void:
 	toast.emit(message, color)
 
 func grant_item(item_id: String, count: int = 1) -> bool:
+	return add_item_report(item_id, count)["ok"]
+
+func add_item_report(item_id: String, count: int = 1) -> Dictionary:
+	## v2 bag rules: 10 slots, stacks of 5 — same monster & rank share a
+	## stack, more than 5 spills into a different slot. Says WHY on failure.
 	if inventory == null:
-		return false
-	if inventory.add_item(item_id, count):
+		return {"ok": false, "reason": "No inventory yet."}
+	var report: Dictionary = inventory.add_item_report(item_id, count)
+	if report["ok"]:
 		var def: Dictionary = Data.ITEMS.get(item_id, {})
 		toast.emit("Received %s%s" % [def.get("name", item_id), (" x%d" % count) if count > 1 else ""], Data.rarity_color(int(def.get("rarity", 0))))
 		AudioSys.play_sfx("pickup")
@@ -243,8 +273,9 @@ func grant_item(item_id: String, count: int = 1) -> bool:
 			quests.on_gather(item_id, count)
 			quests.sync_collect_objectives(inventory.items)
 		stats_changed.emit()
-		return true
-	return false
+	else:
+		toast.emit(report["reason"], Color(0.95, 0.7, 0.55))
+	return report
 
 func add_gold(amount: int) -> void:
 	if inventory == null:

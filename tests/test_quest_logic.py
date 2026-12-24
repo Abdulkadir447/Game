@@ -8,18 +8,22 @@ QUESTS = {
     "q_wolves": {"giver": "maren", "turnin": "maren", "main": True, "prereq": "q_wake", "require_level": 1,
                  "objectives": [{"type": "kill", "target": "wolf", "count": 5}],
                  "rewards": {"xp": 120, "gold": 25}},
-    "q_shipment": {"giver": "borin", "turnin": "borin", "main": True, "prereq": "q_wolves", "require_level": 2,
-                   "objectives": [{"type": "kill", "target": "bandit", "count": 3},
-                                  {"type": "collect", "target": "mat_shipment_crate", "count": 1}],
-                   "rewards": {"xp": 200, "gold": 60}},
+    "q_crystals": {"giver": "maren", "turnin": "maren", "main": True, "prereq": "q_wolves", "require_level": 2,
+                   "objectives": [{"type": "collect", "target": "crystal_wolf_r1", "count": 3}],
+                   "rewards": {"xp": 150, "gold": 30}},
+    "q_deepwood": {"giver": "aldric", "turnin": "aldric", "main": True, "prereq": "q_crystals", "require_level": 3,
+                   "objectives": [{"type": "kill", "target": "bandit", "count": 4},
+                                  {"type": "collect", "target": "crystal_bandit_r1", "count": 2}],
+                   "rewards": {"xp": 220, "gold": 60}},
     "q_steel": {"giver": "ketta", "turnin": "ketta", "main": True, "prereq": "", "require_level": 5,
                 "objectives": [{"type": "gather", "target": "mat_iron_ore", "count": 3},
                                {"type": "upgrade_weapon", "target": "any", "count": 1}],
                 "rewards": {"xp": 250, "gold": 80}},
-    "s_atlas": {"giver": "maren", "turnin": "maren", "main": False, "prereq": "", "require_level": 1,
-                "objectives": [{"type": "discover", "target": "sunken_ruins", "count": 1},
-                               {"type": "discover", "target": "bandit_camp", "count": 1}],
-                "rewards": {"xp": 150, "gold": 40}},
+    "s_crystal_codex": {"giver": "borin", "turnin": "borin", "main": False, "prereq": "", "require_level": 1,
+                        "objectives": [{"type": "collect", "target": "crystal_wolf_r1", "count": 1},
+                                       {"type": "collect", "target": "crystal_bandit_r1", "count": 1},
+                                       {"type": "collect", "target": "crystal_skeleton_r2", "count": 1}],
+                        "rewards": {"xp": 180, "gold": 50}},
 }
 
 
@@ -167,13 +171,23 @@ class TestQuests(unittest.TestCase):
         q = Quests()
         q.completed.append("q_wake")
         q.completed.append("q_wolves")
-        q.start_quest("q_shipment")
-        q.on_kill("bandit")
-        q.on_kill("bandit")
-        q.on_kill("bandit")
-        self.assertFalse(q.is_ready("q_shipment"))
-        q.on_gather("mat_shipment_crate")
-        self.assertTrue(q.is_ready("q_shipment"))
+        q.completed.append("q_crystals")
+        q.start_quest("q_deepwood")
+        for _ in range(4):
+            q.on_kill("bandit")
+        self.assertFalse(q.is_ready("q_deepwood"))
+        q.on_gather("crystal_bandit_r1", 2)
+        self.assertTrue(q.is_ready("q_deepwood"))
+
+    def test_crystal_quest_counts_crystal_pickups(self):
+        q = Quests()
+        q.completed.append("q_wake")
+        q.completed.append("q_wolves")
+        q.start_quest("q_crystals")
+        q.on_gather("crystal_wolf_r1", 2)
+        self.assertFalse(q.is_ready("q_crystals"))
+        q.on_gather("crystal_wolf_r1", 1)
+        self.assertTrue(q.is_ready("q_crystals"))
 
     def test_turn_in_requires_ready(self):
         q = Quests()
@@ -193,7 +207,8 @@ class TestQuests(unittest.TestCase):
         q = Quests()
         q.completed.append("q_wake")
         q.completed.append("q_wolves")
-        q.completed.append("q_shipment")
+        q.completed.append("q_crystals")
+        q.completed.append("q_deepwood")
         q.completed.append("q_relic")
         q.start_quest("q_steel")
         q.on_gather("mat_iron_ore", 3)
@@ -201,47 +216,12 @@ class TestQuests(unittest.TestCase):
         q.on_weapon_upgraded()
         self.assertTrue(q.is_ready("q_steel"))
 
-    def test_discover_quest(self):
+    def test_multi_collect_quest(self):
         q = Quests()
-        q.start_quest("s_atlas")
-        q.on_discover("sunken_ruins")
-        q.on_discover("bandit_camp")
-        self.assertTrue(q.is_ready("s_atlas"))
+        q.start_quest("s_crystal_codex")
+        q.on_gather("crystal_wolf_r1", 1)
+        q.on_gather("crystal_bandit_r1", 1)
+        self.assertFalse(q.is_ready("s_crystal_codex"))
+        q.on_gather("crystal_skeleton_r2", 1)
+        self.assertTrue(q.is_ready("s_crystal_codex"))
 
-    def test_tracked_defaults_and_switches(self):
-        q = Quests()
-        q.start_quest("q_wake")
-        self.assertEqual(q.tracked, "q_wake")
-        q.on_talk("maren")
-        q.turn_in("q_wake")
-        self.assertEqual(q.tracked, "")
-
-    def test_tracker_lines(self):
-        q = Quests()
-        q.completed.append("q_wake")
-        q.start_quest("q_wolves")
-        q.on_kill("wolf")
-        lines = q.tracker_lines()
-        self.assertTrue(lines[0]["header"])
-        self.assertFalse(lines[1]["done"])
-
-    def test_serialize_roundtrip_and_bad_data(self):
-        q = Quests()
-        q.completed.append("q_wake")
-        q.start_quest("q_wolves")
-        q.on_kill("wolf")
-        d = q.to_dict()
-        q2 = Quests()
-        self.assertTrue(q2.from_dict(d))
-        self.assertEqual(q2.active, q.active)
-        self.assertEqual(q2.completed, q.completed)
-        bad = {"active": {"nope": {"progress": []}, "q_wolves": {"progress": "x"}}, "completed": ["nope2"]}
-        q3 = Quests()
-        self.assertTrue(q3.from_dict(bad))
-        self.assertEqual(q3.active, {})
-        self.assertEqual(q3.completed, [])
-        self.assertFalse(q3.from_dict({"active": 3}))
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)

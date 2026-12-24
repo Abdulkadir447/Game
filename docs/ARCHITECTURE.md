@@ -27,12 +27,12 @@ victory`. The SceneTree is paused for every overlay; UI runs in
 
 | File | Role |
 | --- | --- |
-| `data.gd` | All content tables: 6 classes, 18 abilities, ~45 items, 6 enemies, 10 quests, 11 NPCs, landmarks, waystones, rumours, grades |
+| `data.gd` | All content tables: 6 classes (3 active skills + 1 passive each), abilities incl. mage affinity spells (fire/water/earth/wind), crystal items keyed by (monster, rank), enemies with ranks + crystal drops, 10 quests, 9 in-village NPCs, 4 landmarks, 3 waystones, rumours, grades |
 | `rpg.gd` | Derived stats from the 7 attributes, XP curve, grades, damage / block / parry / dodge maths, upgrade costs |
-| `inventory_model.gd` | Items, equipment slots, gold, carry weight, equip rules, consumables, starter kits, weapon upgrade chain |
+| `inventory_model.gd` | v2 slot-based bag: exactly 10 slots, stacks of max 5 (crystals stack per monster+rank), quest pouch, equipment slots, gold, equip rules, consumables, starter kits, weapon upgrade chain, v1-save migration |
 | `quest_model.gd` | Availability, progress hooks (talk/kill/gather/discover/upgrade), turn-ins, tracker lines, serialisation |
-| `world_gen.gd` | Deterministic island: int-hash value noise, radial island + cape + bay + peak + lake + roads + landmark pads, biomes, scatter, fixed nodes. Seed 20261223; land area verified = 15.00 km² |
-| `save_load.gd` | Versioned JSON save (atomic rename), validation, settings ConfigFile |
+| `world_gen.gd` | Deterministic island: int-hash value noise, radial island + cape + bay + peak + lake + trails + landmark pads, biomes (v2: forest-dominant, grass skirt around the village), distance-from-village monster rings, scatter, fixed nodes. Seed 20261223; land area verified = 15.00 km² |
+| `save_load.gd` | Versioned JSON save (atomic rename), SAVE_VERSION 2 with v1 migration accepted, validation, settings ConfigFile |
 | `input_setup.gd` | Registers every input action in code |
 
 **World & actors**

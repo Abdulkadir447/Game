@@ -24,20 +24,16 @@ LAKE_RADIUS = 190.0
 LAKE_DEPTH = -2.5
 ROAD_WIDTH = 9.0
 
-PADS = {"oakheart": 135.0, "farm": 95.0, "dock": 80.0, "bandit_camp": 115.0,
-        "sunken_ruins": 155.0, "lighthouse": 75.0, "watcher_peak": 170.0}
+# v2: small beginner village + forest POIs only
+PADS = {"oakheart": 68.0, "bandit_camp": 95.0, "sunken_ruins": 140.0}
 LANDMARKS = {
-    "oakheart": (0.0, 1560.0), "farm": (-300.0, 1400.0), "dock": (430.0, 1650.0),
-    "bandit_camp": (-1350.0, 300.0), "sunken_ruins": (-150.0, -250.0),
-    "lake": (950.0, -150.0), "lighthouse": (1450.0, -1050.0), "watcher_peak": (-350.0, -1750.0),
+    "oakheart": (0.0, 1560.0), "bandit_camp": (-1350.0, 300.0),
+    "sunken_ruins": (-150.0, -250.0), "lake": (950.0, -150.0),
 }
+VILLAGE_SPAWN = (2.0, 1546.0)
 ROADS = [
-    ((0.0, 1500.0), (-150.0, -80.0)),
-    ((-150.0, -80.0), (-1250.0, 380.0)),
-    ((0.0, 1560.0), (-300.0, 1400.0)),
-    ((0.0, 1560.0), (400.0, 1610.0)),
-    ((-150.0, -80.0), (-330.0, -1520.0)),
-    ((400.0, 1610.0), (1380.0, -980.0)),
+    ((0.0, 1560.0), (-140.0, 1480.0)),
+    ((0.0, 1560.0), (150.0, 1430.0)),
 ]
 
 MASK = 0x7FFFFFFF
@@ -244,26 +240,16 @@ class TestWorldGen(unittest.TestCase):
     def test_peak_is_high(self):
         self.assertGreater(height_raw(PEAK_POS[0], PEAK_POS[1]), 45.0)
 
-    def test_village_and_farm_are_dry(self):
-        for lm in ("oakheart", "farm", "bandit_camp", "sunken_ruins", "lighthouse", "watcher_peak"):
+    def test_village_and_pois_are_dry(self):
+        for lm in ("oakheart", "bandit_camp", "sunken_ruins"):
             px, pz = LANDMARKS[lm]
             self.assertGreater(height_at(px, pz), 0.5, f"{lm} is flooded")
 
-    def test_dock_near_shore(self):
-        # The dock must be on land but close to water so the pier makes sense.
-        px, pz = LANDMARKS["dock"]
-        self.assertGreater(height_at(px, pz), 0.3)
-        water_near = False
-        for d in range(20, 260, 20):
-            for ang in range(0, 360, 30):
-                x = px + d * math.cos(math.radians(ang))
-                z = pz + d * math.sin(math.radians(ang))
-                if height_raw(x, z) < -0.5:
-                    water_near = True
-                    break
-            if water_near:
-                break
-        self.assertTrue(water_near, "no water within 260 m of the dock")
+    def test_village_spawn_is_dry_and_in_village(self):
+        sx, sz = VILLAGE_SPAWN
+        self.assertGreater(height_at(sx, sz), 0.5)
+        ox, oz = LANDMARKS["oakheart"]
+        self.assertLess(math.hypot(sx - ox, sz - oz), 30.0, "spawn must sit in the small village")
 
     def test_land_area_is_about_15_km2(self):
         area = land_area_km2(96)
@@ -290,6 +276,139 @@ class TestWorldGen(unittest.TestCase):
         h0 = height_at(x, z)
         h1 = height_at(x + 1.0, z)
         self.assertLess(abs(h1 - h0), 2.5)
+
+
+
+
+# ---------------- v2 mirrors: forest island + monster rings ----------------
+def moisture_at(x, z):
+    return fbm2(x * 0.0021, z * 0.0021, SEED + 404, 3)
+
+
+def biome_at(x, z):
+    h = height_at(x, z)
+    if h < 0.05:
+        return "sea"
+    info = road_info(x, z)
+    if info["mask"] > 0.45:
+        return "road"
+    if h < 1.8:
+        return "beach"
+    if pad_mask_at(x, z) > 0.5:
+        return "pad"
+    d_lake = math.hypot(x - LAKE_POS[0], z - LAKE_POS[1])
+    if d_lake < LAKE_RADIUS + 14.0 and h < 3.0:
+        return "beach"
+    if h > 44.0:
+        return "mountain"
+    if h > 30.0:
+        return "highland"
+    if h > 22.0 and gauss(x, z, PEAK_POS[0], PEAK_POS[1], 600.0) > 0.25:
+        return "highland"
+    d_village = math.hypot(x - VILLAGE_SPAWN[0], z - VILLAGE_SPAWN[1])
+    if d_village < 150.0:
+        return "grass"
+    if moisture_at(x, z) > 0.16:
+        return "forest"
+    return "grass"
+
+
+def pad_mask_at(x, z):
+    m = 0.0
+    for landmark_id, radius in PADS.items():
+        pos = LANDMARKS[landmark_id]
+        d = math.hypot(x - pos[0], z - pos[1])
+        if d < radius:
+            m = max(m, 1.0 - smoothstep(radius * 0.7, radius, d))
+    return m
+
+
+def enemy_region_at(x, z):
+    """Mirror of the v2 distance-from-village monster rings."""
+    h = height_at(x, z)
+    if h < 0.3:
+        return {"enemy": "", "density": 0.0}
+    d = math.hypot(x - VILLAGE_SPAWN[0], z - VILLAGE_SPAWN[1])
+    if d < 100.0:
+        return {"enemy": "", "density": 0.0}
+    if d < 560.0:
+        return {"enemy": "wolf", "density": 0.5}
+    if d < 1300.0:
+        pick = hash2(int(x / 97.0), int(z / 97.0), SEED + 41)
+        if pick > 0.62:
+            return {"enemy": "bandit_archer", "density": 0.4}
+        return {"enemy": "bandit", "density": 0.45}
+    if d < 1900.0:
+        pick2 = hash2(int(x / 89.0), int(z / 89.0), SEED + 57)
+        if pick2 > 0.55:
+            return {"enemy": "skeleton", "density": 0.5}
+        return {"enemy": "bandit_archer", "density": 0.35}
+    pick3 = hash2(int(x / 83.0), int(z / 83.0), SEED + 73)
+    if pick3 > 0.72:
+        return {"enemy": "skeleton_guardian", "density": 0.25}
+    return {"enemy": "skeleton", "density": 0.4}
+
+
+class TestV2WorldRules(unittest.TestCase):
+    def test_village_ground_is_safe(self):
+        for dx, dz in ((0, 0), (40, 10), (-30, -25), (20, 30)):
+            x, z = VILLAGE_SPAWN[0] + dx, VILLAGE_SPAWN[1] + dz
+            if height_at(x, z) > 0.3:
+                self.assertEqual(enemy_region_at(x, z)["enemy"], "", "no spawns inside the village")
+
+    def test_wolf_ring_just_past_the_tree_line(self):
+        found_wolf = 0
+        for d in range(120, 400, 40):
+            for ang in range(0, 360, 45):
+                x = VILLAGE_SPAWN[0] + d * math.cos(math.radians(ang))
+                z = VILLAGE_SPAWN[1] + d * math.sin(math.radians(ang))
+                if height_at(x, z) > 0.3 and enemy_region_at(x, z)["enemy"] == "wolf":
+                    found_wolf += 1
+        self.assertGreater(found_wolf, 10, "the first ring around the village is wolves")
+
+    def test_rings_get_worse_with_distance(self):
+        # sample one dry point per ring and confirm the enemy family changes
+        def ring_enemies(d_lo, d_hi):
+            kinds = set()
+            for d in range(d_lo, d_hi, 60):
+                for ang in range(0, 360, 30):
+                    x = VILLAGE_SPAWN[0] + d * math.cos(math.radians(ang))
+                    z = VILLAGE_SPAWN[1] + d * math.sin(math.radians(ang))
+                    if height_at(x, z) > 0.3:
+                        e = enemy_region_at(x, z)["enemy"]
+                        if e:
+                            kinds.add(e)
+            return kinds
+        near = ring_enemies(120, 480)
+        mid = ring_enemies(700, 1200)
+        deep = ring_enemies(1400, 1850)
+        self.assertIn("wolf", near)
+        self.assertTrue({"bandit", "bandit_archer"} & mid)
+        self.assertTrue({"skeleton", "skeleton_guardian", "bandit_archer"} & deep)
+
+    def test_island_is_forest_with_a_grass_skirt(self):
+        forest = 0
+        grass = 0
+        total = 0
+        half = 2000.0
+        step = 125.0
+        x = -half
+        while x <= half:
+            z = -half
+            while z <= half:
+                b = biome_at(x, z)
+                if b in ("forest", "grass"):
+                    total += 1
+                    if b == "forest":
+                        forest += 1
+                    else:
+                        grass += 1
+                z += step
+            x += step
+        self.assertGreater(total, 100)
+        self.assertGreater(forest / total, 0.7, "v2: the island is a monster forest")
+        # just outside the palisade pad but inside the 150 m skirt: grass
+        self.assertEqual(biome_at(97.0, 1506.0), "grass")
 
 
 if __name__ == "__main__":

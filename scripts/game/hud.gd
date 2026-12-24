@@ -24,6 +24,9 @@ var boss_bar: Dictionary
 var boss_name: Label
 var minimap_view: Control = null
 var damage_flash: ColorRect
+var crosshair: Label
+var unarmed_label: Label
+var bag_label: Label
 var _last_hp: float = -1.0
 var _area_tween: Tween = null
 var _tracker_signature: String = ""
@@ -102,6 +105,29 @@ func _build() -> void:
 	tracker_box.position = Vector2(1000, 190)
 	tracker_box.size = Vector2(262, 200)
 	add_child(tracker_box)
+	# --- first-person crosshair ---
+	crosshair = Theme2.label("+", 26, Color(1.0, 1.0, 1.0, 0.85))
+	crosshair.position = Vector2(628, 346)
+	crosshair.size = Vector2(24, 28)
+	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crosshair.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	crosshair.add_theme_constant_override("outline_size", 5)
+	add_child(crosshair)
+	# --- unarmed / weapon indicator + bag slots (bottom right) ---
+	unarmed_label = Theme2.label("", Theme2.FONT_SMALL, Color(0.95, 0.9, 0.75))
+	unarmed_label.position = Vector2(1050, 640)
+	unarmed_label.size = Vector2(212, 22)
+	unarmed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	unarmed_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	unarmed_label.add_theme_constant_override("outline_size", 4)
+	add_child(unarmed_label)
+	bag_label = Theme2.label("", Theme2.FONT_TINY, Color(0.7, 0.85, 0.95))
+	bag_label.position = Vector2(1050, 662)
+	bag_label.size = Vector2(212, 20)
+	bag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	bag_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	bag_label.add_theme_constant_override("outline_size", 4)
+	add_child(bag_label)
 	# --- interaction prompt ---
 	prompt_label = Theme2.label("", Theme2.FONT_MED, Color(1.0, 0.92, 0.7))
 	prompt_label.position = Vector2(440, 560)
@@ -217,24 +243,44 @@ func _process(_delta: float) -> void:
 	if Game.inventory != null:
 		gold_label.text = "%d gold" % Game.inventory.gold
 	clock_label.text = "%s  Day %d" % [Game.minutes_to_clock(), Game.day_count]
-	# hotbar ability names + cooldowns
-	var abilities: Array = Data.CLASSES.get(player.class_id, {}).get("abilities", [])
+	# hotbar ability names + cooldowns (v2: mage slot 3 is the rolled affinity)
+	var abilities: Array = player.active_abilities()
 	var i: int = 0
 	while i < 3:
 		var slot: Dictionary = hotbar_slots[3 + i]
 		if i < abilities.size():
-			var ab_id: String = abilities[i]
+			var ab_id: String = str(abilities[i])
 			var ab: Dictionary = Data.ABILITIES.get(ab_id, {})
 			var unlocked: bool = player.ability_unlocked(ab_id)
 			slot["name_label"].text = ab.get("name", ab_id) if unlocked else ("Lv%d" % int(ab.get("unlock_level", 1)))
 			slot["name_label"].modulate = Color(1, 1, 1) if unlocked else Color(0.5, 0.5, 0.55)
 			var cd: float = float(player.cooldowns.get(ab_id, 0.0))
-			slot["cd_label"].text = ("%.0f" % ceil(cd)) if cd > 0.05 else ""
+			if ab_id == player.parry_stance_id and player.parry_stance > 0.0:
+				slot["cd_label"].text = "READY"
+				slot["cd_label"].modulate = Color(0.5, 1.0, 0.6)
+			else:
+				slot["cd_label"].text = ("%.0f" % ceil(cd)) if cd > 0.05 else ""
+				slot["cd_label"].modulate = Color(1, 1, 1)
 		i += 1
+	# unarmed indicator + 10-slot bag counter
+	if player.is_unarmed():
+		unarmed_label.text = "FISTS  (X to draw)"
+		unarmed_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.55))
+	else:
+		var weapon_name: String = Data.item_name(Game.inventory.equipped_item("weapon")) if (Game.inventory != null and Game.inventory.equipped_item("weapon") != "") else "weapon"
+		unarmed_label.text = "%s  (X to stow)" % weapon_name
+		unarmed_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
+	if Game.inventory != null:
+		bag_label.text = "bag %d/%d" % [Game.inventory.used_slots(), Data.BAG_SLOTS]
+	# stance/parry readout rides the buff line
+	if player.parry_stance > 0.0:
+		buff_label.text = "PARRY STANCE %.1fs  " % player.parry_stance + buff_label.text
 	if Game.inventory != null:
 		potion_labels[0].text = str(Game.inventory.count_of("potion_health_s") + Game.inventory.count_of("potion_health_m"))
 		potion_labels[1].text = str(Game.inventory.count_of("potion_mana_s") + Game.inventory.count_of("potion_mana_m"))
 		potion_labels[2].text = str(Game.inventory.count_of("food_bread") + Game.inventory.count_of("food_fish"))
+	# attack slot label flips with fists vs weapon
+	hotbar_slots[0]["name_label"].text = "Fists" if player.is_unarmed() else "Attack"
 	# buffs
 	var buff_texts: Array = []
 	for buff_name in player.buffs:

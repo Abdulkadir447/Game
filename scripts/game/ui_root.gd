@@ -111,6 +111,15 @@ func open_map() -> void:
 func close_map() -> void:
 	close_screen_to_game()
 
+func show_boot() -> void:
+	## v2 VR login sequence (first thing the player ever sees).
+	close_all_screens()
+	hud.visible = false
+	menus.visible = true
+	current_screen = "menu"
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.show_boot()
+
 func show_main_menu() -> void:
 	close_all_screens()
 	hud.visible = false

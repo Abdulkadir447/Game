@@ -35,8 +35,13 @@ class TestGameData(unittest.TestCase):
             m = re.search(r'"' + cid + r'": \{.*?"abilities": \[(.*?)\]', TEXT, re.S)
             self.assertIsNotNone(m, f"abilities list missing for {cid}")
             abilities = re.findall(r'"([a-z_]+)"', m.group(1))
-            self.assertEqual(len(abilities), 3, f"{cid} must have 3 abilities")
+            self.assertEqual(len(abilities), 3, f"{cid} must have exactly 3 active skills")
             for ab in abilities:
+                if ab == "affinity":
+                    # v2: the mage 3rd slot resolves at runtime from the rolled
+                    # affinity (fire/water/earth/wind) instead of a fixed id
+                    self.assertEqual(cid, "mage", "only the mage has an affinity slot")
+                    continue
                 self.assertIn(ab, ability_ids, f"ability {ab} of {cid} not defined in ABILITIES")
 
     def test_starter_kit_items_exist(self):
@@ -119,8 +124,9 @@ class TestGameData(unittest.TestCase):
         self.assertEqual(defined, listed)
 
     def test_quest_chain_is_connected(self):
-        # main quests must form one chain from q_wake to q_warden
-        expected_chain = ["q_wake", "q_wolves", "q_shipment", "q_relic", "q_steel", "q_warden"]
+        # v2 main quests: village -> wolves -> crystals -> deepwood -> relic
+        # -> steel -> warden
+        expected_chain = ["q_wake", "q_wolves", "q_crystals", "q_deepwood", "q_relic", "q_steel", "q_warden"]
         quest_start = TEXT.index("const QUESTS: Dictionary = {")
         block = TEXT[quest_start:TEXT.index("const KILL_TITLES")]
         for i in range(1, len(expected_chain)):
@@ -148,6 +154,67 @@ class TestGameData(unittest.TestCase):
             content = gd.read_text()
             self.assertIsNone(re.search(r"(?m)^\\s*class_name\\s+\\w", content),
                               f"{gd.name} must not declare class_name")
+
+
+    # ---------------- v2 rules (Aether Isle v2 redesign) ----------------
+    def test_v2_every_class_has_a_passive(self):
+        for cid in ["swordsman", "archer", "assassin", "mage", "tank", "healer"]:
+            m = re.search(r'"' + cid + r'": \{.*?"passive": \{"id": "[a-z_]+", "name": "([^"]+)"', TEXT, re.S)
+            self.assertIsNotNone(m, f"{cid} passive missing")
+
+    def test_v2_affinities_defined(self):
+        m = re.search(r'const AFFINITY_IDS: Array = \[(.*?)\]', TEXT)
+        self.assertIsNotNone(m)
+        ids = re.findall(r'"([a-z]+)"', m.group(1))
+        self.assertEqual(sorted(ids), ["earth", "fire", "water", "wind"])
+        ability_ids = set(extract_ids("const ABILITIES: Dictionary = {"))
+        block_start = TEXT.index("const AFFINITIES: Dictionary = {")
+        block = TEXT[block_start:TEXT.index("const BAG_SLOTS")]
+        for skill in re.findall(r'"skill": "([a-z_]+)"', block):
+            self.assertIn(skill, ability_ids, f"affinity skill {skill} not in ABILITIES")
+
+    def test_v2_tank_parry_rule(self):
+        # parry success keeps it ready; whiff goes on an 8s cooldown
+        m = re.search(r'"shield_parry": \{[^}]*"cooldown": ([0-9.]+)', TEXT)
+        self.assertIsNotNone(m)
+        self.assertEqual(float(m.group(1)), 8.0)
+        self.assertIn('"kind": "parry_stance"', TEXT)
+
+    def test_v2_bag_rules_constants(self):
+        self.assertRegex(TEXT, r'const BAG_SLOTS: int = 10\b')
+        self.assertRegex(TEXT, r'const CRYSTAL_STACK_MAX: int = 5\b')
+
+    def test_v2_enemies_have_rank_and_crystal(self):
+        enemy_start = TEXT.index("const ENEMIES: Dictionary = {")
+        rest = TEXT[enemy_start:]
+        m = re.search(r'\n# -', rest)
+        block = rest[:m.start()] if m else rest
+        item_ids = set(extract_ids("const ITEMS: Dictionary = {"))
+        entries = re.findall(r'"[a-z_]+": \{"name"[^\n]*\n?[^\n]*?"crystal"', block)
+        self.assertGreaterEqual(block.count('"rank"'), 6, "every enemy needs a rank")
+        for cid in re.findall(r'"crystal": \{"id": "([a-z_0-9]+)"', block):
+            self.assertIn(cid, item_ids, f"crystal drop {cid} is not a defined item")
+
+    def test_v2_village_npcs_multiple_and_inside_village(self):
+        npc_start = TEXT.index("const NPCS: Dictionary = {")
+        block = TEXT[npc_start:TEXT.index("const QUESTS:")]
+        homes = re.findall(r'"home": Vector2\((-?[0-9.]+), (-?[0-9.]+)\)', block)
+        self.assertGreaterEqual(len(homes), 7, "village needs multiple NPCs")
+        for hx, hz in homes:
+            x, z = float(hx), float(hz)
+            self.assertLess(abs(x - 0.0), 45.0, f"NPC home x={x} outside the small village")
+            self.assertLess(abs(z - 1560.0), 45.0, f"NPC home z={z} outside the small village")
+
+    def test_v2_crystal_items_keyed_by_monster_and_rank(self):
+        item_ids = set(extract_ids("const ITEMS: Dictionary = {"))
+        crystal_ids = [i for i in item_ids if i.startswith("crystal_")]
+        self.assertGreaterEqual(len(crystal_ids), 6, "one crystal kind per monster family/rank")
+
+    def test_v2_landmarks_village_plus_forest(self):
+        m = re.search(r'const LANDMARK_IDS: Array = \[(.*?)\]', TEXT)
+        ids = re.findall(r'"([a-z_]+)"', m.group(1))
+        self.assertIn("oakheart", ids, "beginner village landmark missing")
+        self.assertLessEqual(len(ids), 4, "v2 island is village + forest POIs only")
 
 
 if __name__ == "__main__":

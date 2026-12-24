@@ -1,14 +1,18 @@
 extends Control
-## Inventory screen: item list, detail pane, use / equip / drop actions.
+## Inventory screen — v2: the bag IS 10 slots. A 5x2 grid of slot tiles;
+## stacks hold max 5. Quest items ride in a separate pouch line so quests
+## can never be softlocked by a full bag. Detail pane with use/equip/drop.
 
 const Theme2 = preload("res://scripts/game/ui_theme.gd")
 const Data = preload("res://scripts/game/data.gd")
 const Rpg = preload("res://scripts/game/rpg.gd")
 
-var item_list: ItemList = null
+var slot_buttons: Array = []      # 10 tiles: {button, name_label, count_label}
 var detail_box: Control = null
 var footer: Label = null
+var pouch_label: Label = null
 var selected_id: String = ""
+var selected_slot: int = -1
 
 func _ready() -> void:
 	position = Vector2.ZERO
@@ -20,32 +24,64 @@ func _ready() -> void:
 func _build() -> void:
 	add_child(Theme2.dimmer())
 	var frame: Panel = Panel.new()
-	frame.position = Vector2(190, 80)
-	frame.size = Vector2(900, 560)
+	frame.position = Vector2(150, 70)
+	frame.size = Vector2(980, 580)
 	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
 	add_child(frame)
 	var title: Label = Theme2.label("Inventory", Theme2.FONT_TITLE, Theme2.GOLD_BRIGHT)
-	title.position = Vector2(220, 96)
+	title.position = Vector2(180, 84)
 	add_child(title)
-	item_list = ItemList.new()
-	item_list.position = Vector2(220, 150)
-	item_list.size = Vector2(380, 420)
-	item_list.add_theme_font_size_override("font_size", Theme2.FONT_SMALL)
-	item_list.add_theme_color_override("font_color", Theme2.TEXT)
-	item_list.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.06, 0.05, 0.09, 1.0), Theme2.GOLD_DIM))
-	item_list.item_selected.connect(_on_select)
-	item_list.item_activated.connect(_on_activate)
-	add_child(item_list)
+	var rule: Label = Theme2.label("10 slots · stacks of 5 — same monster, same rank, same stack", Theme2.FONT_TINY, Theme2.CYAN)
+	rule.position = Vector2(400, 98)
+	add_child(rule)
+	# --- the 5x2 slot grid ---
+	var i: int = 0
+	while i < Data.BAG_SLOTS:
+		@warning_ignore("integer_division")
+		var col: int = i % 5
+		@warning_ignore("integer_division")
+		var row: int = i / 5
+		var tile: Button = Button.new()
+		tile.position = Vector2(180 + float(col) * 96.0, 150 + float(row) * 116.0)
+		tile.size = Vector2(88, 108)
+		tile.add_theme_stylebox_override("normal", Theme2.panel_box(1, Color(0.06, 0.05, 0.09, 1.0), Theme2.GOLD_DIM))
+		tile.add_theme_stylebox_override("hover", Theme2.panel_box(1, Color(0.1, 0.09, 0.14, 1.0), Theme2.GOLD))
+		tile.add_theme_stylebox_override("pressed", Theme2.panel_box(2, Color(0.13, 0.11, 0.16, 1.0), Theme2.GOLD_BRIGHT))
+		var slot_index: int = i
+		tile.pressed.connect(func() -> void:
+			_on_slot_pressed(slot_index))
+		add_child(tile)
+		var name_label: Label = Theme2.label("", Theme2.FONT_TINY, Theme2.TEXT)
+		name_label.position = Vector2(4, 10)
+		name_label.size = Vector2(80, 56)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.add_child(name_label)
+		var count_label: Label = Theme2.label("", Theme2.FONT_MED, Theme2.GOLD_BRIGHT)
+		count_label.position = Vector2(4, 72)
+		count_label.size = Vector2(80, 26)
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.add_child(count_label)
+		var idx_label: Label = Theme2.label(str(i + 1), Theme2.FONT_TINY, Color(0.4, 0.38, 0.42))
+		idx_label.position = Vector2(2, 92)
+		tile.add_child(idx_label)
+		slot_buttons.append({"button": tile, "name_label": name_label, "count_label": count_label})
+		i += 1
+	pouch_label = Theme2.label("", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	pouch_label.position = Vector2(180, 396)
+	pouch_label.size = Vector2(470, 40)
+	pouch_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(pouch_label)
 	detail_box = Control.new()
-	detail_box.position = Vector2(630, 150)
-	detail_box.size = Vector2(430, 420)
+	detail_box.position = Vector2(680, 150)
+	detail_box.size = Vector2(420, 440)
 	add_child(detail_box)
 	footer = Theme2.label("", Theme2.FONT_SMALL, Theme2.GOLD)
-	footer.position = Vector2(220, 596)
-	footer.size = Vector2(840, 26)
+	footer.position = Vector2(180, 590)
+	footer.size = Vector2(900, 26)
 	add_child(footer)
-	var hint: Label = Theme2.label("I / Esc: close · double-click: use or equip", Theme2.FONT_TINY, Theme2.TEXT_DIM)
-	hint.position = Vector2(880, 610)
+	var hint: Label = Theme2.label("I / Esc: close · click a slot for details", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	hint.position = Vector2(830, 618)
 	add_child(hint)
 
 func open_screen() -> void:
@@ -58,35 +94,39 @@ func close_screen() -> void:
 func refresh() -> void:
 	if Game.inventory == null:
 		return
-	var previously: String = selected_id
-	item_list.clear()
-	var ids: Array = Game.inventory.items.keys()
-	ids.sort_custom(func(a, b) -> bool:
-		var da: Dictionary = Data.ITEMS.get(a, {})
-		var db: Dictionary = Data.ITEMS.get(b, {})
-		var ka: String = str(da.get("kind", "")) + str(da.get("name", ""))
-		var kb: String = str(db.get("kind", "")) + str(db.get("name", ""))
-		return ka < kb)
-	var idx: int = 0
-	var reselect: int = -1
-	for item_id in ids:
-		var def: Dictionary = Data.ITEMS.get(item_id, {})
-		var count: int = Game.inventory.count_of(item_id)
-		var text: String = "%s%s" % [def.get("name", item_id), (" x%d" % count) if count > 1 else ""]
-		var rarity: int = int(def.get("rarity", 0))
-		item_list.add_item(text)
-		item_list.set_item_custom_fg_color(idx, Data.rarity_color(rarity))
-		item_list.set_item_metadata(idx, item_id)
-		if item_id == previously:
-			reselect = idx
-		idx += 1
-	if reselect >= 0:
-		item_list.select(reselect)
-		_show_detail(previously)
-	elif ids.size() > 0:
-		item_list.select(0)
-		_show_detail(str(item_list.get_item_metadata(0)))
+	var first_filled: int = -1
+	var i: int = 0
+	while i < Data.BAG_SLOTS:
+		var tile: Dictionary = slot_buttons[i]
+		var entry: Dictionary = Game.inventory.slot_at(i)
+		if entry.is_empty():
+			tile["name_label"].text = "—"
+			tile["name_label"].modulate = Color(0.4, 0.38, 0.42)
+			tile["count_label"].text = ""
+		else:
+			if first_filled < 0:
+				first_filled = i
+			var def: Dictionary = Data.ITEMS.get(entry["id"], {})
+			tile["name_label"].text = str(def.get("name", entry["id"]))
+			tile["name_label"].modulate = Data.rarity_color(int(def.get("rarity", 0)))
+			tile["count_label"].text = ("x%d" % int(entry["count"])) if int(entry["count"]) > 1 else ""
+		i += 1
+	# quest pouch line
+	var pouch_parts: Array = []
+	for qid in Game.inventory.quest_items:
+		pouch_parts.append("%s x%d" % [Data.item_name(qid), int(Game.inventory.quest_items[qid])])
+	pouch_label.text = ("Quest pouch: " + ", ".join(pouch_parts)) if pouch_parts.size() > 0 else "Quest pouch: empty"
+	# keep selection alive
+	var sel_entry: Dictionary = Game.inventory.slot_at(selected_slot) if selected_slot >= 0 else {}
+	if not sel_entry.is_empty():
+		selected_id = sel_entry["id"]
+		_show_detail(selected_id)
+	elif first_filled >= 0:
+		selected_slot = first_filled
+		selected_id = Game.inventory.slot_at(first_filled)["id"]
+		_show_detail(selected_id)
 	else:
+		selected_slot = -1
 		selected_id = ""
 		_clear_detail()
 	_update_footer()
@@ -96,7 +136,9 @@ func _update_footer() -> void:
 		return
 	var carry: float = Rpg.carry_weight(Game.player.display_attrs())
 	var weight: float = Game.inventory.total_weight()
-	footer.text = "Gold: %d    Carry weight: %.1f / %.1f%s" % [Game.inventory.gold, weight, carry, "   OVERWEIGHT — you cannot sprint" if weight > carry else ""]
+	footer.text = "Gold: %d    Slots: %d/%d    Carry weight: %.1f / %.1f%s" % [
+		Game.inventory.gold, Game.inventory.used_slots(), Data.BAG_SLOTS, weight, carry,
+		"   OVERWEIGHT — you cannot sprint" if weight > carry else ""]
 
 func _clear_detail() -> void:
 	for child in detail_box.get_children():
@@ -122,9 +164,17 @@ func _show_detail(item_id: String) -> void:
 	var desc: Label = Theme2.label(str(def.get("desc", "")), Theme2.FONT_SMALL, Theme2.TEXT)
 	desc.position = Vector2(0, y)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(420, 0)
+	desc.custom_minimum_size = Vector2(410, 0)
 	detail_box.add_child(desc)
 	y += 52.0
+	if str(def.get("kind", "")) == "crystal":
+		var enemy_def: Dictionary = Data.ENEMIES.get(str(def.get("enemy", "")), {})
+		var crystal_l: Label = Theme2.label("Magic crystal of the %s — rank %d.\nSame monster, same rank: same stack (max 5)." % [enemy_def.get("name", "??"), int(enemy_def.get("rank", 1))], Theme2.FONT_TINY, Theme2.CYAN)
+		crystal_l.position = Vector2(0, y)
+		crystal_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		crystal_l.custom_minimum_size = Vector2(410, 0)
+		detail_box.add_child(crystal_l)
+		y += 52.0
 	var stats: Dictionary = def.get("stats", {})
 	var derived: Dictionary = def.get("derived", {})
 	for key in stats:
@@ -160,22 +210,21 @@ func _show_detail(item_id: String) -> void:
 		equip_b.position = Vector2(0, y)
 		equip_b.pressed.connect(_equip_selected)
 		detail_box.add_child(equip_b)
-	var drop_b: Button = Theme2.button("Drop", Theme2.FONT_SMALL, Vector2(150, 38))
-	drop_b.position = Vector2(170, y)
-	drop_b.pressed.connect(_drop_selected)
-	detail_box.add_child(drop_b)
+	if kind != "quest":
+		var drop_b: Button = Theme2.button("Drop one", Theme2.FONT_SMALL, Vector2(150, 38))
+		drop_b.position = Vector2(170, y)
+		drop_b.pressed.connect(_drop_selected)
+		detail_box.add_child(drop_b)
 
-func _on_select(index: int) -> void:
+func _on_slot_pressed(index: int) -> void:
 	AudioSys.play_sfx("ui_click", 0.6)
-	_show_detail(str(item_list.get_item_metadata(index)))
-
-func _on_activate(index: int) -> void:
-	selected_id = str(item_list.get_item_metadata(index))
-	var def: Dictionary = Data.ITEMS.get(selected_id, {})
-	if str(def.get("kind", "")) == "consumable":
-		_use_selected()
-	elif str(def.get("slot", "")) != "":
-		_equip_selected()
+	selected_slot = index
+	var entry: Dictionary = Game.inventory.slot_at(index)
+	if entry.is_empty():
+		selected_id = ""
+		_clear_detail()
+	else:
+		_show_detail(entry["id"])
 
 func _use_selected() -> void:
 	if selected_id == "" or Game.inventory == null:

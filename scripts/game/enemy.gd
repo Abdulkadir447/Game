@@ -147,12 +147,13 @@ func _build_visual() -> void:
 			_visual.add_child(core)
 	# name + hp bar billboards
 	_name_label = Label3D.new()
-	_name_label.text = str(def.get("name", enemy_id))
+	var rank: int = int(def.get("rank", 1))
+	_name_label.text = "%s  ·  Rank %d" % [str(def.get("name", enemy_id)), rank]
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_name_label.font_size = 26
 	_name_label.pixel_size = 0.005
 	_name_label.position = Vector3(0, 2.45 * size_factor, 0)
-	_name_label.modulate = Color(1.0, 0.7, 0.6) if ai == "boss" else Color(0.95, 0.9, 0.85)
+	_name_label.modulate = _rank_color(rank) if ai != "boss" else Color(1.0, 0.55, 0.35)
 	add_child(_name_label)
 	var back_quad: QuadMesh = QuadMesh.new()
 	back_quad.size = Vector2(1.2, 0.14)
@@ -178,6 +179,18 @@ func _build_visual() -> void:
 	_hp_fill.position = Vector3(0, 2.3 * size_factor, 0.01)
 	add_child(_hp_fill)
 	_update_hp_bar()
+
+static func _rank_color(rank: int) -> Color:
+	## Rank tints: 1 pale, 2 keener, 3 violet, 4+ burning.
+	match rank:
+		1:
+			return Color(0.9, 0.88, 0.82)
+		2:
+			return Color(0.75, 0.9, 1.0)
+		3:
+			return Color(0.85, 0.7, 1.0)
+		_:
+			return Color(1.0, 0.6, 0.4)
 
 func _update_hp_bar() -> void:
 	if _hp_fill == null:
@@ -514,6 +527,16 @@ func apply_stun(duration: float) -> void:
 func apply_slow(duration: float) -> void:
 	slow_time = maxf(slow_time, duration)
 
+func apply_knockback(dir: Vector3, strength: float) -> void:
+	## v2: wind gale (and heavy blows) shove enemies around.
+	if ai_state == AIState.DEAD:
+		return
+	var push: Vector3 = dir
+	push.y = 0.15
+	velocity += push.normalized() * strength
+	stun_time = maxf(stun_time, 0.2)
+	_stagger(0.25)
+
 func apply_taunt() -> void:
 	forced_target = true
 	has_target = true
@@ -534,6 +557,18 @@ func _die() -> void:
 			Game.grant_item(str(entry.get("id", "")), count)
 	if ai == "boss" or ai == "heavy":
 		Game.register_boss_death(enemy_id)
+	# v2: chance to drop this monster's magic crystal — same monster, same
+	# rank, same crystal. Lands in the world as a glowing pickup.
+	var crystal: Dictionary = def.get("crystal", {})
+	var crystal_id: String = str(crystal.get("id", ""))
+	if crystal_id != "" and randf() <= float(crystal.get("chance", 0.0)):
+		var interactable_script = load("res://scripts/game/interactable.gd")
+		var drop: Node3D = Node3D.new()
+		drop.set_script(interactable_script)
+		drop.call("configure", {"type": "crystal", "id": "drop_%d" % randi(), "item": crystal_id})
+		drop.position = global_position + Vector3(0, 0.1, 0)
+		get_parent().add_child(drop)
+		Game.notify("%s dropped a magic crystal!" % str(def.get("name", enemy_id)), Color(0.6, 0.9, 1.0))
 	# corpse fade
 	var tween: Tween = create_tween()
 	tween.tween_property(_visual, "scale", Vector3(1.0, 0.15, 1.0), 0.4)

@@ -304,8 +304,9 @@ func _build_attributes_tab(player) -> void:
 	sp_l.position = Vector2(110, y + 4)
 	right_pane.add_child(sp_l)
 	y += 28.0
-	var abilities: Array = Data.CLASSES.get(player.class_id, {}).get("abilities", [])
-	for ab_id in abilities:
+	var abilities: Array = player.active_abilities()
+	for ab_id_raw in abilities:
+		var ab_id: String = str(ab_id_raw)
 		var ab: Dictionary = Data.ABILITIES.get(ab_id, {})
 		var unlocked: bool = player.ability_unlocked(ab_id)
 		var rank: int = player.ability_rank(ab_id)
@@ -325,6 +326,29 @@ func _build_attributes_tab(player) -> void:
 					_refresh_all())
 			right_pane.add_child(plus2)
 		y += 42.0
+	# passive (always on) — 3 active skills + 1 passive is the rule
+	var passive: Dictionary = Rpg.passive_info(player.class_id)
+	if not passive.is_empty():
+		var p_header: Label = Theme2.label("PASSIVE", Theme2.FONT_MED, Theme2.GOLD_BRIGHT)
+		p_header.position = Vector2(0, y)
+		right_pane.add_child(p_header)
+		y += 26.0
+		var p_name: Label = Theme2.label("◆ %s" % passive.get("name", ""), Theme2.FONT_SMALL, Theme2.ACCENT_GREEN)
+		p_name.position = Vector2(4, y)
+		right_pane.add_child(p_name)
+		y += 20.0
+		var p_desc: Label = Theme2.label(str(passive.get("desc", "")), Theme2.FONT_TINY, Theme2.TEXT_DIM)
+		p_desc.position = Vector2(4, y)
+		p_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p_desc.custom_minimum_size = Vector2(330, 0)
+		right_pane.add_child(p_desc)
+	# mage affinity line
+	if player.class_id == "mage" and Game.affinity != "":
+		var aff: Dictionary = Data.AFFINITIES.get(Game.affinity, {})
+		var aff_skill_name: String = str(Data.ABILITIES.get(aff.get("skill", ""), {}).get("name", ""))
+		var aff_l: Label = Theme2.label("Affinity: %s — %s" % [aff.get("name", Game.affinity), aff_skill_name], Theme2.FONT_SMALL, aff.get("color", Theme2.CYAN))
+		aff_l.position = Vector2(0, y + 40.0)
+		right_pane.add_child(aff_l)
 
 func _build_potential_tab(player) -> void:
 	var y: float = 0.0

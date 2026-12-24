@@ -1,6 +1,10 @@
 extends Control
-## Front-end menus: title screen, character creation (name, age, six class
-## cards), settings, pause menu, death screen and victory screen.
+## Front-end menus. v2 opens with the VR full-dive LOGIN: a black void, cyan
+## holo text typing itself in ("AETHER OS — neural capsule link"), a
+## "[ SYSTEM ]" welcome that calls you Player, then the title, then avatar
+## creation with a mage affinity roll. Styled after manhwa VRMMO logins:
+## Satisfy's neural capsule (Overgeared) and the blue System windows
+## (Solo Leveling). Then settings, pause, death and victory as before.
 
 const Theme2 = preload("res://scripts/game/ui_theme.gd")
 const Data = preload("res://scripts/game/data.gd")
@@ -14,6 +18,27 @@ signal save_requested
 signal quit_to_menu_requested
 signal respawn_requested
 signal continue_after_victory
+
+var boot_screen: Control = null
+var boot_log: Label = null
+var boot_cursor: Label = null
+var boot_progress: ProgressBar = null
+var boot_system_box: Panel = null
+var boot_hint: Label = null
+var _boot_lines: Array = []
+var _boot_line_i: int = 0
+var _boot_char_i: int = 0
+var _boot_timer: float = 0.0
+var _boot_phase: String = ""     # typing / progress / welcome / done
+var _boot_progress: float = 0.0
+var _boot_progress_lines: Array = []
+var _boot_progress_i: int = 0
+
+var affinity_panel: Control = null
+var affinity_label: Label = null
+var _affinity_roll_t: float = -1.0
+var _affinity_target: String = ""
+var _affinity_pending_profile: Dictionary = {}
 
 var main_menu: Control = null
 var creation: Control = null
@@ -34,6 +59,8 @@ func _ready() -> void:
 	position = Vector2.ZERO
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_boot()
 	_build_main_menu()
 	_build_creation()
 	_build_settings()
@@ -43,8 +70,183 @@ func _ready() -> void:
 	hide_all()
 
 func hide_all() -> void:
-	for screen in [main_menu, creation, settings_panel, pause_menu, death_screen, victory_screen]:
-		screen.visible = false
+	for screen in [boot_screen, main_menu, creation, settings_panel, pause_menu, death_screen, victory_screen, affinity_panel]:
+		if screen != null:
+			screen.visible = false
+
+# ---------------------------------------------------------------------------
+# VR boot / login sequence (manhwa full-dive: neural capsule -> System)
+# ---------------------------------------------------------------------------
+func _build_boot() -> void:
+	boot_screen = Control.new()
+	boot_screen.size = Vector2(1280, 720)
+	boot_screen.mouse_filter = Control.MOUSE_FILTER_STOP  # receives the skip-click
+	add_child(boot_screen)
+	var void_bg: ColorRect = ColorRect.new()
+	void_bg.color = Color(0.0, 0.0, 0.0, 1.0)
+	void_bg.size = Vector2(1280, 720)
+	void_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE  # clicks reach boot_screen
+	boot_screen.add_child(void_bg)
+	boot_log = Theme2.label("", Theme2.FONT_MED, Theme2.CYAN)
+	boot_log.position = Vector2(120, 96)
+	boot_log.size = Vector2(1040, 420)
+	boot_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	boot_screen.add_child(boot_log)
+	boot_cursor = Theme2.label("_", Theme2.FONT_MED, Theme2.CYAN_BRIGHT)
+	boot_cursor.position = Vector2(120, 96)
+	boot_screen.add_child(boot_cursor)
+	boot_progress = ProgressBar.new()
+	boot_progress.position = Vector2(120, 470)
+	boot_progress.size = Vector2(560, 22)
+	boot_progress.min_value = 0.0
+	boot_progress.max_value = 100.0
+	boot_progress.show_percentage = false
+	boot_progress.add_theme_stylebox_override("background", Theme2.panel_box(1, Color(0.02, 0.04, 0.07, 1.0), Theme2.CYAN_DIM))
+	boot_progress.add_theme_stylebox_override("fill", Theme2.panel_box(1, Color(0.2, 0.65, 0.85, 1.0), Theme2.CYAN))
+	boot_screen.add_child(boot_progress)
+	# the [ SYSTEM ] welcome window — appears after the dive link is stable
+	boot_system_box = Panel.new()
+	boot_system_box.position = Vector2(340, 200)
+	boot_system_box.size = Vector2(600, 260)
+	boot_system_box.add_theme_stylebox_override("panel", Theme2.holo_box(2))
+	boot_screen.add_child(boot_system_box)
+	var sys_tag: Label = Theme2.label("[  SYSTEM  ]", Theme2.FONT_LARGE, Theme2.CYAN_BRIGHT)
+	sys_tag.position = Vector2(540, 230)
+	sys_tag.size = Vector2(200, 32)
+	sys_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sys_tag.name = "sys_tag"
+	boot_screen.add_child(sys_tag)
+	var sys_text: Label = Theme2.label("A full-dive connection has been established.\nThis world is AETHER ISLE.\n\nYou have been granted the right to become a Player.\nWelcome, Player.", Theme2.FONT_MED, Theme2.CYAN)
+	sys_text.position = Vector2(380, 282)
+	sys_text.size = Vector2(520, 130)
+	sys_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sys_text.name = "sys_text"
+	boot_screen.add_child(sys_text)
+	var enter_b: Button = Theme2.button("Enter", Theme2.FONT_LARGE, Vector2(200, 48))
+	enter_b.position = Vector2(540, 400)
+	enter_b.name = "enter_button"
+	enter_b.add_theme_color_override("font_color", Theme2.CYAN_BRIGHT)
+	enter_b.pressed.connect(func() -> void:
+		AudioSys.play_sfx("ui_open")
+		show_main_menu())
+	boot_screen.add_child(enter_b)
+	boot_hint = Theme2.label("click or press any key to skip", Theme2.FONT_TINY, Color(0.3, 0.45, 0.55))
+	boot_hint.position = Vector2(120, 640)
+	boot_screen.add_child(boot_hint)
+	boot_screen.gui_input.connect(_boot_click)
+	boot_system_box.visible = false
+	sys_tag.visible = false
+	sys_text.visible = false
+	enter_b.visible = false
+	boot_progress.visible = false
+
+func show_boot() -> void:
+	hide_all()
+	boot_screen.visible = true
+	boot_log.text = ""
+	boot_progress.value = 0.0
+	boot_progress.visible = false
+	boot_system_box.visible = false
+	boot_screen.get_node("sys_tag").visible = false
+	boot_screen.get_node("sys_text").visible = false
+	boot_screen.get_node("enter_button").visible = false
+	boot_hint.visible = true
+	_boot_lines = [
+		"AETHER OS v4.7 — neural capsule link",
+		"> connecting to MORPHEUS-class server ............. [ OK ]",
+		"> identity confirmed ............................. [ OK ]",
+		"> motor output suppressed — body is safe ......... [ OK ]",
+		"> sense synchronisation: sight, sound, touch ...... [ OK ]",
+		"",
+		"[ NOTIFICATION ]",
+		"You have acquired the qualifications to be a Player.",
+		"Shall we begin the dive?",
+	]
+	_boot_progress_lines = ["Calibrating senses…", "Rendering the isle…", "Weaving the forest…", "Full dive in 3… 2… 1…"]
+	_boot_line_i = 0
+	_boot_char_i = 0
+	_boot_timer = 0.0
+	_boot_progress = 0.0
+	_boot_progress_i = 0
+	_boot_phase = "typing"
+
+func _boot_click(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		boot_skip()
+
+func boot_skip() -> void:
+	## Any key/click: jump to the end of the sequence.
+	if _boot_phase == "welcome" or _boot_phase == "done" or _boot_phase == "":
+		return
+	_boot_phase = "welcome"
+	_show_system_welcome()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if boot_screen != null and boot_screen.visible and _boot_phase != "done" and _boot_phase != "":
+		if event is InputEventKey and event.pressed and not event.echo:
+			boot_skip()
+
+func _show_system_welcome() -> void:
+	boot_log.text = _boot_all_typed() + "\n> dive link stable."
+	boot_progress.visible = false
+	boot_system_box.visible = true
+	boot_screen.get_node("sys_tag").visible = true
+	boot_screen.get_node("sys_text").visible = true
+	boot_screen.get_node("enter_button").visible = true
+	boot_hint.visible = false
+	AudioSys.play_sfx("discover")
+
+func _process_boot(delta: float) -> void:
+	if boot_screen == null or not boot_screen.visible:
+		return
+	match _boot_phase:
+		"typing":
+			_boot_timer -= delta
+			if _boot_timer <= 0.0:
+				_boot_timer = 0.016
+				if _boot_line_i < _boot_lines.size():
+					var line: String = _boot_lines[_boot_line_i]
+					if _boot_char_i < line.length():
+						_boot_char_i += 2
+						boot_log.text = _boot_typed_text() + line.substr(0, _boot_char_i)
+					else:
+						boot_log.text = _boot_typed_text() + line + "\n"
+						_boot_line_i += 1
+						_boot_char_i = 0
+				else:
+					_boot_phase = "progress"
+					boot_progress.visible = true
+					AudioSys.play_sfx("ui_click", 0.5, 1.5)
+		"progress":
+			_boot_progress = minf(_boot_progress + delta * 26.0, 100.0)
+			boot_progress.value = _boot_progress
+			var pi: int = mini(int(_boot_progress / 26.0), _boot_progress_lines.size() - 1)
+			if pi != _boot_progress_i:
+				_boot_progress_i = pi
+			boot_log.text = _boot_all_typed() + "\n" + str(_boot_progress_lines[_boot_progress_i])
+			if _boot_progress >= 100.0:
+				_boot_phase = "welcome"
+				_show_system_welcome()
+	boot_cursor.visible = _boot_phase == "typing"
+	boot_cursor.position = Vector2(120 + float(_boot_char_i) * 11.0, 96 + float(_boot_line_i) * 26.0)
+
+func _boot_typed_text() -> String:
+	var out: String = ""
+	var i: int = 0
+	while i < _boot_line_i and i < _boot_lines.size():
+		out += str(_boot_lines[i]) + "\n"
+		i += 1
+	return out
+
+func _boot_all_typed() -> String:
+	var out: String = ""
+	for line in _boot_lines:
+		out += str(line) + "\n"
+	return out
+
+func _process(delta: float) -> void:
+	_process_boot(delta)
+	_process_affinity_roll(delta)
 
 # ---------------------------------------------------------------------------
 # Main menu
@@ -64,7 +266,12 @@ func _build_main_menu() -> void:
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	title.add_theme_constant_override("outline_size", 12)
 	main_menu.add_child(title)
-	var subtitle: Label = Theme2.label("A fantasy of steel, spell and tide — on an island of fifteen square kilometres", Theme2.FONT_MED, Color(0.9, 0.88, 0.8))
+	var system_line: Label = Theme2.label("[ SYSTEM ]  link stable — welcome back, Player.", Theme2.FONT_SMALL, Theme2.CYAN)
+	system_line.position = Vector2(390, 96)
+	system_line.size = Vector2(500, 24)
+	system_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main_menu.add_child(system_line)
+	var subtitle: Label = Theme2.label("Full dive: a beginner village, a monster forest, and your own two fists", Theme2.FONT_MED, Color(0.9, 0.88, 0.8))
 	subtitle.position = Vector2(240, 216)
 	subtitle.size = Vector2(800, 30)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -95,7 +302,7 @@ func _build_main_menu() -> void:
 	quit_b.pressed.connect(func() -> void:
 		quit_game.emit())
 	main_menu.add_child(quit_b)
-	var footer: Label = Theme2.label("Runs on the floor spec: 4 GB RAM · 1.10 GHz · OpenGL. Everything procedural; nothing to download.", Theme2.FONT_TINY, Color(0.75, 0.73, 0.68))
+	var footer: Label = Theme2.label("Capsule online · motor output suppressed · this is a dream you can die in", Theme2.FONT_TINY, Theme2.CYAN_DIM)
 	footer.position = Vector2(240, 660)
 	footer.size = Vector2(800, 24)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -188,9 +395,38 @@ func _build_creation() -> void:
 		AudioSys.play_sfx("ui_close")
 		show_main_menu())
 	creation.add_child(back_b)
+	var sys_frame: Label = Theme2.label("[ SYSTEM ]  Player registration — choose your class.", Theme2.FONT_SMALL, Theme2.CYAN)
+	sys_frame.position = Vector2(120, 92)
+	creation.add_child(sys_frame)
 	var hint: Label = Theme2.label("Five free attribute points await you in the Status window (C) after you begin.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
 	hint.position = Vector2(120, 640)
 	creation.add_child(hint)
+	# affinity roll overlay (mage only): fire / water / earth / wind
+	affinity_panel = Control.new()
+	affinity_panel.size = Vector2(1280, 720)
+	affinity_panel.visible = false
+	add_child(affinity_panel)
+	affinity_panel.add_child(Theme2.dimmer(Color(0.01, 0.03, 0.06, 0.94)))
+	var abox: Panel = Panel.new()
+	abox.position = Vector2(390, 250)
+	abox.size = Vector2(500, 200)
+	abox.add_theme_stylebox_override("panel", Theme2.holo_box(2))
+	affinity_panel.add_child(abox)
+	var atag: Label = Theme2.label("[  SYSTEM  ]  Affinity resonance…", Theme2.FONT_MED, Theme2.CYAN)
+	atag.position = Vector2(420, 280)
+	atag.size = Vector2(440, 26)
+	atag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	affinity_panel.add_child(atag)
+	affinity_label = Theme2.label("FIRE", 44, Color(1.0, 0.5, 0.25))
+	affinity_label.position = Vector2(420, 330)
+	affinity_label.size = Vector2(440, 60)
+	affinity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	affinity_panel.add_child(affinity_label)
+	var ahint: Label = Theme2.label("The resonance chooses. Your third spell follows it.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	ahint.position = Vector2(420, 412)
+	ahint.size = Vector2(440, 22)
+	ahint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	affinity_panel.add_child(ahint)
 
 func show_creation() -> void:
 	hide_all()
@@ -232,24 +468,76 @@ func _refresh_class_detail() -> void:
 		class_detail.add_child(l)
 		col_i += 1
 	y += 52.0
-	var ab_header: Label = Theme2.label("Abilities", Theme2.FONT_SMALL, Theme2.GOLD)
+	var ab_header: Label = Theme2.label("3 Skills + 1 Passive", Theme2.FONT_SMALL, Theme2.GOLD)
 	ab_header.position = Vector2(0, y)
 	class_detail.add_child(ab_header)
 	y += 24.0
 	for ab_id in cls.get("abilities", []):
-		var ab: Dictionary = Data.ABILITIES.get(ab_id, {})
-		var l2: Label = Theme2.label("• %s" % ab.get("name", ab_id), Theme2.FONT_TINY, Theme2.TEXT)
+		var aid: String = str(ab_id)
+		var l2: Label
+		if aid == "affinity":
+			l2 = Theme2.label("• Affinity Spell (rolled: fire / water / earth / wind)", Theme2.FONT_TINY, Theme2.CYAN)
+		else:
+			var ab: Dictionary = Data.ABILITIES.get(aid, {})
+			l2 = Theme2.label("• %s" % ab.get("name", aid), Theme2.FONT_TINY, Theme2.TEXT)
 		l2.position = Vector2(0, y)
 		class_detail.add_child(l2)
 		y += 20.0
+	var passive: Dictionary = cls.get("passive", {})
+	if not passive.is_empty():
+		var lp: Label = Theme2.label("◆ Passive — %s: %s" % [passive.get("name", ""), passive.get("desc", "")], Theme2.FONT_TINY, Theme2.ACCENT_GREEN)
+		lp.position = Vector2(0, y + 4.0)
+		lp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lp.custom_minimum_size = Vector2(300, 0)
+		class_detail.add_child(lp)
+	var fists: Label = Theme2.label("Every class can stow their weapon and fight hand-to-hand (X).", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	fists.position = Vector2(0, 244.0)
+	fists.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fists.custom_minimum_size = Vector2(300, 0)
+	class_detail.add_child(fists)
 
 func _start_pressed() -> void:
 	var player_name: String = name_edit.text.strip_edges()
 	if player_name == "":
 		player_name = "Giyoung"
 	var profile: Dictionary = {"name": player_name, "age": int(age_spin.value), "class_id": selected_class}
+	if selected_class == "mage":
+		# v2: mage = a CHANCE of one of four affinities — fire, water, earth,
+		# wind. Roll it with a flashy manhwa-style reveal, then dive.
+		_affinity_pending_profile = profile
+		_affinity_target = Game.roll_affinity()
+		_affinity_roll_t = 1.6
+		hide_all()
+		affinity_panel.visible = true
+		AudioSys.play_sfx("ui_open")
+		return
 	AudioSys.play_sfx("quest")
 	start_new_game.emit(profile)
+
+func _process_affinity_roll(delta: float) -> void:
+	if _affinity_roll_t < 0.0 or affinity_panel == null or not affinity_panel.visible:
+		return
+	_affinity_roll_t -= delta
+	var ids: Array = Data.AFFINITY_IDS
+	if _affinity_roll_t > 0.0:
+		# cycle through the four affinities while rolling
+		var idx: int = int(absf(sin(_affinity_roll_t * 17.0)) * 3.99) % ids.size()
+		var aid: String = str(ids[idx])
+		var adef: Dictionary = Data.AFFINITIES[aid]
+		affinity_label.text = str(adef.get("name", aid)).to_upper()
+		affinity_label.add_theme_color_override("font_color", adef.get("color", Color.WHITE))
+	else:
+		var adef2: Dictionary = Data.AFFINITIES[_affinity_target]
+		affinity_label.text = str(adef2.get("name", _affinity_target)).to_upper() + "  —  " + str(Data.ABILITIES.get(adef2.get("skill", ""), {}).get("name", ""))
+		affinity_label.add_theme_color_override("font_color", adef2.get("color", Color.WHITE))
+		_affinity_roll_t = -1.0
+		AudioSys.play_sfx("quest_done")
+		_affinity_pending_profile["affinity"] = _affinity_target
+		var profile_out: Dictionary = _affinity_pending_profile
+		_affinity_pending_profile = {}
+		get_tree().create_timer(1.1).timeout.connect(func() -> void:
+			if is_instance_valid(self):
+				start_new_game.emit(profile_out))
 
 # ---------------------------------------------------------------------------
 # Settings

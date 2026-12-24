@@ -1,102 +1,110 @@
-# How to Play — Aether Isle
+# How to Play — Aether Isle (v2)
+
+You begin in a neural capsule. The login is a **full dive** — cyan System
+text, a `[ SYSTEM ]` window calling you *Player* — and then you open your
+eyes **first person** in a small beginner village. Past its palisade, the
+whole island is a forest full of monsters.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
 | **W A S D** | Move (A/D strafe, S backpedal) |
-| **Mouse** | Look around |
+| **Mouse** | Look around (first person — you ARE the eyes) |
 | **Shift** | Sprint (drains stamina; disabled while overweight) |
-| **Space** | Jump / climb low obstacles / swim up |
+| **Space** | Jump / swim up |
 | **Ctrl** | Crouch — enemies detect you at a third of the range (stealth). **While sprinting: slide.** |
-| **Alt** | Dodge roll — a burst of invulnerability, costs stamina |
-| **Left mouse** | Attack — 3-hit light combo (each class animates its own weapon) |
-| **V** | Heavy attack — slower, more damage, staggers foes |
+| **Alt** | Dodge — a burst of invulnerability, costs stamina |
+| **Left mouse** | Attack — with your weapon, or **bare fists** when stowed |
+| **V** | Heavy attack (haymaker when unarmed) — slower, more damage, staggers |
+| **X** | **Stow / draw your weapon — every class can fight hand to hand** |
 | **Right mouse (hold)** | Block — halves frontal physical damage, costs stamina |
-| **Right mouse (just before a hit)** | **PARRY** — negates the hit completely and staggers the attacker |
-| **Q / E / R** | Class abilities (unlock at levels 1 / 3 / 5; rank them up with skill points) |
-| **F** | Interact — talk, gather, fish, open chests, rest, attune waystones |
-| **1 / 2 / 3** | Drink health / mana / small mana potion |
-| **Mouse wheel** | Switch sword / stowed (cosmetic sheathe) |
-| **C** | **Status window** — identity, seven-axis attribute chart, attributes / growth potential / equipment tabs |
-| **I** or **Tab** | Inventory — use, equip, drop |
+| **Right mouse (just before a hit)** | Manual parry — negates the hit and staggers the attacker |
+| **Q / E / R** | Your **3 active skills** (rank them up with skill points) |
+| **F** | Interact — talk, gather, fish, open chests, rest, attune waystones, take crystals |
+| **1 / 2 / 3** | Drink health / mana / food |
+| **C** | **Status window** — identity, attribute chart, skills, your passive, affinity |
+| **I** or **Tab** | **Inventory — exactly 10 slots, stacks of max 5** |
 | **J** | Quest journal — track quests here (tracked quest shows on the HUD) |
 | **M** | Map of the isle — discovered landmarks, attuned waystones, **fast travel** |
 | **Esc** | Pause — resume, save, settings, quit to menu |
 
-## Your status sheet (C)
+## Hand-to-hand (every class, even the mage)
 
-The Status window shows NAME / AGE / STYLE / CLASS / TITLE, and the
-**seven attributes** in a radar chart, each graded:
+Press **X** at any time: the staff, bow or shield goes away and the fists
+come up. The unarmed combo is **jab → jab → cross → hook** — fast, short
+reach, and the hook stuns and crits more often. Heavy unarmed is a
+**haymaker**. It scales with STR and AGI, so any class can punch its way
+out of trouble.
 
-- **STR** Strength — melee damage, carry weight
-- **VIT** Vitality — max health, a little defence and carry weight
-- **END** Endurance — max stamina, defence
-- **MAG** Magic — spell damage, max mana
-- **INT** Intellect — max mana, spell damage; drives your STYLE title
-- **LUK** Luck — critical chance and critical damage
-- **AGI** Agility — attack speed, movement, dodge chance
+## The six classes — 3 active skills + 1 passive each
 
-Grades: **NORMAL** (0–14), **HEROIC** (15–24), **MYTHIC** (25–34),
-**ASCENDANT** (35+).
-
-Every level grants **5 attribute points** and **1 skill point**. Spend
-attribute points on the ATTRIBUTES tab (the `+` buttons); rank up abilities
-there too. The MAX GROWTH POTENTIAL tab shows each attribute's cap and growth
-trend for your class. Titles are earned from quests and kill milestones —
-without one, the sheet simply says *"You should train harder."*
-
-## The six classes
-
-| Class | Playstyle | Abilities (Q / E / R) |
+| Class | Skills (Q / E / R) | Passive |
 | --- | --- | --- |
-| **Swordsman / Warrior** | Melee frontline, fast sword combos, balanced offence and defence | Whirlwind · Lunging Strike · Battle Fury |
-| **Archer / Ranger** | Ranged physical, kiting and traps | Piercing Shot · Arrow Rain · Leaping Volley |
-| **Assassin / Rogue** | Burst and stealth, high crit, backstabs, fragile | Shadow Step (teleport-strike) · Smoke Veil (stealth) · Venom Strike |
-| **Mage / Sorcerer** | Fragile elemental AoE | Fireball · Frost Nova (roots) · Chain Lightning |
-| **Tank / Guardian** | Defence and crowd control, shields and taunts | Taunt (forces foes onto you, hardens you) · Shield Bash (stun) · Iron Bulwark |
-| **Healer / Cleric** | Sustain and support | Mending Light (heal) · Holy Bolt · Benediction (regen + attack) |
+| **Swordsman / Warrior** | Whirlwind · Lunging Strike · Battle Fury | **Blade Discipline** +10% melee, +5% block |
+| **Archer / Ranger** | Piercing Shot · Arrow Rain · Leaping Volley | **Eagle Eye** +15% crit chance |
+| **Assassin / Rogue** | Shadow Step · Smoke Veil · Venom Strike | **Backstabber** +25% stealth damage |
+| **Mage / Sorcerer** | Magic Bullet · Magic Barrier · **Affinity spell** | **Attunement** +20% affinity damage, +30% mana regen |
+| **Tank / Guardian** | Shield Parry · Taunt · Shield Bash | **Immovable** +20% max health |
+| **Healer / Cleric** | Mending Light · Holy Bolt · Benediction | **Grace** +25% healing, +10% max mana |
 
-## Combat craft (from the manual of the blade)
+**Mage affinity**: choosing the mage **rolls one of four affinities —
+fire, water, earth or wind** (a chance, not a choice). Your third skill
+becomes **Fireball** (burn), **Water Ball** (slow), **Earth Spikes**
+(close-range stun) or **Wind Gale** (piercing gust). The Status window
+shows which affinity resonated with you.
 
-- **Block** the high/low/side arcs by holding RMB; the guard costs stamina.
-- **Parry** by raising your guard in the last quarter-second before impact —
-  the enemy staggers and your next strikes are free.
-- **Dodge rolls** (Alt) and **sprint-slides** (Ctrl while sprinting) beat
-  **backpedalling** out of a slam's red telegraph ring.
-- **Jab-cross-hook**: three LMB taps chain rising damage; weave a **V heavy**
-  at the end to stagger.
-- Casters and archers should keep kiting; the red ring means a slam is
-  landing — leave it.
-- Assassins: crouch (Ctrl) to approach unseen, open from stealth.
+**Tank parry rule**: Shield Parry opens a stance for ~1.6 s. **Land the
+parry and the skill stays ready — no cooldown.** Whiff it and the skill
+goes on its 8-second cooldown. Skill beats spam.
+
+## Magic crystals and the 10-slot bag
+
+Killed monsters have a **chance to drop a magic crystal** — a glowing
+pickup. The rules of the bag are strict:
+
+- The bag is **exactly 10 slots**.
+- A stack holds **at most 5** of the same item.
+- **"Same crystal" = same monster AND same rank.** Wolf rank-1 crystals
+  share a stack; a bandit crystal takes a **different slot**; a rank-2
+  skeleton crystal takes yet another. More than 5 spills into a new slot.
+- Quest items ride in a separate pouch, so a full bag can never break a
+  quest.
+
+Borin buys crystals and wants three different kinds for his codex; Maren
+wants wolf crystals for hers; the Warden's crystal ends the story.
 
 ## The isle
 
-- **Oakheart** (village): Elder Maren by the well starts the main questline.
-  Borin trades, Ketta forges and upgrades weapons (bring gold + iron ore),
-  Amara's temple heals and blesses, Mara's inn skips to morning and saves.
-- **Waystones** (blue runestones): press F once to attune (+15 XP), then use
-  the map (M) to fast-travel between all attuned stones.
-- **Campfires**: rest — heals half, passes two in-game hours.
-- **Fishing spots**: the dock pier and the two lake shores — free food.
-- **Herb plants and ore outcrops**: gather; herbs regrow, ore respawns.
-- **Landmarks** to discover: Oakheart, Tam's Farm, Gullwing Dock, the
-  Bandit Camp, the Sunken Ruins, Mirrorlake, the Lighthouse, and the
-  Watcher's Peak. Each discovery grants XP.
-- **Night** (after 20:00): more wolves; lanterns light Oakheart; the boss
-  music waits on the Peak.
+- **The beginner village (Oakheart)** is small — everything sits inside a
+  palisade: Elder Maren (quests), Borin the merchant, Ketta the smith,
+  Priestess Amara (temple), Mara (inn), Captain Aldric (trainer), Tobin
+  the forager, Sigrid the hunter and Leif the lookout. Nine villagers, one
+  gate.
+- **Everything past the palisade is monster forest.** The further from the
+  village you walk, the worse it gets: **wolves** prowl just past the tree
+  line, **bandits and their archers** hold the mid-forest, **skeletons**
+  walk the deep wood, and rank 3–5 horrors (and the Ashen Warden) wait at
+  the edge of the world. Every monster shows its **rank** over its head.
+- **Points of interest in the forest**: the Bandit Glade, the Whispering
+  Ruins (and their guardian), Mirrorlake.
+- **Waystones** (blue runestones): press F once to attune (+15 XP), then
+  fast-travel between attuned stones from the map (M).
+- **Night** (after 20:00): lanterns light the village; the forest gets
+  hungrier.
 
 ## Rules of the road
 
-- **Death** wakes you at Oakheart's temple, whole, minus a 10% gold tithe.
-  Quest progress is never lost.
+- **Death** wakes you at Amara's temple in the village, whole, minus a
+  10% gold tithe. Quest progress is never lost.
 - The game **autosaves** silently every 5 minutes and when you rest at the
   inn; save manually any time from **Esc → Save Game**.
-- **Overweight?** Carry limit is 20 + STR×2.5 + VIT×0.5. Over it you cannot
-  sprint. Sell ore and pelts, or spend STR.
+- **Overweight?** Carry limit is 20 + STR×2.5 + VIT×0.5. Over it you
+  cannot sprint.
 - Weapon upgrades at Ketta's forge: tier 1 → 2 → 3, each needs gold and ore.
-- Defeating the **Ashen Warden** on the Watcher's Peak and returning to
-  Elder Maren completes the story — the isle then stays open for free play.
+- Defeating the **Ashen Warden** deep in the forest and bringing its
+  crystal home to Elder Maren completes the story — the isle then stays
+  open for free play.
 
 ## For the floor spec (4 GB RAM / 1.10 GHz)
 

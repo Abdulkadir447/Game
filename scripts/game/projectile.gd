@@ -18,6 +18,9 @@ var age: float = 0.0
 var color: Color = Color(0.9, 0.85, 0.6)
 var burn_time: float = 0.0
 var slow_time: float = 0.0
+var pierce: bool = false          # v2 wind gale: passes through targets
+var knockback: float = 0.0
+var _hit_ids: Array = []
 var dead: bool = false
 
 func setup(p_from_player: bool, p_damage: float, p_velocity: Vector3, opts: Dictionary = {}) -> void:
@@ -32,6 +35,8 @@ func setup(p_from_player: bool, p_damage: float, p_velocity: Vector3, opts: Dict
 	color = opts.get("color", Color(0.9, 0.85, 0.6))
 	burn_time = float(opts.get("burn_time", 0.0))
 	slow_time = float(opts.get("slow_time", 0.0))
+	pierce = bool(opts.get("pierce", false))
+	knockback = float(opts.get("knockback", 0.0))
 
 func _ready() -> void:
 	var visual: MeshInstance3D
@@ -80,6 +85,13 @@ func _trace(from: Vector3, to: Vector3) -> bool:
 		var center: Vector3 = t.global_position + Vector3(0, 1.0, 0)
 		var hit_pos = _segment_sphere(from, to, center, radius + 0.75)
 		if hit_pos != null:
+			if pierce and not t.is_in_group("player"):
+				# wind gale: damage once per target, keep flying
+				var tid: int = t.get_instance_id()
+				if not _hit_ids.has(tid):
+					_hit_ids.append(tid)
+					_apply_to(t, 1.0)
+				continue
 			_hit_something(t, hit_pos)
 			return true
 	return false
@@ -117,6 +129,8 @@ func _apply_to(target, falloff: float) -> void:
 		return
 	if from_player and target.has_method("take_damage_from_player"):
 		target.take_damage_from_player(damage * maxf(falloff, 0.3), is_magic, {"burn_time": burn_time, "slow_time": slow_time})
+		if knockback > 0.0 and target.has_method("apply_knockback"):
+			target.apply_knockback(velocity.normalized(), knockback)
 	elif (not from_player) and target.has_method("take_damage_from_enemy"):
 		target.take_damage_from_enemy(damage, is_magic)
 

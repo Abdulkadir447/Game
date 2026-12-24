@@ -9,7 +9,8 @@ const WorldGen = preload("res://scripts/game/world_gen.gd")
 const Buildings = preload("res://scripts/game/buildings.gd")
 const Decor = preload("res://scripts/game/decor.gd")
 
-var kind: String = "signpost"   # chest / herb / ore / fish / campfire / shrine / waystone / signpost
+var kind: String = "signpost"   # chest / herb / ore / fish / campfire / shrine / waystone / signpost / crystal
+var crystal_id: String = ""     # v2: dropped magic crystal (pickup)
 var node_id: String = ""
 var display_name: String = ""
 var items: Array = []
@@ -35,6 +36,7 @@ func configure(config: Dictionary) -> void:
 	gold = int(config.get("gold", 0))
 	sign_text = str(config.get("text", ""))
 	display_name = str(config.get("name", ""))
+	crystal_id = str(config.get("item", ""))
 
 func _ready() -> void:
 	add_to_group("interactable")
@@ -90,6 +92,27 @@ func _build_visual() -> void:
 			_visual_root.add_child(Buildings.waystone())
 		"signpost":
 			_visual_root.add_child(Buildings.signpost())
+		"crystal":
+			# v2: a dropped magic crystal — glowing shard, bobbing
+			var shard: MeshInstance3D = Decor.sphere(0.24, Color(0.55, 0.85, 1.0), 6)
+			shard.position = Vector3(0, 0.5, 0)
+			shard.material_override = Decor.flat_material(Color(0.55, 0.85, 1.0), true)
+			_visual_root.add_child(shard)
+			var inner: MeshInstance3D = Decor.box(Vector3(0.2, 0.34, 0.2), Color(0.85, 0.95, 1.0), true)
+			inner.position = Vector3(0, 0.5, 0)
+			inner.rotation_degrees = Vector3(45, 45, 0)
+			_visual_root.add_child(inner)
+			_start_bob()
+			_start_despawn()
+
+var _bob_t: float = 0.0
+var _despawn_left: float = 90.0
+
+func _start_bob() -> void:
+	_bob_t = randf() * TAU
+
+func _start_despawn() -> void:
+	_despawn_left = 90.0  # crystals wait 90 in-game seconds, then fade
 
 func _refresh_from_flags() -> void:
 	if kind == "chest":
@@ -125,9 +148,18 @@ func _check_regrow() -> void:
 		gathered.erase(node_id)
 		Game.world_flags["gathered"] = gathered
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if (kind == "herb" or kind == "ore") and not available:
 		_check_regrow()
+	if kind == "crystal":
+		_bob_t += delta * 2.4
+		_visual_root.position.y = sin(_bob_t) * 0.08
+		_visual_root.rotation.y += delta * 1.6
+		_despawn_left -= delta
+		if _despawn_left < 12.0:
+			_visual_root.visible = fmod(_despawn_left, 0.5) < 0.3  # blink before fading
+		if _despawn_left <= 0.0:
+			queue_free()
 
 # ---------------------------------------------------------------------------
 # Interaction
@@ -154,6 +186,10 @@ func get_prompt() -> String:
 			return "Attune waystone"
 		"signpost":
 			return "Read signpost"
+		"crystal":
+			if not available:
+				return ""
+			return "Take %s" % Data.item_name(crystal_id)
 	return ""
 
 func set_highlight(on: bool) -> void:
@@ -182,6 +218,23 @@ func interact(player: Node) -> void:
 			_use_waystone(player)
 		"signpost":
 			Game.notify(sign_text, Color(0.95, 0.9, 0.75))
+		"crystal":
+			if not available:
+				return
+			var report: Dictionary = Game.add_item_report(crystal_id, 1)
+			if report["ok"]:
+				available = false
+				AudioSys.play_sfx("pickup", 1.0, 1.3)
+				Fx_pickup_sparkle()
+				Game.notify("+%s" % Data.item_name(crystal_id), Color(0.6, 0.9, 1.0))
+				queue_free()
+			else:
+				Game.notify(report["reason"], Color(0.95, 0.7, 0.55))
+				AudioSys.play_sfx("error", 0.6)
+
+func Fx_pickup_sparkle() -> void:
+	var fx = load("res://scripts/game/fx.gd")
+	fx.burst(global_position + Vector3(0, 0.6, 0), Color(0.6, 0.9, 1.0), 10, 1.8)
 
 func _open_chest() -> void:
 	if not available:

@@ -22,12 +22,32 @@ const MP_COLOR: Color = Color(0.3, 0.5, 0.95)
 const STAM_COLOR: Color = Color(0.4, 0.85, 0.45)
 const XP_COLOR: Color = Color(0.85, 0.7, 0.35)
 const OVERLAY: Color = Color(0.03, 0.02, 0.05, 0.82)
+# v2: VR "System" palette — the login flow is a manhwa full-dive interface
+const CYAN: Color = Color(0.45, 0.85, 1.0)
+const CYAN_BRIGHT: Color = Color(0.72, 0.95, 1.0)
+const CYAN_DIM: Color = Color(0.22, 0.5, 0.65)
+const HOLO_BG: Color = Color(0.02, 0.05, 0.1, 0.92)
 
 const FONT_TITLE: int = 34
 const FONT_LARGE: int = 24
 const FONT_MED: int = 18
 const FONT_SMALL: int = 14
 const FONT_TINY: int = 12
+
+static func holo_box(border: int = 2, bg: Color = HOLO_BG, border_color: Color = CYAN) -> StyleBoxFlat:
+	## Semi-transparent blue holographic window (Solo Leveling "System").
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border_color
+	sb.set_border_width_all(border)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 12.0
+	sb.content_margin_right = 12.0
+	sb.content_margin_top = 10.0
+	sb.content_margin_bottom = 10.0
+	sb.shadow_color = Color(0.3, 0.8, 1.0, 0.25)
+	sb.shadow_size = 6
+	return sb
 
 static func panel_box(border: int = 2, bg: Color = PANEL_BG, border_color: Color = GOLD) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()

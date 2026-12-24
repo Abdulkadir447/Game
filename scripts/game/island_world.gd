@@ -105,21 +105,23 @@ func _place(building: Node3D, x: float, z: float, yaw_deg: float) -> Node3D:
 	return building
 
 func _build_village() -> void:
-	_place(Buildings.inn(), 16.0, 1612.0, 180.0)
-	_place(Buildings.shop(), 46.0, 1584.0, 200.0)
-	_place(Buildings.smithy(), -80.0, 1596.0, 160.0)
-	_place(Buildings.temple(), 70.0, 1522.0, 190.0)
-	_place(Buildings.house(6.0, 5.0, Color(0.8, 0.72, 0.6), Buildings.ROOF), -32.0, 1512.0, 185.0)  # elder house
-	_place(Buildings.house(5.0, 4.5, Color(0.75, 0.7, 0.62), Buildings.ROOF_SHINGLE), 30.0, 1506.0, 195.0)
-	_place(Buildings.house(5.0, 4.5, Color(0.7, 0.66, 0.6), Buildings.ROOF), -66.0, 1568.0, 150.0)
-	_place(Buildings.house(5.5, 4.5, Color(0.78, 0.7, 0.58), Buildings.ROOF_SHINGLE), 56.0, 1552.0, 210.0)
-	_place(Buildings.well(), 0.0, 1548.0, 0.0)
-	_place(Buildings.farm_field(), -300.0, 1392.0, 10.0)
-	_place(Buildings.house(5.0, 4.5, Color(0.72, 0.66, 0.55), Buildings.ROOF), -318.0, 1414.0, 90.0)  # farmhouse
-	_place(Buildings.dock_pier(), 452.0, 1672.0, 0.0)
-	_place(Buildings.dock_hut(), 436.0, 1642.0, 160.0)
+	## v2: a SMALL beginner village — everything sits inside a 36 m palisade
+	## ring around the well; the rest of the island is monster forest.
+	_place(Buildings.inn(), -14.0, 1584.0, 180.0)
+	_place(Buildings.shop(), 20.0, 1580.0, 200.0)
+	_place(Buildings.smithy(), -26.0, 1552.0, 160.0)
+	_place(Buildings.temple(), 22.0, 1538.0, 190.0)
+	_place(Buildings.house(6.0, 5.0, Color(0.8, 0.72, 0.6), Buildings.ROOF), -12.0, 1538.0, 185.0)   # elder house
+	_place(Buildings.house(5.0, 4.5, Color(0.75, 0.7, 0.62), Buildings.ROOF_SHINGLE), 26.0, 1560.0, 210.0)
+	_place(Buildings.house(5.0, 4.5, Color(0.7, 0.66, 0.6), Buildings.ROOF), -28.0, 1572.0, 150.0)
+	_place(Buildings.well(), 2.0, 1552.0, 0.0)
+	# palisade ring with a south gate
+	var palisade: Node3D = Buildings.palisade_ring(36.0)
+	var ph: float = WorldGen.height_at(0.0, 1560.0)
+	palisade.position = Vector3(0.0, ph, 1560.0)
+	structures_root.add_child(palisade)
 	# lanterns around the plaza (lights only glow at night)
-	for lp in [Vector2(-14, 1540), Vector2(14, 1560), Vector2(-30, 1575), Vector2(40, 1545)]:
+	for lp in [Vector2(-8, 1548), Vector2(12, 1556), Vector2(-16, 1566), Vector2(18, 1568)]:
 		var lantern: Node3D = Buildings.lantern_post()
 		var lh: float = WorldGen.height_at(lp.x, lp.y)
 		lantern.position = Vector3(lp.x, lh, lp.y)
@@ -150,17 +152,6 @@ func _build_landmarks() -> void:
 	_place(Buildings.ruin_wall(9.0), -190.0, -230.0, 80.0)
 	_place(Buildings.ruin_wall(7.0), -110.0, -280.0, 20.0)
 	_place(Buildings.altar(), -150.0, -268.0, 0.0)
-	# Grey lighthouse on the cape
-	_place(Buildings.lighthouse(), 1452.0, -1042.0, 0.0)
-	# Watcher's Peak arena: ring of broken pillars
-	var j: int = 0
-	while j < 7:
-		var ang2: float = float(j) * TAU / 7.0
-		var qx: float = -350.0 + cos(ang2) * 22.0
-		var qz: float = -1770.0 + sin(ang2) * 22.0
-		_place(Buildings.ruin_pillar(2.6, true), qx, qz, float(j) * 51.0)
-		j += 1
-	_place(Buildings.ruin_arch(), -350.0, -1745.0, 180.0)
 
 func _build_waystones() -> void:
 	var interactable_script = load("res://scripts/game/interactable.gd")
@@ -188,11 +179,9 @@ func _build_fixed_nodes() -> void:
 func _build_signposts() -> void:
 	var interactable_script = load("res://scripts/game/interactable.gd")
 	var posts: Array = [
-		{"pos": Vector2(-4.0, 1494.0), "text": "Oakheart Village. North: Sunken Ruins. West: Bandit Camp (unwelcome)."},
-		{"pos": Vector2(-140.0, -60.0), "text": "Sunken Ruins. The dead keep hours. They keep them poorly."},
-		{"pos": Vector2(-1235.0, 375.0), "text": "Bandit Camp ahead, mostly. Turn back, wisely."},
-		{"pos": Vector2(-300.0, -1500.0), "text": "Watcher's Peak. The wind has opinions above this point."},
-		{"pos": Vector2(420.0, 1620.0), "text": "Fisher's Rest. Fish as welcome as the company."},
+		{"pos": Vector2(2.0, 1522.0), "text": "South gate of the beginner village. Past the palisade: forest, and everything in it."},
+		{"pos": Vector2(-60.0, 1450.0), "text": "The forest bites. Wolves near, worse further. Crystals sing in their kills — take them."},
+		{"pos": Vector2(-120.0, -60.0), "text": "Whispering Ruins. The dead keep hours. They keep them poorly."},
 	]
 	for p in posts:
 		var pos: Vector2 = p["pos"]
@@ -216,14 +205,17 @@ func _spawn_npcs() -> void:
 
 func _spawn_enemy_regions() -> void:
 	var spawner_script = load("res://scripts/game/enemy_spawner.gd")
+	# v2: monster rings around the beginner village — wolf ring just past
+	# the tree line, bandits mid-forest, bones deep, guardians deepest.
 	var regions: Array = [
-		{"enemy": "wolf", "center": Vector2(-150.0, 1450.0), "radius": 380.0, "count": 4, "salt": 11},
-		{"enemy": "wolf", "center": Vector2(900.0, 600.0), "radius": 450.0, "count": 3, "salt": 12},
-		{"enemy": "wolf", "center": Vector2(-150.0, 200.0), "radius": 260.0, "count": 2, "salt": 13},
-		{"enemy": "bandit", "center": Vector2(-1350.0, 300.0), "radius": 340.0, "count": 4, "salt": 21},
-		{"enemy": "bandit_archer", "center": Vector2(-700.0, 160.0), "radius": 240.0, "count": 2, "salt": 22},
+		{"enemy": "wolf", "center": Vector2(-120.0, 1380.0), "radius": 200.0, "count": 4, "salt": 11},
+		{"enemy": "wolf", "center": Vector2(160.0, 1420.0), "radius": 180.0, "count": 3, "salt": 12},
+		{"enemy": "wolf", "center": Vector2(-40.0, 1740.0), "radius": 180.0, "count": 3, "salt": 13},
+		{"enemy": "bandit", "center": Vector2(-1350.0, 300.0), "radius": 300.0, "count": 4, "salt": 21},
+		{"enemy": "bandit", "center": Vector2(520.0, 900.0), "radius": 260.0, "count": 3, "salt": 22},
+		{"enemy": "bandit_archer", "center": Vector2(-420.0, 700.0), "radius": 220.0, "count": 3, "salt": 23},
 		{"enemy": "skeleton", "center": Vector2(-150.0, -250.0), "radius": 200.0, "count": 4, "salt": 31},
-		{"enemy": "skeleton", "center": Vector2(-340.0, -1100.0), "radius": 280.0, "count": 3, "salt": 32},
+		{"enemy": "skeleton", "center": Vector2(420.0, -800.0), "radius": 260.0, "count": 3, "salt": 32},
 	]
 	for cfg in regions:
 		var spawner: Node3D = Node3D.new()
@@ -423,7 +415,9 @@ func _cheap_terrain_color(x: float, z: float, h: float) -> Color:
 		base = Color(0.52, 0.5, 0.48)
 	elif h > 30.0:
 		base = Color(0.5, 0.55, 0.38)
-	elif WorldGen.moisture_at(x, z) > 0.54:
+	elif Vector2(x, z).distance_to(Data.VILLAGE_SPAWN) < 150.0:
+		base = Color(0.42, 0.62, 0.3)
+	elif WorldGen.moisture_at(x, z) > 0.16:
 		base = Color(0.24, 0.42, 0.22)
 	else:
 		base = Color(0.42, 0.62, 0.3)
@@ -450,7 +444,7 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 	var grass_transforms: Array = []
 	var bush_transforms: Array = []
 	if biome == "forest":
-		var pts: Array = WorldGen.scatter_in_chunk(cx, cz, 1, 9, CHUNK_SIZE)
+		var pts: Array = WorldGen.scatter_in_chunk(cx, cz, 1, 14, CHUNK_SIZE)
 		for pt in pts:
 			var h: float = WorldGen.height_at(pt.x, pt.y)
 			if h > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
@@ -562,7 +556,9 @@ func _bake_map_image() -> void:
 				color = Color(0.6, 0.58, 0.55)
 			elif h > 30.0:
 				color = Color(0.45, 0.5, 0.35)
-			elif WorldGen.moisture_at(x, z) > 0.54:
+			elif Vector2(x, z).distance_to(Data.VILLAGE_SPAWN) < 150.0:
+				color = Color(0.4, 0.58, 0.28)
+			elif WorldGen.moisture_at(x, z) > 0.16:
 				color = Color(0.2, 0.38, 0.2)
 			else:
 				color = Color(0.4, 0.58, 0.28)

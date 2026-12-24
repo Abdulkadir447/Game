@@ -17,7 +17,8 @@ CLASSES = {
     "swordsman": {"attrs": {"str": 7, "vit": 5, "end": 4, "mag": 0, "int": 1, "luk": 1, "agi": 3},
                   "growth": {"str": 2.0, "vit": 1.5, "end": 1.0, "mag": 0.2, "int": 0.4, "luk": 0.4, "agi": 1.0},
                   "potential": {"str": 95, "vit": 90, "end": 80, "mag": 30, "int": 45, "luk": 55, "agi": 75},
-                  "hp_mult": 1.0, "mp_mult": 0.8, "stam_mult": 1.0, "block_chance": 0.18},
+                  "hp_mult": 1.0, "mp_mult": 0.8, "stam_mult": 1.0, "block_chance": 0.18,
+                  "passive_effects": {"melee_mult": 0.10, "block_bonus": 0.05}},
     "archer": {"attrs": {"str": 3, "vit": 2, "end": 3, "mag": 0, "int": 1, "luk": 3, "agi": 7},
                "growth": {"str": 1.0, "vit": 0.8, "end": 1.0, "mag": 0.2, "int": 0.4, "luk": 1.0, "agi": 2.0},
                "potential": {"str": 65, "vit": 65, "end": 75, "mag": 30, "int": 50, "luk": 80, "agi": 95},
@@ -92,19 +93,20 @@ def unspent_points(level, allocated):
 def derived_stats(class_id, level, attrs, equip_derived=None):
     equip_derived = equip_derived or {}
     cls = CLASSES[class_id]
+    passive = cls.get("passive_effects", {})
     lv = clampi(level, 1, LEVEL_CAP)
     s = {}
-    s["max_hp"] = (50.0 + attrs.get("vit", 0) * 10.0 + lv * 8.0) * cls["hp_mult"] + float(equip_derived.get("max_hp", 0.0))
-    s["max_mp"] = (20.0 + attrs.get("int", 0) * 5.0 + attrs.get("mag", 0) * 8.0 + lv * 4.0) * cls["mp_mult"] + float(equip_derived.get("max_mp", 0.0))
+    s["max_hp"] = ((50.0 + attrs.get("vit", 0) * 10.0 + lv * 8.0) * cls["hp_mult"] + float(equip_derived.get("max_hp", 0.0))) * (1.0 + float(passive.get("max_hp_mult", 0.0)))
+    s["max_mp"] = ((20.0 + attrs.get("int", 0) * 5.0 + attrs.get("mag", 0) * 8.0 + lv * 4.0) * cls["mp_mult"] + float(equip_derived.get("max_mp", 0.0))) * (1.0 + float(passive.get("mp_mult", 0.0)))
     s["max_stam"] = (50.0 + attrs.get("end", 0) * 10.0 + lv * 3.0) * cls["stam_mult"] + float(equip_derived.get("max_stam", 0.0))
-    s["melee"] = 3.0 + attrs.get("str", 0) * 1.6 + float(equip_derived.get("melee", 0.0))
+    s["melee"] = (3.0 + attrs.get("str", 0) * 1.6 + float(equip_derived.get("melee", 0.0))) * (1.0 + float(passive.get("melee_mult", 0.0)))
     s["magic"] = 3.0 + attrs.get("mag", 0) * 1.8 + attrs.get("int", 0) * 0.6 + float(equip_derived.get("magic", 0.0))
     s["def"] = attrs.get("vit", 0) * 0.8 + attrs.get("end", 0) * 0.5 + float(equip_derived.get("def", 0.0))
-    s["crit"] = clampf(0.03 + attrs.get("agi", 0) * 0.004 + attrs.get("luk", 0) * 0.006 + float(equip_derived.get("crit", 0.0)), 0.0, 0.75)
-    s["crit_mult"] = 1.5 + attrs.get("luk", 0) * 0.01
+    s["crit"] = clampf(0.03 + attrs.get("agi", 0) * 0.004 + attrs.get("luk", 0) * 0.006 + float(equip_derived.get("crit", 0.0)) + float(passive.get("crit_bonus", 0.0)), 0.0, 0.75)
+    s["crit_mult"] = 1.5 + attrs.get("luk", 0) * 0.01 + float(passive.get("crit_mult_bonus", 0.0))
     s["attack_speed"] = 1.0 + attrs.get("agi", 0) * 0.01
     s["move_speed"] = 4.5 + attrs.get("agi", 0) * 0.03
-    s["block"] = clampf(cls["block_chance"] + float(equip_derived.get("block", 0.0)) + attrs.get("end", 0) * 0.002, 0.0, 0.6)
+    s["block"] = clampf(cls["block_chance"] + float(equip_derived.get("block", 0.0)) + attrs.get("end", 0) * 0.002 + float(passive.get("block_bonus", 0.0)), 0.0, 0.6)
     s["dodge"] = clampf(attrs.get("agi", 0) * 0.003, 0.0, 0.25)
     return s
 
@@ -284,6 +286,71 @@ class TestRpgLogic(unittest.TestCase):
     def test_respawn_gold_loss(self):
         self.assertEqual(int(math.floor(max(100, 0) * 0.1)), 10)
         self.assertEqual(int(math.floor(max(0, 0) * 0.1)), 0)
+
+
+
+
+# ---------------- v2 mirrors: unarmed combat + bag rules ----------------
+UNARMED_COMBO_MULTS = [1.0, 0.85, 1.15, 1.7]   # jab, jab, cross, hook
+UNARMED_CRIT_BONUS = 0.10
+BAG_SLOTS = 10
+CRYSTAL_STACK_MAX = 5
+
+
+def unarmed_damage(attrs, combo_index):
+    base = 2.0 + float(attrs.get("str", 0)) * 1.1 + float(attrs.get("agi", 0)) * 0.9
+    mult = UNARMED_COMBO_MULTS[clampi(combo_index, 0, len(UNARMED_COMBO_MULTS) - 1)]
+    return base * mult
+
+
+def unarmed_attack_interval(attrs):
+    return 0.62 / (1.0 + float(attrs.get("agi", 0)) * 0.015)
+
+
+def unarmed_crit_bonus(combo_index):
+    return UNARMED_CRIT_BONUS if combo_index == len(UNARMED_COMBO_MULTS) - 1 else 0.0
+
+
+def max_stack_for_kind(kind):
+    return CRYSTAL_STACK_MAX if kind == "crystal" else 5
+
+
+class TestV2Rules(unittest.TestCase):
+    def test_unarmed_damage_scales_with_str_and_agi(self):
+        weak = unarmed_damage({"str": 1, "agi": 1}, 0)
+        strong = unarmed_damage({"str": 20, "agi": 15}, 0)
+        self.assertGreater(strong, weak * 3.0)
+
+    def test_unarmed_combo_hook_is_strongest(self):
+        attrs = {"str": 10, "agi": 8}
+        hits = [unarmed_damage(attrs, i) for i in range(4)]
+        self.assertEqual(hits[3], max(hits))
+        self.assertAlmostEqual(hits[3], hits[0] * 1.7)
+
+    def test_unarmed_is_faster_with_agility(self):
+        self.assertLess(unarmed_attack_interval({"agi": 30}), unarmed_attack_interval({"agi": 0}))
+
+    def test_hook_gets_crit_bonus(self):
+        self.assertEqual(unarmed_crit_bonus(3), 0.10)
+        self.assertEqual(unarmed_crit_bonus(0), 0.0)
+
+    def test_every_class_can_fight_unarmed(self):
+        # the formula has no class term at all: hand-to-hand is universal
+        for cid in CLASSES:
+            attrs = CLASSES[cid]["attrs"]
+            self.assertGreater(unarmed_damage(attrs, 0), 0.0)
+
+    def test_crystal_stack_max_is_five(self):
+        self.assertEqual(max_stack_for_kind("crystal"), 5)
+        self.assertEqual(max_stack_for_kind("consumable"), 5)
+        self.assertEqual(BAG_SLOTS, 10)
+
+    def test_swordsman_passive_raises_melee_and_block(self):
+        attrs = auto_attrs_at_level("swordsman", 5)
+        s = derived_stats("swordsman", 5, attrs)
+        base_melee = 3.0 + attrs["str"] * 1.6
+        self.assertAlmostEqual(s["melee"], base_melee * 1.10, places=5)
+        self.assertGreaterEqual(s["block"], CLASSES["swordsman"]["block_chance"] + 0.05)
 
 
 if __name__ == "__main__":

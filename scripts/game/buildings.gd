@@ -319,3 +319,26 @@ static func campfire() -> Node3D:
 
 static func dock_hut() -> Node3D:
 	return house(4.5, 4.0, Color(0.6, 0.55, 0.5), Color(0.35, 0.4, 0.45))
+
+
+static func palisade_ring(radius: float) -> Node3D:
+	## v2 village wall: pointed logs in a ring with a south gate gap.
+	var root: Node3D = Node3D.new()
+	root.name = "Palisade"
+	var logs: int = 44
+	var i: int = 0
+	while i < logs:
+		var ang: float = float(i) * TAU / float(logs)
+		var gap: bool = absf(wrapf(ang - PI * 0.5, -PI, PI)) < 0.22  # south gate
+		if not gap:
+			var log: MeshInstance3D = _solid(Vector3(0.55, 3.4, 0.55), Vector3(cos(ang) * radius, 1.7, sin(ang) * radius), Color(0.45, 0.33, 0.2), root)
+			log.rotation.y = -ang
+			var tip: MeshInstance3D = _visual(Vector3(0.4, 0.5, 0.4), Vector3(cos(ang) * radius, 3.65, sin(ang) * radius), Color(0.38, 0.28, 0.17), root)
+			tip.rotation.y = -ang
+		i += 1
+	# gate posts
+	var left_post: MeshInstance3D = _solid(Vector3(0.8, 4.2, 0.8), Vector3(-sin(0.22) * radius, 2.1, cos(0.22) * radius), Color(0.4, 0.29, 0.18), root)
+	var right_post: MeshInstance3D = _solid(Vector3(0.8, 4.2, 0.8), Vector3(sin(0.22) * radius, 2.1, cos(0.22) * radius), Color(0.4, 0.29, 0.18), root)
+	# crossbeam above the gate
+	var beam: MeshInstance3D = _visual(Vector3(2.0 * sin(0.22) * radius + 1.2, 0.6, 0.7), Vector3(0.0, 4.3, cos(0.22) * radius), Color(0.36, 0.26, 0.16), root)
+	return root

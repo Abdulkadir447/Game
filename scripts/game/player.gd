@@ -1,8 +1,9 @@
 extends CharacterBody3D
-## The player: movement (walk/sprint/jump/crouch/slide/dodge/swim), a
-## 3-hit melee combo with heavy attack, manual block with a timed parry
-## window, ranged basic attacks for bow/staff classes, all 18 class
-## abilities, buffs, XP/levels, equipment visuals and save state.
+## The player — FIRST PERSON (v2): eye-level camera, FP viewmodel (weapon
+## or bare fists). Every class can stow their weapon and fight hand to hand
+## (jab-jab-cross-hook). 3 active skills + 1 passive per class, mage affinity
+## magic, tank parry stance (perfect parry keeps the skill ready; a whiff
+## puts it on cooldown). Movement, buffs, XP/levels and save state as ever.
 
 const Data = preload("res://scripts/game/data.gd")
 const Rpg = preload("res://scripts/game/rpg.gd")
@@ -29,6 +30,11 @@ var buffs: Dictionary = {}           # name -> {time, power}
 var cooldowns: Dictionary = {}       # ability_id -> seconds left
 var combo_index: int = 0
 var combo_reset: float = 0.0
+var unarmed: bool = false            # v2: stowed weapon, fists out (any class)
+var parry_stance: float = 0.0        # tank: active parry stance window
+var parry_stance_id: String = ""     # which ability opened the stance
+var passive_fx: Dictionary = {}      # class passive effects (cached)
+var _vm_bob_t: float = 0.0
 var attack_timer: float = 0.0
 var heavy_timer: float = 0.0
 var blocking: bool = false
@@ -52,11 +58,10 @@ var _scan_timer: float = 0.0
 var _step_timer: float = 0.0
 var _regen_accumulator: float = 0.0
 
-# --- camera ----------------------------------------------------------------
+# --- camera (first person) --------------------------------------------------
 var cam_yaw: float = 0.0
-var cam_pitch: float = -0.35
+var cam_pitch: float = 0.0
 var camera: Camera3D = null
-var camera_distance: float = 5.2
 
 # --- visuals ---------------------------------------------------------------
 var visual: Node3D = null
@@ -64,6 +69,10 @@ var weapon_holder: Node3D = null
 var weapon_mesh: MeshInstance3D = null
 var shield_mesh: MeshInstance3D = null
 var body_mesh: MeshInstance3D = null
+var viewmodel: Node3D = null         # FP hands / weapon, child of the camera
+var vm_weapon: Node3D = null
+var vm_fist_l: MeshInstance3D = null
+var vm_fist_r: MeshInstance3D = null
 var _meshes: Array = []
 
 const GRAVITY: float = 22.0
@@ -96,7 +105,7 @@ func _build_collision() -> void:
 
 func _build_visual() -> void:
 	visual = Node3D.new()
-	add_child(visual)
+	add_child(visual)  # kept hidden — first person; still anchors facing
 
 func rebuild_visual() -> void:
 	## (Re)build the greybox body to reflect class and equipment.
@@ -140,6 +149,8 @@ func rebuild_visual() -> void:
 	weapon_holder.position = Vector3(0.55, 1.0, 0.1)
 	visual.add_child(weapon_holder)
 	_rebuild_weapon_mesh()
+	visual.visible = false  # v2: first person — the body never blocks the lens
+	rebuild_viewmodel()
 
 func _rebuild_weapon_mesh() -> void:
 	if weapon_holder == null:
@@ -192,13 +203,94 @@ func _rebuild_weapon_mesh() -> void:
 		weapon_holder.add_child(shield_mesh)
 
 func _build_camera() -> void:
+	# v2: FIRST PERSON — the camera is the player's eyes.
 	camera = Camera3D.new()
-	camera.fov = 62.0
-	camera.near = 0.1
+	camera.fov = 74.0
+	camera.near = 0.08
 	camera.far = 300.0
-	camera.position = Vector3(0, 1.6, 0)
+	camera.position = Vector3(0, 1.62, 0)
 	add_child(camera)
 	camera.make_current()
+	_build_viewmodel()
+
+func _build_viewmodel() -> void:
+	## First-person hands: fists always exist, weapon shows when armed.
+	viewmodel = Node3D.new()
+	viewmodel.position = Vector3(0.32, -0.3, -0.55)
+	camera.add_child(viewmodel)
+	var skin: Color = Color(0.88, 0.74, 0.62)
+	vm_fist_r = Decor.box(Vector3(0.16, 0.16, 0.24), skin)
+	vm_fist_r.position = Vector3(0.02, -0.02, 0.02)
+	viewmodel.add_child(vm_fist_r)
+	vm_fist_l = Decor.box(Vector3(0.16, 0.16, 0.24), skin)
+	vm_fist_l.position = Vector3(-0.5, -0.08, 0.12)
+	viewmodel.add_child(vm_fist_l)
+	vm_weapon = Node3D.new()
+	vm_weapon.position = Vector3(0.05, 0.05, -0.1)
+	viewmodel.add_child(vm_weapon)
+	rebuild_viewmodel()
+
+func rebuild_viewmodel() -> void:
+	## Shows either the class weapon (armed) or bare fists (unarmed).
+	if vm_weapon == null:
+		return
+	for child in vm_weapon.get_children():
+		child.queue_free()
+	var show_weapon: bool = not unarmed
+	if vm_fist_l != null:
+		vm_fist_l.visible = unarmed
+	if vm_fist_r != null:
+		vm_fist_r.visible = unarmed
+	vm_weapon.visible = show_weapon
+	if not show_weapon:
+		return
+	var weapon_id: String = ""
+	if Game.inventory != null:
+		weapon_id = Game.inventory.equipped_item("weapon")
+	var weapon_kind: String = str(Data.CLASSES.get(class_id, {}).get("weapon_kind", "sword"))
+	var weapon_color: Color = Color(0.8, 0.8, 0.85)
+	if weapon_id != "":
+		var tier: int = int(Data.ITEMS.get(weapon_id, {}).get("tier", 1))
+		weapon_color = [Color(0.75, 0.75, 0.8), Color(0.85, 0.82, 0.7), Color(0.6, 0.75, 0.95)][clampi(tier - 1, 0, 2)]
+	match weapon_kind:
+		"bow":
+			var limb: MeshInstance3D = Decor.box(Vector3(0.06, 0.7, 0.1), Color(0.5, 0.36, 0.22))
+			limb.position = Vector3(0, 0.1, 0)
+			vm_weapon.add_child(limb)
+		"staff", "holy_staff":
+			var rod: MeshInstance3D = Decor.box(Vector3(0.07, 0.9, 0.07), Color(0.45, 0.32, 0.2))
+			rod.position = Vector3(0, 0.15, 0)
+			vm_weapon.add_child(rod)
+			var gem: MeshInstance3D = Decor.sphere(0.09, Color(0.5, 0.7, 1.0) if weapon_kind == "staff" else Color(1.0, 0.9, 0.5), 6)
+			gem.position = Vector3(0, 0.68, 0)
+			vm_weapon.add_child(gem)
+		"daggers":
+			var knife: MeshInstance3D = Decor.box(Vector3(0.05, 0.3, 0.1), weapon_color)
+			knife.position = Vector3(0, 0.05, -0.05)
+			vm_weapon.add_child(knife)
+		"mace":
+			var haft: MeshInstance3D = Decor.box(Vector3(0.06, 0.5, 0.06), Color(0.4, 0.35, 0.3))
+			haft.position = Vector3(0, 0.1, 0)
+			vm_weapon.add_child(haft)
+			var head: MeshInstance3D = Decor.box(Vector3(0.22, 0.22, 0.22), weapon_color)
+			head.position = Vector3(0, 0.42, 0)
+			vm_weapon.add_child(head)
+		_:
+			# sword / default blade
+			var blade: MeshInstance3D = Decor.box(Vector3(0.05, 0.6, 0.1), weapon_color)
+			blade.position = Vector3(0, 0.25, -0.05)
+			vm_weapon.add_child(blade)
+			var grip: MeshInstance3D = Decor.box(Vector3(0.07, 0.16, 0.07), Color(0.35, 0.27, 0.18))
+			grip.position = Vector3(0, -0.12, -0.05)
+			vm_weapon.add_child(grip)
+
+func _viewmodel_kick(strength: float = 1.0) -> void:
+	## Quick jab/swing lunge on the FP viewmodel.
+	if viewmodel == null:
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(viewmodel, "position:z", -0.55 + 0.22 * strength, 0.06)
+	tween.tween_property(viewmodel, "position:z", -0.55, 0.16)
 
 func get_camera() -> Camera3D:
 	return camera
@@ -213,6 +305,7 @@ func recompute_stats() -> void:
 	attrs_total = Rpg.total_attrs(class_id, level, allocated)
 	var merged: Dictionary = Rpg.merge_attrs(attrs_total, equip_bonus)
 	stats = Rpg.derived_stats(class_id, level, merged, equip_bonus)
+	passive_fx = Rpg.passive_effects(class_id)
 	if buffs.has("blessing_vigor"):
 		stats["max_hp"] += 25.0  # temple blessing, kept consistent across recomputes
 	hp = minf(hp, stats["max_hp"])
@@ -290,6 +383,40 @@ func ability_unlocked(ability_id: String) -> bool:
 func is_alive() -> bool:
 	return not dead and hp > 0.0
 
+func is_unarmed() -> bool:
+	return unarmed
+
+func toggle_unarmed() -> void:
+	## v2: ANY class can stow their weapon and fight hand to hand.
+	unarmed = not unarmed
+	rebuild_viewmodel()
+	_rebuild_weapon_mesh()
+	if unarmed:
+		Game.notify("Weapon stowed — fists out. (X to draw)", Color(0.9, 0.85, 0.7))
+		AudioSys.play_sfx("dodge", 0.4, 1.4)
+	else:
+		Game.notify("Weapon drawn.", Color(0.9, 0.85, 0.7))
+		AudioSys.play_sfx("swing", 0.5, 1.3)
+	Game.stats_changed.emit()
+
+func active_abilities() -> Array:
+	## Class loadout with the mage "affinity" slot resolved to the rolled skill.
+	var out: Array = []
+	var cls: Dictionary = Data.CLASSES.get(class_id, {})
+	for ab_id in cls.get("abilities", []):
+		var aid: String = str(ab_id)
+		if aid == "affinity":
+			var aff: String = "fire"
+			if Game != null and "affinity" in Game:
+				aff = str(Game.affinity)
+			var aff_def: Dictionary = Data.AFFINITIES.get(aff, Data.AFFINITIES["fire"])
+			aid = str(aff_def.get("skill", "fireball"))
+		out.append(aid)
+	return out
+
+func passive_name() -> String:
+	return str(Rpg.passive_info(class_id).get("name", ""))
+
 func is_stealthed() -> bool:
 	return crouching or buffs.has("stealth")
 
@@ -325,6 +452,15 @@ func _timers(delta: float) -> void:
 	dash_timer = maxf(dash_timer - delta, 0.0)
 	slide_timer = maxf(slide_timer - delta, 0.0)
 	parry_window = maxf(parry_window - delta, 0.0)
+	if parry_stance > 0.0:
+		parry_stance -= delta
+		if parry_stance <= 0.0:
+			# whiffed parry: NOW the skill goes on cooldown
+			parry_stance = 0.0
+			var ab_def: Dictionary = Data.ABILITIES.get(parry_stance_id, {})
+			cooldowns[parry_stance_id] = float(ab_def.get("cooldown", 8.0))
+			Game.notify("Parry missed — %s recovering (%.0fs)." % [ab_def.get("name", "Parry"), float(ab_def.get("cooldown", 8.0))], Color(0.9, 0.7, 0.6))
+			Game.stats_changed.emit()
 	stam_regen_delay = maxf(stam_regen_delay - delta, 0.0)
 	since_last_damage += delta
 	for ab in cooldowns.keys():
@@ -348,7 +484,8 @@ func _regen(delta: float) -> void:
 	_regen_accumulator = 0.0
 	if since_last_damage > 6.0:
 		hp = minf(hp + 2.0 * dt + stats["max_hp"] * 0.004 * dt, stats["max_hp"])
-	mp = minf(mp + (2.0 + stats["max_mp"] * 0.01) * dt, stats["max_mp"])
+	var mana_mult: float = 1.0 + float(passive_fx.get("mana_regen_mult", 0.0))
+	mp = minf(mp + (2.0 + stats["max_mp"] * 0.01) * mana_mult * dt, stats["max_mp"])
 	if stam_regen_delay <= 0.0 and not sprinting and not sliding:
 		var rate: float = 13.0 if not blocking else 5.0
 		stam = minf(stam + rate * dt, stats["max_stam"])
@@ -401,7 +538,7 @@ func _handle_movement(delta: float) -> void:
 		speed *= 0.55
 	var horizontal: Vector3 = direction * speed
 	if sliding:
-		horizontal = visual.global_transform.basis.z.normalized() * -8.0 if visual != null else direction * 8.0
+		horizontal = _flat_forward() * 8.0
 	if dodge_timer > 0.0:
 		horizontal = dodge_dir * 9.0
 		iframes = maxf(iframes, 0.1)
@@ -420,21 +557,16 @@ func _handle_movement(delta: float) -> void:
 	if is_on_floor() and velocity.y < 0.0:
 		velocity.y = -0.5
 	move_and_slide()
-	# facing
-	var face_dir: Vector3 = direction
-	if attack_timer > 0.0 or heavy_timer > 0.0:
-		face_dir = -camera.global_transform.basis.z if camera != null else direction
-		face_dir.y = 0.0
-	if face_dir.length() > 0.05 and visual != null:
-		var target_yaw: float = atan2(-face_dir.x, -face_dir.z)
-		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, delta * 12.0)
+	# facing — first person: the body always matches the view yaw
+	if visual != null:
+		visual.rotation.y = cam_yaw
 	# dodge trigger
 	if input_allowed and Input.is_action_just_pressed("dodge") and dodge_timer <= 0.0 and stam >= 15.0 and not swimming:
 		dodge_timer = 0.32
 		iframes = 0.42
 		stam -= 15.0
 		stam_regen_delay = 0.9
-		dodge_dir = direction.normalized() if direction.length() > 0.1 else -visual.global_transform.basis.z
+		dodge_dir = direction.normalized() if direction.length() > 0.1 else _flat_forward()
 		dodge_dir.y = 0.0
 		dodge_dir = dodge_dir.normalized()
 		AudioSys.play_sfx("dodge", 0.7)
@@ -444,47 +576,50 @@ func _handle_movement(delta: float) -> void:
 		if _step_timer <= 0.0:
 			_step_timer = 0.32 if sprinting else 0.48
 			AudioSys.play_sfx("footstep", 0.5, randf_range(0.85, 1.15))
-	# walk bob on the visual, cheap but readable
-	if visual != null and body_mesh != null:
-		var bob: float = 0.0
+	# FP viewmodel bob while walking, cheap but readable
+	if viewmodel != null:
+		_vm_bob_t += delta * (9.0 if sprinting else 6.0)
+		var vm_bob: float = 0.0
 		if direction.length() > 0.1 and is_on_floor():
-			bob = absf(sin(Time.get_ticks_msec() * 0.012 * (1.6 if sprinting else 1.0))) * 0.05
-		visual.position.y = bob - (0.25 if crouching else 0.0)
+			vm_bob = absf(sin(_vm_bob_t)) * 0.025
+		viewmodel.position.y = -0.3 + vm_bob - (0.06 if crouching else 0.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Game.is_gameplay_input_allowed():
 		var mm: InputEventMouseMotion = event
 		var sens: float = 0.0015 + float(Game.settings.get("mouse_sens", 0.5)) * 0.0035
 		cam_yaw -= mm.relative.x * sens
-		cam_pitch = clampf(cam_pitch - mm.relative.y * sens, -1.2, 0.9)
+		cam_pitch = clampf(cam_pitch - mm.relative.y * sens, -1.35, 1.35)
 	_update_camera()
 
 func _update_camera() -> void:
+	## v2 first person: the camera sits at the eyes and rotates with the mouse.
 	if camera == null:
 		return
-	var head: Vector3 = global_position + Vector3(0, 1.55, 0)
-	var offset: Vector3 = Vector3(0, 0, camera_distance)
-	offset = offset.rotated(Vector3.RIGHT, -cam_pitch)
-	offset = offset.rotated(Vector3.UP, cam_yaw)
-	var desired: Vector3 = head + offset
-	# keep the camera out of the terrain: raycast from head to desired
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	if space != null:
-		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(head, desired)
-		var result: Dictionary = space.intersect_ray(query)
-		if not result.is_empty():
-			desired = result["position"] + (head - desired).normalized() * 0.2
-	camera.global_position = desired
-	camera.look_at(head, Vector3.UP)
+	var eye_height: float = 1.62
+	if crouching:
+		eye_height = 1.12
+	if sliding:
+		eye_height = 0.85
+	var bob: float = 0.0
+	if is_on_floor() and (velocity.length() > 0.5):
+		bob = sin(Time.get_ticks_msec() * 0.011) * 0.03
+	camera.position = Vector3(0, eye_height + bob, 0)
+	camera.rotation = Vector3(cam_pitch, cam_yaw, 0)
+
+func _flat_forward() -> Vector3:
+	## Horizontal unit vector the player is looking toward.
+	var f: Vector3 = -camera.global_transform.basis.z if camera != null else Vector3.FORWARD
+	f.y = 0.0
+	if f.length() < 0.01:
+		return Vector3.FORWARD
+	return f.normalized()
 
 func _process(_delta: float) -> void:
 	_update_camera()
-	# stealth visuals
-	if visual != null:
-		var alpha_target: float = 0.45 if is_stealthed() and buffs.has("stealth") else 1.0
-		visual.scale = visual.scale.lerp(Vector3(1, 1, 1) * (0.9 if crouching else 1.0), 0.2)
-		if body_mesh != null:
-			body_mesh.transparency = 1.0 - alpha_target if alpha_target < 1.0 else 0.0
+	# stealth: lower the viewmodel a touch so hiding reads from the eyes
+	if viewmodel != null and buffs.has("stealth"):
+		viewmodel.position.y = -0.38
 
 # ---------------------------------------------------------------------------
 # Combat
@@ -501,22 +636,28 @@ func _handle_combat_input(_delta: float) -> void:
 		block_pressed_at = Time.get_ticks_msec() / 1000.0
 		parry_window = 0.25
 	blocking = Input.is_action_pressed("block") and not swimming and stam > 2.0
+	# v2: stow / draw weapon — every class can choose fists
+	if Input.is_action_just_pressed("toggle_weapon"):
+		toggle_unarmed()
 	# basic attack
 	if Input.is_action_just_pressed("attack") and attack_timer <= 0.0 and not swimming:
-		if _is_ranged_class():
+		if unarmed:
+			_unarmed_attack(false)
+		elif _is_ranged_class():
 			_ranged_attack(false)
 		else:
 			_melee_attack(false)
 	# heavy attack
 	if Input.is_action_just_pressed("heavy") and heavy_timer <= 0.0 and not swimming:
-		if _is_ranged_class():
+		if unarmed:
+			_unarmed_attack(true)
+		elif _is_ranged_class():
 			_ranged_attack(true)
 		else:
 			_heavy_attack()
-	# abilities
+	# abilities (mage slot 3 is the rolled affinity skill)
 	var keys: Array = ["ability_1", "ability_2", "ability_3"]
-	var cls: Dictionary = Data.CLASSES.get(class_id, {})
-	var abilities: Array = cls.get("abilities", [])
+	var abilities: Array = active_abilities()
 	for i in 3:
 		if Input.is_action_just_pressed(keys[i]) and i < abilities.size():
 			_use_ability(str(abilities[i]))
@@ -545,7 +686,8 @@ func _quickslot(candidates: Array) -> void:
 	AudioSys.play_sfx("error", 0.6)
 
 func _apply_heal(heal: Dictionary) -> void:
-	hp = minf(hp + float(heal.get("hp", 0.0)), stats["max_hp"])
+	var heal_mult: float = 1.0 + float(passive_fx.get("heal_mult", 0.0))
+	hp = minf(hp + float(heal.get("hp", 0.0)) * heal_mult, stats["max_hp"])
 	mp = minf(mp + float(heal.get("mp", 0.0)), stats["max_mp"])
 	stam = minf(stam + float(heal.get("stam", 0.0)), stats["max_stam"])
 
@@ -557,6 +699,75 @@ func _buff_power(buff_name: String) -> float:
 func _attack_buff_mult() -> float:
 	return 1.0 + _buff_power("attack_up")
 
+func _unarmed_attack(heavy: bool) -> void:
+	## v2 hand-to-hand: jab, jab, cross, hook — fast fists, short reach.
+	## Works for EVERY class: the staff stays on your back, the hands do the rest.
+	var attrs_now: Dictionary = display_attrs()
+	if heavy:
+		if stam < 12.0:
+			Game.notify("Not enough stamina for a haymaker.", Color(0.9, 0.7, 0.6))
+			return
+		stam -= 12.0
+		stam_regen_delay = 0.7
+		heavy_timer = 0.6
+		_viewmodel_kick(1.6)
+		AudioSys.play_sfx("swing", 0.85, 0.75)
+		var hay: float = Rpg.unarmed_damage(attrs_now, 3) * 1.45 * _attack_buff_mult()
+		var hit_h: bool = false
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if not is_instance_valid(enemy) or not enemy.is_alive():
+				continue
+			var to_e: Vector3 = enemy.global_position - global_position
+			to_e.y = 0.0
+			if to_e.length() > (Data.UNARMED_RANGE + 0.5) * float(enemy.def.get("size", 1.0)):
+				continue
+			if _flat_forward().dot(to_e.normalized()) < 0.25:
+				continue
+			var is_crit_h: bool = randf() < float(stats["crit"])
+			var dmg_h: float = hay * (float(stats["crit_mult"]) if is_crit_h else 1.0)
+			enemy.take_damage_from_player(dmg_h, false, {})
+			enemy.call("apply_stun", 0.5)
+			_small_lifesteal(dmg_h)
+			Fx.damage_number(enemy.global_position + Vector3(0, 2.4, 0), "HAYMAKER", Color(1.0, 0.8, 0.6), true)
+			hit_h = true
+			break
+		if hit_h:
+			AudioSys.play_sfx("hit", 0.8, 0.85)
+		return
+	attack_timer = Rpg.unarmed_attack_interval(attrs_now)
+	combo_index = (combo_index + 1) % Data.UNARMED_COMBO_MULTS.size() if combo_reset > 0.0 else 0
+	combo_reset = 0.9
+	var dmg: float = Rpg.unarmed_damage(attrs_now, combo_index) * _attack_buff_mult()
+	var facing: Vector3 = _flat_forward()
+	_viewmodel_kick(1.5 if combo_index == Data.UNARMED_COMBO_MULTS.size() - 1 else 1.0)
+	AudioSys.play_sfx("swing", 0.55, randf_range(1.15, 1.3))
+	var hit_any: bool = false
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or not enemy.is_alive():
+			continue
+		var to_enemy: Vector3 = enemy.global_position - global_position
+		to_enemy.y = 0.0
+		var dist: float = to_enemy.length()
+		if dist > Data.UNARMED_RANGE * float(enemy.def.get("size", 1.0)):
+			continue
+		if dist > 0.6 and facing.dot(to_enemy.normalized()) < 0.3:
+			continue
+		hit_any = true
+		var final_dmg: float = dmg
+		var crit_chance: float = float(stats["crit"]) + Rpg.unarmed_crit_bonus(combo_index)
+		var is_crit: bool = randf() < crit_chance
+		if is_crit:
+			final_dmg *= float(stats["crit_mult"])
+		enemy.take_damage_from_player(final_dmg, false, {})
+		if combo_index == Data.UNARMED_COMBO_MULTS.size() - 1:
+			enemy.call("apply_stun", 0.35)
+			Fx.damage_number(enemy.global_position + Vector3(0, 2.4, 0), "HOOK!", Color(1.0, 0.9, 0.7), true)
+		elif is_crit:
+			Fx.damage_number(enemy.global_position + Vector3(0, 2.6, 0), "CRIT", Color(1.0, 0.85, 0.4), true)
+		_small_lifesteal(final_dmg)
+	if hit_any:
+		AudioSys.play_sfx("hit", 0.6, 1.15)
+
 func _melee_attack(heavy: bool) -> void:
 	var speed_mult: float = stats["attack_speed"]
 	attack_timer = Rpg.attack_interval(0.5, speed_mult)
@@ -564,8 +775,9 @@ func _melee_attack(heavy: bool) -> void:
 	combo_reset = 1.1
 	var multipliers: Array = [1.0, 1.15, 1.4]
 	var dmg: float = stats["melee"] * float(multipliers[combo_index]) * _attack_buff_mult()
-	var facing: Vector3 = -visual.global_transform.basis.z
-	Fx.slash_arc(global_position, visual.rotation.y, Color(1.0, 0.95, 0.8), 1.3)
+	var facing: Vector3 = _flat_forward()
+	_viewmodel_kick(1.2)
+	Fx.slash_arc(global_position, cam_yaw, Color(1.0, 0.95, 0.8), 1.3)
 	AudioSys.play_sfx("swing", 0.8, randf_range(0.95, 1.1))
 	var hit_any: bool = false
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -576,11 +788,7 @@ func _melee_attack(heavy: bool) -> void:
 		var dist: float = to_enemy.length()
 		if dist > 2.4 * float(enemy.def.get("size", 1.0)):
 			continue
-		var facing2: Vector3 = facing
-		facing2.y = 0.0
-		if facing2.length() < 0.01:
-			facing2 = Vector3.FORWARD
-		if dist > 0.8 and facing2.normalized().dot(to_enemy.normalized()) < 0.34:
+		if dist > 0.8 and facing.dot(to_enemy.normalized()) < 0.34:
 			continue
 		hit_any = true
 		var final_dmg: float = dmg
@@ -590,7 +798,7 @@ func _melee_attack(heavy: bool) -> void:
 		var behind: bool = enemy_facing.normalized().dot(to_enemy.normalized()) < -0.35
 		if class_id == "assassin" and behind:
 			is_crit = true
-			final_dmg *= 1.5
+			final_dmg *= 1.5 * (1.0 + float(passive_fx.get("stealth_dmg_mult", 0.0)))
 			Game.notify("Backstab!", Color(0.85, 0.6, 1.0))
 		if is_crit:
 			final_dmg *= float(stats["crit_mult"])
@@ -609,8 +817,9 @@ func _heavy_attack() -> void:
 	stam_regen_delay = 0.8
 	heavy_timer = 0.75
 	AudioSys.play_sfx("swing", 0.9, 0.8)
-	var facing: Vector3 = -visual.global_transform.basis.z
-	Fx.slash_arc(global_position, visual.rotation.y, Color(1.0, 0.8, 0.5), 1.7)
+	var facing: Vector3 = _flat_forward()
+	_viewmodel_kick(1.7)
+	Fx.slash_arc(global_position, cam_yaw, Color(1.0, 0.8, 0.5), 1.7)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy.is_alive():
 			continue
@@ -618,9 +827,7 @@ func _heavy_attack() -> void:
 		to_enemy.y = 0.0
 		if to_enemy.length() > 2.8 * float(enemy.def.get("size", 1.0)):
 			continue
-		var facing2: Vector3 = facing
-		facing2.y = 0.0
-		if facing2.length() > 0.01 and facing2.normalized().dot(to_enemy.normalized()) < 0.2:
+		if to_enemy.length() > 0.6 and facing.dot(to_enemy.normalized()) < 0.2:
 			continue
 		var dmg: float = stats["melee"] * 1.65 * _attack_buff_mult()
 		var is_crit: bool = randf() < float(stats["crit"])
@@ -700,11 +907,27 @@ func _use_ability(ability_id: String) -> void:
 	mp -= float(ab.get("mana", 0.0))
 	stam -= float(ab.get("stamina", 0.0))
 	stam_regen_delay = 0.8
+	# v2 tank parry: opening the stance does NOT start the cooldown —
+	# only whiffing does. Land the parry and the skill stays ready.
+	if str(ab.get("kind", "")) == "parry_stance":
+		parry_stance = float(ab.get("buff_time", 1.6))
+		parry_stance_id = ability_id
+		AudioSys.play_sfx("block", 0.8, 1.2)
+		Fx.burst(global_position + Vector3(0, 1.2, 0), Color(0.75, 0.85, 1.0), 8, 1.6)
+		Game.notify("Parry stance — meet the blow!", Color(0.75, 0.85, 1.0))
+		Game.stats_changed.emit()
+		return
 	cooldowns[ability_id] = float(ab.get("cooldown", 5.0))
 	var rank: int = ability_rank(ability_id)
 	var power: float = Rpg.ability_power(ability_id, rank)
 	_dispatch_ability(ab, power)
 	Game.stats_changed.emit()
+
+func _spell_mult(ab: Dictionary) -> float:
+	## Mage passive (Attunement): +20% damage on affinity-element spells.
+	if class_id == "mage" and ab.has("element"):
+		return 1.0 + float(passive_fx.get("affinity_dmg_mult", 0.0))
+	return 1.0
 
 func _enemies_in_radius(center: Vector3, radius: float) -> Array:
 	var out: Array = []
@@ -831,19 +1054,49 @@ func _dispatch_ability(ab: Dictionary, power: float) -> void:
 				Game.notify("Venom Blade needs a target in front of you.", Color(0.8, 0.75, 0.7))
 			AudioSys.play_sfx("swing", 0.9, 1.2)
 		"projectile_aoe":
+			# fireball / water ball — colour and rider come from the ability def
 			var aim_dir3: Vector3 = -camera.global_transform.basis.z
 			var p2: Node3D = Projectile.new()
 			p2.position = global_position + Vector3(0, 1.4, 0) + aim_dir3 * 0.6
 			get_parent().add_child(p2)
-			p2.setup(true, stats["magic"] * power * _attack_buff_mult(), aim_dir3 * 18.0, {"magic": true, "color": Color(1.0, 0.5, 0.2), "radius": 0.4, "splash": radius, "burn_time": buff_time, "lifetime": 3.0})
-			AudioSys.play_sfx("fireball")
+			var p2_color: Color = ab.get("color", Color(1.0, 0.5, 0.2))
+			var p2_opts: Dictionary = {"magic": true, "color": p2_color, "radius": float(ab.get("radius", 0.4)), "splash": radius, "lifetime": 3.0}
+			if str(ab.get("element", "")) == "fire":
+				p2_opts["burn_time"] = buff_time
+			elif str(ab.get("element", "")) == "water":
+				p2_opts["slow_time"] = buff_time
+			p2.setup(true, stats["magic"] * power * _spell_mult(ab) * _attack_buff_mult(), aim_dir3 * 18.0, p2_opts)
+			AudioSys.play_sfx(str(ab.get("sfx", "fireball")))
+		"projectile_fast":
+			# magic bullet — quick, cheap, straight
+			var aim_dirf: Vector3 = -camera.global_transform.basis.z
+			var pf: Node3D = Projectile.new()
+			pf.position = global_position + Vector3(0, 1.5, 0) + aim_dirf * 0.5
+			get_parent().add_child(pf)
+			pf.setup(true, stats["magic"] * power * _spell_mult(ab) * _attack_buff_mult(), aim_dirf * 30.0, {"magic": true, "color": ab.get("color", Color(0.6, 0.75, 1.0)), "radius": 0.16, "lifetime": 2.2})
+			AudioSys.play_sfx("zap", 0.7, 1.3)
+		"projectile_gale":
+			# wind gale — piercing gust that shoves a whole lane
+			var aim_dirg: Vector3 = -camera.global_transform.basis.z
+			var pg: Node3D = Projectile.new()
+			pg.position = global_position + Vector3(0, 1.4, 0) + aim_dirg * 0.6
+			get_parent().add_child(pg)
+			pg.setup(true, stats["magic"] * power * _spell_mult(ab) * _attack_buff_mult(), aim_dirg * 22.0, {"magic": true, "color": ab.get("color", Color(0.75, 0.95, 0.95)), "radius": 0.5, "pierce": true, "knockback": 4.0, "lifetime": 2.5})
+			AudioSys.play_sfx("frost", 0.9, 0.7)
+		"magic_barrier":
+			# mage magic barrier — swallows magic damage for its duration
+			buffs["magic_barrier"] = {"time": buff_time, "power": power}
+			Fx.burst(global_position + Vector3(0, 1.2, 0), ab.get("color", Color(0.6, 0.8, 1.0)), 18, 2.2)
+			AudioSys.play_sfx("buff", 0.9, 1.2)
+			Game.notify("Magic Barrier raised — spells break against it.", Color(0.6, 0.8, 1.0))
 		"nova_root":
-			Fx.ring_telegraph(global_position, radius, 0.25, Color(0.6, 0.85, 1.0))
+			# earth spikes — stun everything close, burst of stone
+			Fx.ring_telegraph(global_position, radius, 0.25, ab.get("color", Color(0.72, 0.55, 0.3)))
 			for enemy in _enemies_in_radius(global_position, radius):
-				enemy.take_damage_from_player(stats["magic"] * power * _attack_buff_mult(), true, {"slow_time": buff_time})
-				enemy.call("apply_slow", buff_time)
-			Fx.burst(global_position + Vector3(0, 0.5, 0), Color(0.6, 0.85, 1.0), 20, 4.0)
-			AudioSys.play_sfx("frost")
+				enemy.take_damage_from_player(stats["magic"] * power * _spell_mult(ab) * _attack_buff_mult(), true, {})
+				enemy.call("apply_stun", buff_time)
+			Fx.burst(global_position + Vector3(0, 0.5, 0), ab.get("color", Color(0.72, 0.55, 0.3)), 22, 4.0)
+			AudioSys.play_sfx("block", 1.0, 0.6)
 		"chain":
 			var candidates: Array = _enemies_in_radius(global_position, float(ab.get("range", 14.0)))
 			candidates.sort_custom(func(a, b) -> bool:
@@ -884,7 +1137,7 @@ func _dispatch_ability(ab: Dictionary, power: float) -> void:
 			Fx.burst(global_position + Vector3(0, 1.2, 0), Color(1.0, 0.85, 0.5), 16, 2.5)
 			Game.notify("Fortified. Wounds close, shield holds.", Color(1.0, 0.85, 0.55))
 		"heal_self":
-			var amount: float = stats["max_hp"] * power + stats["magic"] * 0.5
+			var amount: float = (stats["max_hp"] * power + stats["magic"] * 0.5) * (1.0 + float(passive_fx.get("heal_mult", 0.0)))
 			hp = minf(hp + amount, stats["max_hp"])
 			Fx.damage_number(global_position + Vector3(0, 2.2, 0), "+%d" % int(amount), Color(0.5, 1.0, 0.6), true)
 			Fx.burst(global_position + Vector3(0, 1.2, 0), Color(0.6, 1.0, 0.7), 16, 2.5)
@@ -917,6 +1170,15 @@ func take_damage_from_enemy(damage: float, is_magic: bool) -> Dictionary:
 		result["dodged"] = true
 		Fx.damage_number(global_position + Vector3(0, 2.2, 0), "DODGE", Color(0.7, 0.9, 1.0))
 		return result
+	# v2 tank parry stance: land it and the skill stays ready (no cooldown)
+	if parry_stance > 0.0:
+		result["parried"] = true
+		parry_stance = 0.0
+		stam = minf(stam + 15.0, stats["max_stam"])
+		Fx.damage_number(global_position + Vector3(0, 2.2, 0), "PERFECT PARRY!", Color(1.0, 0.9, 0.5), true)
+		AudioSys.play_sfx("parry")
+		Game.notify("Perfect parry! The skill stays ready.", Color(1.0, 0.9, 0.5))
+		return result
 	if parry_window > 0.0:
 		result["parried"] = true
 		stam = minf(stam + 10.0, stats["max_stam"])
@@ -925,6 +1187,12 @@ func take_damage_from_enemy(damage: float, is_magic: bool) -> Dictionary:
 		parry_window = 0.0
 		return result
 	var dmg: float = damage
+	if is_magic and buffs.has("magic_barrier"):
+		# mage magic barrier swallows spell damage outright while it holds
+		result["blocked"] = true
+		Fx.damage_number(global_position + Vector3(0, 2.2, 0), "ABSORBED", Color(0.6, 0.8, 1.0), true)
+		AudioSys.play_sfx("block", 0.7, 1.4)
+		return result
 	if is_magic:
 		var resist: float = (float(stats.get("resist_fire", 0.0)) + float(stats.get("resist_ice", 0.0)) + float(stats.get("resist_lightning", 0.0))) / 3.0
 		dmg *= (1.0 - resist)
@@ -1033,6 +1301,7 @@ func serialize_state() -> Dictionary:
 		"allocated": allocated.duplicate(),
 		"ability_ranks": ability_ranks.duplicate(),
 		"hp": hp, "mp": mp, "stam": stam,
+		"unarmed": unarmed,
 		"pos": [global_position.x, global_position.y, global_position.z],
 	}
 
@@ -1053,6 +1322,8 @@ func apply_loaded_state(d: Dictionary) -> void:
 	hp = clampf(float(d.get("hp", stats["max_hp"])), 1.0, stats["max_hp"])
 	mp = clampf(float(d.get("mp", stats["max_mp"])), 0.0, stats["max_mp"])
 	stam = clampf(float(d.get("stam", stats["max_stam"])), 0.0, stats["max_stam"])
+	unarmed = bool(d.get("unarmed", false))
+	rebuild_viewmodel()
 	var pos = d.get("pos", null)
 	if pos is Array and pos.size() == 3:
 		global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))

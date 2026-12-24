@@ -523,13 +523,17 @@ func _shot(tree: SceneTree, shot_name: String) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	var img: Image = get_viewport().get_texture().get_image()
-	DirAccess.make_dir_recursive_absolute("user://shots")
-	var err: int = img.save_png("user://shots/" + shot_name + ".png")
+	var dir: String = "user://dbgshots" if OS.get_cmdline_user_args().has("--terrain-debug") else "user://shots"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var err: int = img.save_png(dir + "/" + shot_name + ".png")
 	print("SHOT: %s -> %s" % [shot_name, "ok" if err == OK else "error %d" % err])
 
 func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
+	# diagnostic: --terrain-debug swaps in a flat unshaded vertex-colour terrain
+	if OS.get_cmdline_user_args().has("--terrain-debug") and world != null:
+		world._debug_terrain = true
 	# 0. the VR full-dive login (manhwa-style boot sequence)
 	ui.show_boot()
 	while i < 55:  # let the cyan text type itself in
@@ -581,6 +585,8 @@ func _run_capture_shots() -> void:
 		await tree.process_frame
 		i += 1
 	await _shot(tree, "02_village_fp")
+	if world != null:
+		world.debug_dump_terrain()
 	# 2b. village beauty shot from above — palisade, roofs, day/night light
 	var beauty_cam: Camera3D = Camera3D.new()
 	beauty_cam.fov = 58.0

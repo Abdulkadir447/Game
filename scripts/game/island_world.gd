@@ -450,9 +450,45 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	rock_w *= clampf(1.0 - sand_w, 0.0, 1.0)
 	return Color(forest_w, dirt_w, sand_w, rock_w)
 
+var _debug_terrain: bool = false
+var _debug_reported: bool = false
+
 func _terrain_material() -> Material:
 	## v3: PBR splat shader (grass/forest/dirt/sand/rock blend).
+	if _debug_terrain:
+		var dm: StandardMaterial3D = StandardMaterial3D.new()
+		dm.vertex_color_use_as_albedo = true
+		dm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		return dm
 	return Materials.terrain()
+
+func debug_dump_terrain() -> void:
+	## Diagnostic: report what the first built terrain chunk actually contains.
+	var count: int = 0
+	for k in loaded_chunks:
+		var c: Node = loaded_chunks[k]
+		if c is Node3D and c.get_child_count() > 0:
+			var mi: MeshInstance3D = c.get_child(0) as MeshInstance3D
+			if mi != null and mi.mesh != null:
+				var m: ArrayMesh = mi.mesh
+				var md: Array = m.surface_get_arrays(0)
+				var verts: PackedVector3Array = md[Mesh.ARRAY_VERTEX]
+				var cols: PackedColorArray = md[Mesh.ARRAY_COLOR]
+				var lo: float = 1e9
+				var hi: float = -1e9
+				for v in verts:
+					lo = minf(lo, v.y)
+					hi = maxf(hi, v.y)
+				var c0: Color = cols[0] if cols.size() > 0 else Color.BLACK
+				print("TERRAIN-DEBUG chunk=%s verts=%d y[%.2f..%.2f] color0=%s mat=%s vis=%s layers=%d" % [
+					k, verts.size(), lo, hi, str(c0),
+					str(mi.mesh.surface_get_material(0)), str(mi.visible), mi.layers])
+				count += 1
+				if count >= 3:
+					break
+	print("TERRAIN-DEBUG loaded_chunks=%d terrain_root_children=%d debug_mat=%s" % [
+		loaded_chunks.size(), terrain_root.get_child_count() if terrain_root != null else -1, str(_debug_terrain)])
 
 func _scatter_rot(x: float, z: float, salt: int) -> Basis:
 	var yaw: float = WorldGen.hash2(int(x), int(z), salt) * TAU

@@ -47,10 +47,13 @@ func _ready() -> void:
 	sky.sky_material = sky_mat
 	env.sky = sky
 	# ambient: sky-tinted but bounded, so shaded faces stay readable, not washed
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	# Neutral, colour-based ambient. Sourcing ambient from the (blue) sky dome
+	# tint every flat surface blue and, from a raised camera, the whole island
+	# read as if it were under water.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = AMBIENT_DAY
-	env.ambient_light_energy = 0.7
-	env.ambient_light_sky_contribution = 0.6
+	env.ambient_light_energy = 1.0
+	env.ambient_light_sky_contribution = 0.25
 	# filmic look + glow for lanterns/magic. NOTE: GL Compatibility ignores ACES
 	# tonemapping (it clamps instead), so exposure/contrast carry the grade.
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -64,12 +67,12 @@ func _ready() -> void:
 	# atmospheric fog
 	env.fog_enabled = true
 	env.fog_light_color = SKY_HOR_DAY
-	env.fog_density = 0.0022
-	# Aerial perspective kept low on purpose: a strong value washes the ground
-	# out to the sky colour from any raised camera and the island reads as if it
-	# were flooded.
-	env.fog_aerial_perspective = 0.12
-	env.fog_sky_affect = 0.2
+	env.fog_density = 0.0016
+	# Aerial perspective MUST stay 0: any value above it blends distant ground
+	# towards the horizon colour and, from a raised camera, the whole island
+	# washes out to a flat pale blue that reads as a flooded world.
+	env.fog_aerial_perspective = 0.0
+	env.fog_sky_affect = 1.0
 	# gentle contrast/colour shaping
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 0.98

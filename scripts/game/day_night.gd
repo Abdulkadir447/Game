@@ -83,7 +83,7 @@ func apply_time(time_minutes: float) -> void:
 		# moon: gentle arc over the night
 		var night_phase: float = fposmod(h - 18.0, 24.0) / 12.0
 		pitch_deg = -(10.0 + sin(clampf(night_phase, 0.0, 1.0) * PI) * 45.0)
-		energy = 0.18
+		energy = 0.26
 		light_color = Color(0.7, 0.78, 1.0)
 	var yaw_deg: float = -60.0 + day_phase * 140.0
 	sun.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
@@ -98,5 +98,5 @@ func apply_time(time_minutes: float) -> void:
 	sky_mat.sky_horizon_color = horizon
 	sky_mat.ground_horizon_color = horizon.darkened(0.15)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
-	env.ambient_light_energy = lerpf(0.25, 0.55, f)
+	env.ambient_light_energy = lerpf(0.38, 0.58, f)
 	env.fog_light_color = horizon

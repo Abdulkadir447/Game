@@ -47,9 +47,11 @@ func open_for(npc: Node) -> void:
 	var role_text: String = "  [%s]" % npc.role if npc.role != "" else ""
 	name_label.text = npc.display_name + role_text
 	_show_text(npc.current_greeting())
-	_build_main_choices()
+	# talk hook FIRST: completing a talk objective must make the turn-in
+	# choice appear in this very conversation
 	if Game.quests != null:
 		Game.quests.on_talk(npc.npc_id)
+	_build_main_choices()
 
 func close_screen() -> void:
 	visible = false

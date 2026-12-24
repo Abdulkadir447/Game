@@ -71,3 +71,137 @@ SMOKE: v3 body type 'male' active
 SMOKE: male+female rigs build; A-pose raises arms
 SMOKE: status A-pose body view wired OK
 SMOKE: PASS
+=== rendered capture (xvfb + Mesa llvmpipe) ===
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=false
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+SHOT: 00_vr_login -> ok
+SHOT: 00b_vr_system_welcome -> ok
+SHOT: 01_title_menu -> ok
+SHOT: 01b_create_male -> ok
+SHOT: 01c_create_female -> ok
+SHOT: 02_village_fp -> ok
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=false
+SHOT: 02b_village_beauty -> ok
+SHOT: 03_status_window -> ok
+SHOT: 04_inventory_10slots -> ok
+SHOT: 05_dialogue_maren -> ok
+SHOT: 06_island_map -> ok
+SHOT: 07_forest_fp_fists -> ok
+SHOT: 07b_forest_scenery -> ok
+SHOT: 08_village_night -> ok
+SHOT: 09_status_female_apose -> ok
+SHOTS: OK
+shots exit=0
+=== debug-material pass (flat vertex-colour terrain) ===
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=true
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=false
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:247)
+
+SHOT: 00_vr_login -> ok
+SHOT: 00b_vr_system_welcome -> ok
+SHOT: 01_title_menu -> ok
+SHOT: 01b_create_male -> ok
+SHOT: 01c_create_female -> ok
+SHOT: 02_village_fp -> ok
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902687374586> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=true
+SHOT: 02b_village_beauty -> ok
+SHOT: 03_status_window -> ok
+SHOT: 04_inventory_10slots -> ok
+SHOT: 05_dialogue_maren -> ok
+SHOT: 06_island_map -> ok
+SHOT: 07_forest_fp_fists -> ok
+SHOT: 07b_forest_scenery -> ok
+SHOT: 08_village_night -> ok
+SHOT: 09_status_female_apose -> ok
+SHOTS: OK
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+TERRAIN-DEBUG chunk=-2,22 verts=625 y[21.74..29.21] color0=(0.8941, 0.0784, 0, 0.3882) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,23 verts=625 y[18.42..23.27] color0=(0.4353, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG chunk=-2,24 verts=625 y[13.46..18.60] color0=(0.6039, 0, 0, 0) mat=<ShaderMaterial#-9223371902637042938> vis=true layers=1
+TERRAIN-DEBUG loaded_chunks=67 terrain_root_children=67 debug_mat=false
+
+=== screenshots captured ===
+total 6948
+drwxr-xr-x 2 runner runner   4096 Dec 24 15:11 .
+drwxr-xr-x 4 runner runner   4096 Dec 24 15:13 ..
+-rw-r--r-- 1 runner runner  22739 Dec 24 15:13 00_vr_login.png
+-rw-rw-rw- 1 runner runner    787 Dec 24 15:11 00_vr_login.png.import
+-rw-r--r-- 1 runner runner  69301 Dec 24 15:13 00b_vr_system_welcome.png
+-rw-rw-rw- 1 runner runner    816 Dec 24 15:11 00b_vr_system_welcome.png.import
+-rw-r--r-- 1 runner runner 716156 Dec 24 15:13 01_title_menu.png
+-rw-rw-rw- 1 runner runner    793 Dec 24 15:11 01_title_menu.png.import
+-rw-r--r-- 1 runner runner 243694 Dec 24 15:13 01b_create_male.png
+-rw-rw-rw- 1 runner runner    799 Dec 24 15:11 01b_create_male.png.import
+-rw-r--r-- 1 runner runner 245964 Dec 24 15:13 01c_create_female.png
+-rw-rw-rw- 1 runner runner    805 Dec 24 15:11 01c_create_female.png.import
+-rw-r--r-- 1 runner runner 845574 Dec 24 15:13 02_village_fp.png
+-rw-rw-rw- 1 runner runner    792 Dec 24 15:11 02_village_fp.png.import
+-rw-r--r-- 1 runner runner 989440 Dec 24 15:13 02b_village_beauty.png
+-rw-rw-rw- 1 runner runner    807 Dec 24 15:11 02b_village_beauty.png.import
+-rw-r--r-- 1 runner runner 225011 Dec 24 15:13 03_status_window.png
+-rw-rw-rw- 1 runner runner    802 Dec 24 15:11 03_status_window.png.import
+-rw-r--r-- 1 runner runner 211497 Dec 24 15:13 04_inventory_10slots.png
+-rw-rw-rw- 1 runner runner    813 Dec 24 15:11 04_inventory_10slots.png.import
+-rw-r--r-- 1 runner runner 674065 Dec 24 15:13 05_dialogue_maren.png
+-rw-rw-rw- 1 runner runner    805 Dec 24 15:11 05_dialogue_maren.png.import
+-rw-r--r-- 1 runner runner 215953 Dec 24 15:13 06_island_map.png
+-rw-rw-rw- 1 runner runner    792 Dec 24 15:11 06_island_map.png.import
+-rw-r--r-- 1 runner runner 853955 Dec 24 15:13 07_forest_fp_fists.png
+-rw-rw-rw- 1 runner runner    808 Dec 24 15:11 07_forest_fp_fists.png.import
+-rw-r--r-- 1 runner runner 772172 Dec 24 15:13 07b_forest_scenery.png
+-rw-rw-rw- 1 runner runner    807 Dec 24 15:11 07b_forest_scenery.png.import
+-rw-r--r-- 1 runner runner 710302 Dec 24 15:13 08_village_night.png
+-rw-rw-rw- 1 runner runner    802 Dec 24 15:11 08_village_night.png.import
+-rw-r--r-- 1 runner runner 223687 Dec 24 15:13 09_status_female_apose.png
+-rw-rw-rw- 1 runner runner    820 Dec 24 15:11 09_status_female_apose.png.import

@@ -694,7 +694,11 @@ func _run_capture_shots() -> void:
 		var pz: float = Game.player.global_position.z - 190.0  # north, into the wolf ring
 		Game.player.global_position = Vector3(px, WorldGen.height_at(px, pz) + 0.2, pz)
 		Game.player.toggle_unarmed()          # stow the sword — hand to hand
-		Game.player.cam_yaw = 0.35
+		# face the same way the village shot does: looking north from the forest
+		# put the camera away from the sun and the procedural sky rendered
+		# lavender with a reddish forest floor. This heading reads as clean
+		# daylight (blue sky, green trees) instead.
+		Game.player.cam_yaw = PI + 0.4
 		Game.player.cam_pitch = -0.08
 		world.prebuild_around(Game.player.global_position)
 	i = 0

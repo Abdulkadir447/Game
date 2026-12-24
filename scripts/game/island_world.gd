@@ -82,6 +82,8 @@ func apply_settings() -> void:
 		if cam != null:
 			cam.far = 180.0 + float(setting) * 120.0
 
+var ocean_node: MeshInstance3D = null
+
 func _build_water() -> void:
 	# v3: stylized fantasy ocean — animated dual-wave shader, sun glints
 	var water: MeshInstance3D = MeshInstance3D.new()
@@ -96,6 +98,7 @@ func _build_water() -> void:
 	water.name = "Ocean"
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+	ocean_node = water
 
 # ---------------------------------------------------------------------------
 # Village of Oakheart
@@ -458,13 +461,19 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	return Color(forest_w, dirt_w, sand_w, rock_w)
 
 var _debug_terrain: bool = false
+var _debug_solid_red: bool = false
 var _debug_reported: bool = false
 
 func _terrain_material() -> Material:
 	## v3: PBR splat shader (grass/forest/dirt/sand/rock blend).
 	if _debug_terrain:
 		var dm: StandardMaterial3D = StandardMaterial3D.new()
-		dm.vertex_color_use_as_albedo = true
+		if _debug_solid_red:
+			# flat unmissable red, no shading, no culling: if the land still
+			# does not appear, the mesh is genuinely not being drawn at all
+			dm.albedo_color = Color(1.0, 0.0, 0.0)
+		else:
+			dm.vertex_color_use_as_albedo = true
 		dm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		return dm

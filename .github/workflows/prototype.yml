@@ -150,6 +150,11 @@ jobs:
           # second pass: same shots but terrain forced to a flat debug material,
           # so we can tell "terrain fails to build" from "terrain fails to shade"
           timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --terrain-debug > /tmp/shots_dbg_out.txt 2>&1 || true
+          # third pass: land painted solid RED with the ocean hidden — proves
+          # whether the sea covers the ground or the terrain never draws at all
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots --solid-terrain --no-ocean > /tmp/shots_red_out.txt 2>&1 || true
+          mkdir -p ci-logs/red-shots
+          find ~/.local/share/godot -path "*dbgshots*" -name "*.png" -exec cp {} ci-logs/red-shots/ \; 2>/dev/null || true
           grep "TERRAIN-DEBUG" /tmp/shots_out.txt >> /tmp/shots_dbg_out.txt || true
           mkdir -p ci-logs/debug-shots
           find ~/.local/share/godot -path "*dbgshots*" -name "*.png" -exec cp {} ci-logs/debug-shots/ \; 2>/dev/null || true

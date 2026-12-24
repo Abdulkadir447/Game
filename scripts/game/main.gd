@@ -553,8 +553,16 @@ func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
 	# diagnostic: --terrain-debug swaps in a flat unshaded vertex-colour terrain
-	if OS.get_cmdline_user_args().has("--terrain-debug") and world != null:
-		world._debug_terrain = true
+	if world != null:
+		if OS.get_cmdline_user_args().has("--terrain-debug"):
+			world._debug_terrain = true
+		if OS.get_cmdline_user_args().has("--solid-terrain"):
+			world._debug_terrain = true
+			world._debug_solid_red = true
+		if OS.get_cmdline_user_args().has("--no-ocean"):
+			if world.ocean_node != null:
+				world.ocean_node.visible = false
+				print("TERRAIN-DEBUG ocean hidden")
 	# 0. the VR full-dive login (manhwa-style boot sequence)
 	ui.show_boot()
 	while i < 55:  # let the cyan text type itself in

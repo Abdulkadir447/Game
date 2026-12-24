@@ -88,3 +88,31 @@ jobs:
           git config user.name "aether-isle-ci"
           git config user.email "ci@users.noreply.github.com"
           grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"
+
+      - name: Rendered screenshots under xvfb (Mesa software GL)
+        run: |
+          set +e
+          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libegl1 libgles2 > /dev/null 2>&1
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1
+          echo "shots exit=$?" >> /tmp/shots_out.txt
+          mkdir -p ci-logs/screenshots
+          find ~/.local/share/godot -path "*shots*" -name "*.png" -exec cp {} ci-logs/screenshots/ \; 2>/dev/null
+          {
+            echo "=== rendered capture (xvfb + Mesa llvmpipe) ==="
+            tail -c 20000 /tmp/shots_out.txt
+            echo ""
+            echo "=== screenshots captured ==="
+            ls -la ci-logs/screenshots/ 2>/dev/null || echo "none"
+          } >> ci-logs/last_smoke.log
+          tail -5 /tmp/shots_out.txt
+          git config user.name "aether-isle-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-logs
+          git commit -q -m "ci: smoke log + rendered screenshots [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
+            sleep 3
+          done
+          grep -q "SHOTS: OK" /tmp/shots_out.txt && echo "RENDERED CAPTURE: OK"

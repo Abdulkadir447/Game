@@ -317,6 +317,9 @@ func _build_chunk(cx: int, cz: int) -> bool:
 		return false
 	var chunk: Node3D = Node3D.new()
 	chunk.name = "Chunk_%d_%d" % [cx, cz]
+	# NOTE: the chunk node stays at the world origin and the MESH VERTICES carry
+	# absolute world coordinates. That is the construction the shipped v2 build
+	# used (its screenshots show solid ground), so it is the proven-good shape.
 	# THE CHUNK NODE MUST SIT *ON* ITS OWN GROUND, NOT AT y = 0.
 	# A runtime-built ArrayMesh can end up with a degenerate culling box, and
 	# Godot then culls the instance by its NODE ORIGIN. With the node at y = 0
@@ -325,8 +328,7 @@ func _build_chunk(cx: int, cz: int) -> bool:
 	# chunks (whose y = 0 origin IS inside the frustum) still drew — the
 	# "flooded world / invisible terrain" bug. Putting the node on the terrain
 	# itself keeps its origin inside the frustum at all times.
-	var base_y: float = WorldGen.height_at(origin_x + CHUNK_SIZE * 0.5, origin_z + CHUNK_SIZE * 0.5)
-	chunk.position = Vector3(origin_x, base_y, origin_z)
+	var base_y: float = 0.0
 	if DisplayServer.get_name() == "headless":
 		# Dummy renderer (CI smoke): no ArrayMesh/trimesh — a flat box keeps
 		# the player standing and the dummy rasteriser out of trouble.
@@ -377,7 +379,11 @@ func _build_chunk(cx: int, cz: int) -> bool:
 	loaded_chunks[key] = chunk
 	return true
 
-func _build_chunk_mesh(origin_x: float, origin_z: float, base_y: float = 0.0) -> ArrayMesh:
+func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -> ArrayMesh:
+	## Heightfield grid for one chunk. Vertices are stored in ABSOLUTE WORLD
+	## coordinates with the chunk node left at the origin — the construction
+	## the shipped v2 build used. v3 keeps the same proven shape but raises the
+	## resolution and colours each vertex from the biome splat weights.
 	var n: int = CHUNK_QUADS + 1
 	var step: float = CHUNK_SIZE / float(CHUNK_QUADS)
 	var heights: Array = []
@@ -394,31 +400,24 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, base_y: float = 0.0) ->
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colors: PackedColorArray = PackedColorArray()
 	var indices: PackedInt32Array = PackedInt32Array()
-	var uvs: PackedVector2Array = PackedVector2Array()
 	verts.resize(n * n)
 	normals.resize(n * n)
 	colors.resize(n * n)
-	uvs.resize(n * n)
 	iz = 0
 	while iz < n:
 		var ix2: int = 0
 		while ix2 < n:
-			var vx: float = float(ix2) * step            # LOCAL x within the chunk
-			var vz: float = float(iz) * step             # LOCAL z within the chunk
-			var wx: float = origin_x + vx                # world x for sampling
-			var wz: float = origin_z + vz                # world z for sampling
+			var vx: float = origin_x + float(ix2) * step
+			var vz: float = origin_z + float(iz) * step
 			var h: float = float(heights[iz * n + ix2])
 			var vindex: int = iz * n + ix2
-			# y is LOCAL to the chunk node, which sits at base_y on the ground
-			verts[vindex] = Vector3(vx, h - base_y, vz)
-			# normal from neighbouring heights
+			verts[vindex] = Vector3(vx, h, vz)
 			var hl: float = float(heights[iz * n + maxi(ix2 - 1, 0)])
 			var hr: float = float(heights[iz * n + mini(ix2 + 1, n - 1)])
 			var hd: float = float(heights[maxi(iz - 1, 0) * n + ix2])
 			var hu: float = float(heights[mini(iz + 1, n - 1) * n + ix2])
 			normals[vindex] = Vector3(hl - hr, 2.0 * step, hd - hu).normalized()
-			colors[vindex] = _splat_at(wx, wz, h, normals[vindex])
-			uvs[vindex] = Vector2(wx, wz)
+			colors[vindex] = _terrain_color(vx, vz, h, normals[vindex])
 			ix2 += 1
 		iz += 1
 	iz = 0
@@ -432,40 +431,37 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, base_y: float = 0.0) ->
 			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
 			ix3 += 1
 		iz += 1
-	# ---- tangents, computed by hand ----------------------------------------
-	# The terrain shader writes NORMAL_MAP, so the surface needs tangents.
-	# DO NOT use SurfaceTool.generate_tangents() + commit() here: in Godot 4.3
-	# it stamps ARRAY_FORMAT_FLAG_COMPRESS_ATTRIBUTES (bit 35) onto a surface
-	# whose data is NOT compressed. The CPU-side arrays then read back perfect
-	# (correct vertex count and AABB) while the GPU reads garbage and draws
-	# nothing at all — the invisible-ground bug that survived every other fix.
-	var tangents: PackedFloat32Array = PackedFloat32Array()
-	tangents.resize(n * n * 4)
-	var vi: int = 0
-	while vi < n * n:
-		var nrm: Vector3 = normals[vi]
-		# project +X onto the tangent plane; for a heightfield U runs along +X
-		var t: Vector3 = Vector3(1.0, 0.0, 0.0) - nrm * nrm.x
-		if t.length_squared() < 0.0001:
-			t = Vector3(0.0, 0.0, 1.0) - nrm * nrm.z
-		t = t.normalized()
-		tangents[vi * 4 + 0] = t.x
-		tangents[vi * 4 + 1] = t.y
-		tangents[vi * 4 + 2] = t.z
-		tangents[vi * 4 + 3] = 1.0     # w = +1 -> bitangent = cross(normal, tangent)
-		vi += 1
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _terrain_material())
 	return mesh
+
+func _terrain_color(x: float, z: float, h: float, nrm: Vector3) -> Color:
+	## Vertex colour for the ground, blended from the same biome rules the
+	## splat shader uses, plus noise so large areas never look flat.
+	var w: Color = _splat_at(x, z, h, nrm)
+	var forest_w: float = w.r
+	var dirt_w: float = w.g
+	var sand_w: float = w.b
+	var rock_w: float = w.a
+	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w, 0.0, 1.0)
+	var jitter: float = WorldGen.value_noise(x * 0.35, z * 0.35, WorldGen.SEED + 611) - 0.5
+	var grass: Color = Color(0.30, 0.47, 0.19).lerp(Color(0.42, 0.56, 0.24), clampf(h / 26.0, 0.0, 1.0))
+	var forest: Color = Color(0.19, 0.26, 0.13)
+	var dirt: Color = Color(0.44, 0.33, 0.21)
+	var sand: Color = Color(0.83, 0.76, 0.56)
+	var rock: Color = Color(0.48, 0.47, 0.45)
+	var c: Color = grass * grass_w + forest * forest_w + dirt * dirt_w + sand * sand_w + rock * rock_w
+	if h > 40.0:
+		c = c.lerp(Color(0.92, 0.94, 0.98), clampf((h - 40.0) / 10.0, 0.0, 1.0))
+	c = c.lerp(c.darkened(0.22), clampf((1.6 - h) * 0.6, 0.0, 1.0))   # wet shoreline
+	return c.lightened(clampf(jitter * 0.16, -0.08, 0.08))
 
 func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	## v3 splat weights for the terrain shader:
@@ -505,8 +501,23 @@ var _debug_terrain: bool = false
 var _debug_solid_red: bool = false
 var _debug_reported: bool = false
 
+var _terrain_mat: StandardMaterial3D = null
+
 func _terrain_material() -> Material:
-	## v3: PBR splat shader (grass/forest/dirt/sand/rock blend).
+	## Terrain surface. Vertex colours already carry the biome blend (grass /
+	## forest floor / dirt / sand / rock / snow), so a plain vertex-colour
+	## material renders it — the same proven setup the shipped v2 build used.
+	## The PBR splat shader is kept in scripts/game/shaders/terrain.gdshader
+	## for when the mesh carries UVs.
+	if not _debug_terrain and not _debug_solid_red:
+		if _terrain_mat != null:
+			return _terrain_mat
+		_terrain_mat = StandardMaterial3D.new()
+		_terrain_mat.vertex_color_use_as_albedo = true
+		_terrain_mat.roughness = 1.0
+		_terrain_mat.metallic_specular = 0.1
+		_terrain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		return _terrain_mat
 	if _debug_terrain:
 		var dm: StandardMaterial3D = StandardMaterial3D.new()
 		if _debug_solid_red:

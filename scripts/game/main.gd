@@ -28,6 +28,8 @@ func _ready() -> void:
 	AudioSys.play_music("music_title")
 	if OS.get_cmdline_user_args().has("--smoke-test"):
 		_run_smoke_test()
+	if OS.get_cmdline_user_args().has("--capture-shots"):
+		_run_capture_shots()
 
 func _connect_menu_signals() -> void:
 	ui.connect_menu_signals({
@@ -419,3 +421,88 @@ func _run_smoke_test() -> void:
 	_smoke_step("SMOKE: day/night skip OK")
 	_smoke_step("SMOKE: PASS")
 	get_tree().quit(0)
+
+
+# ---------------------------------------------------------------------------
+# Screenshot capture: `godot --path . -- --capture-shots` (needs a real or
+# virtual display — CI runs it under xvfb with Mesa software GL). Captures
+# the title menu, village, status window, inventory, dialogue, map and a
+# night scene into user://shots/*.png, prints "SHOTS: OK", exits 0.
+# ---------------------------------------------------------------------------
+func _shot(tree: SceneTree, shot_name: String) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	var img: Image = get_viewport().get_texture().get_image()
+	DirAccess.make_dir_recursive_absolute("user://shots")
+	var err: int = img.save_png("user://shots/" + shot_name + ".png")
+	print("SHOT: %s -> %s" % [shot_name, "ok" if err == OK else "error %d" % err])
+
+func _run_capture_shots() -> void:
+	var tree: SceneTree = get_tree()
+	var i: int = 0
+	# 1. title menu over the live island
+	while i < 30:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "01_title_menu")
+	# 2. new game at Oakheart
+	Game.new_game({"name": "Giyoung", "age": 25, "class_id": "swordsman"})
+	i = 0
+	while i < 30:
+		await tree.process_frame
+		i += 1
+	if Game.player != null:
+		Game.player.cam_yaw = PI + 0.5   # look back across the village
+		Game.player.cam_pitch = -0.12
+	i = 0
+	while i < 10:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "02_oakheart_day")
+	# 3. the Status window (reference-image layout)
+	Game.ui.open_screen("status")
+	i = 0
+	while i < 10:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "03_status_window")
+	Game.ui.close_screen_to_game()
+	# 4. inventory
+	Game.grant_item("potion_health_s", 3)
+	Game.grant_item("wpn_sword_2", 1)
+	Game.ui.open_screen("inventory")
+	i = 0
+	while i < 10:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "04_inventory")
+	Game.ui.close_screen_to_game()
+	# 5. dialogue with Elder Maren
+	var npcs: Array = get_tree().get_nodes_in_group("npc")
+	for n in npcs:
+		if str(n.get("npc_id")) == "maren":
+			Game.ui.open_dialogue(n)
+			break
+	i = 0
+	while i < 25:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "05_dialogue_maren")
+	Game.ui.close_dialogue()
+	# 6. island map
+	Game.ui.open_screen("map")
+	i = 0
+	while i < 10:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "06_island_map")
+	Game.ui.close_screen_to_game()
+	# 7. Oakheart by night (lanterns)
+	Game.time_minutes = 22.0 * 60.0
+	i = 0
+	while i < 40:
+		await tree.process_frame
+		i += 1
+	await _shot(tree, "07_oakheart_night")
+	print("SHOTS: OK")
+	tree.quit(0)

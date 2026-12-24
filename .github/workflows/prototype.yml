@@ -87,10 +87,4 @@ jobs:
           # push the log back to the branch so it can be read from the repo
           git config user.name "aether-isle-ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -f ci-logs/last_smoke.log
-          git commit -q -m "ci: smoke test log [skip ci]" || true
-          for i in 1 2 3; do
-            git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
-            sleep 3
-          done
           grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"

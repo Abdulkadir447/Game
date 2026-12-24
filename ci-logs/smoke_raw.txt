@@ -4,7 +4,7 @@ SMOKE: compiling all scripts…
 SMOKE: compile-all OK
 SMOKE: world built, map baked
 SMOKE: new game started, player alive
-SMOKE: player moved 2.33 m
+SMOKE: player moved 6.23 m
 SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
 SMOKE: save/load roundtrip OK (player rebuilt from save)

@@ -366,6 +366,11 @@ func _build_chunk(cx: int, cz: int) -> bool:
 	var mesh: ArrayMesh = _build_chunk_mesh(origin_x, origin_z, base_y)
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh
+	# The ground must not cast shadows. A terrain chunk is one huge, nearly flat
+	# surface lit at a grazing angle, so it shadows itself into a solid black
+	# sheet (the "ground renders black" look). Nothing sits under the terrain
+	# that needs its shadow, so casting is simply off for the ground.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# DO NOT SET custom_aabb HERE.
 	# This mesh stores ABSOLUTE WORLD coordinates (the chunk node stays at the
 	# origin), so the culling box Godot derives from the vertices is already
@@ -578,7 +583,10 @@ func debug_dump_terrain() -> void:
 				var tang_n: int = 0
 				if tang != null:
 					tang_n = (tang as PackedFloat32Array).size()
-				print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
+				var c4: Color = md[Mesh.ARRAY_COLOR][12]
+		var n4: Vector3 = md[Mesh.ARRAY_NORMAL][12]
+		print("TERRAIN-DEBUG colour@12=", c4, " normal@12=", n4, " shadow_off=", (mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+		print("TERRAIN-DEBUG SURFACES=%d verts=%d indices=%d tangents=%d prim=%d fmt=%d" % [
 					m.get_surface_count(), m.surface_get_array_len(0), idx_n, tang_n,
 					m.surface_get_primitive_type(0), m.surface_get_format(0)])
 				print("TERRAIN-DEBUG chunk=%s verts=%d y[%.2f..%.2f] color0=%s mat=%s vis=%s layers=%d aabb=%s chunkpos=%s mipos=%s parent=%s in_tree=%s" % [

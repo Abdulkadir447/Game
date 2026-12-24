@@ -155,19 +155,19 @@ func _build() -> void:
 	identity_values["flavor"] = flavor
 	# --- radar (centre, shifted right to make room for the body view) ---
 	radar = RadarChart.new()
-	radar.position = Vector2(468, 246)
-	radar.size = Vector2(340, 350)
+	radar.position = Vector2(500, 236)
+	radar.size = Vector2(300, 300)
 	add_child(radar)
 	# --- v3: full-body A-pose view (between the identity rows and the radar) ---
 	var body_frame: Panel = Panel.new()
-	body_frame.position = Vector2(84, 384)
-	body_frame.size = Vector2(256, 244)
+	body_frame.position = Vector2(72, 380)
+	body_frame.size = Vector2(268, 250)
 	body_frame.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.05, 0.04, 0.08, 1.0), Theme2.GOLD_DIM))
 	add_child(body_frame)
 	_build_body_view()
 	var body_tag: Label = Theme2.label("YOUR AVATAR — A-pose  (drag to rotate)", Theme2.FONT_TINY, Theme2.TEXT_DIM)
-	body_tag.position = Vector2(84, 632)
-	body_tag.size = Vector2(256, 16)
+	body_tag.position = Vector2(72, 634)
+	body_tag.size = Vector2(268, 16)
 	body_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(body_tag)
 	# --- left lower: resources + combat stats ---
@@ -192,8 +192,8 @@ func _build() -> void:
 
 func _build_body_view() -> void:
 	body_container = SubViewportContainer.new()
-	body_container.position = Vector2(86, 386)
-	body_container.size = Vector2(252, 240)
+	body_container.position = Vector2(74, 382)
+	body_container.size = Vector2(264, 246)
 	body_container.stretch = true
 	add_child(body_container)
 	body_container.gui_input.connect(_body_view_input)
@@ -292,8 +292,8 @@ func _refresh_left() -> void:
 	if left_stats_box != null:
 		left_stats_box.queue_free()
 	left_stats_box = Control.new()
-	left_stats_box.position = Vector2(420, 606)
-	left_stats_box.size = Vector2(400, 50)
+	left_stats_box.position = Vector2(356, 560)
+	left_stats_box.size = Vector2(440, 78)
 	add_child(left_stats_box)
 	var player = Game.player
 	if player == null or not is_instance_valid(player):
@@ -314,18 +314,21 @@ func _refresh_left() -> void:
 		["Lightning resist", "%.0f%%" % (float(player.stats["resist_lightning"]) * 100.0)],
 		["Poison resist", "%.0f%%" % (float(player.stats["resist_poison"]) * 100.0)],
 	]
-	# compact two-column block of combat numbers under the radar chart
+	# three compact columns of combat numbers below the radar, above the tabs
+	var stats_title: Label = Theme2.label("COMBAT NUMBERS", Theme2.FONT_TINY, Theme2.GOLD_BRIGHT)
+	stats_title.position = Vector2(0, -16.0)
+	left_stats_box.add_child(stats_title)
 	var i: int = 0
 	for row in rows:
 		@warning_ignore("integer_division")
-		var col: int = i / 7
-		var row_i: int = i % 7
-		var x: float = float(col) * 196.0
+		var col: int = i / 5
+		var row_i: int = i % 5
+		var x: float = float(col) * 150.0
 		var name_l: Label = Theme2.label(row[0], Theme2.FONT_TINY, Theme2.TEXT_DIM)
-		name_l.position = Vector2(x, float(row_i) * 15.0)
+		name_l.position = Vector2(x, float(row_i) * 14.0)
 		left_stats_box.add_child(name_l)
 		var val_l: Label = Theme2.label(row[1], Theme2.FONT_TINY, Theme2.TEXT)
-		val_l.position = Vector2(x + 118.0, float(row_i) * 15.0)
+		val_l.position = Vector2(x + 108.0, float(row_i) * 14.0)
 		left_stats_box.add_child(val_l)
 		i += 1
 
@@ -390,40 +393,40 @@ func _build_attributes_tab(player) -> void:
 	var header: Label = Theme2.label("ATTRIBUTES", Theme2.FONT_LARGE, Theme2.GOLD_BRIGHT)
 	header.position = Vector2(0, y)
 	right_pane.add_child(header)
-	y += 34.0
+	y += 30.0
 	var pts: Label = Theme2.label("Unspent attribute points: %d" % unspent, Theme2.FONT_SMALL, Theme2.ACCENT_GREEN if unspent > 0 else Theme2.TEXT_DIM)
 	pts.position = Vector2(0, y)
 	right_pane.add_child(pts)
-	y += 30.0
+	y += 26.0
 	var attrs: Dictionary = player.display_attrs()
 	for attr_id in Data.ATTRS:
 		var row_bg: ColorRect = ColorRect.new()
 		row_bg.color = Theme2.ROW_BG
 		row_bg.position = Vector2(0, y)
-		row_bg.size = Vector2(392, 34)
+		row_bg.size = Vector2(392, 28)
 		right_pane.add_child(row_bg)
 		var name_l: Label = Theme2.label(Data.attr_name(attr_id), Theme2.FONT_SMALL, Theme2.TEXT)
-		name_l.position = Vector2(8, y + 7)
+		name_l.position = Vector2(8, y + 4)
 		right_pane.add_child(name_l)
 		var v: int = int(attrs.get(attr_id, 0))
 		var val_l: Label = Theme2.label(Rpg.format_attr(v), Theme2.FONT_SMALL, Theme2.TEXT)
-		val_l.position = Vector2(150, y + 7)
+		val_l.position = Vector2(150, y + 4)
 		right_pane.add_child(val_l)
 		var band: Dictionary = Data.grade_for(v)
 		var grade_l: Label = Theme2.label(str(band["name"]), Theme2.FONT_TINY, band["color"])
-		grade_l.position = Vector2(196, y + 9)
+		grade_l.position = Vector2(196, y + 6)
 		right_pane.add_child(grade_l)
 		if unspent > 0:
 			var plus: Button = Theme2.button("+", Theme2.FONT_SMALL, Vector2(34, 26))
-			plus.position = Vector2(346, y + 4)
+			plus.position = Vector2(346, y + 1)
 			plus.pressed.connect(func() -> void:
 				if Game.player.spend_attr_point(attr_id):
 					AudioSys.play_sfx("ui_click")
 					_refresh_all())
 			right_pane.add_child(plus)
-		y += 38.0
+		y += 30.0
 	# abilities
-	y += 8.0
+	y += 6.0
 	var ab_header: Label = Theme2.label("SKILLS", Theme2.FONT_MED, Theme2.GOLD_BRIGHT)
 	ab_header.position = Vector2(0, y)
 	right_pane.add_child(ab_header)
@@ -453,7 +456,7 @@ func _build_attributes_tab(player) -> void:
 					AudioSys.play_sfx("ui_click")
 					_refresh_all())
 			right_pane.add_child(plus2)
-		y += 38.0
+		y += 32.0
 	# passive (always on) — 3 active skills + 1 passive is the rule
 	var passive: Dictionary = Rpg.passive_info(player.class_id)
 	if not passive.is_empty():

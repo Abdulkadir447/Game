@@ -87,6 +87,12 @@ def ramp(t, stops):
         out = np.where(m[..., None], col, out)
     return np.clip(out, 0, 1)
 
+def linear_to_srgb(col):
+    """Authored colours are linear; PNG bytes are read as sRGB by the engine.
+    Encode here so the game sees the intended albedo under linear rendering."""
+    c = np.clip(np.asarray(col, dtype=float), 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1.0 / 2.4) - 0.055)
+
 def srgb_shade(col, f):
     """Multiply-shade an RGB field by scalar field f, clamped."""
     return np.clip(col * f[..., None], 0, 1)
@@ -97,7 +103,8 @@ def to8(a):
 def save(name, albedo, height, rough, nstrength=6.0):
     from PIL import Image
     normal = normal_from_height(height, nstrength)
-    Image.fromarray(to8(albedo)).save(os.path.join(OUT, name + "_a.png"))
+    # encode authored linear colours -> sRGB bytes for correct in-game albedo
+    Image.fromarray(to8(linear_to_srgb(albedo))).save(os.path.join(OUT, name + "_a.png"))
     Image.fromarray(to8(normal)).save(os.path.join(OUT, name + "_n.png"))
     r = rough if isinstance(rough, np.ndarray) else np.full(height.shape, rough)
     Image.fromarray(to8(r * np.ones_like(height))).save(os.path.join(OUT, name + "_r.png"))

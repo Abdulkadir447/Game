@@ -11,14 +11,14 @@ var day_factor: float = 1.0   # 1 = full day, 0 = deep night
 var _update_timer: float = 0.0
 var shadows_enabled: bool = false
 
-const SKY_TOP_DAY: Color = Color(0.22, 0.44, 0.78)
+const SKY_TOP_DAY: Color = Color(0.12, 0.3, 0.66)
 const SKY_TOP_NIGHT: Color = Color(0.012, 0.018, 0.05)
-const SKY_HOR_DAY: Color = Color(0.68, 0.79, 0.92)
+const SKY_HOR_DAY: Color = Color(0.52, 0.68, 0.86)
 const SKY_HOR_SET: Color = Color(1.0, 0.62, 0.35)
 const SKY_HOR_DAWN: Color = Color(0.95, 0.72, 0.55)
 const SKY_HOR_NIGHT: Color = Color(0.045, 0.06, 0.12)
 const AMBIENT_DAY: Color = Color(0.72, 0.78, 0.9)
-const AMBIENT_NIGHT: Color = Color(0.14, 0.17, 0.32)
+const AMBIENT_NIGHT: Color = Color(0.3, 0.36, 0.55)
 
 func _ready() -> void:
 	sun = DirectionalLight3D.new()
@@ -45,20 +45,21 @@ func _ready() -> void:
 	sky_mat.sun_curve = 0.12
 	sky.sky_material = sky_mat
 	env.sky = sky
-	# ambient: sky-tinted, energy bounces between day/night
+	# ambient: sky-tinted but bounded, so shaded faces stay readable, not washed
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = AMBIENT_DAY
-	env.ambient_light_energy = 0.85
-	env.ambient_light_sky_contribution = 0.85
-	# ACES filmic look + glow for lanterns/magic (Elden-Ring-style warmth)
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.06
-	env.tonemap_white = 1.4
+	env.ambient_light_energy = 0.7
+	env.ambient_light_sky_contribution = 0.6
+	# filmic look + glow for lanterns/magic. NOTE: GL Compatibility ignores ACES
+	# tonemapping (it clamps instead), so exposure/contrast carry the grade.
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 1.6
 	env.glow_enabled = true
-	env.glow_intensity = 0.55
-	env.glow_strength = 0.95
-	env.glow_bloom = 0.08
-	env.glow_hdr_threshold = 1.0
+	env.glow_intensity = 0.4
+	env.glow_strength = 0.8
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.05
 	# atmospheric fog
 	env.fog_enabled = true
 	env.fog_light_color = SKY_HOR_DAY
@@ -67,9 +68,9 @@ func _ready() -> void:
 	env.fog_sky_affect = 0.35
 	# gentle contrast/colour shaping
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.02
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.12
+	env.adjustment_brightness = 0.98
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.08
 	world_env.environment = env
 	add_child(world_env)
 	apply_time(480.0)
@@ -107,16 +108,16 @@ func apply_time(time_minutes: float) -> void:
 	var light_color: Color = Color(1.0, 0.95, 0.85)
 	if elevation > 0.0:
 		pitch_deg = -(6.0 + elevation * 66.0)
-		energy = 0.6 + elevation * 1.35
+		energy = 0.7 + elevation * 1.1
 		# warm the light near the horizon (morning / golden hour)
 		var low: float = clampf(1.0 - elevation * 2.2, 0.0, 1.0)
 		light_color = Color(1.0, 0.95, 0.85).lerp(Color(1.0, 0.72, 0.45), low * 0.7)
 	else:
-		# moon: cool blue arc over the night
+		# moon: cool blue arc over the night, bright enough to navigate by
 		var night_phase: float = fposmod(h - 18.0, 24.0) / 12.0
 		pitch_deg = -(12.0 + sin(clampf(night_phase, 0.0, 1.0) * PI) * 42.0)
-		energy = 0.32
-		light_color = Color(0.62, 0.72, 1.0)
+		energy = 0.55
+		light_color = Color(0.66, 0.76, 1.0)
 	var yaw_deg: float = -70.0 + day_phase * 150.0
 	sun.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
 	sun.light_energy = energy
@@ -137,9 +138,9 @@ func apply_time(time_minutes: float) -> void:
 	# sun disc shrinks and reddens near the horizon; moon stays small & white
 	sky_mat.sun_angle_max = lerpf(8.0, 30.0, f)
 	env.ambient_light_color = AMBIENT_NIGHT.lerp(AMBIENT_DAY, f)
-	env.ambient_light_energy = lerpf(0.5, 0.9, f)
+	env.ambient_light_energy = lerpf(0.6, 0.72, f)
 	env.fog_light_color = horizon.lerp(AMBIENT_DAY, 0.25 * f)
 	# fog thickens at night and around dawn/dusk for mood
 	var mood: float = maxf(dusk, dawn)
-	env.fog_density = lerpf(0.006, 0.0032, f) + mood * 0.002
-	env.tonemap_exposure = lerpf(0.9, 1.06, f)
+	env.fog_density = lerpf(0.0045, 0.0028, f) + mood * 0.0018
+	env.tonemap_exposure = lerpf(1.05, 1.0, f)

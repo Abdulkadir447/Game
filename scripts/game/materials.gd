@@ -142,6 +142,23 @@ static func character(base_set: String, tint: Color, metallic: float = 0.0,
 	_cache[key] = mat
 	return mat
 
+static func skin(tint: Color) -> Material:
+	## Skin must NOT be tinted through the bright linen albedo (it washed out to
+	## pure white in the FP viewmodel). Flat, softly rough, slight sheen.
+	var key: String = "skin|%s" % tint.to_html()
+	if _cache.has(key):
+		return _cache[key]
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.62
+	mat.metallic_specular = 0.32
+	if not headless():
+		mat.rim_enabled = true
+		mat.rim = 0.25
+		mat.rim_tint = 0.4
+	_cache[key] = mat
+	return mat
+
 static func portal(rune_color: Color, energy: float = 1.0) -> Material:
 	var key: String = "portal|%s|%.2f" % [rune_color.to_html(), energy]
 	if _cache.has(key):

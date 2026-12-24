@@ -55,6 +55,14 @@ void fragment() {
 	// rock: from splat alpha, steep slopes, and snow line above
 	float steep = clamp((1.0 - wnorm.y) * 3.2, 0.0, 1.0);
 	float w_rock = clamp(splat.a + steep * 0.85, 0.0, 1.0);
+	// normalise so overlapping weights never exceed 1 (no dark seams)
+	float w_sum = w_forest + w_dirt + w_sand + w_rock;
+	if (w_sum > 1.0) {
+		w_forest /= w_sum;
+		w_dirt /= w_sum;
+		w_sand /= w_sum;
+		w_rock /= w_sum;
+	}
 	float w_grass = clamp(1.0 - w_forest - w_dirt - w_sand - w_rock, 0.0, 1.0);
 
 	// triplanar-ish rock on slopes
@@ -82,7 +90,7 @@ void fragment() {
 	// wet darkening at the waterline, deep tint below
 	float wet = smoothstep(1.1, 0.15, wpos.y);
 	col = mix(col, col * vec3(0.62, 0.7, 0.72), wet * wet_darken * 2.0);
-	ALBEDO = col;
+	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
 
 	// blended tangent-space normals
 	vec3 n_g = texture(grass_n, uv).rgb;
@@ -91,6 +99,13 @@ void fragment() {
 	vec3 n_s = texture(sand_n, uv * 0.7).rgb;
 	vec3 n_r = texture(rock_n, uv).rgb;
 	vec3 nrm = n_g * w_grass + n_f * w_forest + n_d * w_dirt + n_s * w_sand + n_r * w_rock;
+	// FLAT tangent-space normal is (0.5, 0.5, 1). In Godot 4.3 GL Compatibility a
+	// degenerate normal map (or missing tangents) NaNs the lighting and the
+	// whole surface renders invisible — so clamp and force sane defaults.
+	nrm = clamp(nrm, vec3(0.05, 0.05, 0.5), vec3(0.95, 0.95, 1.0));
+	if (!(nrm.x >= 0.0) || !(nrm.y >= 0.0) || !(nrm.z >= 0.0)) {
+		nrm = vec3(0.5, 0.5, 1.0);
+	}
 	NORMAL_MAP = nrm;
 	NORMAL_MAP_DEPTH = normal_strength;
 	ROUGHNESS = clamp(0.95 - w_sand * 0.1 - wet * 0.35, 0.25, 1.0);

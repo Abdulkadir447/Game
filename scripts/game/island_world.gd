@@ -90,7 +90,8 @@ func _build_water() -> void:
 	plane.subdivide_width = 64
 	plane.subdivide_depth = 64
 	water.mesh = plane
-	water.material_override = Materials.water()
+	var wmat: Material = Materials.water()
+	water.material_override = wmat
 	water.position = Vector3(0, 0, 0)
 	water.name = "Ocean"
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -405,7 +406,13 @@ func _build_chunk_mesh(origin_x: float, origin_z: float) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	# TANGENTS ARE REQUIRED: the terrain shader writes NORMAL_MAP, and in
+	# Godot 4.3 GL Compatibility a NORMAL_MAP without tangents collapses
+	# the normal to NaN — every terrain pixel went black/invisible.
+	var st: SurfaceTool = SurfaceTool.new()
+	st.create_from_arrays(arrays)
+	st.generate_tangents()
+	st.commit(mesh)
 	mesh.surface_set_material(0, _terrain_material())
 	return mesh
 

@@ -262,7 +262,7 @@ func _make_fp_arm(side: float, skin: Color) -> Node3D:
 	var pivot: Node3D = Node3D.new()
 	var sleeve_len: float = 0.3
 	var mat_sleeve: Material = Materials.character("linen", _sleeve_color(), 0.0, 1.1, 3.0)
-	var mat_skin: Material = Materials.character("linen", skin, 0.0, 1.3, 3.0)
+	var mat_skin: Material = Materials.skin(skin)
 	var bracer_col: Color = Appearances.CLASS_LOOKS.get(class_id, {}).get("bracers", Color(0.32, 0.24, 0.16))
 	var mat_bracer: Material = Materials.character("leather", bracer_col, 0.0, 1.0, 3.0)
 	if not MeshKit.headless():

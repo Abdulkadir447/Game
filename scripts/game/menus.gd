@@ -397,8 +397,10 @@ func _build_creation() -> void:
 		_select_gender("female"))
 	creation.add_child(female_b)
 	gender_buttons["female"] = female_b
-	var body_note: Label = Theme2.label("Body shape only — no bearing on strength or magic.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
-	body_note.position = Vector2(504, 173)
+	var body_note: Label = Theme2.label("Body shape only — no bearing on\nstrength or magic.", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	body_note.position = Vector2(500, 166)
+	body_note.size = Vector2(240, 36)
+	body_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	creation.add_child(body_note)
 	# ---- skin tone swatches
 	var skin_box: Label = Theme2.boxed_label("SKIN", Theme2.FONT_SMALL, Vector2(80, 34))
@@ -453,7 +455,11 @@ func _build_creation() -> void:
 		var row: int = i / 3
 		card.position = Vector2(80 + float(col) * 216.0, 362 + float(row) * 118.0)
 		card.size = Vector2(202, 106)
-		card.text = "%s  %s\n%s\n%s" % [cls["glyph"], cls["name"], cls["role"], cls["style"]]
+		var role_line: String = str(cls["role"])
+		if role_line.length() > 30:
+			role_line = role_line.substr(0, 29) + "…"
+		card.text = "%s  %s\n%s\n%s" % [cls["glyph"], cls["name"], role_line, str(cls["style"]).substr(0, 26)]
+		card.clip_text = true
 		card.add_theme_font_size_override("font_size", Theme2.FONT_TINY)
 		card.add_theme_color_override("font_color", Theme2.TEXT)
 		card.add_theme_color_override("font_hover_color", Theme2.GOLD_BRIGHT)
@@ -688,6 +694,8 @@ func _refresh_class_detail() -> void:
 	var y: float = 0.0
 	var name_l: Label = Theme2.label("%s %s" % [cls.get("glyph", ""), cls.get("name", "")], Theme2.FONT_MED, cls.get("color", Theme2.TEXT))
 	name_l.position = Vector2(0, y)
+	name_l.clip_text = true
+	name_l.size = Vector2(190, 24)
 	class_detail.add_child(name_l)
 	y += 28.0
 	var desc: Label = Theme2.label(str(cls.get("desc", "")), Theme2.FONT_TINY, Theme2.TEXT)
@@ -723,6 +731,8 @@ func _refresh_class_detail() -> void:
 			var ab: Dictionary = Data.ABILITIES.get(aid, {})
 			l2 = Theme2.label("• %s" % ab.get("name", aid), Theme2.FONT_TINY, Theme2.TEXT)
 		l2.position = Vector2(0, y)
+		l2.clip_text = true
+		l2.size = Vector2(190, 18)
 		class_detail.add_child(l2)
 		y += 18.0
 	var passive: Dictionary = cls.get("passive", {})
@@ -734,11 +744,11 @@ func _refresh_class_detail() -> void:
 		lp.size = Vector2(190, 0)
 		class_detail.add_child(lp)
 		y += 34.0
-	var fists: Label = Theme2.label("Every class can stow their weapon and fight hand-to-hand (X).", Theme2.FONT_TINY, Theme2.TEXT_DIM)
+	var fists: Label = Theme2.label("Every class can stow their weapon and\nfight hand-to-hand (X).", Theme2.FONT_TINY, Theme2.TEXT_DIM)
 	fists.position = Vector2(0, y + 6.0)
 	fists.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fists.custom_minimum_size = Vector2(190, 0)
-	fists.size = Vector2(190, 0)
+	fists.size = Vector2(190, 40)
 	class_detail.add_child(fists)
 
 func _start_pressed() -> void:

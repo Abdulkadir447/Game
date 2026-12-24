@@ -1,0 +1,38 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SMOKE: compiling all scripts…
+SMOKE: compile-all OK
+SMOKE: world built, map baked
+SMOKE: new game started, player alive
+SMOKE: player moved 2.33 m
+SMOKE: combat maths and quest hooks OK
+SMOKE: equip OK
+SMOKE: save/load roundtrip OK (player rebuilt from save)
+SMOKE: toast + discovery OK
+SMOKE: status/inventory/quest log/map screens open and close OK
+SMOKE: dialogue with Elder Maren OK
+SMOKE: shop UI OK
+SMOKE: dialogue closed
+SMOKE: player still valid after dialogue
+SMOKE: player ref unchanged; now calling ability_unlocked
+SMOKE: ability unlock/rank/power logic OK
+SMOKE: whirlwind cast for real, cooldown applied
+SMOKE: projectile flew, physics frames done
+SMOKE: day/night skip OK
+SMOKE: first-person camera at eye level OK
+SMOKE: hand-to-hand toggle OK (every class)
+SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
+SMOKE: mage affinity roll OK (rolled fire)
+SMOKE: 3 active skills + passive 'Blade Discipline' OK
+SMOKE: 9 village NPCs present
+SMOKE: v3 body type 'male' active
+SMOKE: male+female rigs build; A-pose raises arms
+SMOKE: status A-pose body view wired OK
+SMOKE: all 19 PBR texture sets load OK
+SMOKE: all 6 shaders load OK
+SMOKE: PASS
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
+smoke exit=0

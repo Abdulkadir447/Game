@@ -1,3 +1,23 @@
 Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:882)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:882)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:883)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:884)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:885)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:886)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:889)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:890)
+SCRIPT ERROR: Parse Error: Identifier "day_night" not declared in the current scope.
+          at: GDScript::reload (res://scripts/game/main.gd:890)
+ERROR: Failed to load script "res://scripts/game/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
 import exit=0

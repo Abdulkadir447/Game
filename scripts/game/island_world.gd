@@ -444,6 +444,16 @@ func _terrain_color(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	var dirt_w: float = w.g
 	var sand_w: float = w.b
 	var rock_w: float = w.a
+	# The four biome weights are computed independently and can sum to well over
+	# 1.0 (forest floor + trodden dirt + rock all at once in the deep forest).
+	# Blending without normalising summed the colours together and made the
+	# forest floor render far too bright and reddish-brown. Normalise first.
+	var total: float = forest_w + dirt_w + sand_w + rock_w
+	if total > 1.0:
+		forest_w /= total
+		dirt_w /= total
+		sand_w /= total
+		rock_w /= total
 	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w, 0.0, 1.0)
 	var jitter: float = WorldGen.value_noise(x * 0.35, z * 0.35, WorldGen.SEED + 611) - 0.5
 	var grass: Color = Color(0.40, 0.60, 0.26).lerp(Color(0.55, 0.68, 0.32), clampf(h / 26.0, 0.0, 1.0))

@@ -578,6 +578,65 @@ func _shot(tree: SceneTree, shot_name: String) -> void:
 	var err: int = img.save_png(dir + "/" + shot_name + ".png")
 	print("SHOT: %s -> %s" % [shot_name, "ok" if err == OK else "error %d" % err])
 
+func _search_mesh(variant: int, ox: float, oz: float, base_h: float) -> Mesh:
+	## variant 0: verts+normals+indices only (the v2 recipe that rendered fine)
+	## variant 1: + colors
+	## variant 2: + tangents + uvs (the current v3 recipe)
+	## variant 3: a stock PlaneMesh, as a control
+	if variant == 3:
+		var pm: PlaneMesh = PlaneMesh.new()
+		pm.size = Vector2(7.0, 7.0)
+		var pmi: ArrayMesh = ArrayMesh.new()
+		var st3: SurfaceTool = SurfaceTool.new()
+		st3.create_from(pm, 0)
+		st3.commit(pmi)
+		return pmi
+	var n: int = 6
+	var step: float = 1.2
+	var verts: PackedVector3Array = PackedVector3Array()
+	var norms: PackedVector3Array = PackedVector3Array()
+	var cols: PackedColorArray = PackedColorArray()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var tangs: PackedFloat32Array = PackedFloat32Array()
+	var idxs: PackedInt32Array = PackedInt32Array()
+	verts.resize(n * n); norms.resize(n * n); cols.resize(n * n); uvs.resize(n * n)
+	tangs.resize(n * n * 4)
+	var iz: int = 0
+	while iz < n:
+		var ix: int = 0
+		while ix < n:
+			var h: float = base_h + sin(float(ix) * 0.7) * 0.25 + cos(float(iz) * 0.7) * 0.25
+			var vi: int = iz * n + ix
+			verts[vi] = Vector3(ox + float(ix) * step, h, oz + float(iz) * step)
+			norms[vi] = Vector3.UP
+			cols[vi] = Color(0.5, 0.5, 0.5, 1.0)
+			uvs[vi] = Vector2(float(ix), float(iz))
+			tangs[vi * 4 + 0] = 1.0; tangs[vi * 4 + 1] = 0.0
+			tangs[vi * 4 + 2] = 0.0; tangs[vi * 4 + 3] = 1.0
+			ix += 1
+		iz += 1
+	iz = 0
+	while iz < n - 1:
+		var ix2: int = 0
+		while ix2 < n - 1:
+			var a: int = iz * n + ix2
+			idxs.append_array(PackedInt32Array([a, a + n, a + 1, a + 1, a + n, a + n + 1]))
+			ix2 += 1
+		iz += 1
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_INDEX] = idxs
+	if variant >= 1:
+		arrays[Mesh.ARRAY_COLOR] = cols
+	if variant >= 2:
+		arrays[Mesh.ARRAY_TANGENT] = tangs
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var m: ArrayMesh = ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return m
+
 func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
@@ -635,6 +694,25 @@ func _run_capture_shots() -> void:
 	while i < 10:
 		await tree.process_frame
 		i += 1
+	# ---- BINARY SEARCH: build the same 20x20 heightfield four different ways,
+	# side by side, each a different colour. Whichever appear tells us exactly
+	# which vertex array breaks rendering.
+	if OS.get_cmdline_user_args().has("--mesh-search") and world != null:
+		var sv2: Vector2 = Data.VILLAGE_SPAWN
+		var base_h: float = WorldGen.height_at(sv2.x, sv2.y)
+		for variant in 4:
+			var mi2: MeshInstance3D = MeshInstance3D.new()
+			mi2.mesh = _search_mesh(variant, sv2.x - 12.0 + float(variant) * 8.0, sv2.y - 6.0, base_h)
+			var mm: StandardMaterial3D = StandardMaterial3D.new()
+			var cols: Array = [Color(0,1,0), Color(0,0,1), Color(1,1,0), Color(1,0,1)]
+			mm.albedo_color = cols[variant]
+			mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi2.material_override = mm
+			world.add_child(mi2)
+			print("TERRAIN-DEBUG variant %d built" % variant)
+		await tree.process_frame
+		await tree.process_frame
 	# ISOLATION TEST: a plain red slab exactly where the ground should be.
 	# If THIS renders but the terrain does not, the bug is in the terrain mesh.
 	if OS.get_cmdline_user_args().has("--red-slab") and world != null:

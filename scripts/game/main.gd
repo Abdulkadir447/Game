@@ -580,7 +580,7 @@ func _run_capture_shots() -> void:
 	var tree: SceneTree = get_tree()
 	var i: int = 0
 	# diagnostic: --terrain-debug swaps in a flat unshaded vertex-colour terrain
-	if world != null:
+	if world != null and Game.player != null and is_instance_valid(Game.player):
 		# rebuild the chunks under the player so a debug material actually applies
 		world.prebuild_around(Game.player.global_position)
 	# 0. the VR full-dive login (manhwa-style boot sequence)

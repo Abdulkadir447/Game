@@ -112,7 +112,7 @@ jobs:
           PUSHLOG=/tmp/pushlog.txt
           : > "$PUSHLOG"
           for i in 1 2 3; do
-            if git pull --rebase origin arena/af0fa675-game >>"$PUSHLOG" 2>&1 && git push origin HEAD:arena/af0fa675-game >>"$PUSHLOG" 2>&1; then
+            if git pull --rebase --autostash origin arena/af0fa675-game >>"$PUSHLOG" 2>&1 && git push origin HEAD:arena/af0fa675-game >>"$PUSHLOG" 2>&1; then
               echo "ci-logs pushed"
               echo "::notice title=cilogpush::ok"
               break
@@ -173,7 +173,7 @@ jobs:
           git add -f ci-logs
           git commit -q -m "ci: smoke log + rendered screenshots [skip ci]" || true
           for i in 1 2 3; do
-            git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
+            git pull --rebase --autostash origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
             sleep 3
           done
           grep -q "SHOTS: OK" /tmp/shots_out.txt && echo "RENDERED CAPTURE: OK"

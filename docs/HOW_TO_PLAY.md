@@ -8,10 +8,13 @@ whole island is a forest full of monsters.
 **v3 is the full visual rework.** Everything you see is textured PBR
 material: timber-framed plaster houses with tile roofs and glowing windows,
 a stone temple with an eternal flame, a forge that lights its own smithy.
-The island runs a splat-blended terrain shader (grass, forest floor, dirt
-paths, sand, rock on cliffs), an animated ocean with sun glints, wind-blown
-pines and oaks, ferns and wildflowers. Days have warm sun with soft
-shadows; nights have a cool moon, lanterns in the village and fog on the
+The island's ground is coloured per vertex from the biome rules — grass in the
+clearings, forest floor under the trees, packed earth on the paths, sand at
+the shore, grey rock on the cliffs — so the land reads as one continuous,
+varied island rather than a flat sheet. Beyond the beach an animated ocean
+carries sun glints and shoreline foam. Pines and oaks sway in the wind, with
+ferns and wildflowers underneath. Days have a warm sun over a blue sky;
+nights have a cool moon, lanterns glowing in the village and fog on the
 water. Characters — you, every villager, every enemy — are fully modelled
 and **animated**: arms and legs swing when they walk, blades arc when they
 strike, bodies crumple when they fall.

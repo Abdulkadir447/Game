@@ -106,13 +106,50 @@ reaches the same truth; mutations emit signals (`stats_changed`,
 Quest hooks fire from gameplay events (`Game.register_kill`,
 `Game.grant_item`, `Game.discover_landmark`, …) — nothing polls.
 
+## Renderer notes (hard-won — do not regress)
+
+The v3 visual rework surfaced several Godot 4.3 `gl_compatibility` traps that
+are invisible to headless tests and to every CPU-side introspection API. They
+are documented here because each one produced a *silently* broken world.
+
+- **Never set `MeshInstance3D.custom_aabb` on terrain chunks.** Terrain
+  vertices are stored in absolute world coordinates and every chunk node sits
+  at the world origin, so the culling box Godot derives from the vertices is
+  already correct. A hand-written `custom_aabb` in chunk-local space told the
+  renderer the geometry was at z = 0..64 while it actually sat at
+  z = 1536..1600, so every chunk near the player was frustum-culled and the
+  island rendered as bare ocean.
+- **Never re-base decor onto a chunk-local origin.** `_localize()` subtracts
+  the chunk origin from MultiMesh transforms; with world-space geometry that
+  throws every tree ~1.5 km away and the monster forest renders completely
+  empty. It is now a deliberate no-op.
+- **The ground must not cast shadows.** A terrain chunk is one huge, nearly
+  flat surface lit at a grazing angle, so it shadows itself into a solid black
+  sheet. `cast_shadow` is off for terrain.
+- **`TONE_MAPPER_FILMIC` corrupts hues under GL Compatibility.** It shifted the
+  blue sky to violet and the green forest floor to mauve. Tonemapping is
+  `TONE_MAPPER_LINEAR`; glow and colour adjustment are off for the same reason.
+- **`fog_aerial_perspective` must stay 0** — any higher value blends distant
+  ground towards the horizon colour and, from a raised camera, the whole island
+  reads as if it were flooded.
+- **Leave `ProceduralSkyMaterial`'s `radiance_size`, `sun_angle_max` and
+  `sun_curve` at engine defaults**, and keep the v2 sky constants. Deeper, more
+  saturated blues rendered violet towards the sun.
+- **Biome splat weights must be normalised.** `_splat_at()` computes forest /
+  dirt / sand / rock independently, so they can sum past 1.0; blending without
+  normalising summed the colours and made the forest floor render reddish.
+- **Runtime-built `ArrayMesh` renders fine** — the "invisible terrain" bug was
+  never in the vertex data. `SurfaceTool.generate_tangents()` is safe too, but
+  tangents are computed by hand here so the mesh carries exactly the arrays it
+  declares.
+
 ## Performance budget (4 GB RAM / 1.10 GHz)
 
-- Renderer: `gl_compatibility`, `scaling_3d_scale` 0.75, 30 fps cap,
-  shadows off by default, short far plane (180–420 m by setting).
+- Renderer: `gl_compatibility`, 60 fps cap, shadows off by default, short far
+  plane (180–420 m by setting).
 - Terrain: one build per frame from a nearest-first queue, unload radius+1,
-  81-vertex chunks, no LODs, no floating origin (documented: island is
-  ±2 560 m, float32 precision is fine).
+  625-vertex chunks (24×24 quads), no LODs, no floating origin (documented:
+  island is ±2 560 m, float32 precision is fine).
 - Enemies: think every 0.15–0.35 s staggered; frozen beyond 150 m; spawners
   cap full simulation at 3 enemies, respawn timers are free.
 - FX and audio: damage numbers capped at 24; sfx pool of 8 players;

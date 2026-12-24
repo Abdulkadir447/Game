@@ -109,13 +109,23 @@ jobs:
           # from the API even when the log blob host is unreachable
           SUMMARY=$(grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|ERROR:" /tmp/smoke_out.txt | head -3 | tr '\n' ' ' | cut -c1-160)
           git commit -q -m "ci: smoke log [skip ci] ${SUMMARY:-no-fail-line}" || true
+          PUSHLOG=/tmp/pushlog.txt
+          : > "$PUSHLOG"
           for i in 1 2 3; do
-            if git pull --rebase origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game; then
+            if git pull --rebase origin arena/af0fa675-game >>"$PUSHLOG" 2>&1 && git push origin HEAD:arena/af0fa675-game >>"$PUSHLOG" 2>&1; then
               echo "ci-logs pushed"
+              echo "::notice title=cilogpush::ok"
               break
             fi
             sleep 3
           done
+          # annotations are the ONLY readable channel from this sandbox — surface
+          # exactly why the log push failed if it did
+          if ! grep -q "ci-logs pushed" <<< "$(tail -c 200 "$PUSHLOG")"; then
+            tail -c 900 "$PUSHLOG" | tr '\n' ' ' | fold -w 200 | head -5 | while IFS= read -r line; do
+              echo "::error title=cilogpush::$line"
+            done
+          fi
           true   # never let the log-push step decide the job outcome
           grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"
           if grep -q "SCRIPT ERROR" /tmp/smoke_out.txt; then

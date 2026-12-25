@@ -539,7 +539,7 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 		dirt_w = clampf((7.0 - d_village) / 5.0, 0.0, 1.0) * 0.34
 	# roads
 	var road_mask: float = float(WorldGen.road_info(x, z)["mask"])
-	dirt_w = maxf(dirt_w, clampf(road_mask * 1.4 + jitter * 0.2, 0.0, 1.0))
+	dirt_w = maxf(dirt_w, clampf(road_mask * 0.85 + jitter * 0.15, 0.0, 1.0))
 	# Landmark pads read as trodden dirt — but only a little. Painting the whole
 	# pad disc as dirt turned the entire village meadow into a brown plain; the
 	# village is supposed to be grass with trodden paths through it.

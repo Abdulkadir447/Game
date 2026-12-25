@@ -369,8 +369,16 @@ static func road_info(x: float, z: float) -> Dictionary:
 	# graded road sat above (or below) the natural ground it produced a 45-70
 	# degree wall along both sides of the road. Roads now ease into the terrain
 	# over ~25 m, like a proper cutting or embankment.
-	var mask: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
-	return {"dist": best_dist, "h": best_h, "mask": mask}
+	# Two different widths, and conflating them was a bug:
+	#   mask  — the visible road surface (used for the dirt colour and for
+	#           keeping trees and grass off the road). Stays road-width.
+	#   grade — the terrain grading shoulder (used to level the ground). Wide,
+	#           so a road never cuts a wall into a hillside.
+	# Using the wide shoulder for both painted a 27 m disc of dirt over the
+	# whole village, which is why the meadow rendered as a brown plain.
+	var mask: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.35, ROAD_WIDTH * 1.05, best_dist)
+	var grade: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
+	return {"dist": best_dist, "h": best_h, "mask": mask, "grade": grade}
 
 static func pad_flattened_height(x: float, z: float) -> float:
 	## Ground height with the landmark pads applied, but NOT the road grading.
@@ -399,7 +407,7 @@ static func height_at(x: float, z: float) -> float:
 	var h: float = pad_flattened_height(x, z)
 	# Roads grade smoothly between their endpoints.
 	var info: Dictionary = road_info(x, z)
-	var road_mask: float = float(info["mask"])
+	var road_mask: float = float(info["grade"])
 	if road_mask > 0.0:
 		# Roads never re-grade a flattened building pad. The pad is the
 		# authoritative flat ground under the village and every landmark; letting

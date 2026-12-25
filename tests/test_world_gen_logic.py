@@ -323,8 +323,9 @@ def road_info(x, z):
             ha = max(pad_flattened_height(a[0], a[1]), 0.8)
             hb = max(pad_flattened_height(b[0], b[1]), 0.8)
             best_h = ha + (hb - ha) * t
-    mask = 1.0 - smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
-    return {"dist": best_dist, "h": best_h, "mask": mask}
+    mask = 1.0 - smoothstep(ROAD_WIDTH * 0.35, ROAD_WIDTH * 1.05, best_dist)
+    grade = 1.0 - smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
+    return {"dist": best_dist, "h": best_h, "mask": mask, "grade": grade}
 
 
 def pad_flattened_height(x, z):
@@ -343,9 +344,9 @@ def pad_flattened_height(x, z):
 def height_at(x, z):
     h = pad_flattened_height(x, z)
     info = road_info(x, z)
-    if info["mask"] > 0.0:
+    if info["grade"] > 0.0:
         padm = pad_mask_at(x, z)
-        h = h + (info["h"] - h) * info["mask"] * 0.85 * (1.0 - padm)
+        h = h + (info["h"] - h) * info["grade"] * 0.85 * (1.0 - padm)
     return h
 
 

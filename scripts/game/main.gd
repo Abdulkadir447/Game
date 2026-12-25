@@ -535,9 +535,30 @@ func _run_smoke_test() -> void:
 		_smoke_fail("female build should stand lower than the male build")
 		return
 	var sh_l: Node3D = model_m.find_child("shoulder_l", true, false) as Node3D
+	var sh_r: Node3D = model_m.find_child("shoulder_r", true, false) as Node3D
+	var el_l: Node3D = model_m.find_child("elbow_l", true, false) as Node3D
+	var el_r: Node3D = model_m.find_child("elbow_r", true, false) as Node3D
 	rig_lib.pose_apose(model_m)
-	if sh_l == null or absf(sh_l.rotation.z) < 0.3:
-		_smoke_fail("A-pose did not raise the arms (shoulder_l rot.z=%s)" % str(sh_l.rotation.z if sh_l != null else -1.0))
+	# Direction matters: an A-pose spreads the arms OUTWARD (away from the body).
+	# Left shoulder is at negative X, so it must rotate NEGATIVE around Z; right
+	# (positive X) must rotate POSITIVE. A sign flip folds both arms inward —
+	# the inverse of an A-pose — which the old magnitude-only check missed.
+	if sh_l == null or sh_r == null:
+		_smoke_fail("A-pose: shoulder joints missing")
+		return
+	if sh_l.rotation.z > -0.3 or sh_r.rotation.z < 0.3:
+		_smoke_fail("A-pose arms not spread outward (left rot.z=%s, right rot.z=%s)" % str(sh_l.rotation.z, sh_r.rotation.z))
+		return
+	# The hand's world angle = shoulder + elbow (nested Z-rotations add). The
+	# elbow must bend the SAME direction as the shoulder so the forearm
+	# continues outward and the HANDS are the widest point of the A. An elbow
+	# of the opposite sign bends the forearm back inward — "hands facing
+	# inward" — which the shoulder-only check could not catch.
+	if el_l == null or el_r == null:
+		_smoke_fail("A-pose: elbow joints missing")
+		return
+	if (sh_l.rotation.z + el_l.rotation.z) > -0.3 or (sh_r.rotation.z + el_r.rotation.z) < 0.3:
+		_smoke_fail("A-pose hands not facing outward (left hand=%s, right hand=%s)" % str(sh_l.rotation.z + el_l.rotation.z, sh_r.rotation.z + el_r.rotation.z))
 		return
 	model_m.queue_free()
 	model_f.queue_free()

@@ -445,7 +445,21 @@ static func _j(model: Node3D, jname: String) -> Node3D:
 	return model.find_child(jname, true, false) as Node3D
 
 static func pose_apose(model: Node3D) -> void:
-	## The status-window stance: upright, arms 40 degrees out, palms open.
+	## The status-window stance: upright, arms spread OUTWARD ~52 deg, palms open.
+	## IMPORTANT direction: the left shoulder sits at negative X and the right at
+	## positive X, and each elbow hangs straight down (-Y) from its shoulder. A
+	## Z-rotation of +θ swings a downward limb toward +X (right), -θ toward -X
+	## (left). So to spread the arms AWAY from the body (an A-pose):
+	##   left  (side -1) -> rotation.z NEGATIVE (elbow out to the left)
+	##   right (side +1) -> rotation.z POSITIVE (elbow out to the right)
+	## i.e. side * +deg. A previous version used side * -deg, which folded BOTH
+	## arms INWARD across the body — the inverse of an A-pose.
+	## The elbow must bend the SAME direction as the shoulder (side * +deg too),
+	## NOT the opposite. The hand's world angle = shoulder_angle + elbow_angle
+	## (nested Z-rotations add). With elbow = side * -deg the forearm bent BACK
+	## toward the body, so the hands (the widest point of an A) swung INWARD —
+	## "hands facing inward". With side * +deg the hand continues past the elbow
+	## (e.g. left -52 + -12 = -64 deg, hand wider than elbow) = a true A-pose.
 	if model == null:
 		return
 	for side in [-1.0, 1.0]:
@@ -453,9 +467,9 @@ static func pose_apose(model: Node3D) -> void:
 		var sh: Node3D = _j(model, "shoulder_" + tag)
 		var el: Node3D = _j(model, "elbow_" + tag)
 		if sh != null:
-			sh.rotation = Vector3(0, 0, side * deg_to_rad(-52.0))
+			sh.rotation = Vector3(0, 0, side * deg_to_rad(52.0))
 		if el != null:
-			el.rotation = Vector3(0, 0, side * deg_to_rad(-8.0))
+			el.rotation = Vector3(0, 0, side * deg_to_rad(12.0))
 	for tag2 in ["l", "r"]:
 		var lg: Node3D = _j(model, "leg_" + tag2)
 		if lg != null:

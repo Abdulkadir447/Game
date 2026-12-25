@@ -280,8 +280,8 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 		var hand: Node3D = elbow.get_node("hand_" + tag)
 		var r: float = 0.072 * limb
 		# deltoid cap: closes the shoulder joint so the arm does not float
-		_part(sh, MeshKit.sphere_mesh(0.082 * limb * shoulder, 14, 10),
-			mat_skin if bare else mat_sleeve, Vector3(side * 0.005, -0.01, 0))
+		_part(sh, MeshKit.sphere_mesh(0.068 * limb * shoulder, 14, 10),
+			mat_skin if bare else mat_sleeve, Vector3(side * 0.008, -0.028, 0))
 		# upper arm: bicep swell, then taper into the elbow
 		_part(sh, _lathe([
 			[r * 0.86, 0.03], [r * 1.06, -upper_len * 0.28], [r * 0.96, -upper_len * 0.6],
@@ -362,13 +362,21 @@ static func _extras(root: Node3D, hips: Node3D, chest_j: Node3D, head: Node3D, h
 		_part(hips, MeshKit.box_mesh(Vector3(0.37, 0.56, 0.055)),
 			Materials.character("leather", cfg["apron"], 0.0, 1.0),
 			Vector3(0, -0.2 * h, 0.2 * hipw))
-	# tabard front-and-back strip (guards, knights)
+	# Tabard (guards, knights). This used to be a single flat box covering the
+	# ENTIRE chest, which is what made the status-window avatar look like it was
+	# wearing a blue plank. A real tabard is a narrow panel hanging from the
+	# chest to mid-thigh and tapering, so it is built as a shaped lathe strip
+	# front and back instead.
 	if cfg.get("tabard", null) != null:
 		var mat_tab: Material = Materials.character("linen", cfg["tabard"], 0.0, 1.1)
-		_part(chest_j, MeshKit.box_mesh(Vector3(0.3, 0.68, 0.045) * Vector3(shoulder, 1, 1)),
-			mat_tab, Vector3(0, -0.2 * h, 0.235 * shoulder))
-		_part(chest_j, MeshKit.box_mesh(Vector3(0.3, 0.68, 0.045) * Vector3(shoulder, 1, 1)),
-			mat_tab, Vector3(0, -0.2 * h, -0.235 * shoulder))
+		var tw: float = 0.135 * shoulder
+		for zs in [1.0, -1.0]:
+			_part(chest_j, _lathe([
+				[tw * 0.86, -0.42], [tw, -0.24], [tw * 1.05, -0.04], [tw * 0.96, 0.14],
+			], 1.0, h, 14), mat_tab, Vector3(0, -0.06 * h, zs * 0.205 * shoulder))
+		# a belt-line band so it reads as cloth hanging from the waist, not a box
+		_part(hips, _lathe([[0.185, -0.045], [0.192, 0.02], [0.185, 0.075]],
+			hipw * 1.08, h, 16), mat_tab, Vector3(0, 0.11 * h, 0))
 	# cape hanging from the shoulders
 	if cfg.get("cape", null) != null:
 		var mat_cape: Material = Materials.character("linen", cfg["cape"], 0.0, 1.15)

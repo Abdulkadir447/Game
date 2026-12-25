@@ -75,7 +75,7 @@ victory`. The SceneTree is paused for every overlay; UI runs in
 
 | File | Role |
 | --- | --- |
-| `island_world.gd` | Chunk streaming (64 m chunks, 48×48 quads with slope/height splat vertex colours, PBR terrain shader, trimesh collision ring), village & landmark construction, layered flora multimeshes (mixed pine/oak species, ferns, flowers, tufts, dual rocks), NPCs/enemy spawners/interactables placement, baked 256² map image, discovery & boundary checks |
+| `island_world.gd` | Chunk streaming (64 m chunks, 48×48 quads, world-space UVs + hand-computed tangents, per-vertex splat weights, PBR terrain shader, trimesh collision ring), village & landmark construction, layered flora multimeshes (mixed pine/oak species, ferns, flowers, tufts, dual rocks), NPCs/enemy spawners/interactables placement, baked 256² map image, discovery & boundary checks |
 | `buildings.gd` / `decor.gd` | v3 architecture from textured PBR primitives: timber-framed plaster houses with tile roofs, chimneys, glowing windows, furnished interiors; temple with eternal flame; forge with glowing coals; palisade with pennants; rune waystones. decor.gd is now a thin facade over MeshKit/Materials (same public API) |
 | `day_night.gd` | v3: ACES tonemapping, glow, aerial fog that thickens at dawn/dusk, warm sun with dual-cascade shadows, cool moon arc at night, dawn/dusk sky gradients, exposure shaping — all from `Game.time_minutes` |
 | `player.gd` | First-person controller with **animated arms** (v3: two forearm rigs with fists — jab/cross/hook punches, slash/smash/stab weapon swings, bow draw, casts, block guard, stow/draw flourish, sway, bob, landing dip) over a full rigged body (male/female build, class outfit, weapon in hand). Combo/heavy, block+parry window, dodge, slide, swim, stealth, stamina, abilities Q/E/R, buffs, levels, serialisation. Owns the Status-window A-pose mannequin API (show_mannequin/refresh_mannequin) |
@@ -138,10 +138,16 @@ are documented here because each one produced a *silently* broken world.
 - **Biome splat weights must be normalised.** `_splat_at()` computes forest /
   dirt / sand / rock independently, so they can sum past 1.0; blending without
   normalising summed the colours and made the forest floor render reddish.
-- **Runtime-built `ArrayMesh` renders fine** — the "invisible terrain" bug was
-  never in the vertex data. `SurfaceTool.generate_tangents()` is safe too, but
-  tangents are computed by hand here so the mesh carries exactly the arrays it
-  declares.
+- **A `ShaderMaterial` on the terrain mesh needs `render_mode cull_disabled;`.**
+  The chunk mesh is built by hand and its winding does not present a front face
+  to an above-ground camera. The old `StandardMaterial3D` set
+  `cull_mode = CULL_DISABLED`, so this never showed; the moment any shader
+  material was used — even a six-line flat magenta one — the entire island
+  vanished and the ocean showed through ("flooded world"). Supplying UV and
+  tangent arrays is also required, but was NOT the cause of the invisibility.
+- **Do not set `NORMAL_MAP` in the terrain shader.** That advice still holds:
+  tangents are supplied now, but the albedo detail tiling carries the surface
+  relief and the risk is not worth it.
 
 ## Terrain generation (v3 — techniques from `skills/blender/skills/blender-environment-kits`)
 
@@ -168,10 +174,17 @@ they were re-implemented in GDScript):
   sits in a 320 m radius plain where relief is damped back to gentle rolling
   ground and blended with a smoothstep. Without this the first pass put the
   village on a 50 m mountainside.
-- **Slope/height driven material** (`_terrain_color`): the skill's `_material`
-  rules — rock above **35°**, scree taking over with altitude, snow above 72%
-  of peak height that slides off slopes steeper than **40°** — every boundary
-  broken up with noise. Curvature gives cheap valley darkening / crest lightening.
+- **Slope/height driven material** (`_splat_at` + `shaders/terrain.gdshader`):
+  the skill's `_material` rules — rock above **35°**, scree taking over with
+  altitude, snow above 72% of peak height that slides off slopes steeper than
+  **40°** — every boundary broken up with noise. `COLOR` carries the splat
+  *weights* (R forest floor, G dirt, B sand, A rock) and the shader blends the
+  real PBR sets from them in world space, with macro breakup and two close-up
+  detail bands. **This shader was written in v3 but never actually wired up —
+  the ground was rendering as an untextured vertex-colour sheet, which is most
+  of why it read as "flat with just bumps".** Enabling it raised measured ground
+  colour variation from 25 distinct values (stdev 2.6) to 74 (stdev 12.8).
+  Curvature still gives cheap valley darkening / crest lightening.
 - **Slope- and height-limited scatter** (the skill's `scatter.py`): no tree or
   ground cover is placed outside its slope/height range, and enemies re-roll a
   spawn that lands on a cliff.
@@ -195,6 +208,9 @@ preview look wrong, both fixed:
   but `rig.gd` never called it. Skin now uses `Materials.skin()`.
 - **Pauldrons were a bare `SphereMesh` per shoulder**, which read as two grey
   balls stuck on the body. They are now a shaped, flattened cap with a rim.
+- **The class tabard was one flat box covering the entire chest** — the "blue
+  plank" look. It is now a narrow shaped panel hanging chest to mid-thigh, front
+  and back, with a belt band.
 
 The rest of the body was rebuilt for the same reason: anatomical torso (waist
 tuck, ribcage, pectoral mass, trapezius yoke, deltoid caps) instead of three

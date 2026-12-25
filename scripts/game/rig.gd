@@ -52,12 +52,17 @@ static func humanoid(cfg: Dictionary) -> Node3D:
 	# "linen" PBR set — that albedo is near-white and blew the whole head out
 	# into a featureless white egg (see Materials.skin's own note).
 	var mat_skin: Material = Materials.skin(skin)
+	# Metallic must stay LOW on characters. In GL Compatibility there is no
+	# reflection probe, so a high-metallic surface has nothing to reflect except
+	# the bright sky and blows straight out to pure white (245,245,250) — that is
+	# what the "two white balls on the shoulders" actually were: the deltoid and
+	# pectoral spheres rendered as mirror-bright metal, not a modelling problem.
 	var mat_torso: Material = Materials.character(torso_set, torso_color,
-		0.55 if torso_set == "metal" else 0.0, 1.0)
+		0.2 if torso_set == "metal" else 0.0, 1.55)
 	var mat_sleeve: Material = mat_skin if bare else Materials.character(str(cfg.get("sleeve_set", torso_set)),
-		cfg.get("sleeve_color", torso_color.darkened(0.08)), 0.0, 1.0)
-	var mat_legs: Material = Materials.character(str(cfg.get("legs_set", "linen")), legs_color, 0.0, 1.1)
-	var mat_boots: Material = Materials.character("leather", boots_color, 0.0, 1.0)
+		cfg.get("sleeve_color", torso_color.darkened(0.08)), 0.12, 1.55)
+	var mat_legs: Material = Materials.character(str(cfg.get("legs_set", "linen")), legs_color, 0.0, 1.45)
+	var mat_boots: Material = Materials.character("leather", boots_color, 0.0, 1.35)
 	var mat_belt: Material = Materials.character("leather", cfg.get("belt_color", Color(0.32, 0.2, 0.11)), 0.0, 1.0)
 
 	# ---- joint tree
@@ -172,7 +177,7 @@ static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float
 		mat_belt, Vector3(0, 0.1 * h, 0))
 	if not MeshKit.headless():
 		_part(hips, MeshKit.box_mesh(Vector3(0.085, 0.085, 0.035)),
-			Materials.character("metal", Color(0.8, 0.66, 0.3), 0.8, 0.6, 4.0),
+			Materials.character("metal", Color(0.8, 0.66, 0.3), 0.25, 1.3, 4.0),
 			Vector3(0, 0.1 * h, 0.185 * hipw))
 	# --- neck column (real skin now, not linen-tinted white)
 	_part(chest_j, _lathe([[0.056, 0.26], [0.05, 0.34], [0.052, 0.4]], 1.0, h, 14),
@@ -303,7 +308,7 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 		if cfg.get("bracers", null) != null:
 			_part(elbow, _lathe([[r * 0.9, -fore_len * 0.2], [r * 0.94, -fore_len * 0.45],
 				[r * 0.74, -fore_len * 0.84]], 1.0, 1.0, 14),
-				Materials.character("leather", cfg["bracers"], 0.0, 0.9), Vector3.ZERO)
+				Materials.character("leather", cfg["bracers"], 0.0, 1.4), Vector3.ZERO)
 		# Pauldrons. These used to be a bare SphereMesh per shoulder, which read
 		# as two grey balls stuck on the body. Now they are a shaped, flattened
 		# cap that hugs the deltoid, with a raised rim.
@@ -313,8 +318,8 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 			# two big white spheres. Now: a low, wide, flattened shell that sits
 			# on top of the shoulder, with a distinct raised rim at its lower edge
 			# and a darker, less mirror-bright metal so it does not blow out white.
-			var pd_col: Color = (cfg["pauldrons"] as Color).darkened(0.3)
-			var mat_pd: Material = Materials.character("metal", pd_col, 0.45, 1.15, 4.0)
+			var pd_col: Color = (cfg["pauldrons"] as Color).darkened(0.34)
+			var mat_pd: Material = Materials.character("metal", pd_col, 0.18, 1.7, 4.0)
 			var pd: float = limb * shoulder
 			_part(sh, _lathe([
 				[0.052, 0.052], [0.104, 0.044], [0.136, 0.022], [0.142, -0.004],

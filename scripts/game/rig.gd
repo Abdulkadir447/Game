@@ -111,6 +111,35 @@ static func _joint(parent: Node3D, jname: String, pos: Vector3) -> Node3D:
 	parent.add_child(j)
 	return j
 
+static func _flatten_sphere(radius: float, flat: float) -> ArrayMesh:
+	## A sphere squashed on Z, used for muscle masses that must hug the body.
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs: int = 16
+	var rings: int = 10
+	var r: int = 0
+	while r < rings:
+		var t0: float = PI * float(r) / float(rings)
+		var t1: float = PI * float(r + 1) / float(rings)
+		var s: int = 0
+		while s < segs:
+			var p0: float = TAU * float(s) / float(segs)
+			var p1: float = TAU * float(s + 1) / float(segs)
+			var v00: Vector3 = Vector3(sin(t0) * cos(p0), cos(t0), sin(t0) * sin(p0) * flat) * radius
+			var v10: Vector3 = Vector3(sin(t0) * cos(p1), cos(t0), sin(t0) * sin(p1) * flat) * radius
+			var v01: Vector3 = Vector3(sin(t1) * cos(p0), cos(t1), sin(t1) * sin(p0) * flat) * radius
+			var v11: Vector3 = Vector3(sin(t1) * cos(p1), cos(t1), sin(t1) * sin(p1) * flat) * radius
+			st.add_vertex(v00)
+			st.add_vertex(v01)
+			st.add_vertex(v10)
+			st.add_vertex(v10)
+			st.add_vertex(v01)
+			st.add_vertex(v11)
+			s += 1
+		r += 1
+	st.generate_normals()
+	return st.commit()
+
 static func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3,
 		rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mi: MeshInstance3D = MeshInstance3D.new()
@@ -155,14 +184,20 @@ static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float
 		[0.155, -0.1], [0.182, -0.01], [0.208, 0.09], [0.216, 0.17],
 		[0.2, 0.24], [0.155, 0.3], [0.095, 0.34],
 	], chest_r, h, 20), mat_torso, Vector3(0, 0, 0))
-	# --- pectoral / chest mass, so the front is not a flat board
+	# --- pectoral / chest mass, so the front is not a flat board.
+	# These were far too large and sat too high, so they read as two great white
+	# balls on the upper chest — which is the single thing that made the status
+	# avatar look wrong. (Found by colour-coding every shoulder part and
+	# re-rendering: the balls came back yellow, i.e. these spheres, not the
+	# pauldrons.) They are now low, flat and tucked INTO the ribcage so they
+	# only break up the front plane instead of sticking out of it.
 	for side in [-1.0, 1.0]:
-		var pec: float = (0.098 if is_female else 0.112) * chest
-		_part(chest_j, MeshKit.sphere_mesh(pec, 14, 10), MeshKit._flat(Color(1, 1, 0)),
-			Vector3(side * 0.105 * chest, 0.145 * h, 0.105 * chest * 1.05))
+		var pec: float = (0.072 if is_female else 0.082) * chest
+		_part(chest_j, _flatten_sphere(pec, 0.5), mat_torso,
+			Vector3(side * 0.082 * chest, 0.085 * h, 0.082 * chest))
 		if is_female:
-			_part(chest_j, MeshKit.sphere_mesh(0.082 * chest, 14, 10), mat_torso,
-				Vector3(side * 0.088 * chest, 0.118 * h, 0.128 * chest))
+			_part(chest_j, _flatten_sphere(0.062 * chest, 0.62), mat_torso,
+				Vector3(side * 0.072 * chest, 0.062 * h, 0.108 * chest))
 	# --- trapezius / shoulder yoke: the wedge that joins neck to shoulder.
 	# Without this the neck was a post stuck on top of a box.
 	_part(chest_j, _lathe([
@@ -170,7 +205,7 @@ static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float
 	], chest * 1.12, h, 18), mat_torso, Vector3(0, 0, 0))
 	# --- shoulder caps (deltoid mass) closing the gap out to each arm
 	for side2 in [-1.0, 1.0]:
-		_part(chest_j, MeshKit.sphere_mesh(0.088 * shoulder, 14, 10), MeshKit._flat(Color(1, 0, 0)),
+		_part(chest_j, MeshKit.sphere_mesh(0.088 * shoulder, 14, 10), mat_torso,
 			Vector3(side2 * 0.195 * shoulder, 0.235 * h, 0))
 	# --- belt + buckle
 	_part(hips, _lathe([[0.176, -0.055], [0.184, 0.02], [0.176, 0.075]], hipw * 1.1, h, 18),
@@ -286,7 +321,7 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 		var r: float = 0.072 * limb
 		# deltoid cap: closes the shoulder joint so the arm does not float
 		_part(sh, MeshKit.sphere_mesh(0.068 * limb * shoulder, 14, 10),
-			MeshKit._flat(Color(0, 1, 0)), Vector3(side * 0.008, -0.028, 0))
+			mat_skin if bare else mat_sleeve, Vector3(side * 0.008, -0.028, 0))
 		# upper arm: bicep swell, then taper into the elbow
 		_part(sh, _lathe([
 			[r * 0.86, 0.03], [r * 1.06, -upper_len * 0.28], [r * 0.96, -upper_len * 0.6],
@@ -319,7 +354,7 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 			# on top of the shoulder, with a distinct raised rim at its lower edge
 			# and a darker, less mirror-bright metal so it does not blow out white.
 			var pd_col: Color = (cfg["pauldrons"] as Color).darkened(0.34)
-			var mat_pd: Material = MeshKit._flat(Color(0, 0, 1))
+			var mat_pd: Material = Materials.character("metal", pd_col, 0.18, 1.7, 4.0)
 			var pd: float = limb * shoulder
 			_part(sh, _lathe([
 				[0.052, 0.052], [0.104, 0.044], [0.136, 0.022], [0.142, -0.004],

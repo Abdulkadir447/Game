@@ -433,8 +433,10 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 			var gxs: float = (hr - hl) / (2.0 * step)
 			var gzs: float = (hu - hd) / (2.0 * step)
 			var slope_d: float = rad_to_deg(atan(sqrt(gxs * gxs + gzs * gzs)))
-			var curv: float = clampf(((hl + hr + hd + hu) * 0.25 - h) / (step * 0.6), -1.0, 1.0)
-			colors[vindex] = _terrain_color(vx, vz, h, normals[vindex], slope_d, curv)
+			# COLOR carries the SPLAT WEIGHTS the terrain shader blends by:
+			# R forest floor, G dirt path/pad, B sand, A rock. The shader samples
+			# the real PBR sets from those weights in world space.
+			colors[vindex] = _splat_at(vx, vz, h, normals[vindex], slope_d)
 			ix2 += 1
 		iz += 1
 	iz = 0
@@ -520,7 +522,7 @@ func _terrain_color(x: float, z: float, h: float, nrm: Vector3,
 	c = c.lerp(c.darkened(0.22), clampf((1.6 - h) * 0.6, 0.0, 1.0))
 	return c.lightened(clampf(jitter * 0.13, -0.07, 0.07))
 
-func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
+func _splat_at(x: float, z: float, h: float, nrm: Vector3, slope_in: float = -1.0) -> Color:
 	## v3 splat weights for the terrain shader:
 	## R forest floor, G dirt path/pad, B sand, A rock. Grass takes the rest.
 	var forest_w: float = 0.0
@@ -553,8 +555,11 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 			forest_w = clampf((moist - 0.16) * 3.0 + jitter * 0.4, 0.0, 1.0)
 		forest_w *= clampf(1.0 - dirt_w * 1.3, 0.0, 1.0)
 		forest_w *= clampf((h - 1.4) * 0.8, 0.0, 1.0)
-	# rock: highlands, mountains, steep faces
+	# rock: highlands, mountains and steep faces. The environment-kits terrain
+	# skill switches to rock above ~35 degrees, so do the same here.
+	var slp: float = slope_in if slope_in >= 0.0 else WorldGen.slope_deg_coarse_at(x, z)
 	rock_w = clampf((h - 26.0) / 12.0 + jitter * 0.3, 0.0, 1.0)
+	rock_w = maxf(rock_w, clampf((slp - 33.0) / 6.0 + jitter * 0.3, 0.0, 1.0))
 	rock_w = maxf(rock_w, clampf((0.82 - nrm.y) * 4.0, 0.0, 1.0))
 	rock_w *= clampf(1.0 - sand_w, 0.0, 1.0)
 	return Color(forest_w, dirt_w, sand_w, rock_w)
@@ -562,12 +567,32 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 var _terrain_mat: StandardMaterial3D = null
 
 func _terrain_material() -> Material:
-	## Terrain surface. The vertex colours already carry the biome blend
-	## (grass / forest floor / dirt / sand / rock / snow), so a plain
-	## vertex-colour material renders it cleanly. The PBR splat shader lives in
-	## scripts/game/shaders/terrain.gdshader for when the mesh carries UVs.
+	## Terrain surface. v3 actually WIRES UP the PBR splat shader: the ground was
+	## rendering as an untextured vertex-colour sheet, which is a large part of
+	## why the terrain read as "flat with just bumps" — it had no surface detail
+	## whatsoever. The shader samples the grass / forest / dirt / sand / rock
+	## PBR sets in world space (it derives its own UVs, so the mesh needs no UV
+	## array) and blends them by the per-vertex splat weights written into COLOR.
 	if _terrain_mat != null:
 		return _terrain_mat
+	if not MeshKit.headless():
+		var sh: Shader = load("res://scripts/game/shaders/terrain.gdshader")
+		if sh != null:
+			var sm: ShaderMaterial = ShaderMaterial.new()
+			sm.shader = sh
+			sm.set_shader_parameter("grass_a", Materials.tex("grass", "a"))
+			sm.set_shader_parameter("forest_a", Materials.tex("forest", "a"))
+			sm.set_shader_parameter("dirt_a", Materials.tex("dirt", "a"))
+			sm.set_shader_parameter("sand_a", Materials.tex("sand", "a"))
+			sm.set_shader_parameter("rock_a", Materials.tex("rock", "a"))
+			sm.set_shader_parameter("snow_a", Materials.tex("snow", "a"))
+			sm.set_shader_parameter("snow_height", 96.0)
+			sm.set_shader_parameter("tile_m", 4.0)
+			sm.set_shader_parameter("detail_tile_m", 1.1)
+			sm.set_shader_parameter("color_variation", 0.3)
+			_terrain_mat = sm
+			return _terrain_mat
+	# fallback: plain vertex colours (also the headless path)
 	_terrain_mat = StandardMaterial3D.new()
 	_terrain_mat.vertex_color_use_as_albedo = true
 	_terrain_mat.roughness = 1.0

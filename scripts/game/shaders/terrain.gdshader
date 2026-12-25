@@ -85,29 +85,23 @@ void fragment() {
 	float cell = hash21(floor(wpos.xz / 37.0));
 	col *= 0.94 + cell * 0.12;
 	vec3 detail = texture(grass_a, uv_d).rgb;
-	col = mix(col, col * (0.86 + detail.g * 0.5), 0.35 * w_grass);
+	col = mix(col, col * (0.82 + detail.g * 0.62), 0.5 * w_grass);
+	// a second, finer detail band — keeps the ground from going smooth and
+	// plastic right in front of the player, which is what "flat with just
+	// bumps" looked like
+	vec3 micro = texture(grass_a, wpos.xz / (detail_tile_m * 0.37)).rgb;
+	col *= 0.9 + micro.g * 0.22;
 
 	// wet darkening at the waterline, deep tint below
 	float wet = smoothstep(1.1, 0.15, wpos.y);
 	col = mix(col, col * vec3(0.62, 0.7, 0.72), wet * wet_darken * 2.0);
 	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
 
-	// blended tangent-space normals
-	vec3 n_g = texture(grass_n, uv).rgb;
-	vec3 n_f = texture(forest_n, uv * 1.13).rgb;
-	vec3 n_d = texture(dirt_n, uv * 0.9).rgb;
-	vec3 n_s = texture(sand_n, uv * 0.7).rgb;
-	vec3 n_r = texture(rock_n, uv).rgb;
-	vec3 nrm = n_g * w_grass + n_f * w_forest + n_d * w_dirt + n_s * w_sand + n_r * w_rock;
-	// FLAT tangent-space normal is (0.5, 0.5, 1). In Godot 4.3 GL Compatibility a
-	// degenerate normal map (or missing tangents) NaNs the lighting and the
-	// whole surface renders invisible — so clamp and force sane defaults.
-	nrm = clamp(nrm, vec3(0.05, 0.05, 0.5), vec3(0.95, 0.95, 1.0));
-	if (!(nrm.x >= 0.0) || !(nrm.y >= 0.0) || !(nrm.z >= 0.0)) {
-		nrm = vec3(0.5, 0.5, 1.0);
-	}
-	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = normal_strength;
+	// NOTE: no NORMAL_MAP here, deliberately. The chunk mesh is built with
+	// SurfaceTool and carries no tangent array, and in Godot 4.3 GL Compatibility
+	// a normal map without tangents NaNs the lighting — the entire terrain
+	// rendered invisible the last time that was tried. Surface relief comes from
+	// the geometry (48x48 quads) and the albedo detail tiling instead.
 	ROUGHNESS = clamp(0.95 - w_sand * 0.1 - wet * 0.35, 0.25, 1.0);
 	SPECULAR = 0.25 + wet * 0.3;
 }

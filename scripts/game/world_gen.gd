@@ -48,6 +48,7 @@ const PADS: Dictionary = {
 static var _pad_height_cache: Dictionary = {}
 static var _hf: PackedFloat32Array = PackedFloat32Array()   # eroded height grid
 static var _hf_ready: bool = false
+static var _road_h_cache: Dictionary = {}   # road endpoint heights never change
 
 # ---------------------------------------------------------------------------
 # Hash / noise primitives (mirrored bit-for-bit in Python — keep int64 safe)
@@ -297,12 +298,18 @@ static func height_raw(x: float, z: float) -> float:
 		return maxf(shore * 0.05, -16.0)
 	# coastal ramp — unchanged, so the island outline and minimap are stable
 	var beach: float = clampf(shore / 26.0, 0.0, 1.0)
-	var h: float = 0.25 + beach * 3.6 + landforms(x, z, shore)
 	var inland_s: float = inland_mask(shore)
-	# blend the un-eroded analytic form towards the eroded one inland, where
-	# erosion is allowed to matter (the coast is left exactly as authored)
-	if inland_s > 0.0:
-		h = lerpf(h, _eroded_sample(x, z), inland_s)
+	var h: float = 0.25 + beach * 3.6
+	# _build_heightfield already baked the beach ramp AND the landform stack into
+	# the eroded grid, so deep inland we can sample the grid directly and skip the
+	# (expensive) analytic landform call entirely. Only the coastal band, where the
+	# blend is partial, still needs the un-eroded form.
+	if inland_s >= 0.999:
+		h = _eroded_sample(x, z)
+	elif inland_s > 0.0:
+		h = lerpf(h + landforms(x, z, shore), _eroded_sample(x, z), inland_s)
+	else:
+		h += landforms(x, z, shore)
 	# fine ground detail at walking scale, on top of the eroded forms
 	h += beach * fine_detail(x, z)
 	var d_lake: float = Vector2(x, z).distance_to(LAKE_POS)
@@ -341,9 +348,15 @@ static func road_info(x: float, z: float) -> Dictionary:
 		var d: float = p.distance_to(proj)
 		if d < best_dist:
 			best_dist = d
-			var ha: float = maxf(height_raw(a.x, a.y), 0.8)
-			var hb: float = maxf(height_raw(b.x, b.y), 0.8)
-			best_h = lerpf(ha, hb, t)
+			# Endpoint heights are constants. Recomputing them on every call made
+			# height_at() cost three full height evaluations instead of one.
+			var ka: String = "%d,%d" % [int(a.x), int(a.y)]
+			var kb: String = "%d,%d" % [int(b.x), int(b.y)]
+			if not _road_h_cache.has(ka):
+				_road_h_cache[ka] = maxf(height_raw(a.x, a.y), 0.8)
+			if not _road_h_cache.has(kb):
+				_road_h_cache[kb] = maxf(height_raw(b.x, b.y), 0.8)
+			best_h = lerpf(float(_road_h_cache[ka]), float(_road_h_cache[kb]), t)
 	var mask: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.4, ROAD_WIDTH, best_dist)
 	return {"dist": best_dist, "h": best_h, "mask": mask}
 
@@ -379,6 +392,18 @@ static func slope_deg_at(x: float, z: float) -> float:
 	var hu: float = height_at(x, z + e)
 	var gx: float = (hr - hl) / (2.0 * e)
 	var gz: float = (hu - hd) / (2.0 * e)
+	return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
+
+static func slope_deg_coarse_at(x: float, z: float) -> float:
+	## Slope from the eroded height grid alone. An order of magnitude cheaper than
+	## slope_deg_at (no noise, no landform stack), and entirely good enough for
+	## "is this spot a cliff?" scatter and spawn tests.
+	var e: float = 6.0
+	var gx: float = (_eroded_sample(x + e, z) - _eroded_sample(x - e, z)) / (2.0 * e)
+	var gz: float = (_eroded_sample(x, z + e) - _eroded_sample(x, z - e)) / (2.0 * e)
+	var h: float = _eroded_sample(x, z)
+	if h < 1.0:
+		return 0.0
 	return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
 
 static func curvature_at(x: float, z: float) -> float:

@@ -260,6 +260,9 @@ func _run_smoke_test() -> void:
 		_smoke_fail("map texture missing")
 		return
 	_smoke_step("SMOKE: world built, map baked")
+	if world._chunks_built > 0:
+		_smoke_step("SMOKE: %d chunks built, avg %.1f ms each" % [
+			world._chunks_built, float(world._chunk_usec) / 1000.0 / float(world._chunks_built)])
 	# Terrain detail regression guard: the ground must actually have relief.
 	# "Flat with just bumps" was the user-visible failure this catches — we
 	# measure the height range across a sample of 64 m chunks near the village.

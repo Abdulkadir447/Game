@@ -117,7 +117,7 @@ func _spawn_one() -> void:
 	# first random point can easily land somewhere unwalkable
 	var guard: int = 0
 	while guard < 6 and (WorldGen.height_at(pos2.x, pos2.y) < 0.2
-			or WorldGen.slope_deg_at(pos2.x, pos2.y) > 38.0):
+			or WorldGen.slope_deg_coarse_at(pos2.x, pos2.y) > 38.0):
 		guard += 1
 		var ang2: float = WorldGen.hash2(seed_salt + guard * 17, _enemies.size() * 29 + guard, WorldGen.SEED + 1010) * TAU
 		pos2 = center + Vector2(cos(ang2), sin(ang2)) * radius * (0.2 + 0.7 * WorldGen.hash2(guard, seed_salt, WorldGen.SEED + 1011))

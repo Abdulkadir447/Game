@@ -308,14 +308,24 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 		# as two grey balls stuck on the body. Now they are a shaped, flattened
 		# cap that hugs the deltoid, with a raised rim.
 		if cfg.get("pauldrons", null) != null:
-			var mat_pd: Material = Materials.character("metal", cfg["pauldrons"], 0.75, 0.7, 4.0)
+			# Pauldrons must read as ARMOUR, not as balls. They used to be a bare
+			# SphereMesh, and even as a lathe the round profile still rendered as
+			# two big white spheres. Now: a low, wide, flattened shell that sits
+			# on top of the shoulder, with a distinct raised rim at its lower edge
+			# and a darker, less mirror-bright metal so it does not blow out white.
+			var pd_col: Color = (cfg["pauldrons"] as Color).darkened(0.3)
+			var mat_pd: Material = Materials.character("metal", pd_col, 0.45, 1.15, 4.0)
+			var pd: float = limb * shoulder
 			_part(sh, _lathe([
-				[0.045, 0.075], [0.098, 0.055], [0.125, 0.012], [0.118, -0.03], [0.082, -0.062],
-			], limb * shoulder, 1.0, 16), mat_pd, Vector3(side * 0.012, 0.018, 0),
-				Vector3(0, 0, side * -16.0))
-			_part(sh, _lathe([[0.123, 0.008], [0.132, -0.006], [0.121, -0.022]],
-				limb * shoulder, 1.0, 16), mat_pd, Vector3(side * 0.012, 0.018, 0),
-				Vector3(0, 0, side * -16.0))
+				[0.052, 0.052], [0.104, 0.044], [0.136, 0.022], [0.142, -0.004],
+				[0.118, -0.022],
+			], pd, 0.62, 18), mat_pd, Vector3(side * 0.03, 0.045, 0),
+				Vector3(0, 0, side * -24.0))
+			# raised rim along the lower edge — this is what makes it read as a
+			# plate of armour rather than a sphere
+			_part(sh, _lathe([[0.142, -0.006], [0.152, -0.018], [0.139, -0.032]],
+				pd, 0.62, 18), mat_pd, Vector3(side * 0.03, 0.045, 0),
+				Vector3(0, 0, side * -24.0))
 
 static func _leg_meshes(hips: Node3D, thigh_len: float, shin_len: float, h: float, limb: float,
 		mat_legs: Material, mat_boots: Material, cfg: Dictionary) -> void:

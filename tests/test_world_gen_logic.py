@@ -23,6 +23,17 @@ LAKE_POS = (950.0, -150.0)
 LAKE_RADIUS = 190.0
 LAKE_DEPTH = -2.5
 ROAD_WIDTH = 9.0
+EROSION_RES = 129
+EROSION_STEPS = 14
+EROSION_TALUS_DEG = 33.0
+EROSION_RATE = 0.25
+ROCK_SLOPE_DEG = 35.0
+SNOW_HEIGHT_FRAC = 0.72
+SNOW_MAX_SLOPE_DEG = 40.0
+VILLAGE_PLAIN_RADIUS = 320.0
+VILLAGE_SPAWN_POS = (2.0, 1546.0)
+MOUNTAIN_RIDGE_AMP = 62.0
+PEAK_BOOST = 1.85
 
 # v2: small beginner village + forest POIs only
 PADS = {"oakheart": 68.0, "bandit_camp": 95.0, "sunken_ruins": 140.0}
@@ -87,6 +98,26 @@ def fbm2(x, z, seed, octaves):
     return total / norm
 
 
+def ridged_fbm(x, z, seed, octaves):
+    total = 0.0
+    amp = 1.0
+    freq = 1.0
+    weight = 1.0
+    norm = 0.0
+    o = 0
+    while o < octaves:
+        n = value_noise(x * freq, z * freq, seed + o * 6151) * 2.0 - 1.0
+        sig = 1.0 - abs(n)
+        sig = sig * sig * weight
+        weight = clampf(sig * 2.0, 0.0, 1.0)
+        total += sig * amp
+        norm += amp
+        amp *= 0.5
+        freq *= 2.0
+        o += 1
+    return total / norm
+
+
 def gauss(x, z, cx, cz, sigma):
     dx = x - cx
     dz = z - cz
@@ -107,26 +138,160 @@ def island_radius_at(x, z):
     return ISLAND_RADIUS + r_noise + cape - bay
 
 
+def shore_distance(x, z):
+    return island_radius_at(x, z) - math.sqrt(x * x + z * z)
+
+
+def inland_mask(shore):
+    inland = clampf((shore - 26.0) / 520.0, 0.0, 1.0)
+    return inland * inland * (3.0 - 2.0 * inland)
+
+
+def landforms(x, z, shore):
+    inland_s = inland_mask(shore)
+    cont = fbm2(x * 0.0011, z * 0.0011, SEED + 202, 4)
+    hills = fbm2(x * 0.0046, z * 0.0046, SEED + 211, 4)
+    rid = ridged_fbm(x * 0.0024, z * 0.0024, SEED + 303, 5)
+    med = fbm2(x * 0.017, z * 0.017, SEED + 317, 4)
+    mount = clampf((inland_s - 0.12) / 0.88, 0.0, 1.0)
+    h = 3.2
+    h += cont * 24.0
+    h += hills * 21.0
+    h += rid * rid * MOUNTAIN_RIDGE_AMP * mount
+    h += med * 7.0
+    h *= inland_s
+    peak_mask = clampf((shore - 40.0) / 130.0, 0.0, 1.0)
+    h += PEAK_HEIGHT * PEAK_BOOST * gauss(x, z, PEAK_POS[0], PEAK_POS[1], PEAK_SIGMA) * peak_mask
+    d_v = math.hypot(x - VILLAGE_SPAWN_POS[0], z - VILLAGE_SPAWN_POS[1])
+    if d_v < VILLAGE_PLAIN_RADIUS:
+        plain = smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.4, d_v)
+        gentle = 4.6 + cont * 4.5 + hills * 3.4 + med * 1.5
+        h = h + (max(gentle * inland_s + (1.0 - inland_s) * 2.2, 1.6) - h) * plain
+    return h
+
+
+def fine_detail(x, z):
+    a = fbm2(x * 0.062, z * 0.062, SEED + 331, 3)
+    b = fbm2(x * 0.155, z * 0.155, SEED + 347, 2)
+    return (a - 0.5) * 2.6 + (b - 0.5) * 1.15
+
+
+_hf = None
+
+
+def _grid_to_world(i, j):
+    step = (WORLD_HALF * 2.0) / float(EROSION_RES - 1)
+    return (-WORLD_HALF + float(i) * step, -WORLD_HALF + float(j) * step)
+
+
+def _build_heightfield():
+    global _hf
+    n = EROSION_RES
+    _hf = [0.0] * (n * n)
+    j = 0
+    while j < n:
+        i = 0
+        while i < n:
+            p = _grid_to_world(i, j)
+            shore = shore_distance(p[0], p[1])
+            if shore <= 0.0:
+                h = max(shore * 0.05, -16.0)
+            else:
+                beach = clampf(shore / 26.0, 0.0, 1.0)
+                h = 0.25 + beach * 3.6 + landforms(p[0], p[1], shore)
+            _hf[j * n + i] = h
+            i += 1
+        j += 1
+    _erode_heightfield()
+
+
+def _erode_heightfield():
+    n = EROSION_RES
+    cell = (WORLD_HALF * 2.0) / float(n - 1)
+    talus = math.tan(math.radians(EROSION_TALUS_DEG)) * cell
+    step_i = 0
+    while step_i < EROSION_STEPS:
+        move = [0.0] * (n * n)
+        j = 0
+        while j < n:
+            i = 0
+            while i < n:
+                hc = _hf[j * n + i]
+                for d in range(4):
+                    ni, nj = i, j
+                    if d == 0:
+                        ni = i + 1
+                    elif d == 1:
+                        ni = i - 1
+                    elif d == 2:
+                        nj = j + 1
+                    else:
+                        nj = j - 1
+                    if ni < 0 or nj < 0 or ni >= n or nj >= n:
+                        continue
+                    hn = _hf[nj * n + ni]
+                    if hc <= 0.4:
+                        continue
+                    excess = hc - hn - talus
+                    if excess > 0.0:
+                        m = excess * EROSION_RATE * 0.25
+                        move[j * n + i] -= m
+                        move[nj * n + ni] += m
+                i += 1
+            j += 1
+        k = 0
+        while k < n * n:
+            _hf[k] += move[k]
+            k += 1
+        step_i += 1
+
+
+def _eroded_sample(x, z):
+    if _hf is None:
+        _build_heightfield()
+    n = EROSION_RES
+    step = (WORLD_HALF * 2.0) / float(n - 1)
+    fx = clampf((x + WORLD_HALF) / step, 0.0, float(n - 1) - 0.001)
+    fz = clampf((z + WORLD_HALF) / step, 0.0, float(n - 1) - 0.001)
+    i = int(math.floor(fx))
+    j = int(math.floor(fz))
+    tx = fx - float(i)
+    tz = fz - float(j)
+    h00 = _hf[j * n + i]
+    h10 = _hf[j * n + i + 1]
+    h01 = _hf[(j + 1) * n + i]
+    h11 = _hf[(j + 1) * n + i + 1]
+    a = h00 + (h10 - h00) * tx
+    b = h01 + (h11 - h01) * tx
+    return a + (b - a) * tz
+
+
 def height_raw(x, z):
-    r = math.sqrt(x * x + z * z)
-    isl = island_radius_at(x, z)
-    base = (isl - r) / 320.0
-    if base <= 0.0:
-        h = max(base * 16.0, -16.0)
-    else:
-        if base < 1.0:
-            h = 0.25 + base * 9.75
-        else:
-            h = 10.0 + fbm2(x * 0.004, z * 0.004, SEED + 202, 4) * 26.0 * min(base - 1.0, 1.6)
-        land_mask = min(base, 1.0)
-        h += PEAK_HEIGHT * gauss(x, z, PEAK_POS[0], PEAK_POS[1], PEAK_SIGMA) * land_mask
-        ridge_mask = clampf((h - 24.0) / 30.0, 0.0, 1.0)
-        h += fbm2(x * 0.0028, z * 0.0028, SEED + 303, 3) * 18.0 * ridge_mask
+    shore = shore_distance(x, z)
+    if shore <= 0.0:
+        return max(shore * 0.05, -16.0)
+    beach = clampf(shore / 26.0, 0.0, 1.0)
+    h = 0.25 + beach * 3.6 + landforms(x, z, shore)
+    inland_s = inland_mask(shore)
+    if inland_s > 0.0:
+        h = h + (_eroded_sample(x, z) - h) * inland_s
+    h += beach * fine_detail(x, z)
     d_lake = math.hypot(x - LAKE_POS[0], z - LAKE_POS[1])
     if d_lake < LAKE_RADIUS:
         t = smoothstep(LAKE_RADIUS, LAKE_RADIUS * 0.62, d_lake)
         h = h + (LAKE_DEPTH - h) * t
     return h
+
+
+def slope_deg_at(x, z):
+    e = 1.5
+    hl = height_at(x - e, z)
+    hr = height_at(x + e, z)
+    hd = height_at(x, z - e)
+    hu = height_at(x, z + e)
+    gx = (hr - hl) / (2.0 * e)
+    gz = (hu - hd) / (2.0 * e)
+    return math.degrees(math.atan(math.sqrt(gx * gx + gz * gz)))
 
 
 _pad_cache = {}
@@ -236,6 +401,40 @@ class TestWorldGen(unittest.TestCase):
 
     def test_lake_is_water(self):
         self.assertLess(height_raw(LAKE_POS[0], LAKE_POS[1]), 0.0)
+
+    def test_terrain_has_real_relief(self):
+        """The ground must not be 'flat with just bumps'. A 64 m chunk of
+        forest near the village should contain several metres of relief."""
+        total = 0.0
+        n = 0
+        for k in range(120):
+            rx = VILLAGE_SPAWN[0] + (hash2(k, 7, 4242) - 0.5) * 900.0
+            rz = VILLAGE_SPAWN[1] + (hash2(k, 19, 4343) - 0.5) * 900.0
+            if shore_distance(rx, rz) <= 60.0:
+                continue
+            hs = [height_at(rx + a * 16.0, rz + b * 16.0) for a in range(5) for b in range(5)]
+            total += max(hs) - min(hs)
+            n += 1
+        avg = total / max(n, 1)
+        self.assertGreater(avg, 2.5, "terrain is flat again: only %.2f m relief" % avg)
+
+    def test_village_stays_gentle_and_walkable(self):
+        """Detailed terrain must not put the beginner village on a cliff."""
+        self.assertLess(slope_deg_at(*VILLAGE_SPAWN), 12.0)
+        self.assertLess(height_at(*VILLAGE_SPAWN), 20.0)
+
+    def test_terrain_is_mostly_walkable(self):
+        walkable = 0
+        total = 0
+        for k in range(400):
+            x = (hash2(k, 3, 5150) - 0.5) * 3600.0
+            z = (hash2(k, 5, 5250) - 0.5) * 3600.0
+            if shore_distance(x, z) < 80.0:
+                continue
+            total += 1
+            if slope_deg_at(x, z) < 40.0:
+                walkable += 1
+        self.assertGreater(walkable / max(total, 1), 0.95)
 
     def test_peak_is_high(self):
         self.assertGreater(height_raw(PEAK_POS[0], PEAK_POS[1]), 45.0)

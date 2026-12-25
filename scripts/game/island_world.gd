@@ -16,7 +16,13 @@ const Materials = preload("res://scripts/game/materials.gd")
 const MeshKit = preload("res://scripts/game/meshkit.gd")
 
 const CHUNK_SIZE: float = 64.0
-const CHUNK_QUADS: int = 24             # v3: 24x24 quads — rolling ground, not facets
+# Scatter limits — the environment-kits scatter skill rejects any instance
+# outside its slope or height range, so nothing grows out of a cliff face.
+const TREE_MAX_SLOPE_DEG: float = 30.0
+const TREE_MAX_HEIGHT: float = 58.0
+const GROUND_COVER_MAX_SLOPE_DEG: float = 32.0
+const CHUNK_QUADS: int = 48             # v3: 48x48 quads (~1.3 m per quad) — real
+                                      # ground detail instead of a flat sheet with bumps
 const BUILD_RADIUS_BY_SETTING: Array = [2, 3, 4]   # view distance low/med/high
 const UNLOAD_MARGIN: int = 1
 const BUILDS_PER_FRAME: int = 1
@@ -46,6 +52,12 @@ func _ready() -> void:
 # Build (called by main.gd behind the loading screen)
 # ---------------------------------------------------------------------------
 func build_world() -> void:
+	# Build + erode the island height grid once, here, so the cost lands behind
+	# the loading screen instead of stuttering the first chunk.
+	var t_hf: int = Time.get_ticks_msec()
+	WorldGen.ensure_heightfield()
+	print("WorldGen: heightfield %dx%d eroded in %d ms" % [
+		WorldGen.EROSION_RES, WorldGen.EROSION_RES, Time.get_ticks_msec() - t_hf])
 	if _world_built:
 		return
 	_world_built = true
@@ -437,8 +449,11 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 	return mesh
 
 func _terrain_color(x: float, z: float, h: float, nrm: Vector3) -> Color:
-	## Vertex colour for the ground, blended from the same biome rules the
-	## splat shader uses, plus noise so large areas never look flat.
+	## Vertex colour for the ground. Follows the environment-kits terrain
+	## skill's material rules: the surface is chosen by SLOPE and HEIGHT, not
+	## just height — rock takes over above 35 degrees, snow settles above 72% of
+	## the peak height but slides off anything steeper than 40 degrees — and every
+	## boundary is broken up with noise so nothing reads as a smooth gradient.
 	var w: Color = _splat_at(x, z, h, nrm)
 	var forest_w: float = w.r
 	var dirt_w: float = w.g
@@ -454,18 +469,38 @@ func _terrain_color(x: float, z: float, h: float, nrm: Vector3) -> Color:
 		dirt_w /= total
 		sand_w /= total
 		rock_w /= total
-	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w, 0.0, 1.0)
+	# slope/height rules from the skill, with noise-broken edges
 	var jitter: float = WorldGen.value_noise(x * 0.35, z * 0.35, WorldGen.SEED + 611) - 0.5
-	var grass: Color = Color(0.40, 0.60, 0.26).lerp(Color(0.55, 0.68, 0.32), clampf(h / 26.0, 0.0, 1.0))
-	var forest: Color = Color(0.26, 0.36, 0.18)
-	var dirt: Color = Color(0.62, 0.49, 0.32)
-	var sand: Color = Color(0.88, 0.81, 0.62)
-	var rock: Color = Color(0.58, 0.57, 0.55)
-	var c: Color = grass * grass_w + forest * forest_w + dirt * dirt_w + sand * sand_w + rock * rock_w
-	if h > 40.0:
-		c = c.lerp(Color(0.92, 0.94, 0.98), clampf((h - 40.0) / 10.0, 0.0, 1.0))
-	c = c.lerp(c.darkened(0.22), clampf((1.6 - h) * 0.6, 0.0, 1.0))   # wet shoreline
-	return c.lightened(clampf(jitter * 0.16, -0.08, 0.08))
+	var edge: float = WorldGen.value_noise(x * 0.09, z * 0.09, WorldGen.SEED + 623) - 0.5
+	var slope: float = WorldGen.slope_deg_at(x, z)
+	var rock_rule: float = clampf((slope - (WorldGen.ROCK_SLOPE_DEG - 2.0) + edge * 6.0) / 4.0, 0.0, 1.0)
+	var peak_h: float = WorldGen.PEAK_HEIGHT * WorldGen.PEAK_BOOST + WorldGen.MOUNTAIN_RIDGE_AMP
+	var hn: float = clampf(h / maxf(peak_h, 1.0), 0.0, 1.0)
+	# bare rock and scree also take over with altitude, whatever the slope —
+	# broken up by noise so the tree line and rock line are ragged, not ruled
+	var scree: float = clampf((hn - 0.30 + edge * 0.12) / 0.10, 0.0, 1.0)
+	rock_rule = maxf(rock_rule, scree)
+	rock_w = clampf(rock_w + rock_rule * (1.0 - sand_w), 0.0, 1.0)
+	var snow_line: float = clampf((hn - (WorldGen.SNOW_HEIGHT_FRAC - 0.03) + edge * 0.06) / 0.06, 0.0, 1.0)
+	var snow_ok: float = clampf((WorldGen.SNOW_MAX_SLOPE_DEG - slope + edge * 8.0) / 6.0, 0.0, 1.0)
+	var snow_w: float = clampf(snow_line * snow_ok * (1.0 - rock_w), 0.0, 1.0)
+	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w - snow_w, 0.0, 1.0)
+	# palette — broken up with noise so large areas never read as one flat tone
+	var high_t: float = clampf((h - 20.0) / 60.0 + edge * 0.25, 0.0, 1.0)
+	var grass: Color = Color(0.36, 0.56, 0.23).lerp(Color(0.47, 0.58, 0.26), high_t)
+	var forest: Color = Color(0.22, 0.33, 0.16).lerp(Color(0.29, 0.38, 0.19), edge * 0.5 + 0.5)
+	var dirt: Color = Color(0.58, 0.45, 0.29)
+	var sand: Color = Color(0.86, 0.79, 0.6)
+	var rock: Color = Color(0.5, 0.49, 0.47).lerp(Color(0.42, 0.4, 0.39), edge * 0.5 + 0.5)
+	var snow: Color = Color(0.9, 0.92, 0.97)
+	var c: Color = (grass * grass_w + forest * forest_w + dirt * dirt_w
+		+ sand * sand_w + rock * rock_w + snow * snow_w)
+	# valley darkening / crest catch-light: cheap curvature-based occlusion
+	var curv: float = WorldGen.curvature_at(x, z)
+	c = c.lightened(clampf(-curv * 0.22, -0.22, 0.22))
+	# wet shoreline
+	c = c.lerp(c.darkened(0.22), clampf((1.6 - h) * 0.6, 0.0, 1.0))
+	return c.lightened(clampf(jitter * 0.13, -0.07, 0.07))
 
 func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	## v3 splat weights for the terrain shader:
@@ -552,7 +587,7 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 		var ti: int = 0
 		for pt in pts:
 			var h: float = WorldGen.height_at(pt.x, pt.y)
-			if h > 1.6 and h < 34.0 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+			if h > 1.6 and h < TREE_MAX_HEIGHT and WorldGen.slope_deg_at(pt.x, pt.y) < TREE_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
 				var sc: float = 0.8 + 0.7 * WorldGen.hash2(int(pt.x), int(pt.y), 5)
 				var t: Transform3D = Transform3D(_scatter_rot(pt.x, pt.y, 15).scaled(Vector3(sc, sc * (0.9 + 0.35 * WorldGen.hash2(int(pt.x), int(pt.y), 16)), sc)), Vector3(pt.x, h - 0.1, pt.y))
 				var species: float = WorldGen.hash2(int(pt.x), int(pt.y), 17)
@@ -568,38 +603,38 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 		var fpts: Array = WorldGen.scatter_in_chunk(cx, cz, 6, 14, CHUNK_SIZE)
 		for pt in fpts:
 			var hf: float = WorldGen.height_at(pt.x, pt.y)
-			if hf > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3:
+			if hf > 1.6 and WorldGen.slope_deg_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3:
 				var fsc: float = 0.8 + 0.6 * WorldGen.hash2(int(pt.x), int(pt.y), 18)
 				fern_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 19).scaled(Vector3.ONE * fsc), Vector3(pt.x, hf, pt.y)))
 		var bpts2: Array = WorldGen.scatter_in_chunk(cx, cz, 3, 3, CHUNK_SIZE)
 		for pt in bpts2:
 			var h3f: float = WorldGen.height_at(pt.x, pt.y)
-			if h3f > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+			if h3f > 1.6 and WorldGen.slope_deg_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
 				bush_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 20), Vector3(pt.x, h3f, pt.y)))
 	elif biome == "grass" or biome == "pad" or biome == "road":
 		var gcount: int = 26 if biome != "pad" else 8
 		var gpts: Array = WorldGen.scatter_in_chunk(cx, cz, 2, gcount, CHUNK_SIZE)
 		for pt in gpts:
 			var h2: float = WorldGen.height_at(pt.x, pt.y)
-			if h2 > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.35:
+			if h2 > 1.6 and WorldGen.slope_deg_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.35:
 				var gsc: float = 0.8 + 0.7 * WorldGen.hash2(int(pt.x), int(pt.y), 21)
 				grass_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 22).scaled(Vector3.ONE * gsc), Vector3(pt.x, h2, pt.y)))
 		var flpts: Array = WorldGen.scatter_in_chunk(cx, cz, 8, 7, CHUNK_SIZE)
 		for pt in flpts:
 			var hfl: float = WorldGen.height_at(pt.x, pt.y)
-			if hfl > 1.7 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.25:
+			if hfl > 1.7 and WorldGen.slope_deg_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.25:
 				flower_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 23), Vector3(pt.x, hfl, pt.y)))
 		var bpts: Array = WorldGen.scatter_in_chunk(cx, cz, 3, 2, CHUNK_SIZE)
 		for pt in bpts:
 			var h3: float = WorldGen.height_at(pt.x, pt.y)
-			if h3 > 1.6 and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3 and biome == "grass":
+			if h3 > 1.6 and WorldGen.slope_deg_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3 and biome == "grass":
 				bush_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 24), Vector3(pt.x, h3, pt.y)))
 		# occasional lone oak on the village meadow
 		if biome == "grass" and WorldGen.hash2(cx, cz, 25) > 0.6:
 			var opts2: Array = WorldGen.scatter_in_chunk(cx, cz, 9, 1, CHUNK_SIZE)
 			for pt in opts2:
 				var ho: float = WorldGen.height_at(pt.x, pt.y)
-				if ho > 1.6 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
+				if ho > 1.6 and WorldGen.slope_deg_at(pt.x, pt.y) < TREE_MAX_SLOPE_DEG and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
 					oaks_a.append(Transform3D(_scatter_rot(pt.x, pt.y, 26), Vector3(pt.x, ho - 0.1, pt.y)))
 	elif biome == "highland" or biome == "mountain":
 		var rpts: Array = WorldGen.scatter_in_chunk(cx, cz, 4, 7, CHUNK_SIZE)

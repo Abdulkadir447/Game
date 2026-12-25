@@ -24,12 +24,30 @@ const LAKE_RADIUS: float = 190.0
 const LAKE_DEPTH: float = -2.5
 const ROAD_WIDTH: float = 9.0
 
+# ---- v3 detailed terrain (technique from skills/blender/skills/blender-environment-kits)
+# The island is built from a multi-scale landform stack (continental shape,
+# rolling hills, ridged multifractal mountains, medium ground detail), then run
+# through a thermal-erosion pass on a coarse grid, then topped up with fine
+# analytic detail below the grid resolution. See docs/ARCHITECTURE.md.
+const EROSION_RES: int = 129           # 2^7 + 1, the skill's recommended grid
+const EROSION_STEPS: int = 14          # thermal relaxation passes
+const EROSION_TALUS_DEG: float = 33.0  # skill default: material slides above 33 deg
+const EROSION_RATE: float = 0.25       # skill default
+const ROCK_SLOPE_DEG: float = 35.0     # skill default: rock above 35 deg
+const SNOW_HEIGHT_FRAC: float = 0.72   # snow above 72% of the peak height
+const SNOW_MAX_SLOPE_DEG: float = 40.0 # ... but it slides off slopes steeper than ~40 deg
+const VILLAGE_PLAIN_RADIUS: float = 320.0  # the beginner valley stays gentle ground
+const MOUNTAIN_RIDGE_AMP: float = 62.0
+const PEAK_BOOST: float = 1.85
+
 # Landmark flattening pads (lake deliberately absent: it stays water).
 const PADS: Dictionary = {
 	"oakheart": 68.0, "bandit_camp": 95.0, "sunken_ruins": 140.0,
 }
 
 static var _pad_height_cache: Dictionary = {}
+static var _hf: PackedFloat32Array = PackedFloat32Array()   # eroded height grid
+static var _hf_ready: bool = false
 
 # ---------------------------------------------------------------------------
 # Hash / noise primitives (mirrored bit-for-bit in Python — keep int64 safe)
@@ -74,6 +92,28 @@ static func fbm2(x: float, z: float, seed: int, octaves: int) -> float:
 		o += 1
 	return total / norm
 
+static func ridged_fbm(x: float, z: float, seed: int, octaves: int) -> float:
+	## Ridged multifractal — sharp ridge lines and crests, the classic mountain
+	## generator. Mirrors the environment-kits terrain skill's `--type ridged`.
+	## Returns 0..1, where 1 is a ridge crest.
+	var total: float = 0.0
+	var amp: float = 1.0
+	var freq: float = 1.0
+	var weight: float = 1.0
+	var norm: float = 0.0
+	var o: int = 0
+	while o < octaves:
+		var n: float = value_noise(x * freq, z * freq, seed + o * 6151) * 2.0 - 1.0
+		var sig: float = 1.0 - absf(n)          # fold into a ridge
+		sig = sig * sig * weight
+		weight = clampf(sig * 2.0, 0.0, 1.0)    # gain: crests sharpen, flanks fade
+		total += sig * amp
+		norm += amp
+		amp *= 0.5
+		freq *= 2.0
+		o += 1
+	return total / norm
+
 static func _gauss(x: float, z: float, cx: float, cz: float, sigma: float) -> float:
 	var dx: float = x - cx
 	var dz: float = z - cz
@@ -94,23 +134,177 @@ static func island_radius_at(x: float, z: float) -> float:
 	var bay: float = BAY_DEPTH * _gauss(x, z, BAY_POS.x, BAY_POS.y, BAY_SIGMA)
 	return Data.ISLAND_RADIUS + r_noise + cape - bay
 
+static func shore_distance(x: float, z: float) -> float:
+	## Metres inside the coastline: >0 on land, <=0 at sea.
+	return island_radius_at(x, z) - sqrt(x * x + z * z)
+
+static func inland_mask(shore: float) -> float:
+	## 0 at the coast → 1 about half a kilometre inland. Hills and mountains
+	## grow with it, so the shore stays a gentle plain and the interior gets
+	## real relief instead of the old "flat sheet with bumps".
+	var inland: float = clampf((shore - 26.0) / 520.0, 0.0, 1.0)
+	return inland * inland * (3.0 - 2.0 * inland)
+
+static func landforms(x: float, z: float, shore: float) -> float:
+	## The multi-scale landform stack, before erosion. `shore` is metres inside
+	## the coastline.
+	var inland_s: float = inland_mask(shore)
+	# continental: the slow rise and fall of whole districts (~900 m features)
+	var cont: float = fbm2(x * 0.0011, z * 0.0011, SEED + 202, 4)
+	# rolling hills (~220 m features)
+	var hills: float = fbm2(x * 0.0046, z * 0.0046, SEED + 211, 4)
+	# ridged multifractal: ridge lines and mountain ranges (~400 m, 5 octaves)
+	var rid: float = ridged_fbm(x * 0.0024, z * 0.0024, SEED + 303, 5)
+	# medium ground detail, tens of metres across — this is what reads as
+	# "not flat" from the ground, and it survives erosion
+	var med: float = fbm2(x * 0.017, z * 0.017, SEED + 317, 4)
+	# mountains only grow well inland
+	var mount: float = clampf((inland_s - 0.12) / 0.88, 0.0, 1.0)
+	var h: float = 3.2
+	h += cont * 24.0
+	h += hills * 21.0
+	h += rid * rid * MOUNTAIN_RIDGE_AMP * mount
+	h += med * 7.0
+	h *= inland_s
+	# the named massif. A coastal mountain is perfectly natural, so it is masked
+	# by how far it sits from the water rather than by the inland ramp — the
+	# massif lies only ~400 m from its own shore and must not be flattened away.
+	var peak_mask: float = clampf((shore - 40.0) / 130.0, 0.0, 1.0)
+	h += PEAK_HEIGHT * PEAK_BOOST * _gauss(x, z, PEAK_POS.x, PEAK_POS.y, PEAK_SIGMA) * peak_mask
+	# Flatten the play area and blend it smoothly — the environment-kits
+	# skill's --flatten. The beginner village has to sit in calm, walkable
+	# grass, so within the village plain the relief is damped back to gentle
+	# rolling ground while still keeping its small-scale shape.
+	var d_v: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
+	if d_v < VILLAGE_PLAIN_RADIUS:
+		var plain: float = _smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.4, d_v)
+		var gentle: float = 4.6 + cont * 4.5 + hills * 3.4 + med * 1.5
+		h = lerpf(h, maxf(gentle * inland_s + (1.0 - inland_s) * 2.2, 1.6), plain)
+	return h
+
+static func fine_detail(x: float, z: float) -> float:
+	## Sub-grid ground detail: small rises, hollows and humps at walking scale.
+	## Added analytically after the erosion pass so erosion cannot smear it flat.
+	var a: float = fbm2(x * 0.062, z * 0.062, SEED + 331, 3)   # ~16 m features
+	var b: float = fbm2(x * 0.155, z * 0.155, SEED + 347, 2)   # ~6 m features
+	return (a - 0.5) * 2.6 + (b - 0.5) * 1.15
+
+static func _grid_to_world(i: int, j: int) -> Vector2:
+	var step: float = (Data.WORLD_HALF * 2.0) / float(EROSION_RES - 1)
+	return Vector2(-Data.WORLD_HALF + float(i) * step, -Data.WORLD_HALF + float(j) * step)
+
+static func _build_heightfield() -> void:
+	## Build the coarse height grid and run the skill's thermal erosion over it.
+	## Thermal erosion relaxes anything steeper than the talus angle and lets the
+	## debris fill the valleys, which is what turns blobby noise into landforms
+	## that read as worn, natural ground.
+	var n: int = EROSION_RES
+	_hf.resize(n * n)
+	var j: int = 0
+	while j < n:
+		var i: int = 0
+		while i < n:
+			var p: Vector2 = _grid_to_world(i, j)
+			var shore: float = shore_distance(p.x, p.y)
+			var h: float = 0.0
+			if shore <= 0.0:
+				h = maxf(shore * 0.05, -16.0)
+			else:
+				# the same coastal ramp the island has always had, so the
+				# outline, the minimap and every landmark stay put
+				var beach: float = clampf(shore / 26.0, 0.0, 1.0)
+				h = 0.25 + beach * 3.6 + landforms(p.x, p.y, shore)
+			_hf[j * n + i] = h
+			i += 1
+		j += 1
+	_erode_heightfield()
+	_hf_ready = true
+
+static func _erode_heightfield() -> void:
+	## Thermal erosion on the height grid (4-neighbourhood, no wrap-around).
+	var n: int = EROSION_RES
+	var cell: float = (Data.WORLD_HALF * 2.0) / float(n - 1)
+	var talus: float = tan(deg_to_rad(EROSION_TALUS_DEG)) * cell
+	var step_i: int = 0
+	while step_i < EROSION_STEPS:
+		var move: PackedFloat32Array = PackedFloat32Array()
+		move.resize(n * n)
+		var j: int = 0
+		while j < n:
+			var i: int = 0
+			while i < n:
+				var hc: float = _hf[j * n + i]
+				# neighbours: +x, -x, +z, -z (skipping the outer border)
+				for d in 4:
+					var ni: int = i
+					var nj: int = j
+					if d == 0:
+						ni = i + 1
+					elif d == 1:
+						ni = i - 1
+					elif d == 2:
+						nj = j + 1
+					else:
+						nj = j - 1
+					if ni < 0 or nj < 0 or ni >= n or nj >= n:
+						continue
+					var hn: float = _hf[nj * n + ni]
+					# only erode land, and only downwards
+					if hc <= 0.4:
+						continue
+					var excess: float = hc - hn - talus
+					if excess > 0.0:
+						var m: float = excess * EROSION_RATE * 0.25
+						move[j * n + i] -= m
+						move[nj * n + ni] += m
+				i += 1
+			j += 1
+		var k: int = 0
+		while k < n * n:
+			_hf[k] += move[k]
+			k += 1
+		step_i += 1
+
+static func ensure_heightfield() -> void:
+	## Build and erode the height grid now (idempotent).
+	if not _hf_ready:
+		_build_heightfield()
+
+static func _eroded_sample(x: float, z: float) -> float:
+	## Bilinear sample of the eroded height grid.
+	if not _hf_ready:
+		_build_heightfield()
+	var n: int = EROSION_RES
+	var step: float = (Data.WORLD_HALF * 2.0) / float(n - 1)
+	var fx: float = clampf((x + Data.WORLD_HALF) / step, 0.0, float(n - 1) - 0.001)
+	var fz: float = clampf((z + Data.WORLD_HALF) / step, 0.0, float(n - 1) - 0.001)
+	var i: int = int(floor(fx))
+	var j: int = int(floor(fz))
+	var tx: float = fx - float(i)
+	var tz: float = fz - float(j)
+	var h00: float = _hf[j * n + i]
+	var h10: float = _hf[j * n + i + 1]
+	var h01: float = _hf[(j + 1) * n + i]
+	var h11: float = _hf[(j + 1) * n + i + 1]
+	var a: float = h00 + (h10 - h00) * tx
+	var b: float = h01 + (h11 - h01) * tx
+	return a + (b - a) * tz
+
 static func height_raw(x: float, z: float) -> float:
 	## Height without landmark pads or road grading.
-	var r: float = sqrt(x * x + z * z)
-	var isl: float = island_radius_at(x, z)
-	var base: float = (isl - r) / 320.0
-	var h: float = 0.0
-	if base <= 0.0:
-		h = maxf(base * 16.0, -16.0)
-	else:
-		if base < 1.0:
-			h = 0.25 + base * 9.75
-		else:
-			h = 10.0 + fbm2(x * 0.004, z * 0.004, SEED + 202, 4) * 26.0 * minf(base - 1.0, 1.6)
-		var land_mask: float = minf(base, 1.0)
-		h += PEAK_HEIGHT * _gauss(x, z, PEAK_POS.x, PEAK_POS.y, PEAK_SIGMA) * land_mask
-		var ridge_mask: float = clampf((h - 24.0) / 30.0, 0.0, 1.0)
-		h += fbm2(x * 0.0028, z * 0.0028, SEED + 303, 3) * 18.0 * ridge_mask
+	var shore: float = shore_distance(x, z)
+	if shore <= 0.0:
+		return maxf(shore * 0.05, -16.0)
+	# coastal ramp — unchanged, so the island outline and minimap are stable
+	var beach: float = clampf(shore / 26.0, 0.0, 1.0)
+	var h: float = 0.25 + beach * 3.6 + landforms(x, z, shore)
+	var inland_s: float = inland_mask(shore)
+	# blend the un-eroded analytic form towards the eroded one inland, where
+	# erosion is allowed to matter (the coast is left exactly as authored)
+	if inland_s > 0.0:
+		h = lerpf(h, _eroded_sample(x, z), inland_s)
+	# fine ground detail at walking scale, on top of the eroded forms
+	h += beach * fine_detail(x, z)
 	var d_lake: float = Vector2(x, z).distance_to(LAKE_POS)
 	if d_lake < LAKE_RADIUS:
 		var t: float = _smoothstep(LAKE_RADIUS, LAKE_RADIUS * 0.62, d_lake)
@@ -175,6 +369,27 @@ static func height_at(x: float, z: float) -> float:
 # ---------------------------------------------------------------------------
 # Biomes
 # ---------------------------------------------------------------------------
+static func slope_deg_at(x: float, z: float) -> float:
+	## Ground slope in degrees, from central differences. Drives the skill's
+	## slope-based terrain material (rock above 35 deg, snow sliding off 40 deg).
+	var e: float = 1.5
+	var hl: float = height_at(x - e, z)
+	var hr: float = height_at(x + e, z)
+	var hd: float = height_at(x, z - e)
+	var hu: float = height_at(x, z + e)
+	var gx: float = (hr - hl) / (2.0 * e)
+	var gz: float = (hu - hd) / (2.0 * e)
+	return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
+
+static func curvature_at(x: float, z: float) -> float:
+	## >0 in hollows/valleys, <0 on ridges/crests. Used as cheap ambient
+	## occlusion so valleys read deeper and crests catch the light.
+	var e: float = 4.0
+	var hc: float = height_at(x, z)
+	var avg: float = (height_at(x - e, z) + height_at(x + e, z)
+		+ height_at(x, z - e) + height_at(x, z + e)) * 0.25
+	return clampf((avg - hc) / (e * 0.6), -1.0, 1.0)
+
 static func moisture_at(x: float, z: float) -> float:
 	return fbm2(x * 0.0021, z * 0.0021, SEED + 404, 3)
 
@@ -203,11 +418,11 @@ static func biome_at(x: float, z: float) -> String:
 	var d_lake: float = Vector2(x, z).distance_to(LAKE_POS)
 	if d_lake < LAKE_RADIUS + 14.0 and h < 3.0:
 		return "beach"
-	if h > 44.0:
+	if h > 92.0:
 		return "mountain"
-	if h > 30.0:
+	if h > 58.0:
 		return "highland"
-	if h > 22.0 and _gauss(x, z, PEAK_POS.x, PEAK_POS.y, 600.0) > 0.25:
+	if h > 40.0 and _gauss(x, z, PEAK_POS.x, PEAK_POS.y, 600.0) > 0.25:
 		return "highland"
 	# v2: the island IS a monster forest — grass survives only near the village
 	var d_village: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
@@ -228,9 +443,9 @@ static func biome_color(biome: String) -> Color:
 		"forest":
 			return Color(0.24, 0.42, 0.22)
 		"highland":
-			return Color(0.5, 0.55, 0.38)
+			return Color(0.44, 0.52, 0.3)
 		"mountain":
-			return Color(0.52, 0.5, 0.48)
+			return Color(0.5, 0.49, 0.48)
 		"road":
 			return Color(0.55, 0.44, 0.3)
 		"pad":

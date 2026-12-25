@@ -260,6 +260,41 @@ func _run_smoke_test() -> void:
 		_smoke_fail("map texture missing")
 		return
 	_smoke_step("SMOKE: world built, map baked")
+	# Terrain detail regression guard: the ground must actually have relief.
+	# "Flat with just bumps" was the user-visible failure this catches — we
+	# measure the height range across a sample of 64 m chunks near the village.
+	var relief_total: float = 0.0
+	var relief_n: int = 0
+	var rseed: int = 0
+	while rseed < 120:
+		var rx: float = Data.VILLAGE_SPAWN.x + (WorldGen.hash2(rseed, 7, 4242) - 0.5) * 900.0
+		var rz: float = Data.VILLAGE_SPAWN.y + (WorldGen.hash2(rseed, 19, 4343) - 0.5) * 900.0
+		if WorldGen.shore_distance(rx, rz) > 60.0:
+			var lo: float = 1e9
+			var hi: float = -1e9
+			var a: int = 0
+			while a <= 4:
+				var b: int = 0
+				while b <= 4:
+					var hh: float = WorldGen.height_at(rx + float(a) * 16.0, rz + float(b) * 16.0)
+					lo = minf(lo, hh)
+					hi = maxf(hi, hh)
+					b += 1
+				a += 1
+			relief_total += hi - lo
+			relief_n += 1
+		rseed += 1
+	var relief_avg: float = relief_total / float(maxi(relief_n, 1))
+	_smoke_step("SMOKE: terrain relief %.2f m per 64 m chunk over %d samples" % [relief_avg, relief_n])
+	if relief_avg < 2.5:
+		_smoke_fail("terrain is flat again — only %.2f m of relief per 64 m chunk" % relief_avg)
+		return
+	var peak_h: float = WorldGen.height_raw(WorldGen.PEAK_POS.x, WorldGen.PEAK_POS.y)
+	_smoke_step("SMOKE: peak height %.1f m, village %.1f m" % [
+		peak_h, WorldGen.height_at(Data.VILLAGE_SPAWN.x, Data.VILLAGE_SPAWN.y)])
+	if peak_h < 45.0:
+		_smoke_fail("island has no mountain — peak only %.1f m" % peak_h)
+		return
 	# start a new game for real
 	Game.new_game({"name": "Smoke", "age": 25, "class_id": "swordsman"})
 	await tree.process_frame

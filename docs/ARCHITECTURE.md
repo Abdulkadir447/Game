@@ -75,7 +75,7 @@ victory`. The SceneTree is paused for every overlay; UI runs in
 
 | File | Role |
 | --- | --- |
-| `island_world.gd` | Chunk streaming (64 m chunks, 24×24 quads with splat vertex colours, PBR terrain shader, trimesh collision ring), village & landmark construction, layered flora multimeshes (mixed pine/oak species, ferns, flowers, tufts, dual rocks), NPCs/enemy spawners/interactables placement, baked 256² map image, discovery & boundary checks |
+| `island_world.gd` | Chunk streaming (64 m chunks, 48×48 quads with slope/height splat vertex colours, PBR terrain shader, trimesh collision ring), village & landmark construction, layered flora multimeshes (mixed pine/oak species, ferns, flowers, tufts, dual rocks), NPCs/enemy spawners/interactables placement, baked 256² map image, discovery & boundary checks |
 | `buildings.gd` / `decor.gd` | v3 architecture from textured PBR primitives: timber-framed plaster houses with tile roofs, chimneys, glowing windows, furnished interiors; temple with eternal flame; forge with glowing coals; palisade with pennants; rune waystones. decor.gd is now a thin facade over MeshKit/Materials (same public API) |
 | `day_night.gd` | v3: ACES tonemapping, glow, aerial fog that thickens at dawn/dusk, warm sun with dual-cascade shadows, cool moon arc at night, dawn/dusk sky gradients, exposure shaping — all from `Game.time_minutes` |
 | `player.gd` | First-person controller with **animated arms** (v3: two forearm rigs with fists — jab/cross/hook punches, slash/smash/stab weapon swings, bow draw, casts, block guard, stow/draw flourish, sway, bob, landing dip) over a full rigged body (male/female build, class outfit, weapon in hand). Combo/heavy, block+parry window, dodge, slide, swim, stealth, stamina, abilities Q/E/R, buffs, levels, serialisation. Owns the Status-window A-pose mannequin API (show_mannequin/refresh_mannequin) |
@@ -143,13 +143,73 @@ are documented here because each one produced a *silently* broken world.
   tangents are computed by hand here so the mesh carries exactly the arrays it
   declares.
 
-## Performance budget (4 GB RAM / 1.10 GHz)
+## Terrain generation (v3 — techniques from `skills/blender/skills/blender-environment-kits`)
+
+The island is generated in `world_gen.gd` from a pure, deterministic function so
+`tests/test_world_gen_logic.py` can mirror it line-for-line in Python. The
+algorithms are ported from the installed environment-kits terrain skill (its
+Python scripts could not be run here — there is no Blender in the sandbox — so
+they were re-implemented in GDScript):
+
+- **Multi-scale landform stack** (`landforms`): continental fBm at ~900 m,
+  rolling hills at ~220 m, a **ridged multifractal** (`ridged_fbm`, the skill's
+  `--type ridged`, 5 octaves) for real ridge lines and mountain ranges, and
+  medium ground detail at tens of metres. Relief scales in with distance from
+  the shore (`inland_mask`), so the coast stays a gentle plain.
+- **Thermal erosion** (`_erode_heightfield`): the skill's `_erode` — anything
+  steeper than the **33° talus angle** sheds `excess × 0.25 × 0.25` to each
+  lower neighbour, 14 passes, over a **129×129** grid (the skill's recommended
+  `2^n+1` size). Valleys fill in, slopes relax, crests sharpen. The grid is
+  bilinearly sampled and blended in by `inland_mask`, so the authored coastline
+  is untouched. Built once in `build_world()` behind the loading screen.
+- **Sub-grid detail** (`fine_detail`): 6 m and 16 m fBm added *after* erosion,
+  because the 40 m grid cannot carry it and erosion would smear it flat.
+- **Flatten play areas** (the skill's `--flatten X Y R`): the beginner village
+  sits in a 320 m radius plain where relief is damped back to gentle rolling
+  ground and blended with a smoothstep. Without this the first pass put the
+  village on a 50 m mountainside.
+- **Slope/height driven material** (`_terrain_color`): the skill's `_material`
+  rules — rock above **35°**, scree taking over with altitude, snow above 72%
+  of peak height that slides off slopes steeper than **40°** — every boundary
+  broken up with noise. Curvature gives cheap valley darkening / crest lightening.
+- **Slope- and height-limited scatter** (the skill's `scatter.py`): no tree or
+  ground cover is placed outside its slope/height range, and enemies re-roll a
+  spawn that lands on a cliff.
+
+Measured effect: a 64 m chunk in the forest near the village now carries
+**~8.6 m of relief (p90 ~21 m)** where the old field gave well under a metre.
+`tests/test_world_gen_logic.py` mirrors all of it and asserts relief, a gentle
+walkable village, and >95% walkable ground; `--smoke-test` re-checks relief on
+the shipped GDScript.
+
+## Character meshes (v3)
+
+`rig.gd` builds every humanoid procedurally: a pivot tree of `Node3D` joints
+with **lathe-turned** body parts parented to them — there is no sculpted mesh
+and no skeleton/skinning anywhere in the project. Two bugs made the status
+preview look wrong, both fixed:
+
+- **Skin was drawn with the character shader and the `linen` PBR set.** That
+  albedo is near-white, so every face blew out into a featureless white egg.
+  `Materials.skin()` already existed for exactly this (its own comment says so)
+  but `rig.gd` never called it. Skin now uses `Materials.skin()`.
+- **Pauldrons were a bare `SphereMesh` per shoulder**, which read as two grey
+  balls stuck on the body. They are now a shaped, flattened cap with a rim.
+
+The rest of the body was rebuilt for the same reason: anatomical torso (waist
+tuck, ribcage, pectoral mass, trapezius yoke, deltoid caps) instead of three
+narrow lathes with gaps; limbs with bicep/calf swell and joint mass instead of
+straight tubes; and a head whose eyes, nose, mouth, brows, ears and cheekbones
+are sized to actually read at portrait distance.
+
+## Performance budget
 
 - Renderer: `gl_compatibility`, 60 fps cap, shadows off by default, short far
   plane (180–420 m by setting).
 - Terrain: one build per frame from a nearest-first queue, unload radius+1,
-  625-vertex chunks (24×24 quads), no LODs, no floating origin (documented:
-  island is ±2 560 m, float32 precision is fine).
+  2 401-vertex chunks (48×48 quads), no LODs, no floating origin (documented:
+  island is ±2 560 m, float32 precision is fine). The eroded height grid
+  (129×129, 14 thermal passes) is built once in `build_world()`.
 - Enemies: think every 0.15–0.35 s staggered; frozen beyond 150 m; spawners
   cap full simulation at 3 enemies, respawn timers are free.
 - FX and audio: damage numbers capped at 24; sfx pool of 8 players;

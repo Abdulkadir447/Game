@@ -48,7 +48,10 @@ static func humanoid(cfg: Dictionary) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Humanoid"
 
-	var mat_skin: Material = Materials.character("linen", skin, 0.0, 1.35, 3.0)
+	# Skin must go through Materials.skin(), NOT the character shader with the
+	# "linen" PBR set — that albedo is near-white and blew the whole head out
+	# into a featureless white egg (see Materials.skin's own note).
+	var mat_skin: Material = Materials.skin(skin)
 	var mat_torso: Material = Materials.character(torso_set, torso_color,
 		0.55 if torso_set == "metal" else 0.0, 1.0)
 	var mat_sleeve: Material = mat_skin if bare else Materials.character(str(cfg.get("sleeve_set", torso_set)),
@@ -114,7 +117,7 @@ static func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3,
 	return mi
 
 static func _lathe(profile_pts: Array, radius_scale: float, height_scale: float,
-		segments: int = 10) -> ArrayMesh:
+		segments: int = 16) -> ArrayMesh:
 	var prof: Array = []
 	for p in profile_pts:
 		prof.append(Vector2(float(p[0]) * radius_scale, float(p[1]) * height_scale))
@@ -123,151 +126,261 @@ static func _lathe(profile_pts: Array, radius_scale: float, height_scale: float,
 static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float,
 		shoulder: float, hipw: float, chest: float, waist: float, mat_torso: Material,
 		mat_belt: Material, cfg: Dictionary) -> void:
-	# pelvis block
-	_part(hips, _lathe([[0.16, -0.14], [0.185, -0.02], [0.17, 0.1]], hipw * 1.05, h, 10),
-		mat_torso, Vector3(0, 0, 0))
-	# abdomen
-	_part(spine, _lathe([[0.155, -0.06], [0.15, 0.06], [0.165, 0.18]], waist * 1.12, h, 10),
-		mat_torso, Vector3(0, 0.02 * h, 0))
-	# ribcage / chest — broad, tapering to the neck
-	_part(chest_j, _lathe([[0.165, -0.06], [0.2, 0.06], [0.21, 0.16], [0.16, 0.25], [0.07, 0.3]],
-		chest * 1.12, h, 10), mat_torso, Vector3(0, 0, 0))
-	# belt + buckle
-	_part(hips, _lathe([[0.175, -0.05], [0.18, 0.02], [0.175, 0.06]], hipw * 1.08, h, 10),
+	## The torso is built as an anatomically profiled stack: a hip block that
+	## flares, a waist that tucks in, a ribcage that widens again and a shoulder
+	## yoke with real trapezius mass. The old version was three narrow lathes
+	## with visible gaps between them, which read as a flat plank from the front.
+	var skin: Color = cfg.get("skin", Color(0.87, 0.72, 0.6))
+	var mat_skin: Material = Materials.skin(skin)
+	var is_female: bool = str(cfg.get("gender", "male")) == "female"
+
+	# --- pelvis / hip block: widest at the hip bone, closing over the belt
+	_part(hips, _lathe([
+		[0.135, -0.19], [0.168, -0.11], [0.192, -0.02], [0.188, 0.07], [0.158, 0.15],
+	], hipw * 1.16, h, 18), mat_torso, Vector3(0, 0, 0))
+	# --- abdomen / waist: tucks in, so the silhouette has a waist at all
+	var waist_r: float = (0.142 if is_female else 0.155) * waist * 1.12
+	_part(spine, _lathe([
+		[waist_r * 1.03, -0.09], [waist_r, 0.02], [waist_r * 1.02, 0.13],
+		[waist_r * 1.14, 0.22],
+	], 1.0, h, 18), mat_torso, Vector3(0, 0.02 * h, 0))
+	# --- ribcage: widens from the waist to the armpits, then the shoulder yoke
+	var chest_r: float = chest * 1.2
+	_part(chest_j, _lathe([
+		[0.155, -0.1], [0.182, -0.01], [0.208, 0.09], [0.216, 0.17],
+		[0.2, 0.24], [0.155, 0.3], [0.095, 0.34],
+	], chest_r, h, 20), mat_torso, Vector3(0, 0, 0))
+	# --- pectoral / chest mass, so the front is not a flat board
+	for side in [-1.0, 1.0]:
+		var pec: float = (0.098 if is_female else 0.112) * chest
+		_part(chest_j, MeshKit.sphere_mesh(pec, 14, 10), mat_torso,
+			Vector3(side * 0.105 * chest, 0.145 * h, 0.105 * chest * 1.05))
+		if is_female:
+			_part(chest_j, MeshKit.sphere_mesh(0.082 * chest, 14, 10), mat_torso,
+				Vector3(side * 0.088 * chest, 0.118 * h, 0.128 * chest))
+	# --- trapezius / shoulder yoke: the wedge that joins neck to shoulder.
+	# Without this the neck was a post stuck on top of a box.
+	_part(chest_j, _lathe([
+		[0.062, 0.29], [0.115, 0.325], [0.168, 0.3], [0.15, 0.265],
+	], chest * 1.12, h, 18), mat_torso, Vector3(0, 0, 0))
+	# --- shoulder caps (deltoid mass) closing the gap out to each arm
+	for side2 in [-1.0, 1.0]:
+		_part(chest_j, MeshKit.sphere_mesh(0.088 * shoulder, 14, 10), mat_torso,
+			Vector3(side2 * 0.195 * shoulder, 0.235 * h, 0))
+	# --- belt + buckle
+	_part(hips, _lathe([[0.176, -0.055], [0.184, 0.02], [0.176, 0.075]], hipw * 1.1, h, 18),
 		mat_belt, Vector3(0, 0.1 * h, 0))
 	if not MeshKit.headless():
-		_part(hips, MeshKit.box_mesh(Vector3(0.07, 0.07, 0.03)),
+		_part(hips, MeshKit.box_mesh(Vector3(0.085, 0.085, 0.035)),
 			Materials.character("metal", Color(0.8, 0.66, 0.3), 0.8, 0.6, 4.0),
-			Vector3(0, 0.1 * h, 0.16 * hipw))
-	# neck column
-	_part(chest_j, _lathe([[0.052, 0.0], [0.048, 0.12]], 1.0, h, 8),
-		Materials.character("linen", cfg.get("skin", Color(0.87, 0.72, 0.6)), 0.0, 1.35, 3.0),
-		Vector3(0, 0.27 * h, 0))
+			Vector3(0, 0.1 * h, 0.185 * hipw))
+	# --- neck column (real skin now, not linen-tinted white)
+	_part(chest_j, _lathe([[0.056, 0.26], [0.05, 0.34], [0.052, 0.4]], 1.0, h, 14),
+		mat_skin, Vector3(0, 0, 0))
 
 static func _head_meshes(head: Node3D, head_s: float, gender: String, skin: Color,
 		hair_col: Color, cfg: Dictionary, mat_skin: Material) -> void:
+	## A head that actually reads as a head. The old version was a small smooth
+	## egg with 2-3 cm boxes for features, which at portrait distance was below a
+	## pixel — so the face was blank. Everything here is sized to read at the
+	## distance the status window and dialogue camera actually use.
 	var jaw: float = float(cfg.get("jaw", BUILDS[gender]["jaw"]))
+	var is_female: bool = gender == "female"
 	var hw: float = 0.105 * head_s
-	# skull + jaw (female jaw narrower, male squarer)
-	_part(head, _lathe([[0.045, -0.02], [0.085, 0.02], [0.1, 0.09], [0.105, 0.16], [0.085, 0.23], [0.04, 0.27]],
-		head_s, 1.0, 10), mat_skin, Vector3(0, 0, 0))
-	_part(head, _lathe([[0.05 * jaw, -0.035], [0.075 * jaw, 0.0], [0.085 * jaw, 0.045]],
-		head_s, 1.0, 8), mat_skin, Vector3(0, 0.0, 0.015))
-	# nose
-	_part(head, MeshKit.box_mesh(Vector3(0.022, 0.045, 0.03) * head_s), mat_skin,
-		Vector3(0, 0.1 * head_s, 0.1 * head_s))
-	# eyes (with a hint of brow) — the face reads at dialogue distance
-	var eye_col: Color = cfg.get("eye_color", Color(0.95, 0.95, 0.9))
+	# cranium + brow + cheek + jaw as one shaped profile (18 segments: smooth)
+	_part(head, _lathe([
+		[0.042, -0.035], [0.078 * jaw, 0.0], [0.094, 0.045], [0.103, 0.105],
+		[0.107, 0.16], [0.1, 0.215], [0.078, 0.262], [0.038, 0.285],
+	], head_s, 1.0, 18), mat_skin, Vector3(0, 0, 0))
+	# jaw / chin wedge (narrower on a female build, squarer on a male one)
+	_part(head, _lathe([
+		[0.05 * jaw, -0.05], [0.072 * jaw, -0.012], [0.086 * jaw, 0.04],
+	], head_s, 1.0, 14), mat_skin, Vector3(0, -0.01 * head_s, 0.022 * head_s))
+	# cheekbones — catch the light and give the face a front plane
 	for side in [-1.0, 1.0]:
-		_part(head, MeshKit.box_mesh(Vector3(0.032, 0.022, 0.012) * head_s),
-			MeshKit._flat(eye_col), Vector3(side * hw * 0.42, 0.135 * head_s, hw * 0.86))
-		_part(head, MeshKit.box_mesh(Vector3(0.02, 0.02, 0.014) * head_s),
-			MeshKit._flat(Color(0.12, 0.1, 0.09)),
-			Vector3(side * hw * 0.42, 0.133 * head_s, hw * 0.95))
-		_part(head, MeshKit.box_mesh(Vector3(0.045, 0.012, 0.014) * head_s),
-			MeshKit._flat(hair_col.darkened(0.2)),
-			Vector3(side * hw * 0.44, 0.165 * head_s, hw * 0.84))
-	# mouth hint
-	_part(head, MeshKit.box_mesh(Vector3(0.05, 0.01, 0.012) * head_s),
-		MeshKit._flat(skin.darkened(0.28)), Vector3(0, 0.05 * head_s, hw * 0.8))
-	# hair
+		_part(head, MeshKit.sphere_mesh(0.05 * head_s, 12, 8), mat_skin,
+			Vector3(side * hw * 0.66, 0.078 * head_s, hw * 0.5))
+	# ears
+	for side2 in [-1.0, 1.0]:
+		_part(head, MeshKit.sphere_mesh(0.03 * head_s, 10, 8), mat_skin,
+			Vector3(side2 * hw * 1.03, 0.1 * head_s, -0.005 * head_s))
+	# nose: a real wedge, not a speck
+	_part(head, MeshKit.box_mesh(Vector3(0.03, 0.062, 0.042) * head_s), mat_skin,
+		Vector3(0, 0.095 * head_s, hw * 0.98), Vector3(-12, 0, 0))
+	_part(head, MeshKit.box_mesh(Vector3(0.042, 0.024, 0.03) * head_s), mat_skin,
+		Vector3(0, 0.068 * head_s, hw * 0.94))
+	# eyes: sclera + iris + pupil + brow, sized to read at portrait distance
+	var eye_col: Color = cfg.get("eye_color", Color(0.96, 0.96, 0.93))
+	var iris_col: Color = cfg.get("iris_color", Color(0.32, 0.44, 0.5))
+	for side3 in [-1.0, 1.0]:
+		var ex: float = side3 * hw * 0.4
+		var ew: float = (0.03 if is_female else 0.028) * head_s
+		_part(head, MeshKit.box_mesh(Vector3(ew * 2.0, ew * 1.35, 0.02 * head_s)),
+			MeshKit._flat(eye_col), Vector3(ex, 0.135 * head_s, hw * 0.88))
+		_part(head, MeshKit.box_mesh(Vector3(ew * 1.15, ew * 1.2, 0.02 * head_s)),
+			MeshKit._flat(iris_col), Vector3(ex, 0.135 * head_s, hw * 0.96))
+		_part(head, MeshKit.box_mesh(Vector3(ew * 0.55, ew * 0.6, 0.02 * head_s)),
+			MeshKit._flat(Color(0.06, 0.05, 0.05)), Vector3(ex, 0.135 * head_s, hw * 1.01))
+		# brow: thicker and lower on a male build
+		_part(head, MeshKit.box_mesh(Vector3(ew * 2.5, (0.016 if is_female else 0.024) * head_s, 0.022 * head_s)),
+			MeshKit._flat(hair_col.darkened(0.25)), Vector3(ex, (0.176 if is_female else 0.172) * head_s, hw * 0.86))
+	# mouth + lower lip + a hint of shadow under it
+	var lip: Color = skin.lerp(Color(0.72, 0.42, 0.4), 0.45)
+	_part(head, MeshKit.box_mesh(Vector3(0.062 * head_s, 0.014 * head_s, 0.02 * head_s)),
+		MeshKit._flat(skin.darkened(0.45)), Vector3(0, 0.028 * head_s, hw * 0.84))
+	_part(head, MeshKit.box_mesh(Vector3(0.05 * head_s, 0.018 * head_s, 0.022 * head_s)),
+		MeshKit._flat(lip), Vector3(0, 0.008 * head_s, hw * 0.83))
+	# hair — a shaped cap with a hairline, not a helmet
 	var style: String = str(cfg.get("hair_style", "short"))
 	var mat_hair: Material = Materials.character("linen", hair_col, 0.0, 1.25, 2.0)
 	if style != "bald":
-		_part(head, _lathe([[0.112, 0.13], [0.115, 0.2], [0.095, 0.27], [0.05, 0.31]],
-			head_s, 1.0, 10), mat_hair, Vector3(0, 0.01 * head_s, -0.012))
+		_part(head, _lathe([
+			[0.113, 0.135], [0.118, 0.2], [0.108, 0.255], [0.086, 0.295], [0.04, 0.315],
+		], head_s, 1.0, 18), mat_hair, Vector3(0, 0.01 * head_s, -0.008))
+		# fringe over the forehead
+		_part(head, _lathe([[0.1, 0.2], [0.108, 0.235], [0.09, 0.262]], head_s, 1.0, 16),
+			mat_hair, Vector3(0, 0.01 * head_s, 0.022 * head_s))
 	match style:
 		"long":
-			_part(head, _lathe([[0.1, -0.28], [0.115, -0.05], [0.118, 0.12]],
-				head_s, 1.0, 10), mat_hair, Vector3(0, 0.08 * head_s, -0.045))
+			_part(head, _lathe([[0.1, -0.3], [0.118, -0.06], [0.122, 0.1]], head_s, 1.0, 16),
+				mat_hair, Vector3(0, 0.08 * head_s, -0.05))
+			for side4 in [-1.0, 1.0]:
+				_part(head, _lathe([[0.032, -0.34], [0.05, -0.14], [0.055, 0.06]], head_s, 1.0, 12),
+					mat_hair, Vector3(side4 * hw * 0.92, 0.08 * head_s, -0.02 * head_s))
 		"ponytail":
-			_part(head, _lathe([[0.02, -0.3], [0.045, -0.18], [0.05, -0.02], [0.03, 0.06]],
-				head_s, 1.0, 7), mat_hair, Vector3(0, 0.14 * head_s, -0.115),
+			_part(head, _lathe([[0.02, -0.32], [0.045, -0.19], [0.052, -0.02], [0.032, 0.06]],
+				head_s, 1.0, 12), mat_hair, Vector3(0, 0.14 * head_s, -0.125),
 				Vector3(-18, 0, 0))
 		"bun":
-			_part(head, MeshKit.sphere_mesh(0.062 * head_s, 8, 6), mat_hair,
-				Vector3(0, 0.24 * head_s, -0.085))
+			_part(head, MeshKit.sphere_mesh(0.068 * head_s, 14, 10), mat_hair,
+				Vector3(0, 0.245 * head_s, -0.095))
 		"braid":
-			_part(head, _lathe([[0.02, -0.26], [0.035, -0.1], [0.04, 0.04]], head_s, 1.0, 6),
-				mat_hair, Vector3(0.02, 0.1 * head_s, -0.11), Vector3(-10, 0, 0))
+			_part(head, _lathe([[0.022, -0.28], [0.036, -0.11], [0.042, 0.04]], head_s, 1.0, 10),
+				mat_hair, Vector3(0.02, 0.1 * head_s, -0.12), Vector3(-10, 0, 0))
 	# beard / stubble for male elders and brutes
 	if bool(cfg.get("beard", false)):
-		_part(head, _lathe([[0.06, -0.09], [0.085, -0.03], [0.09, 0.03]], head_s, 1.0, 8),
-			mat_hair, Vector3(0, 0.0, 0.03))
+		_part(head, _lathe([[0.062, -0.1], [0.088, -0.03], [0.094, 0.04]], head_s, 1.0, 14),
+			mat_hair, Vector3(0, 0.0, 0.032))
 	# war paint / face marks
 	if cfg.get("face_paint", null) != null:
-		_part(head, MeshKit.box_mesh(Vector3(0.1, 0.02, 0.012) * head_s),
-			MeshKit._flat(cfg["face_paint"]), Vector3(0, 0.185 * head_s, hw * 0.88))
+		_part(head, MeshKit.box_mesh(Vector3(0.1, 0.022, 0.014) * head_s),
+			MeshKit._flat(cfg["face_paint"]), Vector3(0, 0.186 * head_s, hw * 0.9))
 
 static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb: float,
 		shoulder: float, mat_sleeve: Material, mat_skin: Material, cfg: Dictionary) -> void:
+	## Limbs with real anatomy: a deltoid cap over the shoulder, a bicep that
+	## swells and tapers into the elbow, a forearm that tapers to the wrist, and
+	## a hand with a thumb block. The old limbs were plain tapered tubes with a
+	## visible break at each joint — they read as sticks.
+	var bare: bool = bool(cfg.get("bare", false))
 	for side in [-1.0, 1.0]:
 		var tag: String = "l" if side < 0.0 else "r"
 		var sh: Node3D = chest_j.get_node("shoulder_" + tag)
 		var elbow: Node3D = sh.get_node("elbow_" + tag)
 		var hand: Node3D = elbow.get_node("hand_" + tag)
-		var r: float = 0.062 * limb
-		_part(sh, _lathe([[r * 0.82, 0.02], [r, -upper_len * 0.35], [r * 0.78, -upper_len]],
-			1.0, 1.0, 8), mat_sleeve, Vector3.ZERO)
-		_part(elbow, _lathe([[r * 0.72, 0.0], [r * 0.66, -fore_len * 0.5], [r * 0.5, -fore_len]],
-			1.0, 1.0, 8), mat_skin if bool(cfg.get("bare", false)) else mat_sleeve, Vector3.ZERO)
-		_part(hand, MeshKit.box_mesh(Vector3(0.07, 0.09, 0.045) * limb), mat_skin,
-			Vector3(0, -0.045 * limb, 0))
+		var r: float = 0.072 * limb
+		# deltoid cap: closes the shoulder joint so the arm does not float
+		_part(sh, MeshKit.sphere_mesh(0.082 * limb * shoulder, 14, 10),
+			mat_skin if bare else mat_sleeve, Vector3(side * 0.005, -0.01, 0))
+		# upper arm: bicep swell, then taper into the elbow
+		_part(sh, _lathe([
+			[r * 0.86, 0.03], [r * 1.06, -upper_len * 0.28], [r * 0.96, -upper_len * 0.6],
+			[r * 0.74, -upper_len],
+		], 1.0, 1.0, 14), mat_sleeve, Vector3.ZERO)
+		# elbow joint mass
+		_part(elbow, MeshKit.sphere_mesh(r * 0.78, 12, 8),
+			mat_skin if bare else mat_sleeve, Vector3.ZERO)
+		# forearm: fuller near the elbow, slim at the wrist
+		_part(elbow, _lathe([
+			[r * 0.82, 0.0], [r * 0.86, -fore_len * 0.26], [r * 0.66, -fore_len * 0.72],
+			[r * 0.54, -fore_len],
+		], 1.0, 1.0, 14), mat_skin if bare else mat_sleeve, Vector3.ZERO)
+		# hand: palm + thumb block, so hands are not white stubs
+		_part(hand, MeshKit.box_mesh(Vector3(0.072, 0.095, 0.05) * limb), mat_skin,
+			Vector3(0, -0.048 * limb, 0.006))
+		_part(hand, MeshKit.box_mesh(Vector3(0.028, 0.05, 0.028) * limb), mat_skin,
+			Vector3(side * 0.04 * limb, -0.03 * limb, 0.022))
 		if cfg.get("bracers", null) != null:
-			_part(elbow, _lathe([[r * 0.8, -fore_len * 0.25], [r * 0.74, -fore_len * 0.8]],
-				1.0, 1.0, 8), Materials.character("leather", cfg["bracers"], 0.0, 0.9), Vector3.ZERO)
+			_part(elbow, _lathe([[r * 0.9, -fore_len * 0.2], [r * 0.94, -fore_len * 0.45],
+				[r * 0.74, -fore_len * 0.84]], 1.0, 1.0, 14),
+				Materials.character("leather", cfg["bracers"], 0.0, 0.9), Vector3.ZERO)
+		# Pauldrons. These used to be a bare SphereMesh per shoulder, which read
+		# as two grey balls stuck on the body. Now they are a shaped, flattened
+		# cap that hugs the deltoid, with a raised rim.
 		if cfg.get("pauldrons", null) != null:
-			_part(sh, MeshKit.sphere_mesh(0.1 * limb * shoulder, 8, 5),
-				Materials.character("metal", cfg["pauldrons"], 0.75, 0.7, 4.0),
-				Vector3(side * 0.02, 0.02, 0))
+			var mat_pd: Material = Materials.character("metal", cfg["pauldrons"], 0.75, 0.7, 4.0)
+			_part(sh, _lathe([
+				[0.045, 0.075], [0.098, 0.055], [0.125, 0.012], [0.118, -0.03], [0.082, -0.062],
+			], limb * shoulder, 1.0, 16), mat_pd, Vector3(side * 0.012, 0.018, 0),
+				Vector3(0, 0, side * -16.0))
+			_part(sh, _lathe([[0.123, 0.008], [0.132, -0.006], [0.121, -0.022]],
+				limb * shoulder, 1.0, 16), mat_pd, Vector3(side * 0.012, 0.018, 0),
+				Vector3(0, 0, side * -16.0))
 
 static func _leg_meshes(hips: Node3D, thigh_len: float, shin_len: float, h: float, limb: float,
 		mat_legs: Material, mat_boots: Material, cfg: Dictionary) -> void:
+	## Legs with thigh mass, a knee, a calf swell and a shaped boot. The old
+	## legs were two straight tapered tubes per side with a box on the end.
 	for side in [-1.0, 1.0]:
 		var tag: String = "l" if side < 0.0 else "r"
 		var leg: Node3D = hips.get_node("leg_" + tag)
 		var knee: Node3D = leg.get_node("knee_" + tag)
 		var foot: Node3D = knee.get_node("foot_" + tag)
-		var r: float = 0.085 * limb
-		_part(leg, _lathe([[r * 1.1, 0.03], [r, -thigh_len * 0.5], [r * 0.75, -thigh_len]],
-			1.0, 1.0, 8), mat_legs, Vector3.ZERO)
-		_part(knee, _lathe([[r * 0.72, 0.0], [r * 0.68, -shin_len * 0.45]],
-			1.0, 1.0, 8), mat_legs, Vector3.ZERO)
-		_part(knee, _lathe([[r * 0.7, -shin_len * 0.4], [r * 0.78, -shin_len]],
-			1.0, 1.0, 8), mat_boots, Vector3.ZERO)
-		_part(foot, MeshKit.box_mesh(Vector3(0.09, 0.07, 0.2) * limb), mat_boots,
-			Vector3(0, -0.03 * limb, 0.04 * limb))
+		var r: float = 0.096 * limb
+		# thigh: fullest at the hip, tapering to the knee
+		_part(leg, _lathe([
+			[r * 1.12, 0.04], [r * 1.1, -thigh_len * 0.22], [r * 0.94, -thigh_len * 0.62],
+			[r * 0.74, -thigh_len],
+		], 1.0, 1.0, 14), mat_legs, Vector3.ZERO)
+		# knee
+		_part(knee, MeshKit.sphere_mesh(r * 0.76, 12, 8), mat_legs, Vector3.ZERO)
+		# shin / calf: calf swell at the back, tapering to the ankle
+		_part(knee, _lathe([
+			[r * 0.74, 0.0], [r * 0.9, -shin_len * 0.24], [r * 0.72, -shin_len * 0.6],
+			[r * 0.58, -shin_len * 0.72],
+		], 1.0, 1.0, 14), mat_legs, Vector3.ZERO)
+		# boot shaft + toe
+		_part(knee, _lathe([
+			[r * 0.66, -shin_len * 0.42], [r * 0.72, -shin_len * 0.68], [r * 0.78, -shin_len],
+		], 1.0, 1.0, 14), mat_boots, Vector3.ZERO)
+		_part(foot, MeshKit.box_mesh(Vector3(0.105, 0.075, 0.235) * limb), mat_boots,
+			Vector3(0, -0.032 * limb, 0.05 * limb))
+		_part(foot, MeshKit.box_mesh(Vector3(0.1, 0.05, 0.1) * limb), mat_boots,
+			Vector3(0, -0.052 * limb, 0.115 * limb))
 
 static func _extras(root: Node3D, hips: Node3D, chest_j: Node3D, head: Node3D, h: float,
 		shoulder: float, hipw: float, cfg: Dictionary) -> void:
+	## Clothing was sized against the old narrow torso; the body underneath is
+	## broader now, so every garment is cut to clear it instead of clipping in.
 	# robe / tunic skirt over the hips (mages, elders, priestesses)
 	if cfg.get("robe_color", null) != null:
 		var mat_robe: Material = Materials.character("linen", cfg["robe_color"], 0.0, 1.1)
-		_part(hips, _lathe([[0.24, -0.55], [0.21, -0.25], [0.185, 0.02]], hipw * 1.15, h, 12),
+		_part(hips, _lathe([[0.265, -0.58], [0.235, -0.26], [0.205, 0.03]], hipw * 1.2, h, 18),
 			mat_robe, Vector3.ZERO)
 	# apron (smith, innkeeper)
 	if cfg.get("apron", null) != null:
-		_part(hips, MeshKit.box_mesh(Vector3(0.32, 0.5, 0.05)),
+		_part(hips, MeshKit.box_mesh(Vector3(0.37, 0.56, 0.055)),
 			Materials.character("leather", cfg["apron"], 0.0, 1.0),
-			Vector3(0, -0.18 * h, 0.16 * hipw))
+			Vector3(0, -0.2 * h, 0.2 * hipw))
 	# tabard front-and-back strip (guards, knights)
 	if cfg.get("tabard", null) != null:
 		var mat_tab: Material = Materials.character("linen", cfg["tabard"], 0.0, 1.1)
-		_part(chest_j, MeshKit.box_mesh(Vector3(0.26, 0.62, 0.04) * Vector3(shoulder, 1, 1)),
-			mat_tab, Vector3(0, -0.18 * h, 0.17 * shoulder))
-		_part(chest_j, MeshKit.box_mesh(Vector3(0.26, 0.62, 0.04) * Vector3(shoulder, 1, 1)),
-			mat_tab, Vector3(0, -0.18 * h, -0.17 * shoulder))
+		_part(chest_j, MeshKit.box_mesh(Vector3(0.3, 0.68, 0.045) * Vector3(shoulder, 1, 1)),
+			mat_tab, Vector3(0, -0.2 * h, 0.235 * shoulder))
+		_part(chest_j, MeshKit.box_mesh(Vector3(0.3, 0.68, 0.045) * Vector3(shoulder, 1, 1)),
+			mat_tab, Vector3(0, -0.2 * h, -0.235 * shoulder))
 	# cape hanging from the shoulders
 	if cfg.get("cape", null) != null:
 		var mat_cape: Material = Materials.character("linen", cfg["cape"], 0.0, 1.15)
-		_part(chest_j, MeshKit.box_mesh(Vector3(0.44, 0.72, 0.05) * Vector3(shoulder, 1, 1)),
-			mat_cape, Vector3(0, -0.3 * h, -0.16 * shoulder), Vector3(6, 0, 0))
-	# hood over the head (assassin, mages)
+		_part(chest_j, MeshKit.box_mesh(Vector3(0.54, 0.8, 0.055) * Vector3(shoulder, 1, 1)),
+			mat_cape, Vector3(0, -0.34 * h, -0.225 * shoulder), Vector3(6, 0, 0))
+	# hood over the head (assassin, mages) — cut to clear the fuller skull
 	if cfg.get("hood", null) != null:
-		_part(head, _lathe([[0.13, 0.02], [0.135, 0.16], [0.1, 0.28], [0.04, 0.33]], 1.1, 1.0, 10),
-			Materials.character("linen", cfg["hood"], 0.0, 1.2), Vector3(0, -0.01, -0.015))
-		_part(head, MeshKit.box_mesh(Vector3(0.16, 0.2, 0.06)),
-			Materials.character("linen", cfg["hood"], 0.0, 1.2), Vector3(0, 0.06, 0.1))
+		_part(head, _lathe([[0.145, 0.02], [0.152, 0.16], [0.118, 0.29], [0.05, 0.345]],
+			1.1, 1.0, 16), Materials.character("linen", cfg["hood"], 0.0, 1.2),
+			Vector3(0, -0.01, -0.015))
+		_part(head, MeshKit.box_mesh(Vector3(0.18, 0.21, 0.065)),
+			Materials.character("linen", cfg["hood"], 0.0, 1.2), Vector3(0, 0.065, 0.105))
 
 # ------------------------------------------------------------------ posing
 static func _j(model: Node3D, jname: String) -> Node3D:

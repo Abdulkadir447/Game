@@ -113,6 +113,14 @@ func _spawn_one() -> void:
 		var ang: float = WorldGen.hash2(seed_salt, _enemies.size() * 37 + 11, WorldGen.SEED + 808) * TAU
 		var r: float = (0.25 + 0.75 * WorldGen.hash2(seed_salt * 3, _enemies.size() * 53 + 7, WorldGen.SEED + 909)) * radius
 		pos2 = center + Vector2(cos(ang), sin(ang)) * r
+	# keep spawns off cliff faces and out of the sea — steeper terrain means the
+	# first random point can easily land somewhere unwalkable
+	var guard: int = 0
+	while guard < 6 and (WorldGen.height_at(pos2.x, pos2.y) < 0.2
+			or WorldGen.slope_deg_at(pos2.x, pos2.y) > 38.0):
+		guard += 1
+		var ang2: float = WorldGen.hash2(seed_salt + guard * 17, _enemies.size() * 29 + guard, WorldGen.SEED + 1010) * TAU
+		pos2 = center + Vector2(cos(ang2), sin(ang2)) * radius * (0.2 + 0.7 * WorldGen.hash2(guard, seed_salt, WorldGen.SEED + 1011))
 	var h: float = WorldGen.height_at(pos2.x, pos2.y)
 	if h < 0.2:
 		h = 0.5

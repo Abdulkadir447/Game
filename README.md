@@ -57,7 +57,7 @@ for t in tests/test_*.py; do python3 "$t"; done   # 74 tests, stdlib only
 - **Terrain.** 64 m chunks at 48×48 quads with a PBR splat shader driven by
   slope and height — rock on steep faces, snow on the peaks — over a generated,
   thermally eroded height field. The beginner village stays a gentle meadow.
-  shared material), 1 chunk build per frame, enemies frozen beyond 150 m,
+- **Cheap to run.** One chunk build per frame, enemies frozen beyond 150 m,
   at most 3 fully simulated enemies per region, capped damage numbers, no
   dynamic shadows by default, synthesized 22 kHz mono audio.
 - **Deterministic world.** Seed `20261223`; integer-hash noise mirrored

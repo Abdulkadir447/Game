@@ -150,12 +150,11 @@ static func _button_style(pressed: bool, hover: bool, focused: bool = false, dis
 		# glow on focus — the control you're on is unmistakable
 		sb.shadow_color = GOLD
 		sb.shadow_size = 8
-		sb.shadow_offset_x = 0.0
-		sb.shadow_offset_y = 4.0
+		sb.shadow_offset = Vector2(0.0, 4.0)
 	else:
 		sb.shadow_color = Color(0, 0, 0, 0.4)
 		sb.shadow_size = 4
-		sb.shadow_offset_y = 2.0
+		sb.shadow_offset = Vector2(0.0, 2.0)
 	return sb
 
 static func _edit_style(focused: bool) -> StyleBoxFlat:
@@ -188,7 +187,7 @@ static func _panel_style(border: int, bg: Color) -> StyleBoxFlat:
 	sb.content_margin_bottom = 8.0
 	sb.shadow_color = Color(0, 0, 0, 0.55)
 	sb.shadow_size = 6
-	sb.shadow_offset_y = 3.0
+	sb.shadow_offset = Vector2(0.0, 3.0)
 	return sb
 
 static func _slider_grabber(focused: bool) -> StyleBoxFlat:
@@ -217,7 +216,7 @@ static func holo_box(border: int = 2, bg: Color = HOLO_BG, border_color: Color =
 	sb.content_margin_bottom = 10.0
 	sb.shadow_color = Color(0.3, 0.8, 1.0, 0.45)
 	sb.shadow_size = 8
-	sb.shadow_offset_y = 4.0
+	sb.shadow_offset = Vector2(0.0, 4.0)
 	return sb
 
 static func panel_box(border: int = 2, bg: Color = PANEL_BG, border_color: Color = GOLD) -> StyleBoxFlat:
@@ -232,7 +231,7 @@ static func panel_box(border: int = 2, bg: Color = PANEL_BG, border_color: Color
 	sb.content_margin_bottom = 8.0
 	sb.shadow_color = Color(0, 0, 0, 0.5)
 	sb.shadow_size = 5
-	sb.shadow_offset_y = 3.0
+	sb.shadow_offset = Vector2(0.0, 3.0)
 	return sb
 
 # ---------------------------------------------------------------- builders
@@ -361,7 +360,7 @@ static func gold_frame(size: Vector2) -> PanelContainer:
 	var sb: StyleBoxFlat = panel_box(2, PANEL_TIER2, GOLD)
 	sb.shadow_color = Color(0, 0, 0, 0.6)
 	sb.shadow_size = 10
-	sb.shadow_offset_y = 5.0
+	sb.shadow_offset = Vector2(0.0, 5.0)
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 

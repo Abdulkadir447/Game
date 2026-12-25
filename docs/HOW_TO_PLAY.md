@@ -13,7 +13,12 @@ clearings, forest floor under the trees, packed earth on the paths, sand at
 the shore, grey rock on the cliffs — so the land reads as one continuous,
 varied island rather than a flat sheet. Beyond the beach an animated ocean
 carries sun glints and shoreline foam. Pines and oaks sway in the wind, with
-ferns and wildflowers underneath. Days have a warm sun over a blue sky;
+ferns and wildflowers underneath. The ground itself is generated in layers —
+continental shape, rolling hills, ridged mountain ranges and walking-scale
+detail — then run through a thermal-erosion pass so slopes relax into valleys
+and crests. Steep faces turn to bare rock and the high peaks carry snow, while
+the beginner village sits in a gentle green meadow with hills rising right
+behind the palisade. Days have a warm sun over a blue sky;
 nights have a cool moon, lanterns glowing in the village and fog on the
 water. Characters — you, every villager, every enemy — are fully modelled
 and **animated**: arms and legs swing when they walk, blades arc when they

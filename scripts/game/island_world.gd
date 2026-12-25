@@ -531,8 +531,10 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	# roads
 	var road_mask: float = float(WorldGen.road_info(x, z)["mask"])
 	dirt_w = maxf(dirt_w, clampf(road_mask * 1.4 + jitter * 0.2, 0.0, 1.0))
-	# landmark pads read as trodden dirt
-	dirt_w = maxf(dirt_w, WorldGen.pad_mask_at(x, z) * 0.8)
+	# Landmark pads read as trodden dirt — but only a little. Painting the whole
+	# pad disc as dirt turned the entire village meadow into a brown plain; the
+	# village is supposed to be grass with trodden paths through it.
+	dirt_w = maxf(dirt_w, WorldGen.pad_mask_at(x, z) * 0.22)
 	# the monster forest: everything past the village grass ring
 	if h > 1.5 and h < 30.0:
 		var moist: float = WorldGen.moisture_at(x, z)

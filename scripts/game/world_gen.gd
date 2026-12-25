@@ -36,7 +36,7 @@ const EROSION_RATE: float = 0.25       # skill default
 const ROCK_SLOPE_DEG: float = 35.0     # skill default: rock above 35 deg
 const SNOW_HEIGHT_FRAC: float = 0.72   # snow above 72% of the peak height
 const SNOW_MAX_SLOPE_DEG: float = 40.0 # ... but it slides off slopes steeper than ~40 deg
-const VILLAGE_PLAIN_RADIUS: float = 320.0  # the beginner valley stays gentle ground
+const VILLAGE_PLAIN_RADIUS: float = 150.0  # the beginner valley stays gentle ground
 const MOUNTAIN_RIDGE_AMP: float = 62.0
 const PEAK_BOOST: float = 1.85
 
@@ -178,17 +178,21 @@ static func landforms(x: float, z: float, shore: float) -> float:
 	# rolling ground while still keeping its small-scale shape.
 	var d_v: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
 	if d_v < VILLAGE_PLAIN_RADIUS:
-		var plain: float = _smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.4, d_v)
-		var gentle: float = 4.6 + cont * 4.5 + hills * 3.4 + med * 1.5
-		h = lerpf(h, maxf(gentle * inland_s + (1.0 - inland_s) * 2.2, 1.6), plain)
+		var plain: float = _smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.35, d_v)
+		# Damp the amplitude rather than planing it flat: the meadow still rolls,
+		# it just stops being a mountainside. Flattening it to a plane is what
+		# made the village read as "flat with just bumps".
+		var gentle: float = 5.4 + cont * 7.0 + hills * 6.0 + med * 2.4
+		h = lerpf(h, maxf(gentle * inland_s + (1.0 - inland_s) * 3.0, 1.6), plain)
 	return h
 
 static func fine_detail(x: float, z: float) -> float:
 	## Sub-grid ground detail: small rises, hollows and humps at walking scale.
 	## Added analytically after the erosion pass so erosion cannot smear it flat.
-	var a: float = fbm2(x * 0.062, z * 0.062, SEED + 331, 3)   # ~16 m features
-	var b: float = fbm2(x * 0.155, z * 0.155, SEED + 347, 2)   # ~6 m features
-	return (a - 0.5) * 2.6 + (b - 0.5) * 1.15
+	var a: float = fbm2(x * 0.055, z * 0.055, SEED + 331, 3)   # ~18 m features
+	var b: float = fbm2(x * 0.145, z * 0.145, SEED + 347, 3)   # ~7 m features
+	var c: float = fbm2(x * 0.34, z * 0.34, SEED + 353, 2)     # ~3 m features
+	return (a - 0.5) * 4.2 + (b - 0.5) * 2.0 + (c - 0.5) * 0.85
 
 static func _grid_to_world(i: int, j: int) -> Vector2:
 	var step: float = (Data.WORLD_HALF * 2.0) / float(EROSION_RES - 1)
@@ -350,33 +354,59 @@ static func road_info(x: float, z: float) -> Dictionary:
 			best_dist = d
 			# Endpoint heights are constants. Recomputing them on every call made
 			# height_at() cost three full height evaluations instead of one.
+			# They must be the PAD-FLATTENED ground height, not the raw field:
+			# roads used to grade towards height_raw(), which inside a landmark pad
+			# differs from the flattened pad by several metres — so the road cut a
+			# raised channel through the village with 45-degree sides.
 			var ka: String = "%d,%d" % [int(a.x), int(a.y)]
 			var kb: String = "%d,%d" % [int(b.x), int(b.y)]
 			if not _road_h_cache.has(ka):
-				_road_h_cache[ka] = maxf(height_raw(a.x, a.y), 0.8)
+				_road_h_cache[ka] = maxf(pad_flattened_height(a.x, a.y), 0.8)
 			if not _road_h_cache.has(kb):
-				_road_h_cache[kb] = maxf(height_raw(b.x, b.y), 0.8)
+				_road_h_cache[kb] = maxf(pad_flattened_height(b.x, b.y), 0.8)
 			best_h = lerpf(float(_road_h_cache[ka]), float(_road_h_cache[kb]), t)
-	var mask: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.4, ROAD_WIDTH, best_dist)
+	# Wide, gentle shoulder. The old mask blended from 3.6 m to 9 m, so wherever a
+	# graded road sat above (or below) the natural ground it produced a 45-70
+	# degree wall along both sides of the road. Roads now ease into the terrain
+	# over ~25 m, like a proper cutting or embankment.
+	var mask: float = 1.0 - _smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
 	return {"dist": best_dist, "h": best_h, "mask": mask}
 
-static func height_at(x: float, z: float) -> float:
-	## Final ground height: raw field + landmark pads + road grading.
+static func pad_flattened_height(x: float, z: float) -> float:
+	## Ground height with the landmark pads applied, but NOT the road grading.
+	## Roads must grade against this, not against height_raw().
 	var h: float = height_raw(x, z)
-	# Landmark pads flatten the ground for building sites.
+	# Landmark pads flatten the ground for building sites — flat under the
+	# buildings, then blended back into the natural terrain over a WIDE band.
+	# The old blend was only ~19 m wide, which was invisible while the island was
+	# flat; once the terrain had real relief it cut a 60-degree cliff around the
+	# entire village. (The environment-kits skill's --flatten says to blend
+	# smoothly — this is the "smoothly" part.)
 	for landmark_id in PADS:
 		var lm: Dictionary = Data.LANDMARKS[landmark_id]
 		var pos: Vector2 = lm.get("pos", Vector2.ZERO)
 		var radius: float = float(PADS[landmark_id])
 		var d: float = Vector2(x, z).distance_to(pos)
-		if d < radius:
-			var t: float = _smoothstep(radius, radius * 0.72, d)
+		var flat_r: float = radius * 0.55
+		var blend_r: float = radius + 75.0
+		if d < blend_r:
+			var t: float = _smoothstep(blend_r, flat_r, d)
 			h = lerpf(h, pad_height(landmark_id), t)
+	return h
+
+static func height_at(x: float, z: float) -> float:
+	## Final ground height: raw field + landmark pads + road grading.
+	var h: float = pad_flattened_height(x, z)
 	# Roads grade smoothly between their endpoints.
 	var info: Dictionary = road_info(x, z)
 	var road_mask: float = float(info["mask"])
 	if road_mask > 0.0:
-		h = lerpf(h, float(info["h"]), road_mask * 0.85)
+		# Roads never re-grade a flattened building pad. The pad is the
+		# authoritative flat ground under the village and every landmark; letting
+		# the road grading win tilted the village by 8.5 degrees and put 37-degree
+		# banks beside the buildings.
+		var padm: float = pad_mask_at(x, z)
+		h = lerpf(h, float(info["h"]), road_mask * 0.85 * (1.0 - padm))
 	return h
 
 # ---------------------------------------------------------------------------
@@ -425,8 +455,10 @@ static func pad_mask_at(x: float, z: float) -> float:
 		var pos: Vector2 = lm.get("pos", Vector2.ZERO)
 		var radius: float = float(PADS[landmark_id])
 		var d: float = Vector2(x, z).distance_to(pos)
-		if d < radius:
-			m = maxf(m, 1.0 - _smoothstep(radius * 0.7, radius, d))
+		var flat_r: float = radius * 0.55
+		var blend_r: float = radius + 75.0
+		if d < blend_r:
+			m = maxf(m, 1.0 - _smoothstep(flat_r, blend_r, d))
 	return m
 
 static func biome_at(x: float, z: float) -> String:

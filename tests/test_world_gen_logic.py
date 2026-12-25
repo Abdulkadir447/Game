@@ -30,7 +30,7 @@ EROSION_RATE = 0.25
 ROCK_SLOPE_DEG = 35.0
 SNOW_HEIGHT_FRAC = 0.72
 SNOW_MAX_SLOPE_DEG = 40.0
-VILLAGE_PLAIN_RADIUS = 320.0
+VILLAGE_PLAIN_RADIUS = 150.0
 VILLAGE_SPAWN_POS = (2.0, 1546.0)
 MOUNTAIN_RIDGE_AMP = 62.0
 PEAK_BOOST = 1.85
@@ -164,16 +164,17 @@ def landforms(x, z, shore):
     h += PEAK_HEIGHT * PEAK_BOOST * gauss(x, z, PEAK_POS[0], PEAK_POS[1], PEAK_SIGMA) * peak_mask
     d_v = math.hypot(x - VILLAGE_SPAWN_POS[0], z - VILLAGE_SPAWN_POS[1])
     if d_v < VILLAGE_PLAIN_RADIUS:
-        plain = smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.4, d_v)
-        gentle = 4.6 + cont * 4.5 + hills * 3.4 + med * 1.5
-        h = h + (max(gentle * inland_s + (1.0 - inland_s) * 2.2, 1.6) - h) * plain
+        plain = smoothstep(VILLAGE_PLAIN_RADIUS, VILLAGE_PLAIN_RADIUS * 0.35, d_v)
+        gentle = 5.4 + cont * 7.0 + hills * 6.0 + med * 2.4
+        h = h + (max(gentle * inland_s + (1.0 - inland_s) * 3.0, 1.6) - h) * plain
     return h
 
 
 def fine_detail(x, z):
-    a = fbm2(x * 0.062, z * 0.062, SEED + 331, 3)
-    b = fbm2(x * 0.155, z * 0.155, SEED + 347, 2)
-    return (a - 0.5) * 2.6 + (b - 0.5) * 1.15
+    a = fbm2(x * 0.055, z * 0.055, SEED + 331, 3)
+    b = fbm2(x * 0.145, z * 0.145, SEED + 347, 3)
+    c = fbm2(x * 0.34, z * 0.34, SEED + 353, 2)
+    return (a - 0.5) * 4.2 + (b - 0.5) * 2.0 + (c - 0.5) * 0.85
 
 
 _hf = None
@@ -319,24 +320,32 @@ def road_info(x, z):
         d = math.hypot(x - px, z - pz)
         if d < best_dist:
             best_dist = d
-            ha = max(height_raw(a[0], a[1]), 0.8)
-            hb = max(height_raw(b[0], b[1]), 0.8)
+            ha = max(pad_flattened_height(a[0], a[1]), 0.8)
+            hb = max(pad_flattened_height(b[0], b[1]), 0.8)
             best_h = ha + (hb - ha) * t
-    mask = 1.0 - smoothstep(ROAD_WIDTH * 0.4, ROAD_WIDTH, best_dist)
+    mask = 1.0 - smoothstep(ROAD_WIDTH * 0.5, ROAD_WIDTH * 3.0, best_dist)
     return {"dist": best_dist, "h": best_h, "mask": mask}
 
 
-def height_at(x, z):
+def pad_flattened_height(x, z):
     h = height_raw(x, z)
     for landmark_id, radius in PADS.items():
         pos = LANDMARKS[landmark_id]
         d = math.hypot(x - pos[0], z - pos[1])
-        if d < radius:
-            t = smoothstep(radius, radius * 0.72, d)
+        flat_r = radius * 0.55
+        blend_r = radius + 75.0
+        if d < blend_r:
+            t = smoothstep(blend_r, flat_r, d)
             h = h + (pad_height(landmark_id) - h) * t
+    return h
+
+
+def height_at(x, z):
+    h = pad_flattened_height(x, z)
     info = road_info(x, z)
     if info["mask"] > 0.0:
-        h = h + (info["h"] - h) * info["mask"] * 0.85
+        padm = pad_mask_at(x, z)
+        h = h + (info["h"] - h) * info["mask"] * 0.85 * (1.0 - padm)
     return h
 
 
@@ -353,7 +362,35 @@ def land_area_km2(samples):
     return (land * step * step) / 1_000_000.0
 
 
+def _gd_source():
+    import os
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "scripts", "game", "world_gen.gd")
+    with open(p) as fh:
+        return fh.read()
+
+
 class TestWorldGen(unittest.TestCase):
+    def test_mirror_thresholds_match_gdscript(self):
+        """The Python mirror silently drifted from world_gen.gd once (biome
+        height thresholds were updated in the GDScript only), which let a real
+        regression through. Read the real source and compare the numbers."""
+        import re
+        gd = _gd_source()
+        m = re.search(r"if h > ([0-9.]+):\s*return \"mountain\"", gd)
+        self.assertIsNotNone(m, "could not find the mountain threshold in world_gen.gd")
+        self.assertEqual(float(m.group(1)), 92.0)
+        m = re.search(r"if h > ([0-9.]+):\s*return \"highland\"", gd)
+        self.assertIsNotNone(m, "could not find the highland threshold in world_gen.gd")
+        self.assertEqual(float(m.group(1)), 58.0)
+        for name, val in (("EROSION_RES", EROSION_RES), ("EROSION_STEPS", EROSION_STEPS),
+                          ("EROSION_RATE", EROSION_RATE), ("MOUNTAIN_RIDGE_AMP", MOUNTAIN_RIDGE_AMP),
+                          ("PEAK_BOOST", PEAK_BOOST), ("VILLAGE_PLAIN_RADIUS", VILLAGE_PLAIN_RADIUS)):
+            mm = re.search(r"const " + name + r":\s*\w+\s*=\s*([0-9.]+)", gd)
+            self.assertIsNotNone(mm, "const %s missing from world_gen.gd" % name)
+            self.assertEqual(float(mm.group(1)), float(val),
+                             "%s drifted: gd=%s py=%s" % (name, mm.group(1), val))
+
     def test_hash2_range_and_determinism(self):
         for ix in (-50, -1, 0, 1, 37):
             for iz in (-50, -3, 0, 9, 41):
@@ -498,11 +535,11 @@ def biome_at(x, z):
     d_lake = math.hypot(x - LAKE_POS[0], z - LAKE_POS[1])
     if d_lake < LAKE_RADIUS + 14.0 and h < 3.0:
         return "beach"
-    if h > 44.0:
+    if h > 92.0:
         return "mountain"
-    if h > 30.0:
+    if h > 58.0:
         return "highland"
-    if h > 22.0 and gauss(x, z, PEAK_POS[0], PEAK_POS[1], 600.0) > 0.25:
+    if h > 40.0 and gauss(x, z, PEAK_POS[0], PEAK_POS[1], 600.0) > 0.25:
         return "highland"
     d_village = math.hypot(x - VILLAGE_SPAWN[0], z - VILLAGE_SPAWN[1])
     if d_village < 150.0:
@@ -517,8 +554,10 @@ def pad_mask_at(x, z):
     for landmark_id, radius in PADS.items():
         pos = LANDMARKS[landmark_id]
         d = math.hypot(x - pos[0], z - pos[1])
-        if d < radius:
-            m = max(m, 1.0 - smoothstep(radius * 0.7, radius, d))
+        flat_r = radius * 0.55
+        blend_r = radius + 75.0
+        if d < blend_r:
+            m = max(m, 1.0 - smoothstep(flat_r, blend_r, d))
     return m
 
 

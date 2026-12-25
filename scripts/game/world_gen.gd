@@ -387,7 +387,7 @@ static func pad_flattened_height(x: float, z: float) -> float:
 		var pos: Vector2 = lm.get("pos", Vector2.ZERO)
 		var radius: float = float(PADS[landmark_id])
 		var d: float = Vector2(x, z).distance_to(pos)
-		var flat_r: float = radius * 0.55
+		var flat_r: float = radius * 0.42
 		var blend_r: float = radius + 75.0
 		if d < blend_r:
 			var t: float = _smoothstep(blend_r, flat_r, d)
@@ -455,7 +455,7 @@ static func pad_mask_at(x: float, z: float) -> float:
 		var pos: Vector2 = lm.get("pos", Vector2.ZERO)
 		var radius: float = float(PADS[landmark_id])
 		var d: float = Vector2(x, z).distance_to(pos)
-		var flat_r: float = radius * 0.55
+		var flat_r: float = radius * 0.42
 		var blend_r: float = radius + 75.0
 		if d < blend_r:
 			m = maxf(m, 1.0 - _smoothstep(flat_r, blend_r, d))

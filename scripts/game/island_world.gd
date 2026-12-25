@@ -500,7 +500,13 @@ func _terrain_color(x: float, z: float, h: float, nrm: Vector3,
 	var grass_w: float = clampf(1.0 - forest_w - dirt_w - sand_w - rock_w - snow_w, 0.0, 1.0)
 	# palette — broken up with noise so large areas never read as one flat tone
 	var high_t: float = clampf((h - 20.0) / 60.0 + edge * 0.25, 0.0, 1.0)
-	var grass: Color = Color(0.36, 0.56, 0.23).lerp(Color(0.47, 0.58, 0.26), high_t)
+	# Meadow grass with real tonal variation, driven by two noise bands, so the
+	# ground reads as living turf instead of one flat colour.
+	var turf: float = WorldGen.value_noise(x * 0.5, z * 0.5, WorldGen.SEED + 631)
+	var patch: float = WorldGen.value_noise(x * 0.13, z * 0.13, WorldGen.SEED + 641)
+	var grass: Color = Color(0.28, 0.52, 0.18).lerp(Color(0.42, 0.62, 0.24), turf)
+	grass = grass.lerp(Color(0.5, 0.6, 0.26), patch * 0.45)
+	grass = grass.lerp(Color(0.47, 0.58, 0.26), high_t * 0.5)
 	var forest: Color = Color(0.22, 0.33, 0.16).lerp(Color(0.29, 0.38, 0.19), edge * 0.5 + 0.5)
 	var dirt: Color = Color(0.58, 0.45, 0.29)
 	var sand: Color = Color(0.86, 0.79, 0.6)
@@ -524,17 +530,20 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	var jitter: float = (WorldGen.value_noise(x * 0.11, z * 0.11, WorldGen.SEED + 505) - 0.5)
 	# beach band + sea bed
 	sand_w = clampf((1.9 - h) * 0.8 + jitter * 0.3, 0.0, 1.0)
-	# village clearing: packed earth near the well, grass around
+	# Village clearing. There used to be a 15 m disc of packed earth at 80%
+	# strength centred exactly on the player spawn, so the first thing you see
+	# in game was a brown desert floor. It is now a small, subtle trodden patch
+	# at the well and grass everywhere else — the village is a meadow.
 	var d_village: float = Vector2(x, z).distance_to(Data.VILLAGE_SPAWN)
-	if d_village < 15.0:
-		dirt_w = clampf((15.0 - d_village) / 8.0, 0.0, 1.0) * 0.8
+	if d_village < 7.0:
+		dirt_w = clampf((7.0 - d_village) / 5.0, 0.0, 1.0) * 0.34
 	# roads
 	var road_mask: float = float(WorldGen.road_info(x, z)["mask"])
 	dirt_w = maxf(dirt_w, clampf(road_mask * 1.4 + jitter * 0.2, 0.0, 1.0))
 	# Landmark pads read as trodden dirt — but only a little. Painting the whole
 	# pad disc as dirt turned the entire village meadow into a brown plain; the
 	# village is supposed to be grass with trodden paths through it.
-	dirt_w = maxf(dirt_w, WorldGen.pad_mask_at(x, z) * 0.22)
+	dirt_w = maxf(dirt_w, WorldGen.pad_mask_at(x, z) * 0.1)
 	# the monster forest: everything past the village grass ring
 	if h > 1.5 and h < 30.0:
 		var moist: float = WorldGen.moisture_at(x, z)
@@ -626,14 +635,14 @@ func _add_chunk_decor(chunk: Node3D, cx: int, cz: int, origin_x: float, origin_z
 			if h3f > 1.6 and WorldGen.slope_deg_coarse_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.3 and WorldGen.pad_mask_at(pt.x, pt.y) < 0.3:
 				bush_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 20), Vector3(pt.x, h3f, pt.y)))
 	elif biome == "grass" or biome == "pad" or biome == "road":
-		var gcount: int = 26 if biome != "pad" else 8
+		var gcount: int = 46 if biome == "grass" else (14 if biome != "pad" else 10)
 		var gpts: Array = WorldGen.scatter_in_chunk(cx, cz, 2, gcount, CHUNK_SIZE)
 		for pt in gpts:
 			var h2: float = WorldGen.height_at(pt.x, pt.y)
 			if h2 > 1.6 and WorldGen.slope_deg_coarse_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.35:
 				var gsc: float = 0.8 + 0.7 * WorldGen.hash2(int(pt.x), int(pt.y), 21)
 				grass_transforms.append(Transform3D(_scatter_rot(pt.x, pt.y, 22).scaled(Vector3.ONE * gsc), Vector3(pt.x, h2, pt.y)))
-		var flpts: Array = WorldGen.scatter_in_chunk(cx, cz, 8, 7, CHUNK_SIZE)
+		var flpts: Array = WorldGen.scatter_in_chunk(cx, cz, 8, 16, CHUNK_SIZE)
 		for pt in flpts:
 			var hfl: float = WorldGen.height_at(pt.x, pt.y)
 			if hfl > 1.7 and WorldGen.slope_deg_coarse_at(pt.x, pt.y) < GROUND_COVER_MAX_SLOPE_DEG and WorldGen.road_info(pt.x, pt.y)["mask"] < 0.25:

@@ -332,7 +332,7 @@ def pad_flattened_height(x, z):
     for landmark_id, radius in PADS.items():
         pos = LANDMARKS[landmark_id]
         d = math.hypot(x - pos[0], z - pos[1])
-        flat_r = radius * 0.55
+        flat_r = radius * 0.42
         blend_r = radius + 75.0
         if d < blend_r:
             t = smoothstep(blend_r, flat_r, d)
@@ -554,7 +554,7 @@ def pad_mask_at(x, z):
     for landmark_id, radius in PADS.items():
         pos = LANDMARKS[landmark_id]
         d = math.hypot(x - pos[0], z - pos[1])
-        flat_r = radius * 0.55
+        flat_r = radius * 0.42
         blend_r = radius + 75.0
         if d < blend_r:
             m = max(m, 1.0 - smoothstep(flat_r, blend_r, d))

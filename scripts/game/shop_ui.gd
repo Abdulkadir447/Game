@@ -24,7 +24,7 @@ func _build() -> void:
 	var frame: Panel = Panel.new()
 	frame.position = Vector2(170, 100)
 	frame.size = Vector2(940, 520)
-	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
+	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER2, Theme2.GOLD))
 	add_child(frame)
 	title_label = Theme2.label("Trade", Theme2.FONT_TITLE, Theme2.GOLD_BRIGHT)
 	title_label.position = Vector2(200, 112)
@@ -40,7 +40,7 @@ func _build() -> void:
 	stock_list.size = Vector2(340, 330)
 	stock_list.add_theme_font_size_override("font_size", Theme2.FONT_SMALL)
 	stock_list.add_theme_color_override("font_color", Theme2.TEXT)
-	stock_list.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.06, 0.05, 0.09, 1.0), Theme2.GOLD_DIM))
+	stock_list.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER1, Theme2.GOLD_DIM))
 	stock_list.item_selected.connect(func(_i: int) -> void:
 		AudioSys.play_sfx("ui_click", 0.5))
 	add_child(stock_list)
@@ -52,7 +52,7 @@ func _build() -> void:
 	sell_list.size = Vector2(340, 330)
 	sell_list.add_theme_font_size_override("font_size", Theme2.FONT_SMALL)
 	sell_list.add_theme_color_override("font_color", Theme2.TEXT)
-	sell_list.add_theme_stylebox_override("panel", Theme2.panel_box(1, Color(0.06, 0.05, 0.09, 1.0), Theme2.GOLD_DIM))
+	sell_list.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER1, Theme2.GOLD_DIM))
 	sell_list.item_selected.connect(func(_i: int) -> void:
 		AudioSys.play_sfx("ui_click", 0.5))
 	add_child(sell_list)

@@ -50,7 +50,7 @@ func _build() -> void:
 	var frame: Panel = Panel.new()
 	frame.position = Vector2(120, 70)
 	frame.size = Vector2(1040, 580)
-	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
+	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER2, Theme2.GOLD))
 	add_child(frame)
 	var title: Label = Theme2.label("The Isle of Ashen", Theme2.FONT_TITLE, Theme2.GOLD_BRIGHT)
 	title.position = Vector2(150, 82)

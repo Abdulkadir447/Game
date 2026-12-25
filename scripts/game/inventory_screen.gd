@@ -26,7 +26,7 @@ func _build() -> void:
 	var frame: Panel = Panel.new()
 	frame.position = Vector2(150, 70)
 	frame.size = Vector2(980, 580)
-	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
+	frame.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER2, Theme2.GOLD))
 	add_child(frame)
 	var title: Label = Theme2.label("Inventory", Theme2.FONT_TITLE, Theme2.GOLD_BRIGHT)
 	title.position = Vector2(180, 84)
@@ -44,9 +44,9 @@ func _build() -> void:
 		var tile: Button = Button.new()
 		tile.position = Vector2(180 + float(col) * 96.0, 150 + float(row) * 116.0)
 		tile.size = Vector2(88, 108)
-		tile.add_theme_stylebox_override("normal", Theme2.panel_box(1, Color(0.06, 0.05, 0.09, 1.0), Theme2.GOLD_DIM))
-		tile.add_theme_stylebox_override("hover", Theme2.panel_box(1, Color(0.1, 0.09, 0.14, 1.0), Theme2.GOLD))
-		tile.add_theme_stylebox_override("pressed", Theme2.panel_box(2, Color(0.13, 0.11, 0.16, 1.0), Theme2.GOLD_BRIGHT))
+		tile.add_theme_stylebox_override("normal", Theme2.panel_box(2, Theme2.PANEL_TIER1, Theme2.GOLD_DIM))
+		tile.add_theme_stylebox_override("hover", Theme2.panel_box(2, Theme2.PANEL_TIER2, Theme2.GOLD))
+		tile.add_theme_stylebox_override("pressed", Theme2.panel_box(2, Theme2.PANEL_TIER3, Theme2.GOLD_BRIGHT))
 		var slot_index: int = i
 		tile.pressed.connect(func() -> void:
 			_on_slot_pressed(slot_index))

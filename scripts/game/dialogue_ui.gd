@@ -26,7 +26,7 @@ func _build() -> void:
 	panel = Panel.new()
 	panel.position = Vector2(140, 470)
 	panel.size = Vector2(1000, 230)
-	panel.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_BG_SOLID, Theme2.GOLD))
+	panel.add_theme_stylebox_override("panel", Theme2.panel_box(2, Theme2.PANEL_TIER2, Theme2.GOLD))
 	add_child(panel)
 	name_label = Theme2.label("", Theme2.FONT_LARGE, Theme2.GOLD_BRIGHT)
 	name_label.position = Vector2(170, 484)

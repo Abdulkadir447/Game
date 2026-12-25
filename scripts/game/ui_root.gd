@@ -45,6 +45,13 @@ func _ready() -> void:
 	menus = MenusScript.new()
 	add_child(menus)
 	menus.visible = false
+	# v3 UI overhaul: one Theme resource sets the project-wide look (panels,
+	# buttons, focus outlines, slider grabbers) on every screen. Children inherit
+	# it, replacing the old scattered per-node overrides. Every Button also gets
+	# tweened press/hover feedback so the UI feels alive.
+	for screen in [hud, status_screen, inventory_screen, quest_log, dialogue, shop, map_screen, menus]:
+		Theme2.apply_theme(screen)
+		Theme2.juice_tree(screen)
 	Game.toast.connect(_on_toast)
 	Game.state_changed.connect(_on_state_changed)
 	Game.landmark_discovered.connect(_on_landmark_discovered)
@@ -74,6 +81,9 @@ func open_screen(screen_name: String) -> void:
 			quest_log.open_screen()
 		"map":
 			map_screen.open_screen()
+	# v3 UI overhaul: land keyboard/gamepad focus on the opened screen so
+	# navigation is never ambiguous.
+	Theme2.grab_first_focus(get_viewport())
 	Game.set_state("paused")
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -95,6 +105,7 @@ func open_dialogue(npc: Node) -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	dialogue.open_for(npc)
+	Theme2.grab_first_focus(get_viewport())
 	AudioSys.play_sfx("ui_open")
 
 func close_dialogue() -> void:

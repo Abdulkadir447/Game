@@ -6,7 +6,791 @@ import exit=0
 === smoke ===
 Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
-WorldGen: heightfield 129x129 eroded in 578 ms
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+SCRIPT ERROR: Invalid assignment of property or key 'content_margin_top' with value of type 'float' on a base object of type 'Nil'.
+          at: boxed_label (res://scripts/game/ui_theme.gd:305)
+SCRIPT ERROR: Invalid assignment of property or key 'position' with value of type 'Vector2' on a base object of type 'Nil'.
+          at: _build (res://scripts/game/status_screen.gd:142)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: holo_box (res://scripts/game/ui_theme.gd:220)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+SCRIPT ERROR: Invalid assignment of property or key 'content_margin_top' with value of type 'float' on a base object of type 'Nil'.
+          at: boxed_label (res://scripts/game/ui_theme.gd:305)
+SCRIPT ERROR: Invalid assignment of property or key 'position' with value of type 'Vector2' on a base object of type 'Nil'.
+          at: _build_creation (res://scripts/game/menus.gd:369)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: panel_box (res://scripts/game/ui_theme.gd:235)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _panel_style (res://scripts/game/ui_theme.gd:191)
+WorldGen: heightfield 129x129 eroded in 559 ms
 SMOKE: compiling all scripts…
 SMOKE: compile-all OK
 SMOKE: world built, map baked
@@ -18,7 +802,169 @@ SMOKE: combat maths and quest hooks OK
 SMOKE: equip OK
 SMOKE: save/load roundtrip OK (player rebuilt from save)
 SMOKE: toast + discovery OK
+SCRIPT ERROR: Invalid access to property or key 'name' on a base object of type 'Dictionary'.
+          at: _refresh_all (res://scripts/game/status_screen.gd:358)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
 SMOKE: status/inventory/quest log/map screens open and close OK
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_y' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:158)
+SCRIPT ERROR: Invalid assignment of property or key 'shadow_offset_x' with value of type 'float' on a base object of type 'StyleBoxFlat'.
+          at: _button_style (res://scripts/game/ui_theme.gd:153)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
+ERROR: Condition "!p_style.is_valid()" is true.
+   at: add_theme_style_override (scene/gui/control.cpp:2853)
 SMOKE: dialogue with Elder Maren OK
 SMOKE: shop UI OK
 SMOKE: dialogue closed
@@ -31,20 +977,24 @@ SMOKE: day/night skip OK
 SMOKE: first-person camera at eye level OK
 SMOKE: hand-to-hand toggle OK (every class)
 SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled wind)
+SMOKE: mage affinity roll OK (rolled fire)
 SMOKE: 3 active skills + passive 'Blade Discipline' OK
 SMOKE: 9 village NPCs present
 SMOKE: v3 body type 'male' active
 SMOKE: male+female rigs build; A-pose raises arms
-SMOKE: status A-pose body view wired OK
-SMOKE: all 19 PBR texture sets load OK
-SMOKE: all 6 shaders load OK
-SMOKE: PASS
+SCRIPT ERROR: Invalid access to property or key 'name' on a base object of type 'Dictionary'.
+          at: _refresh_all (res://scripts/game/status_screen.gd:358)
+SMOKE TEST: FAIL — status screen has no body viewport (A-pose view)
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2485)
+ERROR: 21 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 5 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2284)
-smoke exit=0
+smoke exit=1
 
 === flushed breadcrumbs (user://smoke_progress.txt) ===
 SMOKE: compiling all scripts…
@@ -71,90 +1021,9 @@ SMOKE: day/night skip OK
 SMOKE: first-person camera at eye level OK
 SMOKE: hand-to-hand toggle OK (every class)
 SMOKE: crystal stacking rules OK (7 wolf crystals -> 2 slots)
-SMOKE: mage affinity roll OK (rolled wind)
+SMOKE: mage affinity roll OK (rolled fire)
 SMOKE: 3 active skills + passive 'Blade Discipline' OK
 SMOKE: 9 village NPCs present
 SMOKE: v3 body type 'male' active
 SMOKE: male+female rigs build; A-pose raises arms
-SMOKE: status A-pose body view wired OK
-SMOKE: all 19 PBR texture sets load OK
-SMOKE: all 6 shaders load OK
-SMOKE: PASS
-=== rendered capture (xvfb + Mesa llvmpipe) ===
-no terrain debug lines
-Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
-WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
-     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
-OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
-libpulse.so.0: cannot open shared object file: No such file or directory
-libpulse.so.0: cannot open shared object file: No such file or directory
-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
-ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
-   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
-WARNING: All audio drivers failed, falling back to the dummy driver.
-     at: initialize (servers/audio_server.cpp:247)
-
-WorldGen: heightfield 129x129 eroded in 554 ms
-SHOT: 00_vr_login -> ok
-SHOT: 00b_vr_system_welcome -> ok
-SHOT: 01_title_menu -> ok
-SHOT: 01b_create_male -> ok
-SHOT: 01c_create_female -> ok
-SHOT: 02_village_fp -> ok
-SHOT: 02b_village_beauty -> ok
-SHOT: 03_status_window -> ok
-SHOT: 04_inventory_10slots -> ok
-SHOT: 05_dialogue_maren -> ok
-SHOT: 06_island_map -> ok
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:345)
-SHOT: 07_forest_fp_fists -> ok
-SHOT: 07b_forest_scenery -> ok
-SHOT: 08_village_night -> ok
-SHOT: 09_status_female_apose -> ok
-SHOTS: OK
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2284)
-shots exit=0
-
-=== screenshots captured ===
-total 6188
-drwxr-xr-x 2 runner runner   4096 Dec 25 14:23 .
-drwxr-xr-x 3 runner runner   4096 Dec 25 14:23 ..
--rw-r--r-- 1 runner runner  22739 Dec 25 14:25 00_vr_login.png
--rw-rw-rw- 1 runner runner    787 Dec 25 14:23 00_vr_login.png.import
--rw-r--r-- 1 runner runner  69301 Dec 25 14:25 00b_vr_system_welcome.png
--rw-rw-rw- 1 runner runner    816 Dec 25 14:23 00b_vr_system_welcome.png.import
--rw-r--r-- 1 runner runner 709352 Dec 25 14:25 01_title_menu.png
--rw-rw-rw- 1 runner runner    793 Dec 25 14:23 01_title_menu.png.import
--rw-r--r-- 1 runner runner 227597 Dec 25 14:25 01b_create_male.png
--rw-rw-rw- 1 runner runner    799 Dec 25 14:23 01b_create_male.png.import
--rw-r--r-- 1 runner runner 214895 Dec 25 14:25 01c_create_female.png
--rw-rw-rw- 1 runner runner    805 Dec 25 14:23 01c_create_female.png.import
--rw-r--r-- 1 runner runner 710184 Dec 25 14:25 02_village_fp.png
--rw-rw-rw- 1 runner runner    792 Dec 25 14:23 02_village_fp.png.import
--rw-r--r-- 1 runner runner 813432 Dec 25 14:25 02b_village_beauty.png
--rw-rw-rw- 1 runner runner    807 Dec 25 14:23 02b_village_beauty.png.import
--rw-r--r-- 1 runner runner 204386 Dec 25 14:25 03_status_window.png
--rw-rw-rw- 1 runner runner    802 Dec 25 14:23 03_status_window.png.import
--rw-r--r-- 1 runner runner 181167 Dec 25 14:25 04_inventory_10slots.png
--rw-rw-rw- 1 runner runner    813 Dec 25 14:23 04_inventory_10slots.png.import
--rw-r--r-- 1 runner runner 529328 Dec 25 14:25 05_dialogue_maren.png
--rw-rw-rw- 1 runner runner    805 Dec 25 14:23 05_dialogue_maren.png.import
--rw-r--r-- 1 runner runner 201825 Dec 25 14:25 06_island_map.png
--rw-rw-rw- 1 runner runner    792 Dec 25 14:23 06_island_map.png.import
--rw-r--r-- 1 runner runner 736831 Dec 25 14:25 07_forest_fp_fists.png
--rw-rw-rw- 1 runner runner    808 Dec 25 14:23 07_forest_fp_fists.png.import
--rw-r--r-- 1 runner runner 788806 Dec 25 14:25 07b_forest_scenery.png
--rw-rw-rw- 1 runner runner    807 Dec 25 14:23 07b_forest_scenery.png.import
--rw-r--r-- 1 runner runner 627030 Dec 25 14:25 08_village_night.png
--rw-rw-rw- 1 runner runner    802 Dec 25 14:23 08_village_night.png.import
--rw-r--r-- 1 runner runner 199750 Dec 25 14:25 09_status_female_apose.png
--rw-rw-rw- 1 runner runner    820 Dec 25 14:23 09_status_female_apose.png.import
+SMOKE TEST: FAIL — status screen has no body viewport (A-pose view)

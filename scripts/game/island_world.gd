@@ -408,10 +408,14 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 	var verts: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colors: PackedColorArray = PackedColorArray()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var tangents: PackedFloat32Array = PackedFloat32Array()
 	var indices: PackedInt32Array = PackedInt32Array()
 	verts.resize(n * n)
 	normals.resize(n * n)
 	colors.resize(n * n)
+	uvs.resize(n * n)
+	tangents.resize(n * n * 4)
 	iz = 0
 	while iz < n:
 		var ix2: int = 0
@@ -421,11 +425,32 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 			var h: float = float(heights[iz * n + ix2])
 			var vindex: int = iz * n + ix2
 			verts[vindex] = Vector3(vx, h, vz)
+			# World-space UVs. The terrain shader derives its own UVs from the
+			# world position, but the surface still has to DECLARE a UV array:
+			# in Godot 4.3 GL Compatibility a spatial ShaderMaterial on a mesh
+			# with no UV/tangent arrays silently does not draw at all — the
+			# terrain rendered completely invisible (the "flooded world") with
+			# even a six-line flat magenta shader.
+			uvs[vindex] = Vector2(vx, vz)
 			var hl: float = float(heights[iz * n + maxi(ix2 - 1, 0)])
 			var hr: float = float(heights[iz * n + mini(ix2 + 1, n - 1)])
 			var hd: float = float(heights[maxi(iz - 1, 0) * n + ix2])
 			var hu: float = float(heights[mini(iz + 1, n - 1) * n + ix2])
-			normals[vindex] = Vector3(hl - hr, 2.0 * step, hd - hu).normalized()
+			var nrm: Vector3 = Vector3(hl - hr, 2.0 * step, hd - hu).normalized()
+			normals[vindex] = nrm
+			# Tangent, computed by hand and orthogonalised against the normal.
+			# Same reason as the UVs above — the Compatibility renderer needs the
+			# attribute present before it will draw a shader material.
+			var tng: Vector3 = Vector3(1.0, 0.0, 0.0)
+			tng = (tng - nrm * nrm.dot(tng))
+			if tng.length_squared() < 0.0001:
+				tng = Vector3(0.0, 0.0, 1.0)
+				tng = (tng - nrm * nrm.dot(tng))
+			tng = tng.normalized()
+			tangents[vindex * 4 + 0] = tng.x
+			tangents[vindex * 4 + 1] = tng.y
+			tangents[vindex * 4 + 2] = tng.z
+			tangents[vindex * 4 + 3] = 1.0
 			# Slope and curvature come free from the neighbours we already
 			# fetched. Calling WorldGen.slope_deg_at()/curvature_at() here cost
 			# nine extra height evaluations PER VERTEX and made chunk builds
@@ -455,6 +480,8 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_INDEX] = indices
 	_chunks_built += 1
 	_chunk_usec += Time.get_ticks_usec() - t_build

@@ -564,7 +564,7 @@ func _splat_at(x: float, z: float, h: float, nrm: Vector3, slope_in: float = -1.
 	rock_w *= clampf(1.0 - sand_w, 0.0, 1.0)
 	return Color(forest_w, dirt_w, sand_w, rock_w)
 
-var _terrain_mat: StandardMaterial3D = null
+var _terrain_mat: Material = null
 
 func _terrain_material() -> Material:
 	## Terrain surface. v3 actually WIRES UP the PBR splat shader: the ground was

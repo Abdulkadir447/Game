@@ -1,6 +1,6 @@
 Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
 
-WorldGen: heightfield 129x129 eroded in 459 ms
+WorldGen: heightfield 129x129 eroded in 643 ms
 SMOKE: compiling all scripts…
 SMOKE: compile-all OK
 SMOKE: world built, map baked
@@ -36,4 +36,6 @@ SMOKE: all 6 shaders load OK
 SMOKE: PASS
 ERROR: Parameter "m" is null.
    at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
 smoke exit=0

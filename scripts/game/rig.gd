@@ -158,7 +158,7 @@ static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float
 	# --- pectoral / chest mass, so the front is not a flat board
 	for side in [-1.0, 1.0]:
 		var pec: float = (0.098 if is_female else 0.112) * chest
-		_part(chest_j, MeshKit.sphere_mesh(pec, 14, 10), mat_torso,
+		_part(chest_j, MeshKit.sphere_mesh(pec, 14, 10), MeshKit._flat(Color(1, 1, 0)),
 			Vector3(side * 0.105 * chest, 0.145 * h, 0.105 * chest * 1.05))
 		if is_female:
 			_part(chest_j, MeshKit.sphere_mesh(0.082 * chest, 14, 10), mat_torso,
@@ -170,7 +170,7 @@ static func _torso_meshes(hips: Node3D, spine: Node3D, chest_j: Node3D, h: float
 	], chest * 1.12, h, 18), mat_torso, Vector3(0, 0, 0))
 	# --- shoulder caps (deltoid mass) closing the gap out to each arm
 	for side2 in [-1.0, 1.0]:
-		_part(chest_j, MeshKit.sphere_mesh(0.088 * shoulder, 14, 10), mat_torso,
+		_part(chest_j, MeshKit.sphere_mesh(0.088 * shoulder, 14, 10), MeshKit._flat(Color(1, 0, 0)),
 			Vector3(side2 * 0.195 * shoulder, 0.235 * h, 0))
 	# --- belt + buckle
 	_part(hips, _lathe([[0.176, -0.055], [0.184, 0.02], [0.176, 0.075]], hipw * 1.1, h, 18),
@@ -286,7 +286,7 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 		var r: float = 0.072 * limb
 		# deltoid cap: closes the shoulder joint so the arm does not float
 		_part(sh, MeshKit.sphere_mesh(0.068 * limb * shoulder, 14, 10),
-			mat_skin if bare else mat_sleeve, Vector3(side * 0.008, -0.028, 0))
+			MeshKit._flat(Color(0, 1, 0)), Vector3(side * 0.008, -0.028, 0))
 		# upper arm: bicep swell, then taper into the elbow
 		_part(sh, _lathe([
 			[r * 0.86, 0.03], [r * 1.06, -upper_len * 0.28], [r * 0.96, -upper_len * 0.6],
@@ -319,7 +319,7 @@ static func _arm_meshes(chest_j: Node3D, upper_len: float, fore_len: float, limb
 			# on top of the shoulder, with a distinct raised rim at its lower edge
 			# and a darker, less mirror-bright metal so it does not blow out white.
 			var pd_col: Color = (cfg["pauldrons"] as Color).darkened(0.34)
-			var mat_pd: Material = Materials.character("metal", pd_col, 0.18, 1.7, 4.0)
+			var mat_pd: Material = MeshKit._flat(Color(0, 0, 1))
 			var pd: float = limb * shoulder
 			_part(sh, _lathe([
 				[0.052, 0.052], [0.104, 0.044], [0.136, 0.022], [0.142, -0.004],

@@ -1,0 +1,45 @@
+# Godot 4
+.godot/
+*.translation
+# NOTE: *.import files ARE committed on purpose. Without them Godot does not
+# recognise res://textures/*.png as importable resources and load() returns
+# null at runtime (the v3 "invisible terrain / flat world" bug).
+# Godot 3 fallback
+.godot/imported/
+# Export builds
+build/
+dist/
+exports/
+*.apk
+*.exe
+*.x86_64
+*.pck
+*.zip
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+# Python (tools)
+__pycache__/
+.venv/
+
+# Local validation output
+checker.log
+run.log
+
+# Agent-side dependencies and downloads (recreated from locks)
+node_modules/
+.cache/
+
+# ECC agent harness — local tooling only, never committed
+.claude/
+ci-logs/
+
+# agent-vision working dir (per skills/gdas-godot/godot-agent-vision rules)
+.gdskills/
+
+# Diagnostic capture folders (only ci-logs/screenshots is a deliverable)
+ci-logs/debug-shots/
+ci-logs/red-shots/
+ci-logs/*.png.import

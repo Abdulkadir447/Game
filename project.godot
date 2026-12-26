@@ -1,0 +1,44 @@
+; Engine configuration file — Aether Isle, a complete fantasy RPG
+; Godot 4.3, gl_compatibility renderer. v3: full quality — the old 4 GB floor-spec
+; restrictions are gone; shadows, PBR textures and post-processing are on.
+; All input actions are registered in code by res://scripts/game/input_setup.gd
+; (avoids fragile hand-serialized InputEvent objects in this file).
+
+config_version=5
+
+[application]
+
+config/name="Aether Isle"
+config/description="A complete single-player fantasy RPG on a 15 km island. v3: fully textured PBR world, rigged animated characters, dynamic day/night."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+run/max_fps=60
+config/icon="res://icon.svg"
+
+[autoload]
+
+AudioSys="*res://scripts/game/audio_sys.gd"
+Game="*res://scripts/game/game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[filesystem]
+
+import/blender/enabled=false
+
+[physics]
+
+common/physics_interpolation=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.45, 0.62, 0.82, 1)
+textures/canvas_textures/default_texture_filter=1
+quality/driver/fallback_to_vulkan=true

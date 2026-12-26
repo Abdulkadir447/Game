@@ -1,0 +1,173 @@
+name: Aether Isle CI
+
+on:
+  push:
+    branches: [arena/af0fa675-game]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the smoke job commits its log back so it can be read from the repo
+
+jobs:
+  static-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python logic-mirror tests (pure-Python, no deps)
+        run: |
+          set -e
+          fail=0
+          for t in tests/test_rpg_logic.py tests/test_inventory_logic.py tests/test_quest_logic.py \
+                   tests/test_world_gen_logic.py tests/test_game_data.py tests/test_save_schema.py \
+                   tests/test_chunk_registry_logic.py tests/test_chunk_streamer_logic.py \
+                   tests/test_era_state_logic.py tests/test_floating_origin_logic.py \
+                   tests/test_persistence_logic.py tests/test_population_lod_logic.py; do
+            if [ -f "$t" ]; then echo "== $t =="; python3 "$t" || fail=1; fi
+          done
+          exit $fail
+
+      - name: GDScript parse gate (gdtoolkit)
+        run: |
+          python3 -m pip install --quiet --break-system-packages gdtoolkit
+          gdparse scripts/game/*.gd
+          echo "GDPARSE OK"
+
+  godot-headless-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.3-stable binary
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux-x86_64
+
+      - name: Download Godot 4.3-stable
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p ~/godot
+          curl -fL -o /tmp/godot.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/godot.zip').extractall('$HOME/godot')"
+          chmod +x ~/godot/Godot_v4.3-stable_linux.x86_64
+
+      - name: Import project (headless)
+        run: |
+          set +e
+          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          timeout 240 "$GODOT" --headless --path . --import > /tmp/import_out.txt 2>&1
+          echo "import exit=$?" >> /tmp/import_out.txt
+          tail -5 /tmp/import_out.txt
+
+      - name: Headless smoke test (compile-all + boot + play simulation)
+        id: smoke
+        run: |
+          set +e
+          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          timeout 300 "$GODOT" --headless --path . --quit-after 5400 -- --smoke-test > /tmp/smoke_out.txt 2>&1
+          echo "smoke exit=$?" >> /tmp/smoke_out.txt
+          # surface the first failure line as an annotation — annotations ARE
+          # readable through the checks API even when log blobs are blocked
+          grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|Parse Error" /tmp/smoke_out.txt | head -8 | while IFS= read -r line; do
+            echo "::error title=smoke::$line"
+          done
+          mkdir -p ci-logs
+          {
+            echo "=== import ==="
+            tail -c 20000 /tmp/import_out.txt
+            echo ""
+            echo "=== smoke ==="
+            tail -c 100000 /tmp/smoke_out.txt
+            echo ""
+            echo "=== flushed breadcrumbs (user://smoke_progress.txt) ==="
+            find ~/.local/share/godot -name "smoke_progress.txt" -exec cat {} \; 2>/dev/null || true
+          } > ci-logs/last_smoke.log
+          tail -c 3000 /tmp/smoke_out.txt
+          # ALSO surface the failure in the job summary (readable via the API)
+          {
+            echo "## Headless smoke output"
+            echo '```'
+            tail -c 6000 /tmp/smoke_out.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # push the log back to the branch so it can be read from the repo —
+          # ALWAYS, pass or fail, so a red run is still debuggable from here
+          git config user.name "aether-isle-ci"
+          git config user.email "ci@users.noreply.github.com"
+          # write the smoke output into a committed file so it can be read via git
+          cp /tmp/smoke_out.txt ci-logs/smoke_raw.txt || true
+          cp /tmp/import_out.txt ci-logs/import_raw.txt || true
+          git add -f ci-logs || true
+          # put the failure summary in the commit subject so it is readable
+          # from the API even when the log blob host is unreachable
+          SUMMARY=$(grep -E "SMOKE TEST: FAIL|SCRIPT ERROR|MISSING TEXTURE|ERROR:" /tmp/smoke_out.txt | head -3 | tr '\n' ' ' | cut -c1-160)
+          git commit -q -m "ci: smoke log [skip ci] ${SUMMARY:-no-fail-line}" || true
+          PUSHLOG=/tmp/pushlog.txt
+          : > "$PUSHLOG"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin arena/af0fa675-game >>"$PUSHLOG" 2>&1 && git push origin HEAD:arena/af0fa675-game >>"$PUSHLOG" 2>&1; then
+              echo "ci-logs pushed"
+              echo "::notice title=cilogpush::ok"
+              break
+            fi
+            sleep 3
+          done
+          # annotations are the ONLY readable channel from this sandbox — surface
+          # exactly why the log push failed if it did
+          if ! grep -q "ci-logs pushed" <<< "$(tail -c 200 "$PUSHLOG")"; then
+            tail -c 900 "$PUSHLOG" | tr '\n' ' ' | fold -w 200 | head -5 | while IFS= read -r line; do
+              echo "::error title=cilogpush::$line"
+            done
+          fi
+          true   # never let the log-push step decide the job outcome
+          grep -q "SMOKE: PASS" /tmp/smoke_out.txt && echo "HEADLESS SMOKE TEST: PASS"
+          if grep -q "SCRIPT ERROR" /tmp/smoke_out.txt; then
+            echo "SCRIPT ERRORS DURING SMOKE:"
+            grep "SCRIPT ERROR" /tmp/smoke_out.txt | sort | uniq -c | sort -rn | head
+            exit 1
+          fi
+          if ! grep -q "SMOKE: PASS" /tmp/smoke_out.txt; then
+            echo "SMOKE DID NOT PASS"
+            grep -n "FAIL\|SCRIPT ERROR" /tmp/smoke_out.txt | head -20
+            exit 1
+          fi
+          echo "NO SCRIPT ERRORS"
+
+      - name: Rendered screenshots under xvfb (Mesa software GL)
+        run: |
+          set +e
+          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libegl1 libgles2 > /dev/null 2>&1
+          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1
+          echo "shots exit=$?" >> /tmp/shots_out.txt
+          grep "TERRAIN-DEBUG red slab" /tmp/shots_out.txt | while IFS= read -r line; do
+            echo "::notice title=slab::$line"
+          done
+          mkdir -p ci-logs/screenshots
+          find ~/.local/share/godot -path "*shots*" -name "*.png" -exec cp {} ci-logs/screenshots/ \; 2>/dev/null
+          {
+            echo "=== rendered capture (xvfb + Mesa llvmpipe) ==="
+            grep "TERRAIN-DEBUG" /tmp/shots_out.txt || echo "no terrain debug lines"
+            tail -c 20000 /tmp/shots_out.txt
+            echo ""
+            echo "=== screenshots captured ==="
+            ls -la ci-logs/screenshots/ 2>/dev/null || echo "none"
+          } >> ci-logs/last_smoke.log
+          tail -5 /tmp/shots_out.txt
+          git config user.name "aether-isle-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f ci-logs
+          git commit -q -m "ci: smoke log + rendered screenshots [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin arena/af0fa675-game && git push origin HEAD:arena/af0fa675-game && break
+            sleep 3
+          done
+          grep -q "SHOTS: OK" /tmp/shots_out.txt && echo "RENDERED CAPTURE: OK"

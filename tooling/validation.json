@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "node": "v22.22.3",
+  "offline_fetch_blocked": true,
+  "checks": [
+    "plinkfx: 274 named sounds available; 8 deterministic 48kHz mono WAV exports, finite/unclipped",
+    "sculta: CPU/WASM strict manifold evaluation, self-contained GLB and PNG export (no Blender/GPU/server)",
+    "meshoptimizer: vertex-buffer encode/decode round-trip is byte-identical"
+  ],
+  "outputs": [
+    {
+      "file": "click.wav",
+      "bytes": 6832,
+      "duration_seconds": 0.07070833333333333,
+      "peak": 0.7123931646347046
+    },
+    {
+      "file": "confirm.wav",
+      "bytes": 70050,
+      "duration_seconds": 0.7292291666666667,
+      "peak": 0.39896973967552185
+    },
+    {
+      "file": "equip.wav",
+      "bytes": 20186,
+      "duration_seconds": 0.2098125,
+      "peak": 0.8400000333786011
+    },
+    {
+      "file": "sword-hit.wav",
+      "bytes": 70924,
+      "duration_seconds": 0.7383333333333333,
+      "peak": 0.8400000333786011
+    },
+    {
+      "file": "swing.wav",
+      "bytes": 30346,
+      "duration_seconds": 0.31564583333333335,
+      "peak": 0.8400000333786011
+    },
+    {
+      "file": "spell-cast.wav",
+      "bytes": 142764,
+      "duration_seconds": 1.4866666666666666,
+      "peak": 0.7849660515785217
+    },
+    {
+      "file": "step-stone.wav",
+      "bytes": 22526,
+      "duration_seconds": 0.2341875,
+      "peak": 0.8400000333786011
+    },
+    {
+      "file": "hurt.wav",
+      "bytes": 19032,
+      "duration_seconds": 0.19779166666666667,
+      "peak": 0.562847912311554
+    },
+    {
+      "file": "crate.glb",
+      "bytes": 2304
+    },
+    {
+      "file": "crate.png",
+      "bytes": 13065
+    }
+  ],
+  "sculta_invariants": {
+    "verts": 16,
+    "edges": 24,
+    "faces": 10,
+    "tris": 28,
+    "euler": 2,
+    "genus": 0,
+    "watertight": true,
+    "consistent_winding": true,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_edges": 0,
+    "degenerate_faces": 0,
+    "nan_verts": 0,
+    "components": 1,
+    "signed_volume": 0.7654400000000002,
+    "volume": 0.7654400000000002,
+    "surface_area": 5.038619335983755,
+    "bbox_min": [
+      -0.6,
+      -0.4,
+      -0.4
+    ],
+    "bbox_max": [
+      0.6,
+      0.4,
+      0.4
+    ],
+    "size": [
+      1.2,
+      0.8,
+      0.8
+    ],
+    "tags": {
+      "bevel": 10,
+      "bottom": 1,
+      "side": 8,
+      "top": 1
+    }
+  },
+  "limits": [
+    "No game feature, plugin, controller, camera, input, save or renderer setting was changed.",
+    "Smoke geometry/audio is not installed in game assets; listening/art review is separate.",
+    "No .blend export attempted with Sculta; that bridge can require Blender. Full bpy pipeline remains in existing cloud CI.",
+    "Only local WASM/PCM operations tested; no MCP/browser/deployment/AAA performance claim."
+  ],
+  "reviewed_on": "2026-12-03",
+  "python_tests": {
+    "passed": 34,
+    "toolkit_subset": 9
+  },
+  "gdas_fixture_self_tests": {
+    "reader": "SELF-TEST OK",
+    "emitter": "SELF-TEST OK; temporary fixtures only; no project generation"
+  },
+  "remote_ci_status": "Workflow added but not run remotely for this acquisition"
+}

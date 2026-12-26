@@ -400,3 +400,81 @@ SMOKE: status A-pose body view wired OK
 SMOKE: all 19 PBR texture sets load OK
 SMOKE: all 6 shaders load OK
 SMOKE: PASS
+=== rendered capture (xvfb + Mesa llvmpipe) ===
+no terrain debug lines
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_driver.cpp:244)
+
+WorldGen: heightfield 129x129 eroded in 708 ms
+SHOT: 00_vr_login -> ok
+SHOT: 00b_vr_system_welcome -> ok
+SHOT: 01_title_menu -> ok
+SHOT: 01b_create_male -> ok
+SHOT: 01c_create_female -> ok
+SHOT: 02_village_fp -> ok
+SHOT: 02b_village_beauty -> ok
+SHOT: 03_status_window -> ok
+SHOT: 04_inventory_10slots -> ok
+SHOT: 05_dialogue_maren -> ok
+SHOT: 06_island_map -> ok
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:641)
+   GDScript backtrace (most recent call first):
+       [0] _run_capture_shots (res://scripts/game/main.gd:763)
+SHOT: 07_forest_fp_fists -> ok
+SHOT: 07b_forest_scenery -> ok
+SHOT: 08_village_night -> ok
+SHOT: 09_status_female_apose -> ok
+SHOTS: OK
+shots exit=0
+
+=== screenshots captured ===
+total 5464
+drwxr-xr-x 2 runner runner   4096 Dec 26 23:56 .
+drwxr-xr-x 3 runner runner   4096 Dec 26 23:56 ..
+-rw-r--r-- 1 runner runner  22935 Dec 26 23:59 00_vr_login.png
+-rw-r--r-- 1 runner runner   1062 Dec 26 23:56 00_vr_login.png.import
+-rw-r--r-- 1 runner runner  77143 Dec 26 23:59 00b_vr_system_welcome.png
+-rw-r--r-- 1 runner runner   1091 Dec 26 23:56 00b_vr_system_welcome.png.import
+-rw-r--r-- 1 runner runner 626868 Dec 26 23:59 01_title_menu.png
+-rw-r--r-- 1 runner runner   1068 Dec 26 23:56 01_title_menu.png.import
+-rw-r--r-- 1 runner runner 255492 Dec 26 23:59 01b_create_male.png
+-rw-r--r-- 1 runner runner   1074 Dec 26 23:56 01b_create_male.png.import
+-rw-r--r-- 1 runner runner 238288 Dec 26 23:59 01c_create_female.png
+-rw-r--r-- 1 runner runner   1080 Dec 26 23:56 01c_create_female.png.import
+-rw-r--r-- 1 runner runner 556091 Dec 26 23:59 02_village_fp.png
+-rw-r--r-- 1 runner runner   1067 Dec 26 23:56 02_village_fp.png.import
+-rw-r--r-- 1 runner runner 758053 Dec 26 23:59 02b_village_beauty.png
+-rw-r--r-- 1 runner runner   1082 Dec 26 23:56 02b_village_beauty.png.import
+-rw-r--r-- 1 runner runner 242485 Dec 26 23:59 03_status_window.png
+-rw-r--r-- 1 runner runner   1077 Dec 26 23:56 03_status_window.png.import
+-rw-r--r-- 1 runner runner 175197 Dec 26 23:59 04_inventory_10slots.png
+-rw-r--r-- 1 runner runner   1088 Dec 26 23:56 04_inventory_10slots.png.import
+-rw-r--r-- 1 runner runner 391752 Dec 26 23:59 05_dialogue_maren.png
+-rw-r--r-- 1 runner runner   1080 Dec 26 23:56 05_dialogue_maren.png.import
+-rw-r--r-- 1 runner runner 187273 Dec 26 23:59 06_island_map.png
+-rw-r--r-- 1 runner runner   1067 Dec 26 23:56 06_island_map.png.import
+-rw-r--r-- 1 runner runner 557689 Dec 26 23:59 07_forest_fp_fists.png
+-rw-r--r-- 1 runner runner   1083 Dec 26 23:56 07_forest_fp_fists.png.import
+-rw-r--r-- 1 runner runner 644277 Dec 26 23:59 07b_forest_scenery.png
+-rw-r--r-- 1 runner runner   1082 Dec 26 23:56 07b_forest_scenery.png.import
+-rw-r--r-- 1 runner runner 522583 Dec 26 23:59 08_village_night.png
+-rw-r--r-- 1 runner runner   1077 Dec 26 23:56 08_village_night.png.import
+-rw-r--r-- 1 runner runner 235975 Dec 26 23:59 09_status_female_apose.png
+-rw-r--r-- 1 runner runner   1095 Dec 26 23:56 09_status_female_apose.png.import

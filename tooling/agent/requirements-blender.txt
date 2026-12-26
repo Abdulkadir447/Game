@@ -1,0 +1,6 @@
+# Optional cloud/CI asset runtime; not a player-PC requirement.
+# Needs Python 3.11 and Blender's OS shared libraries. Use the existing blender43
+# job in .github/workflows/prototype.yml; do not assume pip alone makes bpy run.
+bpy==4.3.0
+numpy==1.26.4
+Pillow==11.3.0

@@ -1,0 +1,38 @@
+name: Free agent-side toolkit
+on:
+  push:
+    branches: [arena/af0fa675-game]
+    paths:
+      - 'tooling/**'
+      - 'tools/sync_agent_toolkit.py'
+      - 'tests/test_agent_toolkit.py'
+      - '.github/workflows/agent-tools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tooling/agent/package-lock.json
+      - name: Check pinned reference integrity and restore isolated tools
+        run: |
+          python3 tools/sync_agent_toolkit.py --verify
+          npm ci --prefix tooling/agent --ignore-scripts --no-audit --no-fund
+      - name: Offline source, asset, audio and compression checks
+        run: |
+          python3 -m unittest discover -s tests -p 'test_agent_toolkit.py'
+          python3 tooling/vendor/gdas/skills/gdas-reader/scripts/read_artifact.py --self-test
+          python3 tooling/vendor/gdas/skills/godot-rea/scripts/emit_project.py --self-test
+          npm run --prefix tooling/agent smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-toolkit-smoke-outputs
+          path: exports/agent-toolkit/
+          if-no-files-found: error

@@ -4,7 +4,7 @@
 
 Start at `skills/router/SKILL.md` — the master router detects the engine from
 `project.godot`, reads the **pinned version first**, then loads the minimal
-skill set. This project is pinned to **Godot 4.3** (`config/features` in
+skill set. This project is pinned to **Godot 4.8** (`config/features` in
 `project.godot`, GL Compatibility renderer, offline). v3: the earlier
 4 GB RAM / 1.10 GHz floor-spec restriction was lifted by the user — full
 quality rendering is the target now.
@@ -21,7 +21,7 @@ Installed skill families (see `skills/SKILLS_MANIFEST.md` for provenance,
 
 The installed skills were authored for Godot 4.7 / Blender 5.x — per the
 router, **existing projects keep their pinned version**: only use APIs that
-exist in Godot 4.3 (no typed dictionaries, no 4.4+ APIs).
+exist in Godot 4.8.
 
 ECC (affaan-m/ECC) additionally lives in `.claude/` — local agent tooling
 only, gitignored by design, never committed.

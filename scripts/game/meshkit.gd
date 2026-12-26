@@ -54,7 +54,7 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 
 # ------------------------------------------------------------------ shapes
 static func box_mesh(size: Vector3, _uv_tile: float = 0.0) -> BoxMesh:
-	## NOTE: PrimitiveMesh in Godot 4.3 has no uv1_scale; world-scale tiling
+	## NOTE: PrimitiveMesh in Godot 4.x has no uv1_scale; world-scale tiling
 	## is applied on the material (see textured_box / Materials.pbr uv_scale).
 	var m: BoxMesh = BoxMesh.new()
 	m.size = size

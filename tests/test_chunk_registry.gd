@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless test for ChunkRegistry — needs Godot 4.3.
+## Headless test for ChunkRegistry — needs Godot 4.8.
 ## Run: godot --headless --path . --script res://tests/test_chunk_registry.gd
 
 var passed: int = 0

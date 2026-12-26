@@ -31,7 +31,7 @@ jobs:
 
       - name: GDScript parse gate (gdtoolkit)
         run: |
-          python3 -m pip install --quiet --break-system-packages gdtoolkit
+          python3 -m pip install --quiet --break-system-packages gdtoolkit==4.8.0
           gdparse scripts/game/*.gd
           echo "GDPARSE OK"
 
@@ -41,27 +41,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot 4.3-stable binary
+      - name: Cache Godot 4.8-stable binary
         id: cache-godot
         uses: actions/cache@v4
         with:
           path: ~/godot
-          key: godot-4.3-stable-linux-x86_64
+          key: godot-4.8-stable-linux-x86_64
 
-      - name: Download Godot 4.3-stable
+      - name: Download Godot 4.8-stable
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           set -e
           mkdir -p ~/godot
           curl -fL -o /tmp/godot.zip \
-            https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/godot.zip').extractall('$HOME/godot')"
-          chmod +x ~/godot/Godot_v4.3-stable_linux.x86_64
+          chmod +x ~/godot/Godot_v4.8-stable_linux.x86_64
 
       - name: Import project (headless)
         run: |
           set +e
-          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          GODOT=~/godot/Godot_v4.8-stable_linux.x86_64
           timeout 240 "$GODOT" --headless --path . --import > /tmp/import_out.txt 2>&1
           echo "import exit=$?" >> /tmp/import_out.txt
           tail -5 /tmp/import_out.txt
@@ -70,7 +70,7 @@ jobs:
         id: smoke
         run: |
           set +e
-          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          GODOT=~/godot/Godot_v4.8-stable_linux.x86_64
           timeout 300 "$GODOT" --headless --path . --quit-after 5400 -- --smoke-test > /tmp/smoke_out.txt 2>&1
           echo "smoke exit=$?" >> /tmp/smoke_out.txt
           # surface the first failure line as an annotation — annotations ARE
@@ -143,7 +143,7 @@ jobs:
       - name: Rendered screenshots under xvfb (Mesa software GL)
         run: |
           set +e
-          GODOT=~/godot/Godot_v4.3-stable_linux.x86_64
+          GODOT=~/godot/Godot_v4.8-stable_linux.x86_64
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1 libegl1 libgles2 > /dev/null 2>&1
           timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --path . --quit-after 5400 -- --capture-shots > /tmp/shots_out.txt 2>&1

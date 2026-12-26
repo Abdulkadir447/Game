@@ -1,6 +1,6 @@
 # Aether Isle
 
-A complete, single-player fantasy RPG for **Godot 4.3**, built to run on a
+A complete, single-player fantasy RPG for **Godot 4.8**, built to run on a
 **4 GB RAM / 1.10 GHz** machine (OpenGL Compatibility renderer, 30 fps cap,
 procedural visuals and audio — no asset downloads, no plugins, no accounts).
 
@@ -13,8 +13,8 @@ Watcher's Peak.
 
 ## Play in three steps
 
-1. Download **Godot 4.3-stable** (standard build, no .NET):
-   <https://godotengine.org/download/archive/4.3-stable/>
+1. Download **Godot 4.8-stable** (standard build, no .NET):
+   <https://godotengine.org/download/archive/4.8-stable/>
 2. Open this folder in the Godot Project Manager (import `project.godot`).
 3. Press **F5**.
 
@@ -44,7 +44,7 @@ for t in tests/test_*.py; do python3 "$t"; done   # 74 tests, stdlib only
 
 | Path | What it is |
 | --- | --- |
-| `project.godot` | Godot 4.3 project entry (Compatibility renderer, 1280×720 canvas stretch, 30 fps cap) |
+| `project.godot` | Godot 4.8 project entry (Compatibility renderer, 1280×720 canvas stretch, 30 fps cap) |
 | `scenes/Main.tscn` | Single scene root; everything else is built in code |
 | `scripts/game/` | The whole game — 31 GDScript files (~9 500 lines), see `docs/ARCHITECTURE.md` |
 | `tests/` | Python mirror tests of every pure-logic model (74 assertions) + legacy phase tests from the earlier prototype track |

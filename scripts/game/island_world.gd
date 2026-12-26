@@ -427,7 +427,7 @@ func _build_chunk_mesh(origin_x: float, origin_z: float, _base_y: float = 0.0) -
 			verts[vindex] = Vector3(vx, h, vz)
 			# World-space UVs. The terrain shader derives its own UVs from the
 			# world position, but the surface still has to DECLARE a UV array:
-			# in Godot 4.3 GL Compatibility a spatial ShaderMaterial on a mesh
+			# in Godot 4.x GL Compatibility a spatial ShaderMaterial on a mesh
 			# with no UV/tangent arrays silently does not draw at all — the
 			# terrain rendered completely invisible (the "flooded world") with
 			# even a six-line flat magenta shader.

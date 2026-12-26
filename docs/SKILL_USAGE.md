@@ -36,7 +36,7 @@ character/monster concept group.
 ## 3. Skills that run with **zero external requirements**
 
 These are pure reference/knowledge skills — no binary, no key, no network.
-They are authoritative for **Godot 4.3** (the router keeps the project pinned;
+They are authoritative for **Godot 4.8** (the router keeps the project pinned;
 4.4+-only APIs such as typed dictionaries are avoided).
 
 **UI / UX (directly answers "the interface looks trashy")**

@@ -108,7 +108,7 @@ Quest hooks fire from gameplay events (`Game.register_kill`,
 
 ## Renderer notes (hard-won — do not regress)
 
-The v3 visual rework surfaced several Godot 4.3 `gl_compatibility` traps that
+The v3 visual rework surfaced several Godot 4.8 `gl_compatibility` traps that
 are invisible to headless tests and to every CPU-side introspection API. They
 are documented here because each one produced a *silently* broken world.
 
@@ -251,7 +251,7 @@ deaths, playtime. Written atomically (`.tmp` + rename), validated on load.
   roundtrip (including the player-rebuild flow), opens the status /
   inventory / quest log / map screens, opens NPC dialogue, turns in a real
   quest, opens the shop, casts a real class ability, flies a projectile and
-  skips day→night, then exits 0/1. CI runs this against Godot 4.3-stable on
+  skips day→night, then exits 0/1. CI runs this against Godot 4.8-stable on
   every push and commits the engine log to `ci-logs/last_smoke.log`.
 - Headless notes: under `DisplayServer headless` (CI only) the dummy
   renderer is crash-prone for meshes created after startup, so `decor.gd`,

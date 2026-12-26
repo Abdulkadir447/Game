@@ -105,7 +105,7 @@ void fragment() {
 	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
 
 	// NOTE: no NORMAL_MAP here, deliberately. The chunk mesh is built with
-	// SurfaceTool and carries no tangent array, and in Godot 4.3 GL Compatibility
+	// SurfaceTool and carries no tangent array, and in Godot 4.x GL Compatibility
 	// a normal map without tangents NaNs the lighting — the entire terrain
 	// rendered invisible the last time that was tried. Surface relief comes from
 	// the geometry (48x48 quads) and the albedo detail tiling instead.

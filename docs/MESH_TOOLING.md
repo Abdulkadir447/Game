@@ -116,7 +116,7 @@ npx -y sculta-3d spec --topic stdlib
 
 ## Workflow: exporting to Godot
 
-Both tools export **GLB** (glTF Binary), the format Godot 4.3 imports natively.
+Both tools export **GLB** (glTF Binary), the format Godot 4.8 imports natively.
 
 1. **Organic mesh** → bpy: model, retopologize, UV, optimize, export GLB
 2. **CAD mesh** → sculta: model, critique, export GLB (--scene for assemblies)

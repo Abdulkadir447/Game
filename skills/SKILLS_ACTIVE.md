@@ -26,13 +26,59 @@ used API against the actual pinned runtime. No typed dictionaries or 4.5+ APIs.
 - skills/awesome-godot/godot-ui-control/
 - skills/awesome-godot/godot-gdscript-headless-testing/
 
-## 3. Blender task skills — loaded for prop generation
+## 3. Dual mesh tooling — bpy (organic) + sculta (CAD)
 
-- skills/blender/skills/blender-core/
-- skills/blender/skills/blender-scene-setup/
-- skills/blender/skills/blender-pipeline-automation/
-- skills/blender/skills/blender-export-pipelines/
-- skills/blender/skills/blender-asset-qa/
+Two headless mesh tools, each for its domain. Both run in this sandbox with
+**zero external requirements** (no display, no GPU, no apt). See
+`docs/MESH_TOOLING.md` for full setup, usage, and re-provisioning rebuild steps.
+
+**Division of labor:** `bpy` (headless Blender 5.0.1) for non-CAD/organic
+meshes; `sculta` (0.5.1, WASM) for CAD/mechanical meshes.
+
+### 3a. bpy — headless Blender (organic / non-CAD)
+
+Both tools confirmed working in this sandbox. bpy needs stub `.so` files for
+missing X11/GL system libs (apt is network-blocked). Rebuild after any
+sandbox re-provisioning: `bash /home/user/stubs/build_stubs.sh`.
+
+- Wrapper: `/home/user/stubs/bpy.sh script.py`
+- Env: `source /home/user/stubs/env.sh`
+- Stub arch: 259 symbols in `libGL.so.1` (excludes bundled/system symbols);
+  21 xkbcommon symbols versioned via `V_0.5.0` version script; empty stubs for
+  truly-missing libs; empty stubs for bundled libs removed so real libs load
+  via RUNPATH. See `/home/user/stubs/build_stubs.sh`.
+
+Active bpy skills (`skills/blender/skills/`):
+- `blender-core/` — foundation: headless bpy, context overrides, verification
+- `blender-scene-setup/` — units, collections, naming, origins, hygiene
+- `blender-pipeline-automation/` — headless CLI, batch jobs, format conversion
+- `blender-export-pipelines/` — GLB/FBX/USD export (Godot/web: GLB, meshopt, Draco)
+- `blender-asset-qa/` — mandatory review gate: z-fighting, normals, manifold, UVs
+- `blender-sculpting/` — organic models, remesh, symmetrize, headless-safe ops
+- `blender-hardsurface-modeling/` — blockout-to-detail, modifier stacks
+- `blender-geometry-nodes/` — procedural scattering, parametric tools
+- `blender-character-rigging/` — Rigify, skinning, IK/FK
+- `blender-clothing/` — garments, skin-weight transfer, layered clothing
+- `blender-retopology-uv/` — auto retopo, unwrap, packing, lightmap UV2
+- `blender-game-optimization/` — triangle/material budgets, LOD, decimation
+
+### 3b. sculta — CAD / mechanical
+
+Confirmed working. Pure-Rust WASM, zero external requirements.
+- CLI: `npx -y sculta-3d eval --scene --out part.glb --render preview.png script.sculta`
+- Spec: `npx -y sculta-3d spec` (topics: patterns, deform, curves, uv, remesh, scene, stdlib)
+- Always pass `--scene` for multi-part exports; prefix helpers with `_`.
+
+Active sculta skill: `tooling/vendor/sculta/SKILL.md` — full CAD modeling
+reference: primitives, booleans, features, materials, verified recipes (gears,
+flanges, enclosures, threads), troubleshooting.
+
+### 3c. Workflow
+
+Both export **GLB** (glTF Binary), the format Godot 4.3 imports natively.
+1. Organic mesh → bpy: model, retopologize, UV, optimize, export GLB
+2. CAD mesh → sculta: model, critique, export GLB (`--scene` for assemblies)
+3. Drop .glb into Godot `res://assets/meshes/` and import.
 
 Use data/bmesh APIs, a separate generated scene, meter-scale baked geometry,
 Principled materials and GLB export. Never reset/delete the user's scene. Never
